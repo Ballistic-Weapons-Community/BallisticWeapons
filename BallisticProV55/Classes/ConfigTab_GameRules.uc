@@ -152,7 +152,7 @@ defaultproperties
 		WinTop=0.300000
 		WinLeft=0.510000
 		WinWidth=0.475000
-		WinHeight=0.178000
+		WinHeight=0.117904
 	End Object
 	i_Loading=BWMenuSection'BallisticProV55.ConfigTab_GameRules.LoadingSection'
 

@@ -569,10 +569,10 @@ defaultproperties
 
 	Begin Object Class=GUIImage Name=Pic_WeaponImg
 		ImageStyle=ISTY_Justified
-		WinTop=0.705000
-		WinLeft=0.030000
-		WinWidth=0.280000
-		WinHeight=0.170000
+		WinTop=0.736314
+		WinLeft=0.085645
+		WinWidth=0.167320
+		WinHeight=0.149133
 		RenderWeight=0.003000
 	End Object
 	Pic_Weapon=GUIImage'BallisticProV55.ConfigTab_Outfitting.Pic_WeaponImg'
@@ -580,7 +580,7 @@ defaultproperties
 	Begin Object Class=GUILabel Name=l_WeapTitlelabel
 		TextAlign=TXTA_Center
 		TextColor=(B=255,G=255,R=255)
-		WinTop=0.880000
+		WinTop=0.886263
 		WinLeft=0.020000
 		WinWidth=0.300000
 		WinHeight=0.045000

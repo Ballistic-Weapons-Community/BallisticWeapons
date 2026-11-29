@@ -282,5 +282,5 @@ defaultproperties
 	StockWeaponList(104)=Class'BWBP_SKC_Pro.RS04Pistol'
 	StockWeaponList(105)=Class'BallisticProV55.MD24Pistol'
 
-	StockWeaponList(106)=Class'BWBP_OP_Pro.FlameSword' // the melee section just sucks
+	StockWeaponList(106)=Class'BallisticProV55.NRP57Grenade'
 }

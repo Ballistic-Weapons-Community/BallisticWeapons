@@ -475,9 +475,9 @@ defaultproperties
 
 	Begin Object Class=GUIImage Name=Pic_WeaponImg
 		ImageStyle=ISTY_Justified
-		WinTop=0.660000
-		WinLeft=0.030000
-		WinWidth=0.280000
+		WinTop=0.685051
+		WinLeft=0.054345
+		WinWidth=0.234789
 		WinHeight=0.210000
 		RenderWeight=0.003000
 	End Object
@@ -486,7 +486,7 @@ defaultproperties
 	Begin Object Class=GUILabel Name=l_WeapTitlelabel
 		TextAlign=TXTA_Center
 		TextColor=(B=255,G=255,R=255)
-		WinTop=0.885000
+		WinTop=0.902536
 		WinLeft=0.020000
 		WinWidth=0.300000
 		WinHeight=0.045000
