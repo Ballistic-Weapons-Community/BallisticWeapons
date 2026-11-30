@@ -2044,13 +2044,16 @@ final function DrawScreenFlash(Canvas C)
 	local float Alpha, OldOrgX, OldOrgY, OldClipX, OldClipY;
 	local plane OldModulate;
 	local color OldColor;
-	local byte OldStyle;
+	local byte OldStyle, A;
 
 	bFlashDrawn = true;
 	if (!bFlashHidden || !bOwnFlash)
 		return;
 	Alpha = 1.0 - FClamp(ShownFlashScale.X, 0, 1);
-	if (Alpha <= 0)
+	// Nothing to draw below 1/255. SetDrawColor takes an alpha of 0 for "none given" and draws solid: the last frame of
+	// a fade, where the alpha had run down to a fraction of 1/255, flashed the whole screen white (or black) at once.
+	A = 255 * Alpha;
+	if (A == 0)
 		return;
 
 	OldModulate = C.ColorModulate;
@@ -2069,7 +2072,7 @@ final function DrawScreenFlash(Canvas C)
 	C.SetOrigin(0, 0);
 	C.SetClip(C.SizeX, C.SizeY);
 	C.Style = ERenderStyle.STY_Alpha;
-	C.SetDrawColor(255 * FClamp(ShownFlashFog.X, 0, 1), 255 * FClamp(ShownFlashFog.Y, 0, 1), 255 * FClamp(ShownFlashFog.Z, 0, 1), 255 * Alpha);
+	C.SetDrawColor(255 * FClamp(ShownFlashFog.X, 0, 1), 255 * FClamp(ShownFlashFog.Y, 0, 1), 255 * FClamp(ShownFlashFog.Z, 0, 1), A);
 	C.SetPos(0, 0);
 	C.DrawTile(Texture'Engine.WhiteTexture', C.SizeX, C.SizeY, 0, 0, 1, 1);
 
