@@ -395,6 +395,9 @@ simulated event DrawTargeting (Canvas C)
 		V.X -= 32*ScaleFactor;
 		V.Y -= 32*ScaleFactor;
 		Distancing = 1 - VSize(StuckDarts[i].Tracked.Location - Instigator.Location) / (StuckDarts[i].TrackCount * BaseTrackDist);
+		// faded out: an alpha of 0 would be drawn solid by SetDrawColor (it takes 0 for "none given")
+		if (255 * Distancing < 1)
+			continue;
 		C.SetPos(V.X, V.Y);
 		V2 = C.WorldToScreen(StuckDarts[i].Tracked.Location + Y*StuckDarts[i].Tracked.CollisionRadius - Z*StuckDarts[i].Tracked.CollisionHeight);
 		C.SetDrawColor(255,255,255,255 * Distancing);
