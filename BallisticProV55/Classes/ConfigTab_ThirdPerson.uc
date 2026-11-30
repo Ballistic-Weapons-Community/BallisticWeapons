@@ -106,19 +106,6 @@ defaultproperties
 	End Object
 	i_Presets=BWMenuSection'BallisticProV55.ConfigTab_ThirdPerson.PresetsSection'
 
-	Begin Object Class=moCheckBox Name=ch_ThirdPersonCheck
-		ComponentJustification=TXTA_Left
-		CaptionWidth=0.900000
-		Caption="Third Person Camera"
-		OnCreateComponent=ch_ThirdPersonCheck.InternalOnCreateComponent
-		IniOption="@Internal"
-		Hint="Play on foot in third person. The behind view key (Toggle BehindView in Controls, F4 unless changed) switches it in the game, and your choice is kept. Online, the server has to allow behind view."
-		WinTop=0.100000
-		WinLeft=0.250000
-		WinHeight=0.040000
-	End Object
-	ch_ThirdPerson=moCheckBox'ch_ThirdPersonCheck'
-
 	Begin Object Class=moSlider Name=sl_DistanceSlider
 		MinValue=40.000000
 		MaxValue=300.000000
@@ -129,7 +116,7 @@ defaultproperties
 		OnCreateComponent=sl_DistanceSlider.InternalOnCreateComponent
 		IniOption="@Internal"
 		Hint="How far behind your head the camera sits. A player is about 90 units tall."
-		WinTop=0.170000
+		WinTop=0.120000
 		WinLeft=0.250000
 		WinWidth=0.500000
 	End Object
@@ -145,7 +132,7 @@ defaultproperties
 		OnCreateComponent=sl_HeightSlider.InternalOnCreateComponent
 		IniOption="@Internal"
 		Hint="How far above your eyes the camera sits."
-		WinTop=0.220000
+		WinTop=0.170000
 		WinLeft=0.250000
 		WinWidth=0.500000
 	End Object
@@ -161,7 +148,7 @@ defaultproperties
 		OnCreateComponent=sl_SideSlider.InternalOnCreateComponent
 		IniOption="@Internal"
 		Hint="How far to the side of your head the camera sits: to the right above 0, to the left below, straight behind at 0. The Swap Shoulder key moves it to the other side."
-		WinTop=0.270000
+		WinTop=0.220000
 		WinLeft=0.250000
 		WinWidth=0.500000
 	End Object
@@ -176,7 +163,7 @@ defaultproperties
 		OnCreateComponent=sl_SmoothingSlider.InternalOnCreateComponent
 		IniOption="@Internal"
 		Hint="How loosely the camera follows you over steps, jumps and turns of speed. At 0 it keeps exactly to you. Turning is never smoothed."
-		WinTop=0.320000
+		WinTop=0.270000
 		WinLeft=0.250000
 		WinWidth=0.500000
 	End Object
@@ -189,7 +176,7 @@ defaultproperties
 		OnCreateComponent=ch_SightsFirstPersonCheck.InternalOnCreateComponent
 		IniOption="@Internal"
 		Hint="Switch to first person while the sights or the scope are up, and back when they come down."
-		WinTop=0.390000
+		WinTop=0.320000
 		WinLeft=0.250000
 		WinHeight=0.040000
 	End Object
