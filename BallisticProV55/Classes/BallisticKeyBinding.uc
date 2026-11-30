@@ -18,8 +18,9 @@ defaultproperties
      KeyData(8)=(KeyLabel="Ballistic Weapons: Movement",bIsSection=True)
      KeyData(9)=(Alias="Mutate BStartSprint|OnRelease Mutate BStopSprint",KeyLabel="Sprint")
      KeyData(10)=(Alias="SwapShoulder",KeyLabel="Swap Shoulder (third person)")
-     KeyData(11)=(KeyLabel="Ballistic Weapons: Menus",bIsSection=True)
-     KeyData(12)=(Alias="Mutate Loadout",KeyLabel="Loadout Menu")
-     KeyData(13)=(Alias="BWStats",KeyLabel="Weapon Stats / Manual")
-     KeyData(14)=(Alias="Ballistic",KeyLabel="Ballistic Preferences")
+     KeyData(11)=(Alias="NextCameraPosition",KeyLabel="Next Camera Position (third person)")
+     KeyData(12)=(KeyLabel="Ballistic Weapons: Menus",bIsSection=True)
+     KeyData(13)=(Alias="Mutate Loadout",KeyLabel="Loadout Menu")
+     KeyData(14)=(Alias="BWStats",KeyLabel="Weapon Stats / Manual")
+     KeyData(15)=(Alias="Ballistic",KeyLabel="Ballistic Preferences")
 }

@@ -17,8 +17,31 @@ var config float	Side;					// How far to the right of them, to the left below 0.
 var config float	Smoothing;				// 0: the camera keeps exactly to the player. 1: it follows loosely
 var config bool		bSightsFirstPerson;		// First person while the sights are up
 
+// The camera places the menu's presets set and the Next Camera Position key goes through, nearest first. Side is for the
+// right shoulder; the key keeps the shoulder in use
+struct CameraPlace
+{
+	var float	Distance, Height, Side;
+};
+var CameraPlace		Places[3];
+
+// The preset the camera is at now (on either shoulder), or -1
+static final function int CurrentPlace()
+{
+	local int i;
+
+	for (i = 0; i < ArrayCount(default.Places); i++)
+		if (Abs(default.Distance - default.Places[i].Distance) < 0.5 && Abs(default.Height - default.Places[i].Height) < 0.5
+			&& Abs(Abs(default.Side) - default.Places[i].Side) < 0.5)
+			return i;
+	return -1;
+}
+
 defaultproperties
 {
+	Places(0)=(Distance=75,Height=4,Side=36)
+	Places(1)=(Distance=110,Height=12,Side=32)
+	Places(2)=(Distance=210,Height=55,Side=0)
 	Distance=110
 	Height=12
 	Side=32

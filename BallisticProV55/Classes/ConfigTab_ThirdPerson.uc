@@ -62,25 +62,26 @@ function SaveSettings()
 function DefaultSettings()
 {
 	ch_ThirdPerson.Checked(false);
-	SetCamera(110, 12, 32);
+	SetCamera(1);
 	sl_Smoothing.SetValue(0.3);
 	ch_SightsFirstPerson.Checked(true);
 }
 
-function SetCamera(float Distance, float Height, float Side)
+// One of the camera places the Next Camera Position key also goes through (BC_ThirdPersonSettings.Places)
+function SetCamera(int Place)
 {
-	sl_Distance.SetValue(Distance);
-	sl_Height.SetValue(Height);
-	sl_Side.SetValue(Side);
+	sl_Distance.SetValue(class'BC_ThirdPersonSettings'.default.Places[Place].Distance);
+	sl_Height.SetValue(class'BC_ThirdPersonSettings'.default.Places[Place].Height);
+	sl_Side.SetValue(class'BC_ThirdPersonSettings'.default.Places[Place].Side);
 }
 
 function bool InternalOnClick(GUIComponent Sender)
 {
 	switch (Sender)
 	{
-		case b_Shoulder:	SetCamera(110, 12, 32);	break;
-		case b_High:		SetCamera(210, 55, 0);	break;
-		case b_Close:		SetCamera(75, 4, 36);	break;
+		case b_Close:		SetCamera(0);	break;
+		case b_Shoulder:	SetCamera(1);	break;
+		case b_High:		SetCamera(2);	break;
 	}
 	return true;
 }
@@ -229,7 +230,7 @@ defaultproperties
 	b_Close=GUIButton'CloseButton'
 
 	Begin Object Class=GUILabel Name=KeysLabel
-		Caption="Keys: Toggle BehindView (F4 unless changed) switches the camera; in a vehicle it works as before. Swap Shoulder is under Controls > Ballistic Weapons Keybinds."
+		Caption="Keys: Toggle BehindView (F4 unless changed) switches the camera; in a vehicle it works as before. Swap Shoulder and Next Camera Position (Close, Shoulder, High in turn) are under Controls > Ballistic Weapons Keybinds."
 		TextColor=(B=200,G=200,R=200)
 		bMultiLine=True
 		WinTop=0.660000
