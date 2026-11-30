@@ -52,7 +52,7 @@ var	bool								bTPDeathView;					// Dead: the camera stays over the shoulder of
 var	vector								TPDeathEye;						// The body's eyes as last seen, for when the body is gone
 var	rotator								TPDeathRotation;				// The view as last seen alive in this camera: a death keeps it
 var	float								TPBlendStart, TPFromDistance, TPFromHeight;	// A move to another camera place eases in (TPEase)
-var	bool								bTPLeftShoulder;				// The shoulder in use, for camera places straight behind (side 0)
+var	bool								bTPLeftShoulder;				// The shoulder in use, for a camera straight behind (side 0)
 var	bool								bTPBodyHidden;					// The camera was inside the body last frame (HideTPBody)
 var	array<Actor>						TPHiddenActors;					// What HideTPBody hid for the frame being drawn
 const TP_BLEND = 0.15;														// Seconds a move to another camera place takes
@@ -281,7 +281,7 @@ exec function SwapShoulder()
 	class'BC_ThirdPersonSettings'.static.StaticSaveConfig();
 }
 
-// The camera moves to the next of the menu's camera places (Close, Shoulder, High, then Close again), on the shoulder in
+// The camera moves to the next of the menu's camera places (Close, Shoulder, Far, then Close again), on the shoulder in
 // use, easing there in TP_BLEND seconds. From a place of the player's own it goes to Shoulder. Kept with the settings
 exec function NextCameraPosition()
 {

@@ -39,12 +39,12 @@ static final function int CurrentPlace()
 
 defaultproperties
 {
-	Places(0)=(Distance=75,Height=4,Side=36)
-	Places(1)=(Distance=110,Height=12,Side=32)
-	Places(2)=(Distance=210,Height=55,Side=0)
-	Distance=110
-	Height=12
-	Side=32
+	Places(0)=(Distance=50,Height=0,Side=35)
+	Places(1)=(Distance=90,Height=0,Side=35)
+	Places(2)=(Distance=130,Height=0,Side=35)
+	Distance=90
+	Height=0
+	Side=35
 	Smoothing=0.3
 	bSightsFirstPerson=True
 }

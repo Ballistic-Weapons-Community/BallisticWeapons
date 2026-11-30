@@ -198,7 +198,7 @@ defaultproperties
 
 	Begin Object Class=GUIButton Name=ShoulderButton
 		Caption="Shoulder"
-		Hint="Over the shoulder: close behind and to the right of your head."
+		Hint="Over the shoulder: behind and to the side of your head, at eye height."
 		WinTop=0.570000
 		WinLeft=0.250000
 		WinWidth=0.160000
@@ -208,8 +208,8 @@ defaultproperties
 	b_Shoulder=GUIButton'ShoulderButton'
 
 	Begin Object Class=GUIButton Name=HighButton
-		Caption="High"
-		Hint="Above and behind: further back and higher, straight behind you."
+		Caption="Far"
+		Hint="Over the shoulder, further back: more of the room in view."
 		WinTop=0.570000
 		WinLeft=0.420000
 		WinWidth=0.160000
@@ -220,7 +220,7 @@ defaultproperties
 
 	Begin Object Class=GUIButton Name=CloseButton
 		Caption="Close"
-		Hint="Close up: just behind your right shoulder."
+		Hint="Over the shoulder, close up: just behind your head."
 		WinTop=0.570000
 		WinLeft=0.590000
 		WinWidth=0.160000
@@ -230,7 +230,7 @@ defaultproperties
 	b_Close=GUIButton'CloseButton'
 
 	Begin Object Class=GUILabel Name=KeysLabel
-		Caption="Keys: Toggle BehindView (F4 unless changed) switches the camera; in a vehicle it works as before. Swap Shoulder and Next Camera Position (Close, Shoulder, High in turn) are under Controls > Ballistic Weapons Keybinds."
+		Caption="Keys: Toggle BehindView (F4 unless changed) switches the camera; in a vehicle it works as before. Swap Shoulder and Next Camera Position (Close, Shoulder, Far in turn) are under Controls > Ballistic Weapons Keybinds."
 		TextColor=(B=200,G=200,R=200)
 		bMultiLine=True
 		WinTop=0.660000
