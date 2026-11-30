@@ -47,6 +47,15 @@ var	vector								TPAnchor;						// The eyes, as the camera follows them
 var	float								TPSide, TPDist, TPLastTime;		// Shoulder offset and free distance as they are now, eased
 var	bool								bTPValid;						// The above are under way (false: start afresh)
 var	bool								bTPRefused;						// The server does not allow behind view: asked again only after the key
+var	bool								bTPShown;						// The player was last seen alive on foot through this camera
+var	bool								bTPDeathView;					// Dead: the camera stays over the shoulder of the body (TPDeathView)
+var	vector								TPDeathEye;						// The body's eyes as last seen, for when the body is gone
+var	rotator								TPDeathRotation;				// The view as last seen alive in this camera: a death keeps it
+var	float								TPBlendStart, TPFromDistance, TPFromHeight;	// A move to another camera place eases in (TPEase)
+var	bool								bTPLeftShoulder;				// The shoulder in use, for a camera straight behind (side 0)
+var	bool								bTPBodyHidden;					// The camera was inside the body last frame (HideTPBody)
+var	array<Actor>						TPHiddenActors;					// What HideTPBody hid for the frame being drawn
+const TP_BLEND = 0.15;														// Seconds a move to another camera place takes
 var() localized string					ThirdPersonRefusedText;
 var() localized string					WeapUIHelp[4];
 
@@ -142,6 +151,8 @@ function ClientRestart(Pawn NewPawn)
 
 	// the third person camera starts afresh behind the new body
 	bTPValid = false;
+	bTPDeathView = false;
+	ShowTPBody();
 
 	// ChangeCamDist saves the distance, but nothing put it to use again on the next map
 	if (SavedBehindDistFactor > 0 && BehindDistFactor != SavedBehindDistFactor)
@@ -192,6 +203,9 @@ simulated function bool WantsThirdPerson()
 
 event PlayerTick(float DeltaTime)
 {
+	// a body hidden for the frame just drawn is seen again by the game before anything else happens (see HideTPBody)
+	ShowTPBody();
+
 	Super.PlayerTick(DeltaTime);
 
 	// The end of a match or round has a camera of its own: everyone gets behind view, and the winner's view target
@@ -260,8 +274,62 @@ exec function ToggleBehindView()
 
 exec function SwapShoulder()
 {
+	// straight behind there is no shoulder to swap: the next camera place goes on the other one
+	if (class'BC_ThirdPersonSettings'.default.Side == 0)
+		bTPLeftShoulder = !bTPLeftShoulder;
 	class'BC_ThirdPersonSettings'.default.Side = -class'BC_ThirdPersonSettings'.default.Side;
 	class'BC_ThirdPersonSettings'.static.StaticSaveConfig();
+}
+
+// The camera moves to the next of the menu's camera places (Close, Shoulder, Far, then Close again), on the shoulder in
+// use, easing there in TP_BLEND seconds. From a place of the player's own it goes to Shoulder. Kept with the settings
+exec function NextCameraPosition()
+{
+	local int i;
+	local float Side;
+
+	i = class'BC_ThirdPersonSettings'.static.CurrentPlace();
+	if (i < 0)
+		i = 1;
+	else
+		i = (i + 1) % ArrayCount(class'BC_ThirdPersonSettings'.default.Places);
+
+	if (class'BC_ThirdPersonSettings'.default.Side != 0)
+		bTPLeftShoulder = class'BC_ThirdPersonSettings'.default.Side < 0;
+	Side = class'BC_ThirdPersonSettings'.default.Places[i].Side;
+	if (bTPLeftShoulder)
+		Side = -Side;
+
+	TPFromDistance = TPCameraDistance();
+	TPFromHeight = TPCameraHeight();
+	TPBlendStart = Level.TimeSeconds;
+
+	class'BC_ThirdPersonSettings'.default.Distance = class'BC_ThirdPersonSettings'.default.Places[i].Distance;
+	class'BC_ThirdPersonSettings'.default.Height = class'BC_ThirdPersonSettings'.default.Places[i].Height;
+	class'BC_ThirdPersonSettings'.default.Side = Side;
+	class'BC_ThirdPersonSettings'.static.StaticSaveConfig();
+}
+
+// From the place the camera was at to the place in the settings, smoothly, over TP_BLEND seconds of real time after a
+// change of place (NextCameraPosition). The menu's changes are taken at once
+simulated function float TPEase(float From, float To)
+{
+	local float A;
+
+	A = (Level.TimeSeconds - TPBlendStart) / (TP_BLEND * Level.TimeDilation);
+	if (A < 0 || A >= 1)
+		return To;
+	return From + (To - From) * A * A * (3 - 2 * A);
+}
+
+simulated function float TPCameraDistance()
+{
+	return TPEase(TPFromDistance, class'BC_ThirdPersonSettings'.default.Distance);
+}
+
+simulated function float TPCameraHeight()
+{
+	return TPEase(TPFromHeight, class'BC_ThirdPersonSettings'.default.Height);
 }
 
 function WeaponShakeView
@@ -1026,11 +1094,180 @@ simulated event PlayerCalcView(out actor ViewActor, out vector CameraLocation, o
     if (Pawn == None && DeadTarget != None && !DeadTarget.bDeleteMe && DeadTarget.Health <= 0)
         SetLocation(DeadTarget.Location);
 
+	ShowTPBody();
+	if (TPDeathView(ViewActor, CameraLocation, CameraRotation))
+		return;
+
     Super.PlayerCalcView(ViewActor, CameraLocation, CameraRotation);
+
+	// what the player was last seen through, alive on foot, says which camera a death keeps (TPDeathView). Not from the call
+	// to CalcThirdPersonView: the engine hands back this frame's view when asked again in the same frame
+	if (Pawn != None && ViewTarget == Pawn && Pawn.Health > 0)
+	{
+		bTPShown = UsesTPCamera();
+		if (bTPShown)
+			TPDeathRotation = Rotation;
+		if (bTPShown && ViewActor == Pawn)
+			HideTPBody(CameraLocation);
+	}
 
 	// A wall run tilts the first person view away from the wall. Only the view: aim goes by Rotation (wall running is commented out)
 	//if (!bBehindView && ViewTarget == Pawn && BallisticPawn(Pawn) != None && BallisticPawn(Pawn).ViewRollAmount != 0)
 		//CameraRotation.Roll += BallisticPawn(Pawn).ViewRollAmount;
+}
+
+// The third person camera on foot is what the player sees (see CalcBehindView)
+simulated function bool UsesTPCamera()
+{
+	return bBehindView && !bOldBehindView && Pawn != None && ViewTarget == Pawn && Pawn.bProjTarget && Vehicle(Pawn) == None;
+}
+
+//===========================================================================
+// The camera inside the body
+//
+// A wall right behind the player pulls the camera in, into the body itself,
+// and the screen fills with the inside of the model. The body and what it
+// carries (the gun in its hands and what is attached to that) are then hidden,
+// on this machine only and only while the frame is drawn: PlayerCalcView hides
+// them and PlayerTick shows them again before anything else runs. bHidden goes
+// to the other players, and the game does not show a hidden player to bots
+// (the engine's ShowSelf), so it must not last into the game's own time. On a
+// listen server the host's body is never hidden: what the host's machine
+// hides there is hidden for everyone.
+//===========================================================================
+simulated function HideTPBody(vector CameraLocation)
+{
+	local vector Offset;
+	local float Margin;
+	local int i, j;
+
+	if (!IsLocalViewer() || Level.NetMode == NM_ListenServer || Pawn.bHidden)
+	{
+		bTPBodyHidden = false;
+		return;
+	}
+
+	// within the collision cylinder and a little more, a little more again once hidden so it doesn't flicker at the edge
+	Margin = 6;
+	if (bTPBodyHidden)
+		Margin = 14;
+	Offset = CameraLocation - Pawn.Location;
+	bTPBodyHidden = VSize(Offset * vect(1,1,0)) < Pawn.CollisionRadius + Margin && Abs(Offset.Z) < Pawn.CollisionHeight + Margin;
+	if (!bTPBodyHidden)
+		return;
+
+	HideTPActor(Pawn);
+	for (i = 0; i < Pawn.Attached.Length; i++)
+	{
+		if (Pawn.Attached[i] == None)
+			continue;
+		HideTPActor(Pawn.Attached[i]);
+		for (j = 0; j < Pawn.Attached[i].Attached.Length; j++)
+			HideTPActor(Pawn.Attached[i].Attached[j]);
+	}
+}
+
+simulated function HideTPActor(Actor A)
+{
+	// another player standing on this one is attached to it too
+	if (A == None || A.bHidden || A.bDeleteMe || (Pawn(A) != None && A != Pawn))
+		return;
+	A.bHidden = true;
+	TPHiddenActors[TPHiddenActors.Length] = A;
+}
+
+simulated function ShowTPBody()
+{
+	local int i;
+
+	for (i = 0; i < TPHiddenActors.Length; i++)
+		if (TPHiddenActors[i] != None && !TPHiddenActors[i].bDeleteMe)
+			TPHiddenActors[i].bHidden = false;
+	if (TPHiddenActors.Length > 0)
+		TPHiddenActors.Remove(0, TPHiddenActors.Length);
+}
+
+simulated event Destroyed()
+{
+	ShowTPBody();
+	Super.Destroyed();
+}
+
+//===========================================================================
+// The camera after a death
+//
+// A player who dies on foot in this camera keeps it: over the shoulder of the
+// body, looking where they looked, and the mouse turns it round the body as
+// before. Once the body is gone (gibbed), the camera stays where its eyes were.
+// It lasts until the respawn, a change of view target (spectating) or the end
+// of the match, and the behind view key gives the game's first person view of
+// the body as before. A death in first person, in a vehicle or in UT's own
+// behind view keeps the game's own death camera.
+//===========================================================================
+simulated function bool TPDeathView(out actor ViewActor, out vector CameraLocation, out rotator CameraRotation)
+{
+	local Pawn Body;
+
+	if (IsInState('GameEnded') || IsInState('RoundEnded') || (Pawn != None && Pawn.Health > 0)
+		|| (Pawn == None && !IsInState('Dead')))
+	{
+		bTPDeathView = false;
+		return false;
+	}
+	if (!bTPDeathView)
+	{
+		if (!TPDeathViewWanted())
+			return false;
+		bTPDeathView = true;
+		// the game's death camera (xPlayer.PawnDied) has turned the view to a camera of its own
+		SetRotation(TPDeathRotation);
+	}
+	if (!bBehindView)
+		return false;
+
+	Body = Pawn(ViewTarget);
+	if (Body != None && !Body.bDeleteMe && Body.Health <= 0)
+	{
+		ViewActor = Body;
+		TPDeathEye = Body.Location + Body.default.BaseEyeHeight * vect(0,0,1);
+	}
+	else if (ViewTarget == None || ViewTarget.bDeleteMe || ViewTarget == self)
+	{
+		if (ViewTarget != self)
+			SetViewTarget(self);
+		ViewActor = self;
+	}
+	else
+	{
+		// looking at someone else now
+		bTPDeathView = false;
+		return false;
+	}
+
+	CalcThirdPersonViewFrom(TPDeathEye, CameraLocation, CameraRotation);
+	CacheCalcView(ViewActor, CameraLocation, CameraRotation);
+	return true;
+}
+
+// The player has just died on foot in this camera: the body is the view target and its last view was the third person
+// camera
+simulated function bool TPDeathViewWanted()
+{
+	local Pawn Body;
+
+	Body = Pawn(ViewTarget);
+	return bTPShown && bBehindView && !bOldBehindView && IsLocalViewer() && Body != None && !Body.bDeleteMe && Body.Health <= 0
+		&& Vehicle(Body) == None && (Pawn == None || Pawn == Body);
+}
+
+// The game's death camera turns the view to look down on the body from where there is most room; this one keeps the view
+state Dead
+{
+	function FindGoodView()
+	{
+		if (!bTPDeathView && !TPDeathViewWanted())
+			Super.FindGoodView();
+	}
 }
 
 //===========================================================================
@@ -1053,15 +1290,21 @@ function CalcBehindView(out vector CameraLocation, out rotator CameraRotation, f
 
 simulated function CalcThirdPersonView(out vector CameraLocation, out rotator CameraRotation)
 {
-	local vector Eye, WantedLoc, Dir, HitLocation, HitNormal;
+	// the eyes without the walk bob; the eye height eases through crouching and steps by itself
+	CalcThirdPersonViewFrom(Pawn.Location + Pawn.EyeHeight * vect(0,0,1), CameraLocation, CameraRotation);
+}
+
+// The camera behind and beside these eyes (the player's, or the body's after a death: TPDeathView), looking the way the
+// player looks
+simulated function CalcThirdPersonViewFrom(vector Eye, out vector CameraLocation, out rotator CameraRotation)
+{
+	local vector WantedLoc, Dir, HitLocation, HitNormal;
 	local rotator R;
 	local float DT, Want, Free;
 
 	DT = FClamp(Level.TimeSeconds - TPLastTime, 0, 0.1);
 	TPLastTime = Level.TimeSeconds;
 
-	// the eyes without the walk bob; the eye height eases through crouching and steps by itself
-	Eye = Pawn.Location + Pawn.EyeHeight * vect(0,0,1);
 	if (!bTPValid)
 	{
 		TPAnchor = Eye;
@@ -1086,10 +1329,11 @@ simulated function CalcThirdPersonView(out vector CameraLocation, out rotator Ca
 
 	// back along the line of sight, so looking down lifts the camera; to the side and up on the level
 	R.Yaw = Rotation.Yaw + 16384;
-	WantedLoc = TPAnchor - class'BC_ThirdPersonSettings'.default.Distance * BehindDistFactor * vector(Rotation) + TPSide * vector(R)
-		+ class'BC_ThirdPersonSettings'.default.Height * vect(0,0,1);
+	WantedLoc = TPAnchor - TPCameraDistance() * BehindDistFactor * vector(Rotation) + TPSide * vector(R)
+		+ TPCameraHeight() * vect(0,0,1);
 
-	// a wall in the way pulls the camera in at once; it goes back out more slowly
+	// a wall in the way pulls the camera in at once; it goes back out more slowly, except on its way to another place
+	// (NextCameraPosition), which has its own easing
 	Want = VSize(WantedLoc - TPAnchor);
 	if (Want < 1)
 		CameraLocation = TPAnchor;
@@ -1100,7 +1344,7 @@ simulated function CalcThirdPersonView(out vector CameraLocation, out rotator Ca
 			Free = VSize(HitLocation - TPAnchor);
 		else
 			Free = Want;
-		if (!bTPValid || Free < TPDist)
+		if (!bTPValid || Free < TPDist || Level.TimeSeconds - TPBlendStart < TP_BLEND * Level.TimeDilation)
 			TPDist = Free;
 		else
 			TPDist = FMin(Free, TPDist + 600 * DT);
