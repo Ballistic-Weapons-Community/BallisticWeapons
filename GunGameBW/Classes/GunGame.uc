@@ -475,7 +475,9 @@ event PlayerController Login
      if ( P != None )
      {
 		  P.PawnClass = class'BallisticProV55.BallisticPawn';
-          P.bAdrenalineEnabled = bAdrenalineOn;
+          // Only ever turns adrenaline off: the No Adrenaline mutator has already turned it off when the controller spawned
+          if ( !bAdrenalineOn )
+               P.bAdrenalineEnabled = false;
 
           if ( GunGamePRI(P.PlayerReplicationInfo) != None && GunGamePRI(P.PlayerReplicationInfo).RegistryID == -1 )
           {
@@ -503,7 +505,9 @@ function Bot SpawnBot(optional string botName)
      if ( B != None && B.bIsPlayer )
      {
 		  B.PawnClass = class'BallisticProV55.BallisticPawn';
-		  B.bAdrenalineEnabled = bAdrenalineOn;
+		  // Only ever turns adrenaline off: the No Adrenaline mutator has already turned it off when the controller spawned
+		  if ( !bAdrenalineOn )
+		       B.bAdrenalineEnabled = false;
 
 		  if ( GunGamePRI(B.PlayerReplicationInfo) != None && GunGamePRI(B.PlayerReplicationInfo).RegistryID == -1 )
 		  {
