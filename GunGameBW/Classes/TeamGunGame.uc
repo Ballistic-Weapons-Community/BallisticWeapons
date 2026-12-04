@@ -28,7 +28,7 @@ var array<GGRegistry> 			Registry;				//Registry class, used to handle ammonitio
 var int 						HighestLevel;			//Highest GunLevel
 var array<PlayerStart> 			PlayerStarts;			//Includes all playerstarts, used to find out the two PlayerStarts with the greatest distance in between
 
-var globalconfig string			InventoryMut, HUDFixMut;
+var globalconfig string			InventoryMut;
 
 var GunGamePRI 					timerKillerPRI;			//moving variables to Timer to execute weapon switching on a delay
 var Controller 					timerKiller;
@@ -290,9 +290,6 @@ event InitGame(string options, out string error)
     	AddMutator(InventoryMut);
 
 	 class'GunGameConfig'.static.StartHealthRegen(self);
-
-	 if (HUDFixMut != "")
-    	AddMutator(HUDFixMut);
 
 	 PreloadWeaponList();
 }
@@ -2100,9 +2097,8 @@ function Logout( Controller Exiting )
 
 defaultproperties
 {
-	 LvlUpSound=Sound'GameSounds.Fanfares.UT2K3Fanfare08'
-	 InventoryMut="BallisticProV55.Mut_BallisticDM"
-	 HUDFixMut="HUDFix.MutHUDFix"
+	LvlUpSound=Sound'GameSounds.Fanfares.UT2K3Fanfare08'
+	InventoryMut="BallisticProV55.Mut_BallisticDM"
      bAdrenalineOn=True
      CureAward=25
      IterationAward=1
@@ -2110,14 +2106,12 @@ defaultproperties
      bNoHealth=False
      bNoShield=False
      StdWeaponFactor=1
-	 KillAmount=1
-	 AmmoHandling=0
-
+	KillAmount=1
+	AmmoHandling=0
      LoginMenuClass="GunGameBW.UT2K4GunGameLoginMenu"
      bWeaponStay=False
      bAllowWeaponThrowing=False
      ScoreBoardType="GunGameBW.TGGScoreboard"
-     //HUDType="GunGameBW.GGHUD"
      MutatorClass="GunGameBW.GunGameMut"
      GameReplicationInfoClass=Class'GunGameBW.GunGameGRI'
      GameName="Ballistic Team GunGame"
