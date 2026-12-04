@@ -81,6 +81,7 @@ static function bool AllowMutator( string MutatorClassName )
 
 	if ( MutatorClassName ~= "BallisticProV55.Mut_BallisticClassic" )
 		return false;
+
 	if ( MutatorClassName ~= "BallisticProV55.Mut_BallisticPro" )
 		return false;
 
@@ -88,6 +89,27 @@ static function bool AllowMutator( string MutatorClassName )
 		return false;
 
 	if ( MutatorClassName ~= "BallisticProV55.Mut_BallisticTactical" )
+		return false;
+
+     if ( MutatorClassName ~= "UTClassic.MutUTClassic" )
+		return false;
+
+     if ( MutatorClassName ~= "UTClassic.MutUseLightning" )
+		return false;
+     
+     if ( MutatorClassName ~= "UTClassic.MutUseSniper" )
+		return false;
+
+     if ( MutatorClassName ~= "XGame.MutInstaGib" )
+		return false;
+
+     if ( MutatorClassName ~= "XGame.MutRegen" )
+		return false;
+
+     if ( MutatorClassName ~= "XGame.MutZoomInstagib" )
+		return false;
+
+     if ( MutatorClassName ~= "XWeapons.MutArena" )
 		return false;
 
 	return super.AllowMutator(MutatorClassName);
