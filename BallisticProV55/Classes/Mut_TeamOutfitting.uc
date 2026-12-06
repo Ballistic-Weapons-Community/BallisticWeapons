@@ -106,8 +106,8 @@ simulated function string GetGroupItem(byte GroupNum, int ItemNum, byte inTeam)
 			case	2:	return BlueLoadoutGroup2[ItemNum];
 			case	3:	return BlueLoadoutGroup3[ItemNum];
 			case	4:	return BlueLoadoutGroup4[ItemNum];
-			case	3:	return BlueLoadoutGroup5[ItemNum];
-			case	4:	return BlueLoadoutGroup6[ItemNum];
+			case	5:	return BlueLoadoutGroup5[ItemNum];
+			case	6:	return BlueLoadoutGroup6[ItemNum];
 		}
 	}
 	else
@@ -119,8 +119,8 @@ simulated function string GetGroupItem(byte GroupNum, int ItemNum, byte inTeam)
 			case	2:	return RedLoadoutGroup2[ItemNum];
 			case	3:	return RedLoadoutGroup3[ItemNum];
 			case	4:	return RedLoadoutGroup4[ItemNum];
-			case	3:	return RedLoadoutGroup5[ItemNum];
-			case	4:	return RedLoadoutGroup6[ItemNum];
+			case	5:	return RedLoadoutGroup5[ItemNum];
+			case	6:	return RedLoadoutGroup6[ItemNum];
 		}
 	}
 }
