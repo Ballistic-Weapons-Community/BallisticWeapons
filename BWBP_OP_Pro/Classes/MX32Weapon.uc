@@ -413,6 +413,7 @@ simulated function float RateSelf()
 		CurrentRating = Instigator.Controller.RateWeapon(self)*0.3;
 	else
 		return Super.RateSelf();
+	return CurrentRating;
 }
 
 // choose between regular or alt-fire
