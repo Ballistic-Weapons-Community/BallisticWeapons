@@ -7,18 +7,11 @@ defaultproperties
 	// PRIMARY FIRE
 	//=================================================================	
 	
-	Begin Object Class=ProjectileEffectParams Name=TacticalPrimaryEffectParams
-		ProjectileClass=Class'BWBP_SWC_Pro.A51Thrown'
-		SpawnOffset=(X=25.000000,Y=10.000000,Z=2.000000)
+	Begin Object Class=A51GrenadeParams_PrimaryEffect Name=TacticalPrimaryEffectParams
 		Damage=5
 		DamageRadius=768.000000
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.NRP57.NRP57-Throw',Radius=32.000000,batten=false)	
         Speed=1000.000000
         MaxSpeed=1000.000000
-		HeadMult=1.0
-		LimbMult=1.0
-        BotRefireRate=0.4
-        WarnTargetPct=0.75
 	End Object
 
 	Begin Object Class=FireParams Name=TacticalPrimaryFireParams
@@ -31,17 +24,11 @@ defaultproperties
 	// SECONDARY FIRE
 	//=================================================================	
 	
-	Begin Object Class=ProjectileEffectParams Name=TacticalSecondaryEffectParams
-		ProjectileClass=Class'BWBP_SWC_Pro.A51Rolled'
-		SpawnOffset=(Z=-14.000000)
+	Begin Object Class=A51GrenadeParams_SecondaryEffect Name=TacticalSecondaryEffectParams
 		Speed=350.000000
 		MaxSpeed=350.000000
 		Damage=5
 		DamageRadius=768.000000
-		HeadMult=1.0
-		LimbMult=1.0
-		WarnTargetPct=0.500000
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.NRP57.NRP57-Throw',Radius=32.000000,batten=false)	
 	End Object
 		
 	Begin Object Class=FireParams Name=TacticalSecondaryFireParams

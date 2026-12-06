@@ -7,21 +7,14 @@ defaultproperties
 	// PRIMARY FIRE PARAMS WEAPON MODE 0 - RAPID FIRE
 	//=================================================================	
 	
-	Begin Object Class=ProjectileEffectParams Name=ArenaRapidPrimaryEffectParams
-		ProjectileClass=Class'BWBP_SWC_Pro.SkrithStaffProjectile'
-		SpawnOffset=(X=10.000000,Y=10.000000,Z=-9.000000)
+	Begin Object Class=SkrithStaffParams_RapidPrimaryEffect Name=ArenaRapidPrimaryEffectParams
 		Speed=5500.000000
 		MaxSpeed=14000.000000
-		AccelSpeed=100000.000000
 		Damage=38
-		DamageRadius=96.000000
-		MomentumTransfer=150.000000
 		MuzzleFlashClass=Class'BallisticProV55.E23FlashEmitter'
-		FlashScaleFactor=0.200000
 		//FireSound=(Sound=Sound'BWBP_SWC_Sounds.SkrithStaff.SkrithStaff-Shot',Volume=1.200000,Slot=SLOT_Interact,bNoOverride=False)
 		Recoil=128.000000
 		Chaos=0.25000
-		WarnTargetPct=0.200000	
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaRapidPrimaryFireParams
@@ -36,21 +29,15 @@ defaultproperties
 	// PRIMARY FIRE PARAMS WEAPON MODE 1 - BOMBS
 	//=================================================================	
 	
-	Begin Object Class=ProjectileEffectParams Name=ArenaSlowPrimaryEffectParams
-		ProjectileClass=Class'BWBP_SWC_Pro.SkrithStaffPower'
-		SpawnOffset=(X=10.000000,Y=10.000000,Z=-9.000000)
+	Begin Object Class=SkrithStaffParams_SlowPrimaryEffect Name=ArenaSlowPrimaryEffectParams
 		Speed=11000.000000
 		MaxSpeed=11000.000000
 		AccelSpeed=0.000000
 		Damage=80
 		DamageRadius=180.000000
-		MomentumTransfer=150.000000
 		MuzzleFlashClass=Class'BallisticProV55.E23FlashEmitter'
-		FlashScaleFactor=0.200000
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.A73E.A73E-Power',Volume=1.200000,Slot=SLOT_Interact,bNoOverride=False)
 		Recoil=1024.000000
 		Chaos=0.500000
-		WarnTargetPct=0.200000	
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaSlowPrimaryFireParams
@@ -66,21 +53,9 @@ defaultproperties
 	// SECONDARY FIRE
 	//=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=ArenaSecondaryEffectParams
-		TraceRange=(Min=10000.000000,Max=10000.000000)
-		Damage=8
-		DamageType=Class'BWBP_SWC_Pro.DT_SkrithStaff'
-		DamageTypeHead=Class'BWBP_SWC_Pro.DT_SkrithStaffHead'
-		DamageTypeArm=Class'BWBP_SWC_Pro.DT_SkrithStaff'
-		PenetrateForce=200
-		bPenetrate=True
+	Begin Object Class=SkrithStaffParams_SecondaryEffect Name=ArenaSecondaryEffectParams
 		MuzzleFlashClass=Class'BWBP_SWC_Pro.SkrithStaffFlashEmitter'
 		FlashScaleFactor=0.200000
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.VPR.VPR-Fire',Volume=1.200000,Slot=SLOT_Interact,bNoOverride=False)
-		Recoil=1.000000
-		Chaos=0.010000
-		BotRefireRate=0.99
-		WarnTargetPct=0.2
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaSecondaryFireParams

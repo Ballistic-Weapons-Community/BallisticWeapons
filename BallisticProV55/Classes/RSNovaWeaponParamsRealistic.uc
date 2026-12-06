@@ -37,22 +37,13 @@ defaultproperties
 	End Object
 	
 	//Smallboom
-	Begin Object Class=ProjectileEffectParams Name=RealisticFastEffectParams
-    	MuzzleFlashClass=Class'BallisticProV55.RSNovaFastMuzzleFlash'
-    	SpawnOffset=(X=12.000000,Y=8.000000,Z=-9.000000)
-        Speed=5500.000000
+	Begin Object Class=RSNovaParams_FastEffect Name=RealisticFastEffectParams
         AccelSpeed=10000.000000
-        MaxSpeed=14000.000000
         Damage=25.000000
-		DamageRadius=48.000000
-		MomentumTransfer=10000.000000
     	Recoil=14.000000
 	    Chaos=0.005000
 		SpreadMode=FSM_Rectangle
 		Inaccuracy=(X=32,Y=32)
-        FireSound=(Sound=Sound'BW_Core_WeaponSound.NovaStaff.Nova-Fire2',Slot=SLOT_Interact,bNoOverride=False)
-	    ProjectileClass=Class'BallisticProV55.RSNovaFastProjectile'
-        WarnTargetPct=0.200000
     End Object
 
     Begin Object Class=FireParams Name=RealisticFastFireParams
@@ -65,23 +56,9 @@ defaultproperties
     End Object	
 	
 	//Lightning
-	Begin Object Class=ProjectileEffectParams Name=RealisticLightningEffectParams
-    	MuzzleFlashClass=Class'BallisticProV55.RSNovaSlowMuzzleFlash'
-    	SpawnOffset=(X=0,Y=0,Z=0)
-        Speed=
-        AccelSpeed=
-        MaxSpeed=
+	Begin Object Class=RSNovaParams_LightningEffect Name=RealisticLightningEffectParams
         Damage=5.000000
-		DamageRadius=
-		MomentumTransfer=
-		MaxDamageGainFactor=
-		DamageGainStartTime=
-		DamageGainEndTime=
-    	Recoil=7.000000
-	    Chaos=0.060000
-        FireSound=(Sound=Sound'BW_Core_WeaponSound.NovaStaff.Nova-AltFireStart',Slot=SLOT_Interact,bNoOverride=False)
 	    //ProjectileClass=
-        WarnTargetPct=0.200000
     End Object
 
     Begin Object Class=FireParams Name=RealisticLightningFireParams
@@ -95,23 +72,10 @@ defaultproperties
     End Object  
 
 	//God Strike
-	Begin Object Class=ProjectileEffectParams Name=RealisticGodStrikeEffectParams
-    	MuzzleFlashClass=Class'BallisticProV55.RSNovaSlowMuzzleFlash'
-		SpawnOffset=(X=0,Y=0,Z=0)
-        Speed=
-        AccelSpeed=
-        MaxSpeed=
+	Begin Object Class=RSNovaParams_GodStrikeEffect Name=RealisticGodStrikeEffectParams
         Damage=250.000000
-		DamageRadius=
-		MomentumTransfer=
-		MaxDamageGainFactor=
-		DamageGainStartTime=
-		DamageGainEndTime=
     	Recoil=60.000000
-	    Chaos=0.060000
-        FireSound=(Sound=Sound'BW_Core_WeaponSound.NovaStaff.Nova-LightningBolt',Slot=SLOT_Interact,bNoOverride=False)
 	    //ProjectileClass=
-        WarnTargetPct=0.200000
     End Object
 
     Begin Object Class=FireParams Name=RealisticGodStrikeFireParams
@@ -123,23 +87,9 @@ defaultproperties
     End Object
 
 	//Chain Lightning
-	Begin Object Class=ProjectileEffectParams Name=RealisticChainLightningEffectParams
-    	MuzzleFlashClass=Class'BallisticProV55.RSNovaSlowMuzzleFlash'
-    	SpawnOffset=(X=0,Y=0,Z=0)
-        Speed=
-        AccelSpeed=
-        MaxSpeed=
+	Begin Object Class=RSNovaParams_ChainLightningEffect Name=RealisticChainLightningEffectParams
         Damage=5.000000
-		DamageRadius=
-		MomentumTransfer=
-		MaxDamageGainFactor=
-		DamageGainStartTime=
-		DamageGainEndTime=
-    	Recoil=256.000000
-	    Chaos=0.060000
-        FireSound=(Sound=Sound'BW_Core_WeaponSound.NovaStaff.Nova-AltFireStart',Slot=SLOT_Interact,bNoOverride=False)
 	    //ProjectileClass=
-        WarnTargetPct=0.200000
     End Object
 
     Begin Object Class=FireParams Name=RealisticChainLightningFireParams
@@ -156,25 +106,11 @@ defaultproperties
     // SECONDARY FIRE
     //=================================================================	
 	
-	Begin Object Class=MeleeEffectParams Name=RealisticSecondaryEffectParams
-		TraceRange=(Min=200.000000,Max=200.000000)
-		WaterTraceRange=5000.0
+	Begin Object Class=RSNovaParams_SecondaryEffect Name=RealisticSecondaryEffectParams
 		Damage=55.0
 		HeadMult=1.818181
 		LimbMult=0.454545
-		DamageType=Class'BallisticProV55.DT_RSNovaStab'
-		DamageTypeHead=Class'BallisticProV55.DT_RSNovaStabHead'
-		DamageTypeArm=Class'BallisticProV55.DT_RSNovaStab'
-		ChargeDamageBonusFactor=1
-		PenetrationEnergy=0.000000
-		HookStopFactor=1.700000
-		HookPullForce=150.000000
-		SpreadMode=FSM_Rectangle
 		FireSound=(Sound=SoundGroup'BW_Core_WeaponSound.NovaStaff.Nova-Melee',Radius=32.000000,batten=false)
-		Recoil=0.0
-		Chaos=-1.0
-		BotRefireRate=0.800000
-		WarnTargetPct=0.050000
 	End Object
 	
 	Begin Object Class=FireParams Name=RealisticSecondaryFireParams

@@ -1,4 +1,4 @@
-class Mk781WeaponParamsClassic extends BallisticWeaponParams;
+class Mk781WeaponParamsClassic extends MK781WeaponParams;
 
 defaultproperties
 {
@@ -8,9 +8,8 @@ defaultproperties
     //=================================================================	
 	
 	//Flechette
-	Begin Object Class=ShotgunEffectParams Name=ClassicPrimaryEffectParams
+	Begin Object Class=MK781Params_PrimaryEffect Name=ClassicPrimaryEffectParams
 		TraceRange=(Min=3000.000000,Max=5000.000000)
-		WaterTraceRange=5000.0
 		RangeAtten=0.600000
 		TraceCount=10
 		TracerClass=Class'BWBP_SKC_Pro.TraceEmitter_Flechette'
@@ -18,23 +17,17 @@ defaultproperties
 		Damage=15
 		HeadMult=2.0
 		LimbMult=0.333333
-		DamageType=Class'BWBP_SKC_Pro.DTM781Shotgun'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DTM781ShotgunHead'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DTM781Shotgun'
 		PenetrationEnergy=16.000000
 		PenetrateForce=100
 		bPenetrate=True
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
-		MuzzleFlashClass=Class'BWBP_SKC_Pro.Mk781FlashEmitter'
 		FlashScaleFactor=2.000000
 		FireSound=(Sound=Sound'BWBP_SKC_Sounds.MK781.Mk781-Fire',Volume=1.300000)
 		Recoil=768.000000
 		Chaos=-1.0
 		Inaccuracy=(X=400,Y=350)
 		HipSpreadFactor=1.000000
-		BotRefireRate=0.900000
-		WarnTargetPct=0.100000	
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicPrimaryFireParams
@@ -45,20 +38,11 @@ defaultproperties
 	End Object
 
 	//Suppressed Flechette
-	Begin Object Class=ShotgunEffectParams Name=ClassicPrimarySilEffectParams
-		TraceRange=(Min=3000.000000,Max=5000.000000)
-		WaterTraceRange=5000.0
+	Begin Object Class=MK781Params_PrimarySilEffect Name=ClassicPrimarySilEffectParams
 		RangeAtten=0.600000
-		TraceCount=10
-		TracerClass=Class'BWBP_SKC_Pro.TraceEmitter_Flechette'
-		ImpactManager=Class'BallisticProV55.IM_Shell'
 		Damage=15
 		HeadMult=2.0
 		LimbMult=0.333333
-		DamageType=Class'BWBP_SKC_Pro.DTM781Shotgun'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DTM781ShotgunHead'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DTM781Shotgun'
-		PenetrationEnergy=16.000000
 		PenetrateForce=100
 		bPenetrate=True
 		PDamageFactor=0.6
@@ -66,7 +50,6 @@ defaultproperties
 		MuzzleFlashClass=Class'BWBP_SKC_Pro.Mk781FlashEmitter'
 		FlashScaleFactor=2.000000
 		FireSound=(Sound=Sound'BWBP_SKC_Sounds.Mk781.Mk781-FireSil',Volume=2.300000,Radius=256.000000)
-		Recoil=512.000000 //-256
 		Chaos=1.0
 		Inaccuracy=(X=200,Y=150) //x0.5
 		HipSpreadFactor=1.000000
@@ -82,33 +65,23 @@ defaultproperties
 	End Object
 	
 	//Sabot
-	Begin Object Class=ShotgunEffectParams Name=ClassicPrimaryEffectParams_Sabot
+	Begin Object Class=MK781Params_PrimaryEffect Name=ClassicPrimaryEffectParams_Sabot
 		TraceRange=(Min=8000.000000,Max=10000.000000)
-		WaterTraceRange=5000.0
 		RangeAtten=0.600000
-		TraceCount=1
-		TracerClass=Class'BallisticProV55.TraceEmitter_AP'
-		ImpactManager=Class'BallisticProV55.IM_BigBullet'
 		Damage=100
 		HeadMult=2.0
 		LimbMult=0.5
-		DamageType=Class'BWBP_SKC_Pro.DTM781Shotgun'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DTM781ShotgunHead'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DTM781Shotgun'
 		PenetrationEnergy=32.000000
 		PenetrateForce=300
 		bPenetrate=True
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
-		MuzzleFlashClass=Class'BWBP_SKC_Pro.Mk781FlashEmitter'
 		FlashScaleFactor=2.000000
 		FireSound=(Sound=Sound'BWBP_SKC_Sounds.MK781.Mk781-FireDart',Volume=1.500000)
 		Recoil=1024.000000 //+256
 		Chaos=-1.0
 		Inaccuracy=(X=16,Y=16)
 		HipSpreadFactor=1.000000
-		BotRefireRate=0.900000
-		WarnTargetPct=0.100000	
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicPrimaryFireParams_Sabot
@@ -119,33 +92,23 @@ defaultproperties
 	End Object
 	
 	//Sabot Suppressed
-	Begin Object Class=ShotgunEffectParams Name=ClassicPrimaryEffectParams_SabotSil
+	Begin Object Class=MK781Params_PrimaryEffect Name=ClassicPrimaryEffectParams_SabotSil
 		TraceRange=(Min=8000.000000,Max=10000.000000)
-		WaterTraceRange=5000.0
 		RangeAtten=0.600000
-		TraceCount=1
-		TracerClass=Class'BallisticProV55.TraceEmitter_AP'
-		ImpactManager=Class'BallisticProV55.IM_BigBullet'
 		Damage=100
 		HeadMult=2.0
 		LimbMult=0.5
-		DamageType=Class'BWBP_SKC_Pro.DTM781Shotgun'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DTM781ShotgunHead'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DTM781Shotgun'
 		PenetrationEnergy=32.000000
 		PenetrateForce=300
 		bPenetrate=True
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
-		MuzzleFlashClass=Class'BWBP_SKC_Pro.Mk781FlashEmitter'
 		FlashScaleFactor=2.000000
 		FireSound=(Sound=Sound'BWBP_SKC_Sounds.Mk781.Mk781-FireSil',Volume=2.300000,Radius=256.000000)
 		Recoil=768.000000
 		Chaos=1.0
 		Inaccuracy=(X=16,Y=16)
 		HipSpreadFactor=1.000000
-		BotRefireRate=0.900000
-		WarnTargetPct=0.100000	
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicPrimaryFireParams_SabotSil
@@ -160,32 +123,16 @@ defaultproperties
     //=================================================================	
 	
 	//Zaps
-	Begin Object Class=ShotgunEffectParams Name=ClassicSecondaryEffectParams
-		TraceRange=(Min=2000.000000,Max=4000.000000)
-		WaterTraceRange=5000.0
-		RangeAtten=1.000000
+	Begin Object Class=MK781Params_SecondaryEffect_shotgun Name=ClassicSecondaryEffectParams
 		TraceCount=30
-		TracerClass=Class'BWBP_SKC_Pro.TraceEmitter_Supercharge'
-		ImpactManager=Class'BWBP_SKC_Pro.IM_Supercharge'
 		Damage=10
 		HeadMult=1.5
 		LimbMult=0.9
-		DamageType=Class'BWBP_SKC_Pro.DT_Mk781Electro'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_Mk781Electro'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_Mk781Electro'
 		PenetrationEnergy=16.000000
-		PenetrateForce=100
-		bPenetrate=True
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
-		MuzzleFlashClass=Class'BWBP_SKC_Pro.PlasmaFlashEmitter'
-		FlashScaleFactor=2.000000
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.HyperBeamCannon.343Primary-Hit',Volume=1.600000)
-		Recoil=768.000000
 		Chaos=-1.0
 		Inaccuracy=(X=1300,Y=1200)
-		HipSpreadFactor=1.000000
-		BotRefireRate=0.900000
 		WarnTargetPct=0.100000	
 	End Object
 
@@ -199,26 +146,16 @@ defaultproperties
 	End Object
 	
 	//Electrobolt
-	Begin Object Class=ProjectileEffectParams Name=ClassicSecondaryBoltEffectParams
-		ProjectileClass=Class'BWBP_SKC_Pro.MK781PulseProjectile'
-		SpawnOffset=(X=20.000000,Y=9.000000,Z=-9.000000)
+	Begin Object Class=MK781Params_SecondaryBoltEffect Name=ClassicSecondaryBoltEffectParams
 		Speed=3600.000000
 		MaxSpeed=1000000.000000
 		AccelSpeed=1200.000000
 		Damage=100.000000
 		DamageRadius=300.000000
 		MomentumTransfer=10000.000000
-		HeadMult=1.0
-		LimbMult=1.0
 		RadiusFallOffType=RFO_Linear
-		MuzzleFlashClass=Class'BWBP_SKC_Pro.PlasmaFlashEmitter'
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.Autolaser.AutoLaser-Fire')
-		Recoil=768.000000
 		Chaos=-1.0
 		Inaccuracy=(X=2,Y=2)
-		SplashDamage=True
-		RecommendSplashDamage=True
-		BotRefireRate=0.300000
 		WarnTargetPct=0.300000	
 	End Object
 
@@ -378,74 +315,4 @@ defaultproperties
 	Layouts(2)=WeaponParams'ClassicParams_Dart'
 	
 	//Camos =====================================
-	Begin Object Class=WeaponCamo Name=M781_Gray
-		Index=0
-		CamoName="Gray"
-		Weight=40
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=M781_Digital
-		Index=1
-		CamoName="Urban"
-		WeaponMaterialSwaps(0)=(MaterialName="BW_Core_WeaponTex.Hands.Hands-Shiny",Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.M1014Camos.M1014-MainCamoDigital",Index=1,AIndex=1,PIndex=2)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=M781_Desert
-		Index=2
-		CamoName="Desert"
-		WeaponMaterialSwaps(0)=(MaterialName="BW_Core_WeaponTex.Hands.Hands-Shiny",Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.M1014Camos.M1014-MainCamoDesert",Index=1,AIndex=1,PIndex=2)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=M781_Jungle
-		Index=3
-		CamoName="Jungle Hex"
-		WeaponMaterialSwaps(0)=(MaterialName="BW_Core_WeaponTex.Hands.Hands-Shiny",Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.M1014Camos.M1014-MainCamoJungle",Index=1,AIndex=1,PIndex=2)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=M781_Winter
-		Index=4
-		CamoName="Arctic"
-		WeaponMaterialSwaps(0)=(MaterialName="BW_Core_WeaponTex.Hands.Hands-Shiny",Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.M1014Camos.M1014-MainCamoWinter",Index=1,AIndex=1,PIndex=2)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=M781_Wood
-		Index=5
-		CamoName="Ol' Trusty"
-		WeaponMaterialSwaps(0)=(MaterialName="BW_Core_WeaponTex.Hands.Hands-Shiny",Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.M1014Camos.M1014-MainCamoWood",Index=1,AIndex=1,PIndex=2)
-		Weight=7
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=M781_RedTiger
-		Index=6
-		CamoName="Red Tiger"
-		WeaponMaterialSwaps(0)=(MaterialName="BW_Core_WeaponTex.Hands.Hands-Shiny",Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.M1014Camos.M1014-MainCamoTiger",Index=1,AIndex=1,PIndex=2)
-		Weight=3
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=M781_Gold
-		Index=7
-		CamoName="Gold"
-		WeaponMaterialSwaps(0)=(MaterialName="BW_Core_WeaponTex.Hands.Hands-Shiny",Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.M1014Camos.M1014-MainCamoGold",Index=1,AIndex=1,PIndex=2)
-		Weight=1
-	End Object
-	
-	Camos(0)=WeaponCamo'M781_Gray'
-	Camos(1)=WeaponCamo'M781_Digital'
-	Camos(2)=WeaponCamo'M781_Desert'
-	Camos(3)=WeaponCamo'M781_Jungle'
-	Camos(4)=WeaponCamo'M781_Winter'
-	Camos(5)=WeaponCamo'M781_Wood'
-	Camos(6)=WeaponCamo'M781_RedTiger'
-	Camos(7)=WeaponCamo'M781_Gold'
 }

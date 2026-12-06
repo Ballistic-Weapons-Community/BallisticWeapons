@@ -7,20 +7,15 @@ defaultproperties
 	// PRIMARY FIRE
 	//=================================================================	
 	
-	Begin Object Class=ProjectileEffectParams Name=ClassicPrimaryEffectParams
-		ProjectileClass=Class'BWBP_SWC_Pro.A73NewProjectile'
-		SpawnOffset=(X=1.000000,Y=5.000000,Z=-5.000000)
+	Begin Object Class=A800SkrithMinigunParams_PrimaryEffect_projectile Name=ClassicPrimaryEffectParams
 		Speed=3000.000000
 		MaxSpeed=9000.000000
 		AccelSpeed=60000.000000
 		Damage=27
-		MuzzleFlashClass=Class'BallisticProV55.A73FlashEmitter'
 		FlashScaleFactor=0.500000
-		FireSound=(Sound=SoundGroup'BWBP_SWC_Sounds.A800.A800-Fire',Slot=SLOT_Interact,bNoOverride=False)
 		Recoil=40.000000
 		PushbackForce=15
 		Chaos=0.500000
-		WarnTargetPct=0.200000	
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicPrimaryFireParams
@@ -61,22 +56,12 @@ defaultproperties
 	// SECONDARY FIRE
 	//=================================================================	
 	
-	Begin Object Class=ProjectileEffectParams Name=ClassicSecondaryEffectParams
-		ProjectileClass=Class'BWBP_SWC_Pro.A800StickyBombProjectile'
-		SpawnOffset=(X=400.000000,Y=7.000000,Z=-9.000000)
-		Speed=1000.000000
-		MaxSpeed=2000.000000
-		AccelSpeed=8000.000000
+	Begin Object Class=A800SkrithMinigunParams_SecondaryEffect Name=ClassicSecondaryEffectParams
 		Damage=150
 		DamageRadius=230.000000
-		MomentumTransfer=50000.000000
 		RadiusFallOffType=RFO_Linear
-		MuzzleFlashClass=Class'BallisticProV55.A73FlashEmitter'
 		FlashScaleFactor=2.000000
-		FireSound=(Sound=Sound'BWBP_SWC_Sounds.A800.A800-AltFire2',Slot=SLOT_Interact,bNoOverride=False)
 		Recoil=200.000000
-		Chaos=0.500000
-		WarnTargetPct=0.200000	
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicSecondaryFireParams
@@ -129,77 +114,46 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=ClassicParams
+	Begin Object Class=A800SkrithMinigunParams_Layout Name=ClassicParams
 		//Layout core
 		LayoutName="Replacable Cells"
-		Weight=30
 		AllowedCamos(0)=0
 		//ADS
-		SightingTime=0.600000
-        SightMoveSpeedFactor=0.75
-		ZoomType=ZT_Logarithmic
 		//Stats
-		PlayerSpeedFactor=0.750000
-		PlayerJumpFactor=0.750000
         MagAmmo=80
         InventorySize=12
-		SightOffset=(X=-30.000000,Y=-25.000000,Z=6.500000)
-		SightPivot=(Roll=-1900)
-		ViewOffset=(X=20.000000,Y=20.000000,Z=-15.000000)
-		ViewPivot=(Roll=-256)
-		ReloadAnimRate=1.300000
 		RecoilParams(0)=RecoilParams'ClassicRecoilParams'
 		AimParams(0)=AimParams'ClassicAimParams'
 		FireParams(0)=FireParams'ClassicPrimaryFireParams'
 		AltFireParams(0)=FireParams'ClassicSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=ClassicParams_BigBattery
+	Begin Object Class=A800SkrithMinigunParams_Layout Name=ClassicParams_BigBattery
 		//Layout core
 		LayoutName="Integrated Cells"
 		LayoutTags="no_reload"
 		Weight=5
 		AllowedCamos(0)=0
 		//ADS
-		SightingTime=0.600000
-        SightMoveSpeedFactor=0.75
-		ZoomType=ZT_Logarithmic
 		//Stats
-		PlayerSpeedFactor=0.750000
-		PlayerJumpFactor=0.750000
         MagAmmo=200
         InventorySize=12
-		SightOffset=(X=-30.000000,Y=-25.000000,Z=6.500000)
-		SightPivot=(Roll=-1900)
-		ViewOffset=(X=20.000000,Y=20.000000,Z=-15.000000)
-		ViewPivot=(Roll=-256)
-		ReloadAnimRate=1.300000
 		RecoilParams(0)=RecoilParams'ClassicRecoilParams'
 		AimParams(0)=AimParams'ClassicAimParams'
 		FireParams(0)=FireParams'ClassicPrimaryFireParams'
 		AltFireParams(0)=FireParams'ClassicSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=ClassicParams_Elite
+	Begin Object Class=A800SkrithMinigunParams_Layout Name=ClassicParams_Elite
 		//Layout core
 		LayoutName="Elite"
 		LayoutTags="no_reload"
 		Weight=5
 		AllowedCamos(0)=2
 		//ADS
-		SightingTime=0.600000
-        SightMoveSpeedFactor=0.75
-		ZoomType=ZT_Logarithmic
 		//Stats
-		PlayerSpeedFactor=0.750000
-		PlayerJumpFactor=0.750000
         MagAmmo=250
         InventorySize=12
-		SightOffset=(X=-30.000000,Y=-25.000000,Z=6.500000)
-		SightPivot=(Roll=-1900)
-		ViewOffset=(X=20.000000,Y=20.000000,Z=-15.000000)
-		ViewPivot=(Roll=-256)
-		ReloadAnimRate=1.300000
 		WeaponModes(0)=(ModeName="Reflect Fire",ModeID="WM_FullAuto")
 		WeaponModes(1)=(ModeName="Rapid Fire",bUnavailable=True,ModeID="WM_FullAuto")
 		WeaponModes(2)=(ModeName="2400 RPM",bUnavailable=True,ModeID="WM_FullAuto")

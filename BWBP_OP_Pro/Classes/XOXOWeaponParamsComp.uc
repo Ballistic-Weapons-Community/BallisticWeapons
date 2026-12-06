@@ -1,4 +1,4 @@
-class XOXOWeaponParamsComp extends BallisticWeaponParams;
+class XOXOWeaponParamsComp extends XOXOWeaponParams;
 
 defaultproperties
 {
@@ -7,23 +7,14 @@ defaultproperties
 	//=================================================================	
 	
 	// FAST FIRE
-	Begin Object Class=ProjectileEffectParams Name=ArenaFastPrimaryEffectParams
-		ProjectileClass=Class'BWBP_OP_Pro.XOXOProjectile'
-		SpawnOffset=(X=40.000000,Y=8.000000,Z=-10.000000)
+	Begin Object Class=XOXOParams_FastPrimaryEffect Name=ArenaFastPrimaryEffectParams
 		Speed=5500.000000
 		MaxSpeed=14000.000000
 		AccelSpeed=100000.000000
 		Damage=48
-		DamageRadius=48.000000
-		MomentumTransfer=-1000.000000
 		MaxDamageGainFactor=0.6
 		DamageGainStartTime=0.05
 		DamageGainEndTime=0.25
-		MuzzleFlashClass=Class'BWBP_OP_Pro.XOXOFlashEmitter'
-		FireSound=(Sound=Sound'BWBP_OP_Sounds.XOXO.XOXO-Fire',Slot=SLOT_Interact,bNoOverride=False)
-		Recoil=160.000000
-		Chaos=0.060000
-		WarnTargetPct=0.200000	
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaFastPrimaryFireParams
@@ -38,24 +29,15 @@ defaultproperties
 	// PRIMARY FIRE - Bomb
 	//=================================================================	
 	
-	Begin Object Class=ProjectileEffectParams Name=ArenaBombPrimaryEffectParams
-		ProjectileClass=Class'BWBP_OP_Pro.XOXOBomb'
-		SpawnOffset=(X=40.000000,Y=8.000000,Z=-10.000000)
-		Speed=2500.000000
+	Begin Object Class=XOXOParams_BombPrimaryEffect Name=ArenaBombPrimaryEffectParams
 		MaxSpeed=0000.000000
 		AccelSpeed=100000.000000
 		Damage=100
 		DamageRadius=1024.000000
-		MomentumTransfer=-30000.000000
 		MaxDamageGainFactor=0.6
 		DamageGainStartTime=0.05
 		DamageGainEndTime=0.25
-		MuzzleFlashClass=Class'BWBP_OP_Pro.XOXOFlashEmitter'
-		FireSound=(Sound=Sound'BWBP_OP_Sounds.XOXO.XOXO-FireBig',Slot=SLOT_Interact,bNoOverride=False)
-		Recoil=1024.000000
 		Chaos=0.250000
-		WarnTargetPct=0.200000	
-		SplashDamage=True
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaBombPrimaryFireParams
@@ -71,19 +53,12 @@ defaultproperties
 	// PRIMARY FIRE - Shockwave
 	//=================================================================	
 	
-	Begin Object Class=ProjectileEffectParams Name=ArenaLustPrimaryEffectParams
+	Begin Object Class=XOXOParams_LustPrimaryEffect Name=ArenaLustPrimaryEffectParams
 		Damage=80
 		//DamageRadius=1024.000000
-		MomentumTransfer=4000.000000
         HeadMult=2.00
         LimbMult=0.75
 		//DamageType=Class'BWBP_OP_Pro.DTXOXOShockwave'
-		MuzzleFlashClass=Class'BWBP_OP_Pro.XOXOFlashEmitter'
-		FireSound=(Sound=Sound'BWBP_OP_Sounds.XOXO.XOXO-Shockwave',Slot=SLOT_Interact,bNoOverride=False)
-		Recoil=0.000000
-		Chaos=0.060000
-		WarnTargetPct=0.200000	
-		RecommendSplashDamage=True
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaLustPrimaryFireParams
@@ -99,25 +74,13 @@ defaultproperties
 	// PRIMARY FIRE - Nuke
 	//=================================================================	
 
-	Begin Object Class=ProjectileEffectParams Name=ArenaNukePrimaryEffectParams
-		ProjectileClass=Class'BWBP_OP_Pro.XOXONukeProjectile'
-		SpawnOffset=(X=40.000000,Y=8.000000,Z=-10.000000)
+	Begin Object Class=XOXOParams_NukePrimaryEffect Name=ArenaNukePrimaryEffectParams
 		Speed=2500.000000
-		MaxSpeed=4500.000000
-		AccelSpeed=100000.000000
 		Damage=250
 		DamageRadius=2048.000000
-		MomentumTransfer=100.000000
 		//MaxDamageGainFactor=0.6
 		//DamageGainStartTime=0.05
 		//DamageGainEndTime=0.25
-		MuzzleFlashClass=Class'BWBP_OP_Pro.XOXOFlashEmitter'
-		FireSound=(Sound=Sound'BWBP_OP_Sounds.XOXO.XOXO-Sexplosion-Fire',Slot=SLOT_Interact,bNoOverride=False)
-		Recoil=1024.000000
-		Chaos=1.000000
-		WarnTargetPct=0.200000	
-		SplashDamage=True
-		RecommendSplashDamage=True
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaNukePrimaryFireParams
@@ -133,15 +96,8 @@ defaultproperties
 	// SECONDARY FIRE
 	//=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=ArenaSecondaryEffectParams
+	Begin Object Class=XOXOParams_SecondaryEffect Name=ArenaSecondaryEffectParams
 		Damage=13
-		DamageType=Class'BWBP_OP_Pro.DTXOXOStream'
-		DamageTypeHead=Class'BWBP_OP_Pro.DTXOXOStream'
-		DamageTypeArm=Class'BWBP_OP_Pro.DTXOXOStream'
-		MuzzleFlashClass=Class'BWBP_OP_Pro.XOXOFlashEmitter'
-		Recoil=0.000000
-		Chaos=0.000000
-		WarnTargetPct=0.200000
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaSecondaryFireParams
@@ -273,20 +229,4 @@ defaultproperties
     Layouts(0)=WeaponParams'ArenaParams'
 	
 	//Camos =====================================
-	Begin Object Class=WeaponCamo Name=XOXO_Pink
-		Index=0
-		CamoName="Love"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=XOXO_Purple
-		Index=1
-		CamoName="Lust"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.XOXOCamos.XOXOPurpleCamo-Shine",Index=1,AIndex=0,PIndex=0)
-		Weight=15
-	End Object
-	
-	Camos(0)=WeaponCamo'XOXO_Pink'
-	Camos(1)=WeaponCamo'XOXO_Purple'
 }

@@ -1,4 +1,4 @@
-class XOXOWeaponParamsClassic extends BallisticWeaponParams;
+class XOXOWeaponParamsClassic extends XOXOWeaponParams;
 
 defaultproperties
 {
@@ -7,23 +7,14 @@ defaultproperties
 	//=================================================================	
 	
 	// FAST FIRE
-	Begin Object Class=ProjectileEffectParams Name=ClassicFastPrimaryEffectParams
-		ProjectileClass=Class'BWBP_OP_Pro.XOXOProjectile'
-		SpawnOffset=(X=40.000000,Y=8.000000,Z=-10.000000)
+	Begin Object Class=XOXOParams_FastPrimaryEffect Name=ClassicFastPrimaryEffectParams
 		Speed=5000.000000
 		MaxSpeed=10000.000000
 		AccelSpeed=30000.000000
 		Damage=15
-		DamageRadius=48.000000
-		MomentumTransfer=-1000.000000
 		RadiusFallOffType=RFO_Linear
 		bLimitMomentumZ=False
 		SpreadMode=FSM_Rectangle
-		MuzzleFlashClass=Class'BWBP_OP_Pro.XOXOFlashEmitter'
-		FireSound=(Sound=Sound'BWBP_OP_Sounds.XOXO.XOXO-Fire',Slot=SLOT_Interact,bNoOverride=False)
-		Recoil=160.000000
-		Chaos=0.060000
-		WarnTargetPct=0.200000	
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicFastPrimaryFireParams
@@ -35,24 +26,14 @@ defaultproperties
 	End Object
 	
 	// BOMB FIRE
-	Begin Object Class=ProjectileEffectParams Name=ClassicBombPrimaryEffectParams
-		ProjectileClass=Class'BWBP_OP_Pro.XOXOBomb'
-		SpawnOffset=(X=40.000000,Y=8.000000,Z=-10.000000)
-		Speed=2500.000000
-		MaxSpeed=2500.000000
+	Begin Object Class=XOXOParams_BombPrimaryEffect Name=ClassicBombPrimaryEffectParams
 		AccelSpeed=20000.000000
 		Damage=60
 		DamageRadius=1028.000000
-		MomentumTransfer=-30000.000000
 		RadiusFallOffType=RFO_Linear
 		bLimitMomentumZ=False
 		SpreadMode=FSM_Rectangle
-		MuzzleFlashClass=Class'BWBP_OP_Pro.XOXOFlashEmitter'
-		FireSound=(Sound=Sound'BWBP_OP_Sounds.XOXO.XOXO-FireBig',Slot=SLOT_Interact,bNoOverride=False)
-		Recoil=1024.000000
 		Chaos=0.750000
-		WarnTargetPct=0.200000	
-		SplashDamage=True
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicBombPrimaryFireParams
@@ -65,19 +46,11 @@ defaultproperties
 	End Object
 	
 	// SHOCKWAVE FIRE
-	Begin Object Class=ProjectileEffectParams Name=ClassicLustPrimaryEffectParams
-		Damage=120
+	Begin Object Class=XOXOParams_LustPrimaryEffect Name=ClassicLustPrimaryEffectParams
 		//DamageRadius=1024.000000
-		MomentumTransfer=4000.000000
 		HeadMult=1.5f
 		LimbMult=0.8f
 		//DamageType=Class'BWBP_OP_Pro.DTXOXOShockwave'
-		MuzzleFlashClass=Class'BWBP_OP_Pro.XOXOFlashEmitter'
-		FireSound=(Sound=Sound'BWBP_OP_Sounds.XOXO.XOXO-Shockwave',Slot=SLOT_Interact,bNoOverride=False)
-		Recoil=0.000000
-		Chaos=0.060000
-		WarnTargetPct=0.200000	
-		RecommendSplashDamage=True
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicLustPrimaryFireParams
@@ -90,25 +63,13 @@ defaultproperties
 	End Object
 	
 	// NUKE FIRE
-	Begin Object Class=ProjectileEffectParams Name=ClassicNukePrimaryEffectParams
-		ProjectileClass=Class'BWBP_OP_Pro.XOXONukeProjectile'
-		SpawnOffset=(X=40.000000,Y=8.000000,Z=-10.000000)
+	Begin Object Class=XOXOParams_NukePrimaryEffect Name=ClassicNukePrimaryEffectParams
 		Speed=500.000000
-		MaxSpeed=4500.000000
-		AccelSpeed=100000.000000
 		Damage=500
 		DamageRadius=4096.000000
-		MomentumTransfer=100.000000
 		RadiusFallOffType=RFO_Linear
 		bLimitMomentumZ=False
 		SpreadMode=FSM_Rectangle
-		MuzzleFlashClass=Class'BWBP_OP_Pro.XOXOFlashEmitter'
-		FireSound=(Sound=Sound'BWBP_OP_Sounds.XOXO.XOXO-Sexplosion-Fire',Slot=SLOT_Interact,bNoOverride=False)
-		Recoil=1024.000000
-		Chaos=1.000000
-		WarnTargetPct=0.200000	
-		SplashDamage=True
-		RecommendSplashDamage=True
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicNukePrimaryFireParams
@@ -124,15 +85,8 @@ defaultproperties
 	// SECONDARY FIRE
 	//=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=ClassicSecondaryEffectParams
+	Begin Object Class=XOXOParams_SecondaryEffect Name=ClassicSecondaryEffectParams
 		Damage=7
-		DamageType=Class'BWBP_OP_Pro.DTXOXOStream'
-		DamageTypeHead=Class'BWBP_OP_Pro.DTXOXOStream'
-		DamageTypeArm=Class'BWBP_OP_Pro.DTXOXOStream'
-		MuzzleFlashClass=Class'BWBP_OP_Pro.XOXOFlashEmitter'
-		Recoil=0.000000
-		Chaos=0.000000
-		WarnTargetPct=0.200000
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicSecondaryFireParams
@@ -254,20 +208,4 @@ defaultproperties
 	Layouts(0)=WeaponParams'ClassicParams'
 	
 	//Camos =====================================
-	Begin Object Class=WeaponCamo Name=XOXO_Pink
-		Index=0
-		CamoName="Love"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=XOXO_Purple
-		Index=1
-		CamoName="Lust"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.XOXOCamos.XOXOPurpleCamo-Shine",Index=1,AIndex=0,PIndex=0)
-		Weight=15
-	End Object
-	
-	Camos(0)=WeaponCamo'XOXO_Pink'
-	Camos(1)=WeaponCamo'XOXO_Purple'
 }

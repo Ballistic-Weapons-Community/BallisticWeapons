@@ -1,4 +1,4 @@
-class A42WeaponParamsClassic extends BallisticWeaponParams;
+class A42WeaponParamsClassic extends A42WeaponParams;
 
 defaultproperties
 {
@@ -100,22 +100,7 @@ defaultproperties
     // SECONDARY FIRE
     //=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=ClassicSecondaryEffectParams
-		TraceRange=(Min=8000.000000,Max=8000.000000)
-		WaterTraceRange=5000.0
-		DecayRange=(Min=0.0,Max=0.0)
-		Damage=65.0
-		HeadMult=1.6
-		LimbMult=0.4
-		DamageType=Class'BallisticProV55.DTA42SkrithBeam'
-		DamageTypeHead=Class'BallisticProV55.DTA42SkrithBeam'
-		DamageTypeArm=Class'BallisticProV55.DTA42SkrithBeam'
-		PenetrationEnergy=32.000000
-		PenetrateForce=150
-		PDamageFactor=0.6
-		WallPDamageFactor=0.4
-		SpreadMode=FSM_Rectangle
-		MuzzleFlashClass=Class'BallisticProV55.A42FlashEmitter'
+	Begin Object Class=A42Params_SecondaryEffect Name=ClassicSecondaryEffectParams
 		FireSound=(Sound=Sound'BW_Core_WeaponSound.A42.A42-SecFire',Volume=0.800000)
 		Recoil=96.000000
 		Chaos=-1.0
@@ -202,12 +187,9 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=ClassicParams
+	Begin Object Class=A42Params_Layout Name=ClassicParams
 		//Layout
-		LayoutName="Standard"
-		Weight=30
 		//Visual
-		AllowedCamos(0)=0
 		//Stats
 		PlayerSpeedFactor=1.100000
 		InventorySize=3
@@ -285,20 +267,6 @@ defaultproperties
 	//Layouts(2)=WeaponParams'ClassicParams_G'
 	
 	//Camos =========================================
-	Begin Object Class=WeaponCamo Name=A42_Blue
-		Index=0
-		CamoName="Blue"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=A42_Red
-		Index=1
-		CamoName="Red"
-		Weight=30
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(Material=Shader'BW_Core_WeaponTex.A42Layouts.A48Skin_SD',Index=1,AIndex=0,PIndex=0)
-	End Object
-	
 	Begin Object Class=WeaponCamo Name=A42_Green
 		Index=2
 		CamoName="Green"
@@ -307,7 +275,5 @@ defaultproperties
 		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.A42Camos.A512_ExpShine",Index=1,AIndex=0,PIndex=0)
 	End Object
 	
-	Camos(0)=WeaponCamo'A42_Blue'
-	Camos(1)=WeaponCamo'A42_Red'
 	//Camos(2)=WeaponCamo'A42_Green'
 }

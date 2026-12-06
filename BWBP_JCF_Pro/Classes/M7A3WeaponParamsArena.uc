@@ -8,83 +8,62 @@ defaultproperties
 	//=================================================================	
 	
 	//7.62mm
-	Begin Object Class=InstantEffectParams Name=ArenaPrimaryEffectParams
+	Begin Object Class=M7A3Params_PrimaryEffect Name=ArenaPrimaryEffectParams
 		TraceRange=(Min=10000.000000,Max=12000.000000)
 		RangeAtten=0.800000
 		Damage=30
 		HeadMult=2.5f
 		LimbMult=0.75f
-		DamageType=Class'BWBP_JCF_Pro.DTM7A3Rifle'
-		DamageTypeHead=Class'BWBP_JCF_Pro.DTM7A3RifleHead'
-		DamageTypeArm=Class'BWBP_JCF_Pro.DTM7A3Rifle'
 		PenetrateForce=450
-		bPenetrate=True
 		MuzzleFlashClass=Class'BWBP_JCF_Pro.M7A3FlashEmitter'
 		FlashScaleFactor=0.200000
 		FireSound=(Sound=Sound'BWBP_JCF_Sounds.M7A3.M7A3-HFire4',Volume=1.4,Slot=SLOT_Interact,bNoOverride=False)
 		Recoil=200.000000
 		Chaos=0.10000
-		WarnTargetPct=0.200000
 	End Object
 
-	Begin Object Class=FireParams Name=ArenaPrimaryFireParams
+	Begin Object Class=M7A3Params_PrimaryFire Name=ArenaPrimaryFireParams
 		FireInterval=0.150000
-		FireEndAnim=
-		AimedFireAnim="SightFire"	
 		FireEffectParams(0)=InstantEffectParams'ArenaPrimaryEffectParams'
 	End Object
 	
 	//5.7mm
-	Begin Object Class=InstantEffectParams Name=ArenaPrimaryEffectParams_57mm
+	Begin Object Class=M7A3Params_PrimaryEffect Name=ArenaPrimaryEffectParams_57mm
 		TraceRange=(Min=10000.000000,Max=12000.000000)
 		RangeAtten=0.800000
 		Damage=20
 		HeadMult=2.5f
 		LimbMult=0.75f
-		DamageType=Class'BWBP_JCF_Pro.DTM7A3Rifle'
-		DamageTypeHead=Class'BWBP_JCF_Pro.DTM7A3RifleHead'
-		DamageTypeArm=Class'BWBP_JCF_Pro.DTM7A3Rifle'
 		PenetrateForce=450
-		bPenetrate=True
 		MuzzleFlashClass=Class'BWBP_JCF_Pro.M7A3FlashEmitter'
 		FlashScaleFactor=0.100000
 		FireSound=(Sound=SoundGroup'BWBP_JCF_Sounds.M7A3.M7A3-Fire',Slot=SLOT_Interact,bNoOverride=False)
 		Recoil=80.000000
 		Chaos=0.10000
-		WarnTargetPct=0.200000
 	End Object
 
-	Begin Object Class=FireParams Name=ArenaPrimaryFireParams_57mm
+	Begin Object Class=M7A3Params_PrimaryFire Name=ArenaPrimaryFireParams_57mm
 		FireInterval=0.080000
-		FireEndAnim=
-		AimedFireAnim="SightFire"	
 		FireEffectParams(0)=InstantEffectParams'ArenaPrimaryEffectParams_57mm'
 	End Object
 	
 	//5.7mm Suppressed
-	Begin Object Class=InstantEffectParams Name=ArenaPrimaryEffectParams_57mmSupp
+	Begin Object Class=M7A3Params_PrimaryEffect Name=ArenaPrimaryEffectParams_57mmSupp
 		TraceRange=(Min=10000.000000,Max=12000.000000)
 		RangeAtten=0.800000
 		Damage=20
 		HeadMult=2.5f
 		LimbMult=0.75f
-		DamageType=Class'BWBP_JCF_Pro.DTM7A3Rifle'
-		DamageTypeHead=Class'BWBP_JCF_Pro.DTM7A3RifleHead'
-		DamageTypeArm=Class'BWBP_JCF_Pro.DTM7A3Rifle'
 		PenetrateForce=450
-		bPenetrate=True
 		MuzzleFlashClass=Class'BallisticProV55.XK2SilencedFlash' //
 		FlashScaleFactor=0.300000 //
 		FireSound=(Sound=SoundGroup'BWBP_JCF_Sounds.P90.P90SilFire',Radius=64.000000,batten=false,Slot=SLOT_Interact,bNoOverride=False)
 		Recoil=70.000000
 		Chaos=0.12000
-		WarnTargetPct=0.200000
 	End Object
 
-	Begin Object Class=FireParams Name=ArenaPrimaryFireParams_57mmSupp
+	Begin Object Class=M7A3Params_PrimaryFire Name=ArenaPrimaryFireParams_57mmSupp
 		FireInterval=0.090000
-		FireEndAnim=
-		AimedFireAnim="SightFire"	
 		FireEffectParams(0)=InstantEffectParams'ArenaPrimaryEffectParams_57mmSupp'
 	End Object
 		
@@ -92,14 +71,7 @@ defaultproperties
     // SECONDARY FIRE
     //=================================================================	
 	
-	Begin Object Class=ProjectileEffectParams Name=ArenaSecondaryEffectParams
-		ProjectileClass=Class'BWBP_JCF_Pro.M7A3TazerProj'
-		SpawnOffset=(X=15.000000,Y=10.000000,Z=-9.000000)
-		Speed=10240.000000
-		Damage=5
-		BotRefireRate=0.300000
-		WarnTargetPct=0.300000	
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.Tazer.BloodhoundTazerFire',Volume=2.250000)
+	Begin Object Class=M7A3Params_SecondaryEffect Name=ArenaSecondaryEffectParams
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaSecondaryFireParams
@@ -142,18 +114,12 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=ArenaParams
+	Begin Object Class=M7A3Params_Layout Name=ArenaParams
 		//Layout Core
 		LayoutName="Holosight"
-		Weight=30
 		//Attachments
-		WeaponBoneScales(0)=(BoneName="RDS",Slot=14,Scale=1f)
-		WeaponBoneScales(1)=(BoneName="Scope",Slot=16,Scale=0f)
 		//ADS
-		SightOffset=(X=-3.000000,Y=-0.440000,Z=10.70000)
 		SightMoveSpeedFactor=0.8
-		SightingTime=0.25
-		ZoomType=ZT_Irons
 		//Function
 		DisplaceDurationMult=0.75
 		PlayerSpeedFactor=1.050000
@@ -166,7 +132,7 @@ defaultproperties
 		AltFireParams(0)=FireParams'ArenaSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=ArenaParams_Scope
+	Begin Object Class=M7A3Params_Layout Name=ArenaParams_Scope
 		//Layout Core
 		LayoutName="3X Scope"
 		Weight=10
@@ -192,18 +158,12 @@ defaultproperties
 		AltFireParams(0)=FireParams'ArenaSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=ArenaParams_57mm
+	Begin Object Class=M7A3Params_Layout Name=ArenaParams_57mm
 		//Layout Core
 		LayoutName="5.7mm M7B2"
-		Weight=30
 		//Attachments
-		WeaponBoneScales(0)=(BoneName="RDS",Slot=14,Scale=1f)
-		WeaponBoneScales(1)=(BoneName="Scope",Slot=16,Scale=0f)
 		//ADS
-		SightOffset=(X=-3.000000,Y=-0.440000,Z=10.70000)
 		SightMoveSpeedFactor=0.8
-		SightingTime=0.25
-		ZoomType=ZT_Irons
 		//Function
 		DisplaceDurationMult=0.75
 		PlayerSpeedFactor=1.050000
@@ -216,19 +176,13 @@ defaultproperties
 		AltFireParams(0)=FireParams'ArenaSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=ArenaParams_57mmSupp
+	Begin Object Class=M7A3Params_Layout Name=ArenaParams_57mmSupp
 		//Layout Core
 		LayoutName="5.7mm M7B2 Supp"
-		Weight=30
 		//Attachments
-		WeaponBoneScales(0)=(BoneName="RDS",Slot=14,Scale=1f)
-		WeaponBoneScales(1)=(BoneName="Scope",Slot=16,Scale=0f)
 		GunAugments(0)=(GunAugmentClass=class'BallisticProV55.Augment_Suppressor',BoneName="tip",AugmentOffset=(x=-5,y=0,z=0),Scale=0.075,AugmentRot=(Pitch=32768,Roll=-16384,Yaw=0))
 		//ADS
-		SightOffset=(X=-3.000000,Y=-0.440000,Z=10.70000)
 		SightMoveSpeedFactor=0.8
-		SightingTime=0.25
-		ZoomType=ZT_Irons
 		//Function
 		DisplaceDurationMult=0.75
 		PlayerSpeedFactor=1.050000

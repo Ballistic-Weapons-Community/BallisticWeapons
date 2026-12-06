@@ -1,4 +1,4 @@
-class G51WeaponParamsComp extends BallisticWeaponParams;
+class G51WeaponParamsComp extends G51WeaponParams;
 
 defaultproperties
 {
@@ -7,23 +7,15 @@ defaultproperties
 	// PRIMARY FIRE
 	//=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=ArenaPrimaryEffectParams
+	Begin Object Class=G51Params_PrimaryEffect Name=ArenaPrimaryEffectParams
 		TraceRange=(Min=10000.000000,Max=13000.000000)
 		DecayRange=(Min=1575,Max=3675)
-		PenetrationEnergy=32
 		RangeAtten=0.670000
 		Damage=23
-		DamageType=Class'BWBP_SKC_Pro.DT_G51Assault'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_G51AssaultHead'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_G51AssaultLimb'
-		PenetrateForce=150
-		bPenetrate=True
-		MuzzleFlashClass=Class'BWBP_SKC_Pro.G51FlashEmitter'
 		FlashScaleFactor=0.500000
 		FireSound=(Sound=Sound'BWBP_SKC_Sounds.MJ51.MJ55-Fire')
 		Recoil=150.000000
 		Chaos=0.040000
-		WarnTargetPct=0.200000
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaPrimaryFireParams
@@ -34,23 +26,15 @@ defaultproperties
 	End Object
 		
 	//Suppressed
-	Begin Object Class=InstantEffectParams Name=ArenaPrimarySuppressedEffectParams
+	Begin Object Class=G51Params_PrimarySuppressedEffect Name=ArenaPrimarySuppressedEffectParams
 		TraceRange=(Min=10000.000000,Max=13000.000000)
 		DecayRange=(Min=1575,Max=3675)
-		PenetrationEnergy=32
 		RangeAtten=0.760000
 		Damage=23
-		DamageType=Class'BWBP_SKC_Pro.DT_G51Assault'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_G51AssaultHead'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_G51AssaultLimb'
-		PenetrateForce=150
-		bPenetrate=True
-		MuzzleFlashClass=Class'BWBP_SKC_Pro.G51FlashEmitter'
 		FlashScaleFactor=0.010000
 		FireSound=(Sound=Sound'BWBP_SKC_Sounds.MJ51.MJ51-Silenced',Volume=1.500000,Radius=192.000000,batten=false)
 		Recoil=130.000000
 		Chaos=0.130000
-		WarnTargetPct=0.200000
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaPrimarySuppressedFireParams
@@ -64,20 +48,13 @@ defaultproperties
 	//=================================================================	
 	
 	//Chaff
-	Begin Object Class=GrenadeEffectParams Name=ArenaSecondaryEffectParams_Chaff
+	Begin Object Class=G51Params_SecondaryEffect_grenade Name=ArenaSecondaryEffectParams_Chaff
 		ProjectileClass=Class'BWBP_SKC_Pro.G51Grenade_Chaff'
-		SpawnOffset=(X=15.000000,Y=10.000000,Z=-9.000000)
 		Speed=3750.000000
 		MaxSpeed=4500.000000
-        ImpactDamage=100
 		Damage=65
 		DamageRadius=512.000000
 		MuzzleFlashClass=Class'BWBP_SKC_Pro.G51AltFlashEmitter'
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.MJ51.MJ51Carbine-GrenLaunch',Volume=2.200000)
-		SplashDamage=True
-		RecommendSplashDamage=True
-		BotRefireRate=0.300000
-		WarnTargetPct=0.300000	
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaSecondaryFireParams_Chaff
@@ -87,20 +64,14 @@ defaultproperties
 	End Object
 	
 	//High Explosive
-	Begin Object Class=GrenadeEffectParams Name=ArenaSecondaryEffectParams_HE
+	Begin Object Class=G51Params_SecondaryEffect_grenade Name=ArenaSecondaryEffectParams_HE
 		ProjectileClass=Class'BWBP_SKC_Pro.G51Grenade_HE'
-		SpawnOffset=(X=15.000000,Y=10.000000,Z=-9.000000)
 		Speed=3750.000000
 		MaxSpeed=4500.000000
 		Damage=120
         ImpactDamage=150
 		DamageRadius=1024.000000
 		MuzzleFlashClass=Class'BWBP_SKC_Pro.G51AltFlashEmitter'
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.MJ51.MJ51Carbine-GrenLaunch',Volume=2.200000)
-		SplashDamage=True
-		RecommendSplashDamage=True
-		BotRefireRate=0.300000
-		WarnTargetPct=0.300000	
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaSecondaryFireParams_HE
@@ -110,20 +81,13 @@ defaultproperties
 	End Object
 	
 	//Radar Sensor
-	Begin Object Class=GrenadeEffectParams Name=ArenaSecondaryEffectParams_Sensor
+	Begin Object Class=G51Params_SecondaryEffect_grenade Name=ArenaSecondaryEffectParams_Sensor
 		ProjectileClass=Class'BWBP_SKC_Pro.G51Grenade_Sensor'
-		SpawnOffset=(X=15.000000,Y=10.000000,Z=-9.000000)
 		Speed=3750.000000
 		MaxSpeed=4500.000000
-        ImpactDamage=100
 		Damage=10
 		DamageRadius=10.000000
 		MuzzleFlashClass=Class'BWBP_SKC_Pro.G51AltFlashEmitter'
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.MJ51.MJ51Carbine-GrenLaunch',Volume=2.200000)
-		SplashDamage=True
-		RecommendSplashDamage=True
-		BotRefireRate=0.300000
-		WarnTargetPct=0.300000	
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaSecondaryFireParams_Sensor
@@ -177,7 +141,7 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=ArenaParams_Chaff
+	Begin Object Class=G51Params_Layout Name=ArenaParams_Chaff
 		//Layout core
 		Weight=30
 		LayoutName="Adv Holo + Chaff"
@@ -202,23 +166,20 @@ defaultproperties
 		ReloadAnimRate=1.25
 		CockAnimRate=1.25
 		MagAmmo=30
-        InventorySize=6
 		RecoilParams(0)=RecoilParams'ArenaRecoilParams'
 		AimParams(0)=AimParams'ArenaAimParams'
 		FireParams(0)=FireParams'ArenaPrimaryFireParams'
 		AltFireParams(0)=FireParams'ArenaSecondaryFireParams_Chaff'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=ArenaParams_Sensor
+	Begin Object Class=G51Params_Layout Name=ArenaParams_Sensor
 		//Layout core
 		Weight=3
 		LayoutName="Adv Holo + Sensor"
 		AltFireHint="Load/fire sensor grenade"
 		
 		//Attachments
-		WeaponBoneScales(0)=(BoneName="IronsLower",Slot=53,Scale=0f)
 		WeaponBoneScales(1)=(BoneName="CarryHandle",Slot=54,Scale=-1)
-		WeaponBoneScales(2)=(BoneName="HoloSightUpper",Slot=55,Scale=0f)
 		WeaponBoneScales(3)=(BoneName="HoloSightLower",Slot=56,Scale=1f)
 		
 		//ADS
@@ -236,23 +197,20 @@ defaultproperties
 		ReloadAnimRate=1.25
 		CockAnimRate=1.25
 		MagAmmo=30
-        InventorySize=6
 		RecoilParams(0)=RecoilParams'ArenaRecoilParams'
 		AimParams(0)=AimParams'ArenaAimParams'
 		FireParams(0)=FireParams'ArenaPrimaryFireParams'
 		AltFireParams(0)=FireParams'ArenaSecondaryFireParams_Sensor'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=ArenaParams_HE
+	Begin Object Class=G51Params_Layout Name=ArenaParams_HE
 		//Layout core
 		Weight=10
 		LayoutName="Irons + HE"
 		AltFireHint="Load/fire HE grenade"
 		
 		//Attachments
-		WeaponBoneScales(0)=(BoneName="IronsLower",Slot=53,Scale=0f)
 		WeaponBoneScales(1)=(BoneName="CarryHandle",Slot=54,Scale=1f)
-		WeaponBoneScales(2)=(BoneName="HoloSightUpper",Slot=55,Scale=0f)
 		WeaponBoneScales(3)=(BoneName="HoloSightLower",Slot=56,Scale=0f)
 		
 		//ADS
@@ -270,14 +228,13 @@ defaultproperties
 		ReloadAnimRate=1.25
 		CockAnimRate=1.25
 		MagAmmo=30
-        InventorySize=6
 		RecoilParams(0)=RecoilParams'ArenaRecoilParams'
 		AimParams(0)=AimParams'ArenaAimParams'
 		FireParams(0)=FireParams'ArenaPrimaryFireParams'
 		AltFireParams(0)=FireParams'ArenaSecondaryFireParams_HE'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=ArenaParams_3XScope
+	Begin Object Class=G51Params_Layout Name=ArenaParams_3XScope
 		//Layout core
 		Weight=5
 		LayoutName="3X Scope"
@@ -298,7 +255,6 @@ defaultproperties
 		ReloadAnimRate=1.25
 		CockAnimRate=1.25
 		MagAmmo=30
-        InventorySize=6
 		RecoilParams(0)=RecoilParams'ArenaRecoilParams'
 		AimParams(0)=AimParams'ArenaAimParams'
 		FireParams(0)=FireParams'ArenaPrimaryFireParams'
@@ -306,16 +262,14 @@ defaultproperties
 		bNoaltfire=True
 	End Object
 	
-	Begin Object Class=WeaponParams Name=ArenaParams_IRScope
+	Begin Object Class=G51Params_Layout Name=ArenaParams_IRScope
 		//Layout core
 		Weight=5
 		LayoutName="IR Scope"
 		SpecialHint="Thermal scope on/off"
 		LayoutTags="IR"
 		//Attachments
-		WeaponBoneScales(0)=(BoneName="IronsLower",Slot=53,Scale=0f)
 		WeaponBoneScales(1)=(BoneName="CarryHandle",Slot=54,Scale=-1)
-		WeaponBoneScales(2)=(BoneName="HoloSightUpper",Slot=55,Scale=0f)
 		WeaponBoneScales(3)=(BoneName="HoloSightLower",Slot=56,Scale=0f)
 		GunAugments(0)=(GunAugmentClass=class'BallisticProV55.Augment_IRScope',BoneName="tip",Scale=0.05,AugmentOffset=(x=-27,y=-2.6,z=0),AugmentRot=(Pitch=0,Yaw=0,Roll=-16384))
 		ScopeViewTex=Texture'BW_Core_WeaponTex.Attachment.SKAR-IRScope'
@@ -330,7 +284,6 @@ defaultproperties
 		ReloadAnimRate=1.25
 		CockAnimRate=1.25
 		MagAmmo=30
-        InventorySize=6
 		RecoilParams(0)=RecoilParams'ArenaRecoilParams'
 		AimParams(0)=AimParams'ArenaAimParams'
 		FireParams(0)=FireParams'ArenaPrimaryFireParams'
@@ -338,16 +291,14 @@ defaultproperties
 	End Object
 	
 	
-	Begin Object Class=WeaponParams Name=ArenaParams_Suppressed
+	Begin Object Class=G51Params_Layout Name=ArenaParams_Suppressed
 		//Layout core
 		Weight=5
 		LayoutName="Suppressed"
 		LayoutTags="silencer"
 			
 		//Attachments
-		WeaponBoneScales(0)=(BoneName="IronsLower",Slot=53,Scale=0f)
 		WeaponBoneScales(1)=(BoneName="CarryHandle",Slot=54,Scale=1f)
-		WeaponBoneScales(2)=(BoneName="HoloSightUpper",Slot=55,Scale=0f)
 		WeaponBoneScales(3)=(BoneName="HoloSightLower",Slot=56,Scale=0f)
 		SightOffset=(X=-0.500000,Y=0.00000,Z=0.90)
 
@@ -359,7 +310,6 @@ defaultproperties
 		ReloadAnimRate=1.25
 		CockAnimRate=1.25
 		MagAmmo=30
-        InventorySize=6
 		RecoilParams(0)=RecoilParams'ArenaRecoilParams'
 		AimParams(0)=AimParams'ArenaAimParams'
 		FireParams(0)=FireParams'ArenaPrimarySuppressedFireParams'
@@ -374,12 +324,6 @@ defaultproperties
 	Layouts(5)=WeaponParams'ArenaParams_Suppressed'
 
 	//Camos =====================================
-	Begin Object Class=WeaponCamo Name=G51_Black
-		Index=0
-		CamoName="Black"
-		Weight=30
-	End Object
-	
 	Begin Object Class=WeaponCamo Name=G51_Green
 		Index=1
 		CamoName="Green"
@@ -436,7 +380,6 @@ defaultproperties
 		Weight=1
 	End Object
 	
-	Camos(0)=WeaponCamo'G51_Black'
 	Camos(1)=WeaponCamo'G51_Green'
 	Camos(2)=WeaponCamo'G51_GreenHex'
 	Camos(3)=WeaponCamo'G51_BlueHex'

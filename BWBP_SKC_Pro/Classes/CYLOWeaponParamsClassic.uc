@@ -1,4 +1,4 @@
-class CYLOWeaponParamsClassic extends BallisticWeaponParams;
+class CYLOWeaponParamsClassic extends CYLOWeaponParams;
 
 defaultproperties
 {
@@ -110,12 +110,8 @@ defaultproperties
 		WarnTargetPct=0.100000	
 	End Object
 
-	Begin Object Class=FireParams Name=ClassicSecondaryFireParams
-		FireInterval=0.400000
-		AmmoPerFire=0
+	Begin Object Class=CYLOParams_SecondaryFire Name=ClassicSecondaryFireParams
 		BurstFireRateFactor=1.00
-		FireAnim="FireSG"
-		FireEndAnim=	
 		FireEffectParams(0)=ShotgunEffectParams'ClassicSecondaryEffectParams'
 	End Object
 	
@@ -141,11 +137,7 @@ defaultproperties
 		FireSound=(Sound=SoundGroup'BWBP_SKC_Sounds.CYLO.CYLO-FlameFire',Volume=1.300000)
 	End Object
 
-	Begin Object Class=FireParams Name=ClassicSecondaryFireParams_Flame
-		FireInterval=0.4
-		AmmoPerFire=0
-		FireAnim="FireSG"
-		FireEndAnim=	
+	Begin Object Class=CYLOParams_SecondaryFire Name=ClassicSecondaryFireParams_Flame
 		TargetState="FireShot"
 	FireEffectParams(0)=ShotgunEffectParams'ClassicSecondaryEffectParams_Flame'
 	End Object
@@ -171,11 +163,7 @@ defaultproperties
         WarnTargetPct=0.4	
     End Object
 
-    Begin Object Class=FireParams Name=ClassicSecondaryFireParams_Slug
-		FireInterval=0.4
-		AmmoPerFire=0
-		FireAnim="FireSG"
-		FireEndAnim=	
+    Begin Object Class=CYLOParams_SecondaryFire Name=ClassicSecondaryFireParams_Slug
 		TargetState="HESlug"
         FireEffectParams(0)=ProjectileEffectParams'ClassicSecondaryEffectParams_Slug'
     End Object
@@ -337,106 +325,6 @@ defaultproperties
 	Layouts(2)=WeaponParams'ClassicParams_FS'
 	
 	//Camos =====================================
-	Begin Object Class=WeaponCamo Name=CYLO_Standard
-		Index=0
-		CamoName="Best Value"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=CYLO_CYLO
-		Index=1
-		CamoName="CYLO"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.CYLOUAWCamos.CYLO-MainRust",Index=1,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=CYLO_Ork
-		Index=2
-		CamoName="Most Dakka"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.CYLOUAWCamos.CYLO-MainBlast",Index=1,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=CYLO_RealFakeWood
-		Index=3
-		CamoName="Real Fake Wood"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.CYLOUAWCamos.CYLO-MainNewWood",Index=1,AIndex=0,PIndex=0)
-		Weight=5
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=CYLO_NewRed
-		Index=4
-		CamoName="Ultracool"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.CYLOUAWCamos.CYLO-MainNewRed",Index=1,AIndex=0,PIndex=0)
-		Weight=5
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=CYLO_NewPink
-		Index=5
-		CamoName="Girlpower"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.CYLOUAWCamos.CYLO-MainNewPink",Index=1,AIndex=0,PIndex=0)
-		Weight=5
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=CYLO_Brass
-		Index=6
-		CamoName="Gold?"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.CYLOUAWCamos.CYLO-MainNewBrass",Index=1,AIndex=0,PIndex=0)
-		Weight=1
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=CYLOFS_Orange
-		Index=7
-		CamoName="Orange"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=CYLOFS_Red
-		Index=8
-		CamoName="Red"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.CYLOFSCamos.CYLOFS-MainRed",Index=1,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=CYLOFS_Blue
-		Index=9
-		CamoName="Blue"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.CYLOFSCamos.CYLOFS-MainBlue",Index=1,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=CYLOFS_Yellow
-		Index=10
-		CamoName="Yellow"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.CYLOFSCamos.CYLOFS-MainYellow",Index=1,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=CYLOFS_OrangeFancy
-		Index=11
-		CamoName="Limited"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.CYLOFSCamos.CYLOFS-MainStripes",Index=1,AIndex=0,PIndex=0)
-		Weight=5
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=CYLOFS_Gold
-		Index=12
-		CamoName="Gold"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.CYLOFSCamos.CYLOFS-MainGold",Index=1,AIndex=0,PIndex=0)
-		Weight=1
-	End Object
-	
 	Begin Object Class=WeaponCamo Name=CYLOld_Tan
 		Index=13
 		CamoName="Real Brown"
@@ -453,19 +341,6 @@ defaultproperties
 		Weight=10
 	End Object
 	
-	Camos(0)=WeaponCamo'CYLO_Standard'
-	Camos(1)=WeaponCamo'CYLO_CYLO'
-	Camos(2)=WeaponCamo'CYLO_Ork'
-	Camos(3)=WeaponCamo'CYLO_RealFakeWood'
-	Camos(4)=WeaponCamo'CYLO_NewRed'
-	Camos(5)=WeaponCamo'CYLO_NewPink'
-	Camos(6)=WeaponCamo'CYLO_Brass'
-	Camos(7)=WeaponCamo'CYLOFS_Orange' //Firestorm
-	Camos(8)=WeaponCamo'CYLOFS_Red'
-	Camos(9)=WeaponCamo'CYLOFS_Blue'
-	Camos(10)=WeaponCamo'CYLOFS_Yellow'
-	Camos(11)=WeaponCamo'CYLOFS_OrangeFancy'
-	Camos(12)=WeaponCamo'CYLOFS_Gold'
 	Camos(13)=WeaponCamo'CYLOld_Tan'
 	Camos(14)=WeaponCamo'CYLOld_Black'
 }

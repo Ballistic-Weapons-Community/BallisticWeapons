@@ -1,4 +1,4 @@
-class X3WeaponParamsRealistic extends BallisticWeaponParams;
+class X3WeaponParamsRealistic extends X3WeaponParams;
 
 defaultproperties
 {
@@ -7,23 +7,15 @@ defaultproperties
 	// PRIMARY FIRE
 	//=================================================================	
 	
-	Begin Object Class=MeleeEffectParams Name=RealisticPrimaryEffectParams
+	Begin Object Class=X3Params_PrimaryEffect Name=RealisticPrimaryEffectParams
 		TraceRange=(Min=78.000000,Max=78.000000)
 		WaterTraceRange=5000.0
 		Damage=38.0
 		HeadMult=2.236842
 		LimbMult=0.447368
-		DamageType=Class'BallisticProV55.DTX3Knife'
-		DamageTypeHead=Class'BallisticProV55.DTX3KnifeHead'
-		DamageTypeArm=Class'BallisticProV55.DTX3KnifeLimb'
-		ChargeDamageBonusFactor=1
-		PenetrationEnergy=0.000000
 		HookStopFactor=1.000000
 		HookPullForce=100.000000
-		SpreadMode=FSM_Rectangle
 		FireSound=(Sound=SoundGroup'BW_Core_WeaponSound.Knife.KnifeSlash',Radius=32.000000,batten=false)
-		Recoil=0.0
-		Chaos=-1.0
 		BotRefireRate=0.800000
 		WarnTargetPct=0.100000
 	End Object
@@ -38,17 +30,10 @@ defaultproperties
 	End Object
 
 	//Projectile
-	Begin Object Class=ProjectileEffectParams Name=RealisticPrimaryProjEffectParams
+	Begin Object Class=X3Params_PrimaryProjEffect Name=RealisticPrimaryProjEffectParams
 		Speed=1500
 		Damage=50.0
-		HeadMult=2.5
-		LimbMult=0.6
-		SpreadMode=FSM_Rectangle
 		FireSound=(Sound=Sound'BW_Core_WeaponSound.Knife.KnifeThrow',Radius=32.000000,batten=false)
-		Recoil=0.0
-		Chaos=-1.0
-		BotRefireRate=0.800000
-		WarnTargetPct=0.100000
 	End Object
 	
 	Begin Object Class=FireParams Name=RealisticPrimaryFireProjParams
@@ -63,22 +48,14 @@ defaultproperties
 	// SECONDARY FIRE
 	//=================================================================	
 	
-	Begin Object Class=MeleeEffectParams Name=RealisticSecondaryEffectParams
+	Begin Object Class=X3Params_SecondaryEffect Name=RealisticSecondaryEffectParams
 		TraceRange=(Min=104.000000,Max=104.000000)
 		WaterTraceRange=5000.0
 		Damage=74.0
 		HeadMult=2.256756
 		LimbMult=0.445945
-		DamageType=Class'BallisticProV55.DTX3Knife'
-		DamageTypeHead=Class'BallisticProV55.DTX3KnifeHead'
-		DamageTypeArm=Class'BallisticProV55.DTX3KnifeLimb'
-		ChargeDamageBonusFactor=1
-		PenetrationEnergy=0.000000
 		HookStopFactor=1.500000
-		SpreadMode=FSM_Rectangle
 		FireSound=(Sound=SoundGroup'BW_Core_WeaponSound.Knife.KnifeSlash',Radius=32.000000,batten=false)
-		Recoil=0.0
-		Chaos=-1.0
 		BotRefireRate=0.800000
 		WarnTargetPct=0.050000
 	End Object
@@ -144,20 +121,4 @@ defaultproperties
 	Layouts(0)=WeaponParams'RealisticParams'
 	
 	//Camos =====================================
-	Begin Object Class=WeaponCamo Name=X3_Silver
-		Index=0
-		CamoName="Silver"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=X3_Black
-		Index=1
-		CamoName="Black"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.X3Camos.KnifeA1Shine",Index=1,AIndex=0,PIndex=0)
-		Weight=15
-	End Object
-	
-	Camos(0)=WeaponCamo'X3_Silver'
-	Camos(1)=WeaponCamo'X3_Black'
 }

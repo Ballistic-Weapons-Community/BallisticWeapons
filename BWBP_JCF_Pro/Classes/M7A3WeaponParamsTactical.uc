@@ -12,92 +12,71 @@ defaultproperties
 	//=================================================================	
 	
 	//7.62mm
-	Begin Object Class=InstantEffectParams Name=TacticalPrimaryEffectParams
+	Begin Object Class=M7A3Params_PrimaryEffect Name=TacticalPrimaryEffectParams
 		TraceRange=(Min=30000.000000,Max=30000.000000)
         DecayRange=(Min=2625,Max=6300) // 50-120m
 		RangeAtten=0.75
 		Damage=55 // 7.62 NATO
         HeadMult=3
         LimbMult=0.75
-		DamageType=Class'BWBP_JCF_Pro.DTM7A3Rifle'
-		DamageTypeHead=Class'BWBP_JCF_Pro.DTM7A3RifleHead'
-		DamageTypeArm=Class'BWBP_JCF_Pro.DTM7A3Rifle'
         PenetrationEnergy=16
 		PenetrateForce=100
-		bPenetrate=True
 		Inaccuracy=(X=32,Y=32)
 		MuzzleFlashClass=Class'BWBP_JCF_Pro.M7A3FlashEmitter'
 		FlashScaleFactor=0.100000
 		FireSound=(Sound=Sound'BWBP_JCF_Sounds.M7A3.M7A3-HFire4',Volume=1.4,Slot=SLOT_Interact,bNoOverride=False)
 		Recoil=750.000000
 		Chaos=0.1
-		WarnTargetPct=0.200000
 	End Object
 
-	Begin Object Class=FireParams Name=TacticalPrimaryFireParams
+	Begin Object Class=M7A3Params_PrimaryFire Name=TacticalPrimaryFireParams
 		FireInterval=0.13
-		FireEndAnim=
-		AimedFireAnim="SightFire"	
 		FireEffectParams(0)=InstantEffectParams'TacticalPrimaryEffectParams'
 	End Object
 	
 	//5.7mm
-	Begin Object Class=InstantEffectParams Name=TacticalPrimaryEffectParams_57mm
+	Begin Object Class=M7A3Params_PrimaryEffect Name=TacticalPrimaryEffectParams_57mm
 		TraceRange=(Min=12000.000000,Max=15000.000000)
         DecayRange=(Min=1838,Max=5250) // 35-100m
 		RangeAtten=0.67
 		Damage=28 // 4.77mm?
         HeadMult=3.25
         LimbMult=0.75
-		DamageType=Class'BWBP_JCF_Pro.DTM7A3Rifle'
-		DamageTypeHead=Class'BWBP_JCF_Pro.DTM7A3RifleHead'
-		DamageTypeArm=Class'BWBP_JCF_Pro.DTM7A3Rifle'
         PenetrationEnergy=16
 		PenetrateForce=100
-		bPenetrate=True
 		Inaccuracy=(X=32,Y=32)
 		MuzzleFlashClass=Class'BWBP_JCF_Pro.M7A3FlashEmitter'
 		FlashScaleFactor=0.100000
 		FireSound=(Sound=SoundGroup'BWBP_JCF_Sounds.M7A3.M7A3-Fire',Slot=SLOT_Interact,bNoOverride=False)
 		Recoil=96.000000
 		Chaos=0
-		WarnTargetPct=0.200000
 	End Object
 
-	Begin Object Class=FireParams Name=TacticalPrimaryFireParams_57mm
+	Begin Object Class=M7A3Params_PrimaryFire Name=TacticalPrimaryFireParams_57mm
 		FireInterval=0.08
-		FireEndAnim=
-		AimedFireAnim="SightFire"	
 		FireEffectParams(0)=InstantEffectParams'TacticalPrimaryEffectParams_57mm'
 	End Object
 	
 	//5.7mm Supp
-	Begin Object Class=InstantEffectParams Name=TacticalPrimaryEffectParams_57mmSupp
+	Begin Object Class=M7A3Params_PrimaryEffect Name=TacticalPrimaryEffectParams_57mmSupp
 		TraceRange=(Min=12000.000000,Max=15000.000000)
         DecayRange=(Min=1838,Max=5250) // 35-100m
 		RangeAtten=0.67
 		Damage=28 // 4.77mm?
         HeadMult=3.25
         LimbMult=0.75
-		DamageType=Class'BWBP_JCF_Pro.DTM7A3Rifle'
-		DamageTypeHead=Class'BWBP_JCF_Pro.DTM7A3RifleHead'
-		DamageTypeArm=Class'BWBP_JCF_Pro.DTM7A3Rifle'
         PenetrationEnergy=16
 		PenetrateForce=100
-		bPenetrate=True
 		Inaccuracy=(X=28,Y=28) //
 		MuzzleFlashClass=Class'BallisticProV55.XK2SilencedFlash' //
 		FlashScaleFactor=0.300000 //
 		FireSound=(Sound=SoundGroup'BWBP_JCF_Sounds.P90.P90SilFire',Radius=64.000000,batten=false,Slot=SLOT_Interact,bNoOverride=False)
 		Recoil=80.000000 //
 		Chaos=0
-		WarnTargetPct=0.200000
 	End Object
 
-	Begin Object Class=FireParams Name=TacticalPrimaryFireParams_57mmSupp
+	Begin Object Class=M7A3Params_PrimaryFire Name=TacticalPrimaryFireParams_57mmSupp
 		FireInterval=0.09 //
-		FireEndAnim=
-		AimedFireAnim="SightFire"	
 		FireEffectParams(0)=InstantEffectParams'TacticalPrimaryEffectParams_57mmSupp'
 	End Object
 		
@@ -105,14 +84,7 @@ defaultproperties
     // SECONDARY FIRE
     //=================================================================	
 	
-	Begin Object Class=ProjectileEffectParams Name=TacticalSecondaryEffectParams
-		ProjectileClass=Class'BWBP_JCF_Pro.M7A3TazerProj'
-		SpawnOffset=(X=15.000000,Y=10.000000,Z=-9.000000)
-		Speed=10240.000000
-		Damage=5
-		BotRefireRate=0.300000
-		WarnTargetPct=0.300000	
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.Tazer.BloodhoundTazerFire',Volume=2.250000)
+	Begin Object Class=M7A3Params_SecondaryEffect Name=TacticalSecondaryEffectParams
 	End Object
 
 	Begin Object Class=FireParams Name=TacticalSecondaryFireParams
@@ -187,17 +159,12 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=TacticalParams
+	Begin Object Class=M7A3Params_Layout Name=TacticalParams
 		//Layout Core
 		LayoutName="Holosight"
 		WeaponPrice=2500
-		Weight=30
 		//Attachments
-		WeaponBoneScales(0)=(BoneName="RDS",Slot=14,Scale=1f)
-		WeaponBoneScales(1)=(BoneName="Scope",Slot=16,Scale=0f)
-		ZoomType=ZT_Irons
 		//ADS
-		SightOffset=(X=-3.00,Y=-0.44,Z=10.70)
 		SightingTime=0.32
 		SightMoveSpeedFactor=0.45
 		//Function
@@ -210,11 +177,10 @@ defaultproperties
 		AltFireParams(0)=FireParams'TacticalSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=TacticalParams_Scope
+	Begin Object Class=M7A3Params_Layout Name=TacticalParams_Scope
 		//Layout Core
 		LayoutName="3X Scope"
 		WeaponPrice=3000
-		Weight=30
 		//Attachments
 		WeaponBoneScales(0)=(BoneName="RDS",Slot=14,Scale=0f)
 		WeaponBoneScales(1)=(BoneName="Scope",Slot=16,Scale=1f)
@@ -235,19 +201,14 @@ defaultproperties
 		AltFireParams(0)=FireParams'TacticalSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=TacticalParams_57mm
+	Begin Object Class=M7A3Params_Layout Name=TacticalParams_57mm
 		//Layout Core
 		LayoutName="5.7mm M7B2"
 		WeaponPrice=2500
-		Weight=30
 		//Attachments
-		WeaponBoneScales(0)=(BoneName="RDS",Slot=14,Scale=1f)
-		WeaponBoneScales(1)=(BoneName="Scope",Slot=16,Scale=0f)
 		//ADS
-		SightOffset=(X=-3.00,Y=-0.44,Z=10.70)
 		SightingTime=0.32
 		SightMoveSpeedFactor=0.45
-		ZoomType=ZT_Irons
 		//Function
 		MagAmmo=50
         InventorySize=6
@@ -258,19 +219,14 @@ defaultproperties
 		AltFireParams(0)=FireParams'TacticalSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=TacticalParams_57mmSupp
+	Begin Object Class=M7A3Params_Layout Name=TacticalParams_57mmSupp
 		//Layout Core
 		LayoutName="5.7mm M7B2 Supp"
 		WeaponPrice=2500
-		Weight=30
-		WeaponBoneScales(0)=(BoneName="RDS",Slot=14,Scale=1f)
-		WeaponBoneScales(1)=(BoneName="Scope",Slot=16,Scale=0f)
 		GunAugments(0)=(GunAugmentClass=class'BallisticProV55.Augment_Suppressor',BoneName="tip",AugmentOffset=(x=-5,y=0,z=0),Scale=0.075,AugmentRot=(Pitch=32768,Roll=-16384,Yaw=0))
 		//ADS
-		SightOffset=(X=-3.00,Y=-0.44,Z=10.70)
 		SightingTime=0.32
 		SightMoveSpeedFactor=0.45
-		ZoomType=ZT_Irons
 		//Function
 		MagAmmo=50
         InventorySize=6

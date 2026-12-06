@@ -1,4 +1,4 @@
-class AK91WeaponParamsComp extends BallisticWeaponParams;
+class AK91WeaponParamsComp extends AK91WeaponParams;
 
 defaultproperties
 {
@@ -7,21 +7,13 @@ defaultproperties
 	// PRIMARY FIRE
 	//=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=ArenaPrimaryEffectParams
-		TraceRange=(Min=12000.000000,Max=13000.000000)
+	Begin Object Class=AK91Params_PrimaryEffect Name=ArenaPrimaryEffectParams
 		RangeAtten=0.75
 		Damage=29
         HeadMult=2.00
         LimbMult=0.75
-		DamageType=Class'BWBP_SKC_Pro.DT_AK91Zapped'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_AK91Zapped'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_AK91Zapped'
 		PenetrateForce=0
-		MuzzleFlashClass=Class'BWBP_SKC_Pro.PlasmaFlashEmitter'
 		FlashScaleFactor=0.300000
-		Recoil=128.000000
-		FireSound=(Sound=SoundGroup'BWBP_SKC_Sounds.rpk940.rpk-Fire',Volume=1.500000,Slot=SLOT_Interact,bNoOverride=False)
-		WarnTargetPct=0.200000
 		Heat=0.25
 	End Object
 
@@ -36,23 +28,9 @@ defaultproperties
 	// SECONDARY FIRE
 	//=================================================================	
 	
-	Begin Object Class=ShotgunEffectParams Name=ArenaSecondaryEffectParams
-		TraceRange=(Min=600.000000,Max=600.000000)
-		RangeAtten=0.2
-		TraceCount=3
-		TracerClass=Class'BWBP_SKC_Pro.TraceEmitter_Supercharge'
-		ImpactManager=Class'BWBP_SKC_Pro.IM_GRSXXLaser'
-		Damage=5
-		DamageType=Class'BWBP_SKC_Pro.DT_AK91ZappedAlt'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_AK91ZappedAlt'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_AK91ZappedAlt'
+	Begin Object Class=AK91Params_SecondaryEffect Name=ArenaSecondaryEffectParams
 		PenetrateForce=50
-		MuzzleFlashClass=Class'A49FlashEmitter'
 		FlashScaleFactor=0.600000
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.LightningGun.LG-SecFire',Volume=1.000000)
-		Chaos=0.500000
-		BotRefireRate=0.900000
-		WarnTargetPct=0.100000	
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaSecondaryFireParams
@@ -145,60 +123,4 @@ defaultproperties
 	Layouts(1)=WeaponParams'ArenaParams_ACOG'
 
 	//Camos ===================================
-	Begin Object Class=WeaponCamo Name=VK_Red
-		Index=0
-		CamoName="Red"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=VK_Green
-		Index=1
-		CamoName="Green"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.AK91Camos.AK91-TopGreen",Index=2,AIndex=1,PIndex=1)
-		Weight=20
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=VK_Black
-		Index=2
-		CamoName="Black"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.AK91Camos.AK91-MiscRed",Index=1,AIndex=0,PIndex=-1)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.AK91Camos.AK91-TopBlack",Index=2,AIndex=1,PIndex=1)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=VK_Desert
-		Index=3
-		CamoName="Desert"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.AK91Camos.AK91-MiscRed",Index=1,AIndex=0,PIndex=-1)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.AK91Camos.AK91-TopDesert",Index=2,AIndex=1,PIndex=1)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=VK_Quantum
-		Index=4
-		CamoName="Quantum"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.AK91Camos.AK91-MiscRed",Index=1,AIndex=0,PIndex=-1)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.AK91Camos.AK91-MainQuantumShine",Index=2,AIndex=1,PIndex=1)
-		Weight=3
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=VK_Gold
-		Index=5
-		CamoName="Gold"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.AK91Camos.AK91-MiscRed",Index=1,AIndex=0,PIndex=-1)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.AK91Camos.AK91-TopGold",Index=2,AIndex=1,PIndex=1)
-		Weight=1
-	End Object
-	
-	Camos(0)=WeaponCamo'VK_Red'
-	Camos(1)=WeaponCamo'VK_Green'
-	Camos(2)=WeaponCamo'VK_Black'
-	Camos(3)=WeaponCamo'VK_Desert'
-	Camos(4)=WeaponCamo'VK_Quantum'
-	Camos(5)=WeaponCamo'VK_Gold'
 }

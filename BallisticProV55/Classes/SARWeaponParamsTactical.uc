@@ -1,4 +1,4 @@
-class SARWeaponParamsTactical extends BallisticWeaponParams;
+class SARWeaponParamsTactical extends SARWeaponParams;
 
 static simulated function SetAttachmentParams(BallisticAttachment BWA)
 {
@@ -110,12 +110,9 @@ defaultproperties
         EffectString="Blinding flash"
 	End Object
 	
-	Begin Object Class=FireParams Name=TacticalSecondaryFireParams
+	Begin Object Class=SARParams_SecondaryFire Name=TacticalSecondaryFireParams
 		TargetState="Flash"
-		FireInterval=10.000000
-		AmmoPerFire=0
 		MaxHoldTime=0.5
-		FireAnim=
 		FireEndAnim=
 		FireEffectParams(0)=FireEffectParams'TacticalSecondaryEffectParams'
 	End Object
@@ -125,47 +122,20 @@ defaultproperties
 		BotRefireRate=0.300000
 	End Object
 	
-	Begin Object Class=FireParams Name=TacticalSecondaryFireParams_LaserSight
+	Begin Object Class=SARParams_SecondaryFire Name=TacticalSecondaryFireParams_LaserSight
 		TargetState="LaserSight"
-		FireInterval=10.000000
-		AmmoPerFire=0
 		MaxHoldTime=0.500000
-		FireAnim=
 		FireEndAnim=
 		FireEffectParams(0)=FireEffectParams'TacticalSecondaryEffectParams_LaserSight'
 	End Object
 	
 	//Combat Laser
-	Begin Object Class=InstantEffectParams Name=TacticalSecondaryEffectParams_CombatLaser
-		TraceRange=(Min=1500.000000,Max=6000.000000)
-		WaterTraceRange=4200.0
-		DecayRange=(Min=0.0,Max=0.0)
-		RangeAtten=0.10000
-		Damage=8.0
-		HeadMult=2.5
-		LimbMult=0.375
-		DamageType=Class'BallisticProV55.DTSARLaser'
-		DamageTypeHead=Class'BallisticProV55.DTSARLaserHead'
-		DamageTypeArm=Class'BallisticProV55.DTSARLaser'
-		PenetrateForce=10
-		bPenetrate=True
-		PDamageFactor=0.6
-		WallPDamageFactor=0.4
-		MuzzleFlashClass=Class'BallisticProV55.GRS9LaserFlashEmitter'
-		FlashScaleFactor=0.700000
-		SpreadMode=FSM_Rectangle
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.Glock.Glk-LaserFire')
-		Recoil=0.0
-		Chaos=0.000000
-		Inaccuracy=(X=2,Y=2)
-		BotRefireRate=0.999000
-		WarnTargetPct=0.010000
+	Begin Object Class=SARParams_SecondaryEffect_instant Name=TacticalSecondaryEffectParams_CombatLaser
 	End Object
 
-	Begin Object Class=FireParams Name=TacticalSecondaryFireParams_CombatLaser
+	Begin Object Class=SARParams_SecondaryFire Name=TacticalSecondaryFireParams_CombatLaser
 		TargetState="CombatLaser"
 		FireInterval=0.050000
-		AmmoPerFire=0
 		BurstFireRateFactor=1.00
 		FireAnim="Idle"	
 	FireEffectParams(0)=InstantEffectParams'TacticalSecondaryEffectParams_CombatLaser'
@@ -361,47 +331,4 @@ defaultproperties
 
 	
 	//Camos =====================================
-	Begin Object Class=WeaponCamo Name=SAR_Green
-		Index=0
-		CamoName="Green"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=SAR_Desert
-		Index=1
-		CamoName="Desert"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.SARCamos.AAS-Shiny",Index=1,AIndex=0,PIndex=0)
-		Weight=15
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=SAR_Gray
-		Index=2
-		CamoName="Gray"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.SARCamos.SAR15-Shiny",Index=1,AIndex=0,PIndex=0)
-		Weight=15
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=SAR_Black
-		Index=3
-		CamoName="Black"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.SARCamos.DSARSkin-Shiny",Index=1,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=SAR_Ocean
-		Index=4
-		CamoName="Ocean"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.SARCamos.CSARSkin-Shiny",Index=1,AIndex=0,PIndex=0)
-		Weight=3
-	End Object
-	
-	Camos(0)=WeaponCamo'SAR_Green'
-	Camos(1)=WeaponCamo'SAR_Desert'
-	Camos(2)=WeaponCamo'SAR_Gray'
-	Camos(3)=WeaponCamo'SAR_Black'
-	Camos(4)=WeaponCamo'SAR_Ocean'
 }

@@ -1,4 +1,4 @@
-class Fifty9WeaponParamsRealistic extends BallisticWeaponParams;
+class Fifty9WeaponParamsRealistic extends Fifty9WeaponParams;
 
 defaultproperties
 {
@@ -7,27 +7,19 @@ defaultproperties
 	// PRIMARY FIRE
 	//=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=RealisticPrimaryEffectParams
+	Begin Object Class=Fifty9Params_PrimaryEffect Name=RealisticPrimaryEffectParams
 		TraceRange=(Min=4000.000000,Max=4000.000000)
 		WaterTraceRange=800.0
 		DecayRange=(Min=800.0,Max=4000.0)
 		Damage=33.0
 		HeadMult=2.2
 		LimbMult=0.6
-		DamageType=Class'BallisticProV55.DTFifty9SMG'
-		DamageTypeHead=Class'BallisticProV55.DTFifty9SMGHead'
-		DamageTypeArm=Class'BallisticProV55.DTFifty9SMG'
 		PenetrationEnergy=7.000000
 		PenetrateForce=20
-		bPenetrate=True
-		PDamageFactor=0.6
-		WallPDamageFactor=0.4
-		SpreadMode=FSM_Rectangle
 		MuzzleFlashClass=Class'BallisticProV55.Fifty9FlashEmitter'
 		FlashScaleFactor=0.500000
 		FireSound=(Sound=Sound'BW_Core_WeaponSound.UZI.UZI-Fire',Pitch=1.000000,Volume=0.950000)
 		Recoil=600.000000
-		Chaos=-1.0
 		Inaccuracy=(X=24,Y=24)
 	End Object
 
@@ -46,27 +38,18 @@ defaultproperties
 	End Object
 	
 	//Supp
-	Begin Object Class=InstantEffectParams Name=RealisticPrimaryEffectParams_Supp
+	Begin Object Class=Fifty9Params_PrimaryEffect Name=RealisticPrimaryEffectParams_Supp
 		TraceRange=(Min=4000.000000,Max=4000.000000)
 		WaterTraceRange=800.0
 		DecayRange=(Min=800.0,Max=4000.0)
 		Damage=33.0
 		HeadMult=2.2
 		LimbMult=0.6
-		DamageType=Class'BallisticProV55.DTFifty9SMG'
-		DamageTypeHead=Class'BallisticProV55.DTFifty9SMGHead'
-		DamageTypeArm=Class'BallisticProV55.DTFifty9SMG'
 		PenetrationEnergy=7.000000
 		PenetrateForce=20
-		bPenetrate=True
-		PDamageFactor=0.6
-		WallPDamageFactor=0.4
-		SpreadMode=FSM_Rectangle
 		MuzzleFlashClass=Class'BallisticProV55.XK2SilencedFlash' //
-		FlashScaleFactor=0.600000 //
 		FireSound=(Sound=Sound'BW_Core_WeaponSound.UZI.UZI-FireSil',Volume=0.800000,Radius=48.000000,batten=false) //
 		Recoil=550.000000 //
-		Chaos=-1.0
 		Inaccuracy=(X=24,Y=24)
 	End Object
 
@@ -164,14 +147,13 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=RealisticParams
+	Begin Object Class=Fifty9Params_Layout Name=RealisticParams
 		//Layout core
 		Weight=30
 		LayoutName="Bladed"
 		//ADS
 		SightMoveSpeedFactor=0.500000
 		SightingTime=0.165
-		SightPivot=(Pitch=128)
 		//Stats
 		PlayerSpeedFactor=1.100000
 		InventorySize=4
@@ -188,9 +170,8 @@ defaultproperties
 		AltFireParams(0)=FireParams'RealisticSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=RealisticParams_Burst
+	Begin Object Class=Fifty9Params_Layout Name=RealisticParams_Burst
 		//Layout core
-		Weight=10
 		LayoutName="Burst"
 		SpecialHint="Laser sight on/off"
 		LayoutTags="laser,lock,open"
@@ -203,7 +184,6 @@ defaultproperties
 		//ADS
 		SightMoveSpeedFactor=0.500000
 		SightingTime=0.165
-		SightPivot=(Pitch=128)
 		//Stats
 		PlayerSpeedFactor=1.100000
 		InventorySize=4
@@ -220,9 +200,8 @@ defaultproperties
 		AltFireParams(0)=FireParams'RealisticSecondaryFireParams_Scope'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=RealisticParams_Supp
+	Begin Object Class=Fifty9Params_Layout Name=RealisticParams_Supp
 		//Layout core
-		Weight=10
 		LayoutName="Suppressed"
 		SpecialHint="-"
 		LayoutTags="lock"
@@ -232,7 +211,6 @@ defaultproperties
 		//ADS
 		SightMoveSpeedFactor=0.500000
 		SightingTime=0.17 //
-		SightPivot=(Pitch=128)
 		//Stats
 		PlayerSpeedFactor=1.100000
 		InventorySize=4
@@ -254,29 +232,4 @@ defaultproperties
 	Layouts(2)=WeaponParams'RealisticParams_Supp'
 	
 	//Camos =====================================
-	Begin Object Class=WeaponCamo Name=Fifty_Blue
-		Index=0
-		CamoName="Blue"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=Fifty_Red
-		Index=1
-		CamoName="Red"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.Fifty9Camos.Fifty7Skin",Index=1,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=Fifty_Orange
-		Index=2
-		CamoName="Orange"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.Fifty9Camos.TigerUziSkin",Index=1,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Camos(0)=WeaponCamo'Fifty_Blue'
-	Camos(1)=WeaponCamo'Fifty_Red'
-	Camos(2)=WeaponCamo'Fifty_Orange'
 }

@@ -1,4 +1,4 @@
-class A73WeaponParamsRealistic extends BallisticWeaponParams;
+class A73WeaponParamsRealistic extends A73WeaponParams;
 
 defaultproperties
 {
@@ -104,24 +104,18 @@ defaultproperties
     // SECONDARY FIRE
     //=================================================================
 
-    Begin Object Class=ProjectileEffectParams Name=RealisticSecondaryEffectParams
+    Begin Object Class=A73Params_SecondaryEffect Name=RealisticSecondaryEffectParams
     	MuzzleFlashClass=Class'BallisticProV55.A73FlashEmitter'
         SpawnOffset=(X=5.000000,Y=6.000000,Z=-4.000000)
         Speed=400.000000
-        AccelSpeed=8000.000000
         MaxSpeed=4200.000000
         Damage=150.000000
         DamageRadius=200.000000
         MomentumTransfer=100000.000000
 		bLimitMomentumZ=False
-        MaxDamageGainFactor=1.00
-        DamageGainStartTime=0.05
         DamageGainEndTime=0.1
-        Recoil=960.000000
         Chaos=0.250000
-        FireSound=(Sound=Sound'BW_Core_WeaponSound.NovaStaff.Nova-Fire',Volume=1.200000,Slot=SLOT_Interact,bNoOverride=False)
         ProjectileClass=Class'BallisticProV55.A73PowerProjectile'
-        WarnTargetPct=0.500000
     End Object
 
     Begin Object Class=FireParams Name=RealisticSecondaryFireParams
@@ -134,24 +128,18 @@ defaultproperties
     End Object
 
 	//pink layout alt
-    Begin Object Class=ProjectileEffectParams Name=RealisticSecondaryEffectParams_Rapid
+    Begin Object Class=A73Params_SecondaryEffect Name=RealisticSecondaryEffectParams_Rapid
     	MuzzleFlashClass=Class'BallisticProV55.A73FlashEmitterBal'
         SpawnOffset=(X=5.000000,Y=6.000000,Z=-4.000000)
         Speed=400.000000
-        AccelSpeed=8000.000000
         MaxSpeed=4200.000000
         Damage=150.000000
         DamageRadius=200.000000
         MomentumTransfer=100000.000000
 		bLimitMomentumZ=False
-        MaxDamageGainFactor=1.00
-        DamageGainStartTime=0.05
         DamageGainEndTime=0.1
-        Recoil=960.000000
         Chaos=0.250000
-        FireSound=(Sound=Sound'BW_Core_WeaponSound.NovaStaff.Nova-Fire',Volume=1.200000,Slot=SLOT_Interact,bNoOverride=False)
         ProjectileClass=Class'BallisticProV55.A73PowerProjectileBal'
-        WarnTargetPct=0.500000
     End Object
 
     Begin Object Class=FireParams Name=RealisticSecondaryFireParams_Rapid
@@ -164,25 +152,19 @@ defaultproperties
     End Object
 	
 	//Elite layout alt
-	Begin Object Class=ProjectileEffectParams Name=RealisticSecondaryEffectParams_Elite
+	Begin Object Class=A73Params_SecondaryEffect Name=RealisticSecondaryEffectParams_Elite
     	MuzzleFlashClass=Class'BallisticProV55.A73FlashEmitterB'
-        SpawnOffset=(X=10.000000,Y=10.000000,Z=-9.000000)
         Speed=1500.000000
         AccelSpeed=0.000000
         MaxSpeed=2000.000000
         Damage=165.000000
         DamageRadius=280.000000
-        MomentumTransfer=2000.000000
 		SplashDamage=True
 		RecommendSplashDamage=True
-        MaxDamageGainFactor=1.00
-        DamageGainStartTime=0.05
-        DamageGainEndTime=0.7
         Recoil=1460.000000
         Chaos=0.020000
         FireSound=(Sound=Sound'BWBP_SKC_Sounds.A73E.A73E-Power',Volume=1.400000,Slot=SLOT_Interact,bNoOverride=False)
 		ProjectileClass=Class'BallisticProV55.A73PowerProjectileB'
-        WarnTargetPct=0.500000
     End Object
 
     Begin Object Class=FireParams Name=RealisticSecondaryFireParams_Elite
@@ -236,7 +218,7 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=RealisticParams
+	Begin Object Class=A73Params_Layout Name=RealisticParams
 		//Layout core
 		LayoutName="Standard"
 		Weight=30
@@ -249,7 +231,6 @@ defaultproperties
 		MagAmmo=48
 		//ViewOffset=(X=-4.000000,Y=6.000000,Z=-11.000000)
 		//SightOffset=(X=-1-.000000,Z=14.300000)
-		SightPivot=(Pitch=450)
 		WeaponName="A77 Plasma Rifle"
 		RecoilParams(0)=RecoilParams'RealisticRecoilParams'
 		AimParams(0)=AimParams'RealisticAimParams'
@@ -257,10 +238,9 @@ defaultproperties
 		AltFireParams(0)=FireParams'RealisticSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=RealisticParams_CQC
+	Begin Object Class=A73Params_Layout Name=RealisticParams_CQC
 		//Layout core
 		LayoutName="CQC"
-		Weight=10
 		AllowedCamos(0)=1
 		//Attachments
 		//Function
@@ -270,7 +250,6 @@ defaultproperties
 		MagAmmo=48
 		//ViewOffset=(X=-4.000000,Y=6.000000,Z=-11.000000)
 		//SightOffset=(X=-1-.000000,Z=14.300000)
-		SightPivot=(Pitch=450)
 		WeaponName="A77 Plasma Rifle"
 		RecoilParams(0)=RecoilParams'RealisticRecoilParams'
 		AimParams(0)=AimParams'RealisticAimParams'
@@ -278,10 +257,9 @@ defaultproperties
 		AltFireParams(0)=FireParams'RealisticSecondaryFireParams_Rapid'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=RealisticParams_Elite
+	Begin Object Class=A73Params_Layout Name=RealisticParams_Elite
 		//Layout core
 		LayoutName="Elite"
-		Weight=10
 		AllowedCamos(0)=2
 		//Attachments
 		//Function
@@ -291,7 +269,6 @@ defaultproperties
 		MagAmmo=48
 		//ViewOffset=(X=-4.000000,Y=6.000000,Z=-11.000000)
 		//SightOffset=(X=-1-.000000,Z=14.300000)
-		SightPivot=(Pitch=450)
 		WeaponName="A77 Plasma Rifle"
 		RecoilParams(0)=RecoilParams'RealisticRecoilParams'
 		AimParams(0)=AimParams'RealisticAimParams'
@@ -304,37 +281,4 @@ defaultproperties
 	Layouts(2)=WeaponParams'RealisticParams_Elite'
 	
 	//Camos =========================================
-	Begin Object Class=WeaponCamo Name=A73_Blue
-		Index=0
-		CamoName="Blue"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=A73_Pink
-		Index=1
-		CamoName="Pink"
-		Weight=30
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(Material=Texture'BW_Core_WeaponTex.A73PurpleLayout.A73AmmoSkin',Index=1,AIndex=3,PIndex=3)
-		WeaponMaterialSwaps(2)=(Material=Shader'BW_Core_WeaponTex.A73PurpleLayout.A73Skin_SD',Index=2,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(3)=(Material=Shader'BW_Core_WeaponTex.A73PurpleLayout.A73Skin_SD',Index=2,AIndex=-1,PIndex=4)
-		WeaponMaterialSwaps(4)=(Material=Texture'BW_Core_WeaponTex.A73PurpleLayout.A73SkinB',Index=3,AIndex=2,PIndex=2)
-		WeaponMaterialSwaps(5)=(Material=Shader'BW_Core_WeaponTex.A73.A73BladeShader',Index=4,AIndex=1,PIndex=1)
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=A73_Orange
-		Index=2
-		CamoName="Orange"
-		Weight=30
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(Material=Texture'BW_Core_WeaponTex.A73RedLayout.A73BAmmoSkin',Index=1,AIndex=3,PIndex=3)
-		WeaponMaterialSwaps(2)=(Material=Shader'BW_Core_WeaponTex.A73RedLayout.A73BSkin_SD',Index=2,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(3)=(Material=Shader'BW_Core_WeaponTex.A73RedLayout.A73BSkin_SD',Index=2,AIndex=-1,PIndex=4)
-		WeaponMaterialSwaps(4)=(Material=Texture'BW_Core_WeaponTex.A73RedLayout.A73BSkinB0',Index=3,AIndex=2,PIndex=2)
-		WeaponMaterialSwaps(5)=(Material=Shader'BW_Core_WeaponTex.A73RedLayout.A73BBladeShader',Index=4,AIndex=1,PIndex=1)
-	End Object
-	
-	Camos(0)=WeaponCamo'A73_Blue'
-	Camos(1)=WeaponCamo'A73_Pink'
-	Camos(2)=WeaponCamo'A73_Orange'
 }

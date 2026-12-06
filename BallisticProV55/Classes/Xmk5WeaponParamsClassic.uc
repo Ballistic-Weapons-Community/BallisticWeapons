@@ -1,4 +1,4 @@
-class XMK5WeaponParamsClassic extends BallisticWeaponParams;
+class XMK5WeaponParamsClassic extends XMK5WeaponParams;
 
 defaultproperties
 {
@@ -6,7 +6,7 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=ClassicPrimaryEffectParams
+	Begin Object Class=XMK5Params_PrimaryEffect Name=ClassicPrimaryEffectParams
 		TraceRange=(Min=7000.000000,Max=7000.000000)
 		WaterTraceRange=5600.0
 		DecayRange=(Min=0.0,Max=0.0)
@@ -14,22 +14,15 @@ defaultproperties
 		Damage=15.0
 		HeadMult=3.7
 		LimbMult=0.6
-		DamageType=Class'BallisticProV55.DTXMK5SubMachinegun'
-		DamageTypeHead=Class'BallisticProV55.DTXMK5SubMachinegunHead'
-		DamageTypeArm=Class'BallisticProV55.DTXMK5SubMachinegun'
 		PenetrationEnergy=24.000000
-		PenetrateForce=175
-		bPenetrate=True
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
 		SpreadMode=FSM_Rectangle
 		MuzzleFlashClass=Class'BallisticProV55.XK2FlashEmitter_C'
-		FlashScaleFactor=0.800000
 		FireSound=(Sound=Sound'BW_Core_WeaponSound.OA-SMG.OA-SMG_Fire1',Volume=1.350000,Slot=SLOT_Interact,bNoOverride=False)
 		Recoil=100.000000
 		Chaos=-1.0
 		Inaccuracy=(X=8,Y=8)
-		WarnTargetPct=0.200000
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicPrimaryFireParams
@@ -41,7 +34,7 @@ defaultproperties
 	End Object
 	
 	//Supp
-	Begin Object Class=InstantEffectParams Name=ClassicPrimaryEffectParams_Supp
+	Begin Object Class=XMK5Params_PrimaryEffect Name=ClassicPrimaryEffectParams_Supp
 		TraceRange=(Min=7000.000000,Max=7000.000000)
 		WaterTraceRange=5600.0
 		DecayRange=(Min=0.0,Max=0.0)
@@ -49,22 +42,15 @@ defaultproperties
 		Damage=15.0
 		HeadMult=3.7
 		LimbMult=0.6
-		DamageType=Class'BallisticProV55.DTXMK5SubMachinegun'
-		DamageTypeHead=Class'BallisticProV55.DTXMK5SubMachinegunHead'
-		DamageTypeArm=Class'BallisticProV55.DTXMK5SubMachinegun'
 		PenetrationEnergy=24.000000
-		PenetrateForce=175
-		bPenetrate=True
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
 		SpreadMode=FSM_Rectangle
 		MuzzleFlashClass=Class'BallisticProV55.XK2SilencedFlash' //
-		FlashScaleFactor=0.800000
 		FireSound=(Sound=Sound'BW_Core_WeaponSound.TEC.RSMP-SilenceFire',Volume=0.5,Pitch=0.8,Radius=128,batten=false) //
 		Recoil=80.000000 //
 		Chaos=-1.0
 		Inaccuracy=(X=6,Y=6) //
-		WarnTargetPct=0.200000
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicPrimaryFireParams_Supp
@@ -215,65 +201,4 @@ defaultproperties
 	Layouts(1)=WeaponParams'ClassicParams_Supp'
 	
 	//Camos =====================================
-	Begin Object Class=WeaponCamo Name=XMK5_Tan
-		Index=0
-		CamoName="Brown"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=XMK5_Desert
-		Index=1
-		CamoName="Desert"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.XMk5Camos.XMK5-MainDesert",Index=1,AIndex=1,PIndex=1)
-		Weight=15
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=XMK5_Jungle
-		Index=2
-		CamoName="Jungle"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.XMk5Camos.XMK5-MainJungle",Index=1,AIndex=1,PIndex=1)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.XMk5Camos.XMK5-ShieldDark",Index=2,AIndex=0,PIndex=0)
-		Weight=15
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=XMK5_Red
-		Index=3
-		CamoName="Red"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.XMk5Camos.SMGMain",Index=1,AIndex=1,PIndex=1)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.XMk5Camos.SMGShield",Index=2,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(3)=(MaterialName="BWBP_Camos_Tex.XMk5Camos.SMGClip",Index=3,AIndex=2,PIndex=2)
-		Weight=5
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=XMK5_Blast
-		Index=4
-		CamoName="Blast"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.XMk5Camos.XMK5-MainOrk",Index=1,AIndex=1,PIndex=1)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.XMk5Camos.SMGShield",Index=2,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(3)=(MaterialName="BWBP_Camos_Tex.XMk5Camos.SMGClip",Index=3,AIndex=2,PIndex=2)
-		WeaponMaterialSwaps(4)=(MaterialName="BWBP_Camos_Tex.XMk5Camos.XMK5-DarterOrk",Index=4,AIndex=3,PIndex=3) //aka dOrk
-		Weight=3
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=XMK5_Gold
-		Index=5
-		CamoName="Gold"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.XMk5Camos.XMK5-MainGold",Index=1,AIndex=1,PIndex=1)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.XMk5Camos.XMK5-ShieldDark",Index=2,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(3)=(MaterialName="BWBP_Camos_Tex.XMk5Camos.XMK5-MagDark",Index=3,AIndex=2,PIndex=2)
-		WeaponMaterialSwaps(4)=(MaterialName="BWBP_Camos_Tex.XMk5Camos.XMK5-DarterDark",Index=4,AIndex=3,PIndex=3)
-		Weight=1
-	End Object
-	
-	Camos(0)=WeaponCamo'XMK5_Tan'
-	Camos(1)=WeaponCamo'XMK5_Desert'
-	Camos(2)=WeaponCamo'XMK5_Jungle'
-	Camos(3)=WeaponCamo'XMK5_Red'
-	Camos(4)=WeaponCamo'XMK5_Blast'
-	Camos(5)=WeaponCamo'XMK5_Gold'
 }

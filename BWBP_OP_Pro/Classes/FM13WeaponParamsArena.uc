@@ -6,7 +6,7 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 	
-	Begin Object Class=ShotgunEffectParams Name=ArenaPrimaryEffectParams_Flame
+	Begin Object Class=FM13Params_PrimaryEffect Name=ArenaPrimaryEffectParams_Flame
 		TraceRange=(Min=3072.000000,Max=3072.000000)
 		RangeAtten=0.15000
 		TraceCount=10
@@ -15,15 +15,11 @@ defaultproperties
 		Damage=10
 		HeadMult=2.0f
         LimbMult=0.75f
-		DamageType=Class'BWBP_OP_Pro.DT_FM13Shotgun'
-		DamageTypeHead=Class'BWBP_OP_Pro.DT_FM13ShotgunHead'
-		DamageTypeArm=Class'BWBP_OP_Pro.DT_FM13Shotgun'
 		MuzzleFlashClass=Class'BWBP_OP_Pro.FM13FlashEmitter'
 		FlashScaleFactor=1.000000
 		Recoil=768.000000
 		Chaos=0.30000
 		BotRefireRate=0.7
-		WarnTargetPct=0.5	
 		SpreadMode=FSM_Rectangle
 		Inaccuracy=(X=200,Y=200)
 		FireSound=(Sound=Sound'BWBP_OP_Sounds.FM13.FM13-Fire',Volume=1.300000)
@@ -40,7 +36,7 @@ defaultproperties
 	End Object
 	
 	//Shot
-	Begin Object Class=ShotgunEffectParams Name=ArenaPrimaryEffectParams
+	Begin Object Class=FM13Params_PrimaryEffect Name=ArenaPrimaryEffectParams
 		TraceRange=(Min=3048.000000,Max=3048.000000)
         DecayRange=(Min=1000,Max=3000)
 		RangeAtten=0.2
@@ -48,14 +44,10 @@ defaultproperties
 		TracerClass=Class'BallisticProV55.TraceEmitter_Shotgun'
 		ImpactManager=Class'BallisticProV55.IM_BigBullet'
 		Damage=20
-		DamageType=Class'BWBP_OP_Pro.DT_FM13Shotgun'
-		DamageTypeHead=Class'BWBP_OP_Pro.DT_FM13ShotgunHead'
-		DamageTypeArm=Class'BWBP_OP_Pro.DT_FM13Shotgun'
 		MuzzleFlashClass=Class'BallisticProV55.MRS138FlashEmitter_C'
 		Recoil=1800.000000
 		Chaos=0.400000
 		BotRefireRate=0.7
-		WarnTargetPct=0.5
 		Inaccuracy=(X=512,Y=512)
 		FireSound=(Sound=Sound'BWBP_OP_Sounds.FM13.FM13-FireStrong',Volume=3.300000)
 	End Object
@@ -74,46 +66,20 @@ defaultproperties
     //=================================================================	
 	
 	//Fuel
-	Begin Object Class=ProjectileEffectParams Name=ArenaSecondaryEffectParams
+	Begin Object Class=FM13Params_SecondaryEffect Name=ArenaSecondaryEffectParams
 		ProjectileClass=Class'BWBP_OP_Pro.FM13Grenade'
-		Speed=3500.000000
-		Damage=30
-		DamageRadius=64.000000
-		FlashScaleFactor=2.000000
-		Recoil=1280.000000
-		Chaos=0.500000
-		BotRefireRate=0.3
-		WarnTargetPct=0.75
-		FireSound=(Sound=Sound'BWBP_OP_Sounds.FM13.FM13-Fire',Volume=1.300000)
 	End Object
 
-	Begin Object Class=FireParams Name=ArenaSecondaryFireParams
-		FireInterval=0.750000
-		FireEndAnim=
-		AimedFireAnim="SightFire"
-		FireAnimRate=1.100000	
+	Begin Object Class=FM13Params_SecondaryFire Name=ArenaSecondaryFireParams
 	FireEffectParams(0)=ProjectileEffectParams'ArenaSecondaryEffectParams'
 	End Object
 	
 	//Cluster
-	Begin Object Class=ProjectileEffectParams Name=ArenaSecondaryEffectParams_Cluster
+	Begin Object Class=FM13Params_SecondaryEffect Name=ArenaSecondaryEffectParams_Cluster
 		ProjectileClass=Class'BWBP_OP_Pro.FM13FlakGrenade'
-		Speed=3500.000000
-		Damage=30
-		DamageRadius=64.000000
-		FlashScaleFactor=2.000000
-		Recoil=1280.000000
-		Chaos=0.500000
-		BotRefireRate=0.3
-		WarnTargetPct=0.75
-		FireSound=(Sound=Sound'BWBP_OP_Sounds.FM13.FM13-Fire',Volume=1.300000)
 	End Object
 
-	Begin Object Class=FireParams Name=ArenaSecondaryFireParams_Cluster
-		FireInterval=0.750000
-		FireEndAnim=
-		AimedFireAnim="SightFire"
-		FireAnimRate=1.100000	
+	Begin Object Class=FM13Params_SecondaryFire Name=ArenaSecondaryFireParams_Cluster
 	FireEffectParams(0)=ProjectileEffectParams'ArenaSecondaryEffectParams_Cluster'
 	End Object
 		
@@ -148,17 +114,14 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=ArenaParams_Flame
+	Begin Object Class=FM13Params_Layout Name=ArenaParams_Flame
 		//Layout core
 		LayoutName="Dragon's Breath"
-		Weight=30
 		//ADS
 		SightMoveSpeedFactor=0.9
-        SightingTime=0.350000
 		//Stats
 		ViewOffset=(X=-9.000000,Y=5.000000,Z=-25.000000)
 		SightOffset=(X=10.000000,Y=-0.100000,Z=27.000000)
-		SightPivot=(Pitch=128)
 		MagAmmo=6
         InventorySize=6
 		RecoilParams(0)=RecoilParams'ArenaRecoilParams'
@@ -167,22 +130,19 @@ defaultproperties
 		AltFireParams(0)=FireParams'ArenaSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=ArenaParams
+	Begin Object Class=FM13Params_Layout Name=ArenaParams
 		//Layout core
 		LayoutName="8 Gauge Shot"
 		AltFireHint="Load/fire flak shell"
 		LayoutTags="8Gauge"
-		Weight=30
 		//Model
 		WeaponMaterialSwaps(0)=(Material=Texture'BWBP_OP_Tex.FM13.FM13-ShellHeavy',Index=3,AIndex=-1)
 		WeaponMaterialSwaps(1)=(Material=Texture'BWBP_OP_Tex.FM13.FM13-ShellFlak',Index=4,AIndex=-1)
 		//ADS
 		SightMoveSpeedFactor=0.9
-        SightingTime=0.350000
 		//Stats
 		ViewOffset=(X=-9.000000,Y=5.000000,Z=-25.000000)
 		SightOffset=(X=10.000000,Y=-0.100000,Z=27.000000)
-		SightPivot=(Pitch=128)
 		MagAmmo=4
         InventorySize=6
 		RecoilParams(0)=RecoilParams'ArenaRecoilParams'

@@ -1,4 +1,4 @@
-class FMPWeaponParamsTactical extends BallisticWeaponParams;
+class FMPWeaponParamsTactical extends FMPWeaponParams;
 
 defaultproperties
 {
@@ -7,7 +7,7 @@ defaultproperties
     // PRIMARY FIRE - Automatic
     //=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=TacticalPrimaryEffectParams
+	Begin Object Class=FMPParams_PrimaryEffect Name=TacticalPrimaryEffectParams
 		TraceRange=(Min=4096.000000,Max=4096.000000)
         DecayRange=(Min=788,Max=2363) // 15-45m
 		Inaccuracy=(X=72,Y=72)
@@ -15,14 +15,8 @@ defaultproperties
 		Damage=30 // .40 SMG
         HeadMult=3.25
         LimbMult=0.75
-		DamageType=Class'BWBP_SKC_Pro.DT_MP40Chest'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_MP40Head'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_MP40Chest'
-		PenetrationEnergy=16
 		PenetrateForce=135
-		bPenetrate=True
 		MuzzleFlashClass=Class'BallisticProV55.XK2FlashEmitter'
-		FlashScaleFactor=0.900000
 		Recoil=140.000000
 		Chaos=0.06
 		FireSound=(Sound=Sound'BWBP_SKC_Sounds.MP40.MP40-Fire',Volume=1.000000)
@@ -37,7 +31,7 @@ defaultproperties
 	End Object
 	
 	//Suppressed
-	Begin Object Class=InstantEffectParams Name=TacticalPrimaryEffectParams_Supp
+	Begin Object Class=FMPParams_PrimaryEffect Name=TacticalPrimaryEffectParams_Supp
 		TraceRange=(Min=4096.000000,Max=4096.000000)
         DecayRange=(Min=788,Max=2363) // 15-45m
 		Inaccuracy=(X=72,Y=72)
@@ -45,14 +39,8 @@ defaultproperties
 		Damage=30 // .40 SMG
         HeadMult=3.25
         LimbMult=0.75
-		DamageType=Class'BWBP_SKC_Pro.DT_MP40Chest'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_MP40Head'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_MP40Chest'
-		PenetrationEnergy=16
 		PenetrateForce=135
-		bPenetrate=True
 		MuzzleFlashClass=Class'BallisticProV55.XK2SilencedFlash' //
-		FlashScaleFactor=0.900000
 		FireSound=(Sound=SoundGroup'BWBP_SKC_Sounds.AK47.AK490-SilFire',Pitch=1.5,Volume=0.800000,Radius=256.000000,batten=false) //
 		Recoil=120.000000 //
 		Chaos=0.08 //
@@ -70,7 +58,7 @@ defaultproperties
     // FIRE PARAMS WEAPON MODE 1 - INCENDIARY AMP
     //=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=TacticalIncPrimaryEffectParams
+	Begin Object Class=FMPParams_IncPrimaryEffect Name=TacticalIncPrimaryEffectParams
      	TraceRange=(Min=3072,Max=3072)
         DecayRange=(Min=788,Max=2363) // 15-45m
 		Inaccuracy=(X=28,Y=28)
@@ -80,14 +68,7 @@ defaultproperties
 		Damage=60
         HeadMult=3.25
         LimbMult=0.75
-		DamageType=Class'BWBP_SKC_Pro.DT_MP40_Incendiary'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_MP40Head_Incendiary'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_MP40_Incendiary'
-		MuzzleFlashClass=Class'BallisticProV55.M50FlashEmitter'
 		FlashScaleFactor=0.400000
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.MP40.MP40-HotFire',Volume=1.600000)
-		Recoil=512.000000
-		Chaos=0.030000
 	End Object
 
 	Begin Object Class=FireParams Name=TacticalIncPrimaryFireParams
@@ -101,7 +82,7 @@ defaultproperties
     // FIRE PARAMS WEAPON MODE 2 - CORROSIVE AMP
     //=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=TacticalCorrosivePrimaryEffectParams
+	Begin Object Class=FMPParams_CorrosivePrimaryEffect Name=TacticalCorrosivePrimaryEffectParams
      	TraceRange=(Min=3072,Max=3072)
         DecayRange=(Min=788,Max=2363) // 15-45m
 		Inaccuracy=(X=72,Y=72)
@@ -109,14 +90,6 @@ defaultproperties
 		Damage=35
         HeadMult=3.25
         LimbMult=0.75
-		DamageType=Class'BWBP_SKC_Pro.DT_MP40_Corrosive'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_MP40Head_Corrosive'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_MP40_Corrosive'
-		MuzzleFlashClass=Class'BallisticProV55.A500FlashEmitter'
-		FlashScaleFactor=0.400000
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.MP40.MP40-AcidFire',Volume=1.100000)
-		Recoil=70.000000
-		Chaos=0.030000
 	End Object
 
 	Begin Object Class=FireParams Name=TacticalCorrosivePrimaryFireParams
@@ -310,61 +283,4 @@ defaultproperties
 	Layouts(2)=WeaponParams'TacticalParams_Holo'
 	
 	//Camos =====================================
-	Begin Object Class=WeaponCamo Name=MP40_Black
-		Index=0
-		CamoName="Schwarz"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=MP40_Rust
-		Index=1
-		CamoName="Rost"
-		WeaponMaterialSwaps(0)=(MaterialName="BW_Core_WeaponTex.Hands.Hands-Shiny",Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.FMPCamos.MP40-MainRust",Index=1,AIndex=0,PIndex=1)
-		WeaponMaterialSwaps(2)=(Material=Shader'BWBP_SKC_Tex.MP40.MP40-MagShine',Index=2,AIndex=1,PIndex=0)
-		Weight=15
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=MP40_Jungle
-		Index=2
-		CamoName="Dschungel"
-		WeaponMaterialSwaps(0)=(MaterialName="BW_Core_WeaponTex.Hands.Hands-Shiny",Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.FMPCamos.MP40-MainJungle",Index=1,AIndex=0,PIndex=1)
-		WeaponMaterialSwaps(2)=(Material=Shader'BWBP_SKC_Tex.MP40.MP40-MagShine',Index=2,AIndex=1,PIndex=0)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=MP40_Chrome
-		Index=3
-		CamoName="Chrom"
-		WeaponMaterialSwaps(0)=(MaterialName="BW_Core_WeaponTex.Hands.Hands-Shiny",Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.FMPCamos.MP40-MainChromeShine",Index=1,AIndex=0,PIndex=1)
-		WeaponMaterialSwaps(2)=(Material=Shader'BWBP_SKC_Tex.MP40.MP40-MagShine',Index=2,AIndex=1,PIndex=0)
-		Weight=5
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=MP40_Quantum
-		Index=4
-		CamoName="Quantum"
-		WeaponMaterialSwaps(0)=(MaterialName="BW_Core_WeaponTex.Hands.Hands-Shiny",Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.FMPCamos.MP40-MainQuantumShine",Index=1,AIndex=0,PIndex=1)
-		WeaponMaterialSwaps(2)=(Material=Shader'BWBP_SKC_Tex.MP40.MP40-MagShine',Index=2,AIndex=1,PIndex=0)
-		Weight=3
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=MP40_Gold
-		Index=5
-		CamoName="Gold"
-		WeaponMaterialSwaps(0)=(MaterialName="BW_Core_WeaponTex.Hands.Hands-Shiny",Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.FMPCamos.MP40-MainGoldShine",Index=1,AIndex=0,PIndex=1)
-		WeaponMaterialSwaps(2)=(Material=Shader'BWBP_SKC_Tex.MP40.MP40-MagShine',Index=2,AIndex=1,PIndex=0)
-		Weight=1
-	End Object
-	
-	Camos(0)=WeaponCamo'MP40_Black'
-	Camos(1)=WeaponCamo'MP40_Rust'
-	Camos(2)=WeaponCamo'MP40_Jungle'
-	Camos(3)=WeaponCamo'MP40_Chrome'
-	Camos(4)=WeaponCamo'MP40_Quantum'
-	Camos(5)=WeaponCamo'MP40_Gold'
 }

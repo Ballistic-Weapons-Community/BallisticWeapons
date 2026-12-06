@@ -6,25 +6,7 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 	
-		Begin Object Class=ShotgunEffectParams Name=ClassicPrimaryEffectParams
-			TraceRange=(Min=3072.000000,Max=3072.000000)
-			RangeAtten=0.15000
-			TraceCount=1
-			TracerClass=Class'BallisticProV55.TraceEmitter_Shotgun'
-			ImpactManager=Class'BallisticProV55.IM_BigBulletHMG'
-			Damage=80
-			DamageType=Class'BWBP_APC_Pro.DTFM14Shotgun'
-			DamageTypeHead=Class'BWBP_APC_Pro.DTFM14ShotgunHead'
-			DamageTypeArm=Class'BWBP_APC_Pro.DTFM14Shotgun'
-			MuzzleFlashClass=Class'BWBP_APC_Pro.FM14FlashEmitter'
-			FlashScaleFactor=1.000000
-			Recoil=768.000000
-			Chaos=0.30000
-			BotRefireRate=0.7
-			WarnTargetPct=0.5	
-			SpreadMode=FSM_Rectangle
-			Inaccuracy=(X=200,Y=200)
-			FireSound=(Sound=Sound'BWBP_OP_Sounds.FM13.FM13-Fire',Volume=1.300000)
+		Begin Object Class=FM14ShotgunParams_PrimaryEffect Name=ClassicPrimaryEffectParams
 		End Object
 
 		Begin Object Class=FireParams Name=ClassicPrimaryFireParams
@@ -40,17 +22,7 @@ defaultproperties
     // SECONDARY FIRE
     //=================================================================	
 	
-	Begin Object Class=ProjectileEffectParams Name=ClassicSecondaryEffectParams
-		ProjectileClass=Class'BWBP_APC_Pro.FM14FlakGrenade'
-		Speed=3500.000000
-		Damage=15
-		DamageRadius=256.000000
-		FlashScaleFactor=2.000000
-		Recoil=1280.000000
-		Chaos=0.500000
-		BotRefireRate=0.3
-		WarnTargetPct=0.75
-		FireSound=(Sound=Sound'BWBP_OP_Sounds.FM13.FM13-Fire',Volume=1.300000)
+	Begin Object Class=FM14ShotgunParams_SecondaryEffect Name=ClassicSecondaryEffectParams
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicSecondaryFireParams
@@ -65,14 +37,7 @@ defaultproperties
 	// RECOIL
 	//=================================================================
 
-	Begin Object Class=RecoilParams Name=ClassicRecoilParams
-		ViewBindFactor=0.25
-		XCurve=(Points=(,(InVal=0.200000,OutVal=0.10000),(InVal=0.350000,OutVal=0.13000),(InVal=0.550000,OutVal=0.230000),(InVal=0.800000,OutVal=0.35000),(InVal=1.000000,OutVal=0.45)))
-		YCurve=(Points=(,(InVal=0.150000,OutVal=0.150000),(InVal=0.40000,OutVal=0.50000),(InVal=0.600000,OutVal=0.700000),(InVal=1.000000,OutVal=1.000000)))
-		XRandFactor=0.100000
-		YRandFactor=0.100000
-		DeclineTime=0.500000
-		DeclineDelay=0.75
+	Begin Object Class=FM14ShotgunParams_Recoil Name=ClassicRecoilParams
 	End Object
 
 	//=================================================================

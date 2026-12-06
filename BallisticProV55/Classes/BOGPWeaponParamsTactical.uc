@@ -1,4 +1,4 @@
-class BOGPWeaponParamsTactical extends BallisticWeaponParams;
+class BOGPWeaponParamsTactical extends BOGPWeaponParams;
 
 defaultproperties
 {
@@ -6,9 +6,7 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 
-    Begin Object Class=GrenadeEffectParams Name=TacticalGrenadeEffectParams
-        ProjectileClass=Class'BallisticProV55.BOGPGrenade'
-        SpawnOffset=(X=15.000000,Y=10.000000,Z=-9.000000)
+    Begin Object Class=BOGPParams_GrenadeEffect Name=TacticalGrenadeEffectParams
 
 		Speed=2700.000000 // 4200 = 80 m/s, we slow it down in accordance with the ranges we're playing at
 		MaxSpeed=2700.000000
@@ -23,15 +21,9 @@ defaultproperties
 		ArmedPlayerImpactType=PIT_Bounce
 		DetonateDelay=3
 
-        MuzzleFlashClass=Class'BallisticProV55.M50M900FlashEmitter'
 		Recoil=3072
         Chaos=0.700000
         Inaccuracy=(X=128,Y=128)
-        FireSound=(Sound=SoundGroup'BW_Core_WeaponSound.BOGP.BOGP_Fire',Volume=1.750000)
-        SplashDamage=True
-        RecommendSplashDamage=True
-        WarnTargetPct=0.300000
-		BotRefireRate=0.300000	
     End Object
 
     Begin Object Class=FireParams Name=TacticalGrenadeFireParams
@@ -136,29 +128,4 @@ defaultproperties
     Layouts(0)=WeaponParams'TacticalParams'
 	
 	//Camos ====================================
-	Begin Object Class=WeaponCamo Name=BORT_Red
-		Index=0
-		CamoName="Red"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=BORT_White
-		Index=1
-		CamoName="White"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.BOGPCamos.whiteBOGP_Main",Index=1,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=BORT_Flame
-		Index=2
-		CamoName="Radical"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.BOGPCamos.FGP",Index=1,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Camos(0)=WeaponCamo'BORT_Red'
-	Camos(1)=WeaponCamo'BORT_White'
-	Camos(2)=WeaponCamo'BORT_Flame'
 }

@@ -1,4 +1,4 @@
-class E23WeaponParamsRealistic extends BallisticWeaponParams;
+class E23WeaponParamsRealistic extends E23WeaponParams;
 
 defaultproperties
 {
@@ -8,23 +8,16 @@ defaultproperties
     //=================================================================	
 		
 	//Series
-	Begin Object Class=ProjectileEffectParams Name=RealisticSeriesEffectParams
-        ProjectileClass=Class'BallisticProV55.E23Projectile_Std'
+	Begin Object Class=E23Params_SeriesEffect Name=RealisticSeriesEffectParams
         SpawnOffset=(X=20.000000,Y=9.000000,Z=-9.000000)
-        MuzzleFlashClass=Class'BallisticProV55.E23FlashEmitter'
         Speed=10000.000000
         MaxSpeed=30000.000000
-        AccelSpeed=100000.000000
         Damage=35.000000
         DamageRadius=64.000000
         MaxDamageGainFactor=0.00
         DamageGainEndTime=0.0
-        FlashScaleFactor=0.750000
-        FireSound=(Sound=Sound'BW_Core_WeaponSound.VPR.VPR-Fire',Volume=1.200000,Slot=SLOT_Interact,bNoOverride=False)
-        Chaos=0.06
         Recoil=40
 		Inaccuracy=(X=32,Y=32)
-        WarnTargetPct=0.1
     End Object
 
     Begin Object Class=FireParams Name=RealisticSeriesFireParams
@@ -64,20 +57,12 @@ defaultproperties
     End Object
 
 	//Sniper
-    Begin Object Class=ProjectileEffectParams Name=RealisticSniperEffectParams
-        ProjectileClass=Class'BallisticProV55.E23Projectile_Snpr'
+    Begin Object Class=E23Params_SniperEffect Name=RealisticSniperEffectParams
         SpawnOffset=(X=20.000000,Y=9.000000,Z=-9.000000)
-        MuzzleFlashClass=Class'BallisticProV55.E23FlashEmitter'
         Speed=10000.000000
-        MaxSpeed=50000.000000
-        AccelSpeed=100000.000000
         Damage=70.000000
-        DamageRadius=64.000000
         FlashScaleFactor=1.450000
         Chaos=0.100000
-        FireSound=(Sound=Sound'BW_Core_WeaponSound.VPR.VPR-SRFire',Volume=1.300000,Slot=SLOT_Interact,bNoOverride=False)
-        Recoil=768.000000
-        WarnTargetPct=0.1
     End Object
 
     Begin Object Class=FireParams Name=RealisticSniperFireParams
@@ -89,24 +74,16 @@ defaultproperties
     End Object
 
 	//Laser
-    Begin Object Class=InstantEffectParams Name=RealisticLaserEffectParams
+    Begin Object Class=E23Params_LaserEffect Name=RealisticLaserEffectParams
         TraceRange=(Min=3000.000000,Max=3000.000000)
         WaterTraceRange=2100
 		RangeAtten=0.400000
         Damage=16.000000
         HeadMult=1.3f
         LimbMult=0.7f
-        DamageType=Class'BallisticProV55.DTVPRLaser'
-        DamageTypeHead=Class'BallisticProV55.DTVPRLaserHead'
-        DamageTypeArm=Class'BallisticProV55.DTVPRLaser'
-        PenetrateForce=200
-        bPenetrate=True
-        MuzzleFlashClass=Class'BallisticProV55.E23FlashEmitter'
-        FlashScaleFactor=0.750000
         Chaos=0.005000
         Recoil=4
 		Inaccuracy=(X=8,Y=4)
-        FireSound=(Sound=Sound'BW_Core_WeaponSound.VPR.VPR-Fire',Volume=1.200000,Slot=SLOT_Interact,bNoOverride=False)
         WarnTargetPct=0.01
     End Object
 
@@ -182,20 +159,4 @@ defaultproperties
 	Layouts(0)=WeaponParams'RealisticParams'
 	
 	//Camos ==========================================
-	Begin Object Class=WeaponCamo Name=VPR_Gray
-		Index=0
-		CamoName="Purple"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=VPR_UTC
-		Index=1
-		CamoName="UTC"
-		Weight=10
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,PIndex=-1,AIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.ViperCamos.UTCViperShine",Index=1,PIndex=0,AIndex=0)
-	End Object
-	
-	Camos(0)=WeaponCamo'VPR_Gray'
-    Camos(1)=WeaponCamo'VPR_UTC'
 }

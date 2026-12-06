@@ -6,21 +6,13 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=ArenaPrimaryEffectParams
+	Begin Object Class=MDKParams_PrimaryEffect Name=ArenaPrimaryEffectParams
 		TraceRange=(Min=4096.000000,Max=4096.000000)
 		RangeAtten=0.2
 		Damage=20
 		HeadMult=2.25f
         LimbMult=0.75f
-		DamageType=Class'BWBP_SWC_Pro.DTMDKSMG'
-		DamageTypeHead=Class'BWBP_SWC_Pro.DTMDKSMGHead'
-		DamageTypeArm=Class'BWBP_SWC_Pro.DTMDKSMG'
-		PenetrateForce=150
-		bPenetrate=True
-		MuzzleFlashClass=Class'BWBP_SWC_Pro.MDKFlashEmitter'
 		Recoil=72.000000
-		Chaos=0.025000
-		FireSound=(Sound=SoundGroup'BWBP_SWC_Sounds.MDK.MDK-Fire',Volume=1.000000,Radius=384.000000)
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaPrimaryFireParams

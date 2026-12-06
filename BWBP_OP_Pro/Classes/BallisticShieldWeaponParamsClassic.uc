@@ -6,17 +6,7 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 	
-	Begin Object Class=MeleeEffectParams Name=ClassicPrimaryEffectParams
-		TraceRange=(Min=140.000000,Max=140.000000)
-		Damage=65
-		Fatigue=0.150000
-		DamageType=Class'BWBP_OP_Pro.DTBallisticShield'
-		DamageTypeHead=Class'BWBP_OP_Pro.DTBallisticShield'
-		DamageTypeArm=Class'BWBP_OP_Pro.DTBallisticShield'
-		HookStopFactor=1.700000
-		BotRefireRate=0.99
-		WarnTargetPct=0.3
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.M763.M763Swing',Volume=0.5,Radius=12.000000,batten=false)
+	Begin Object Class=BallisticShieldParams_PrimaryEffect Name=ClassicPrimaryEffectParams
 	End Object
 	
 	Begin Object Class=FireParams Name=ClassicPrimaryFireParams
@@ -30,18 +20,7 @@ defaultproperties
     // SECONDARY FIRE
     //=================================================================	
 	
-	Begin Object Class=MeleeEffectParams Name=ClassicSecondaryEffectParams
-		TraceRange=(Min=140.000000,Max=140.000000)
-		Damage=80
-		Fatigue=0.500000
-		DamageType=Class'BWBP_OP_Pro.DTBallisticShield'
-		DamageTypeHead=Class'BWBP_OP_Pro.DTBallisticShield'
-		DamageTypeArm=Class'BWBP_OP_Pro.DTBallisticShield'
-		HookStopFactor=1.700000
-		HookPullForce=100.000000
-		BotRefireRate=0.99
-		WarnTargetPct=0.5
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.M763.M763Swing',Volume=0.5,Radius=12.000000,batten=false)
+	Begin Object Class=BallisticShieldParams_SecondaryEffect Name=ClassicSecondaryEffectParams
 	End Object
 	
 	Begin Object Class=FireParams Name=ClassicSecondaryFireParams

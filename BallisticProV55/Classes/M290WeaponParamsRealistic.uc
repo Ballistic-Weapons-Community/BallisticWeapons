@@ -1,4 +1,4 @@
-class M290WeaponParamsRealistic extends BallisticWeaponParams;
+class M290WeaponParamsRealistic extends M290WeaponParams;
 
 defaultproperties
 {
@@ -7,34 +7,24 @@ defaultproperties
 	// PRIMARY FIRE
 	//=================================================================	
 	
-	Begin Object Class=ShotgunEffectParams Name=RealisticPrimaryEffectParams
+	Begin Object Class=M290Params_PrimaryEffect Name=RealisticPrimaryEffectParams
 		TraceRange=(Min=600.000000,Max=3000.000000)
 		WaterTraceRange=5000.0
-		TracerClass=Class'BallisticProV55.TraceEmitter_Shotgun'
-		ImpactManager=Class'BallisticProV55.IM_Shell'
 		//TraceCount=20
 		//Damage=10
 		TraceCount=16
 		Damage=18.0
 		HeadMult=2.15
 		LimbMult=0.6
-		DamageType=Class'BallisticProV55.DTM290Shotgun'
-		DamageTypeHead=Class'BallisticProV55.DTM290ShotgunHead'
-		DamageTypeArm=Class'BallisticProV55.DTM290Shotgun'
 		PenetrationEnergy=16.000000
 		PenetrateForce=10
 		bPenetrate=True
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
-		MuzzleFlashClass=Class'BallisticProV55.MRT6FlashEmitter'
-		FlashScaleFactor=1.200000
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.M290.M290Fire',Volume=1.500000)
 		Recoil=1536.000000
 		Chaos=0.240000
 		Inaccuracy=(X=950,Y=800)
 		HipSpreadFactor=1.000000
-		BotRefireRate=0.900000
-		WarnTargetPct=0.100000	
 	End Object
 
 	Begin Object Class=FireParams Name=RealisticPrimaryFireParams
@@ -50,28 +40,20 @@ defaultproperties
 	// SECONDARY FIRE
 	//=================================================================	
 	
-	Begin Object Class=ShotgunEffectParams Name=RealisticSecondaryEffectParams
+	Begin Object Class=M290Params_SecondaryEffect Name=RealisticSecondaryEffectParams
 		TraceRange=(Min=600.000000,Max=3000.000000)
 		WaterTraceRange=5000.0
 		//Damage=20
 		//TraceCount=10
-		TracerClass=Class'BallisticProV55.TraceEmitter_MRTsix'
-		ImpactManager=Class'BallisticProV55.IM_Shell'
 		TraceCount=8
 		Damage=18.0
 		HeadMult=2.15
 		LimbMult=0.6
-		DamageType=Class'BallisticProV55.DTM290Shotgun'
-		DamageTypeHead=Class'BallisticProV55.DTM290ShotgunHead'
-		DamageTypeArm=Class'BallisticProV55.DTM290Shotgun'
 		PenetrationEnergy=16.000000
 		PenetrateForce=10
-		bPenetrate=True
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
-		MuzzleFlashClass=Class'BallisticProV55.MRT6FlashEmitter'
 		FlashScaleFactor=3.500000
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.M290.M290SingleFire',Volume=1.200000)
 		Recoil=768.000000
 		Chaos=0.120000
 		Inaccuracy=(X=800,Y=800)
@@ -150,29 +132,4 @@ defaultproperties
 	Layouts(0)=WeaponParams'RealisticParams'
 	
 	//Camos =====================================
-	Begin Object Class=WeaponCamo Name=M290_Yellow
-		Index=0
-		CamoName="Yellow"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=M290_Dark
-		Index=1
-		CamoName="Dark Orange"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.M290Camos.MiniThorSkin",Index=1,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=M290_Retro
-		Index=2
-		CamoName="Retro Blue"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.M290Camos.M290_SH1",Index=1,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Camos(0)=WeaponCamo'M290_Yellow'
-	Camos(1)=WeaponCamo'M290_Dark'
-	Camos(2)=WeaponCamo'M290_Retro'
 }

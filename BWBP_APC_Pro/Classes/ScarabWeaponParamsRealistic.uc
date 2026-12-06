@@ -6,18 +6,7 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 	
-    Begin Object Class=ProjectileEffectParams Name=RealisticPrimaryEffectParams
-        ProjectileClass=Class'BWBP_APC_Pro.ScarabThrown'
-        SpawnOffset=(X=25.000000,Y=10.000000,Z=2.000000)
-        Speed=1400.000000
-        MaxSpeed=1500.000000
-        Damage=50
-        DamageRadius=512.000000
-		HeadMult=1.0
-		LimbMult=1.0
-        BotRefireRate=0.4
-        WarnTargetPct=0.75	
-        FireSound=(Sound=Sound'BWBP_APC_Sounds.CruGren.CruGren-Throw',Radius=32.000000,batten=false)
+    Begin Object Class=ScarabParams_PrimaryEffect Name=RealisticPrimaryEffectParams
     End Object
 
     Begin Object Class=FireParams Name=RealisticPrimaryFireParams
@@ -30,17 +19,7 @@ defaultproperties
     // SECONDARY FIRE
     //=================================================================	
 	
-    Begin Object Class=ProjectileEffectParams Name=RealisticSecondaryEffectParams
-        ProjectileClass=Class'BWBP_APC_Pro.ScarabRolled'
-		SpawnOffset=(Z=-14.000000)
-        Speed=1000.000000
-        MaxSpeed=1500.000000
-		Damage=50.000000
-		DamageRadius=512.000000
-		HeadMult=1.0
-		LimbMult=1.0
-		WarnTargetPct=0.500000
-		FireSound=(Sound=Sound'BWBP_APC_Sounds.CruGren.CruGren-Throw',Radius=32.000000,batten=false)
+    Begin Object Class=ScarabParams_SecondaryEffect Name=RealisticSecondaryEffectParams
     End Object
     
     Begin Object Class=FireParams Name=RealisticSecondaryFireParams
