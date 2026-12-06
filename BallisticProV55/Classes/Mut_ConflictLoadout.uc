@@ -412,7 +412,7 @@ function ModifyPlayer( pawn Other )
 						CLRI.AppliedItems[CLRI.AppliedItems.length] = ItemClass;
 						if (ItemClass.default.bBonusAmmo)
 						{
-							if (ItemClass.static.AddAmmoBonus(Other, BonusAmmo));
+							if (ItemClass.static.AddAmmoBonus(Other, BonusAmmo))
 								SpaceUsed[SectionIndex] += Size;
 						}
 						else if (ItemClass.static.ApplyItem(Other))
