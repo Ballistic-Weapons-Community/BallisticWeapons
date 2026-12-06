@@ -7,8 +7,6 @@ static function GetHitEffects(out class<xEmitter> HitEffects[4], int VictimHealt
     HitEffects[1] = class'HitFlameBig';
     HitEffects[2] = class'HitFlame';
     HitEffects[3] = class'HitFlameBig';
-    HitEffects[4] = class'HitFlame';
-    HitEffects[5] = class'HitFlameBig';
 }
 
 defaultproperties
