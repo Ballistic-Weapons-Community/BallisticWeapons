@@ -6,22 +6,9 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=RealisticPrimaryEffectParams
-		TraceRange=(Min=15000.000000,Max=15000.000000)
-		RangeAtten=0.35
-		Damage=20
+	Begin Object Class=TridentMachinegunParams_PrimaryEffect Name=RealisticPrimaryEffectParams
 		HeadMult=1.5f
 		LimbMult=0.8f
-		DamageType=Class'BWBP_APC_Pro.DTTridentMG'
-		DamageTypeHead=Class'BWBP_APC_Pro.DTTridentMGHead'
-		DamageTypeArm=Class'BWBP_APC_Pro.DTTridentMG'
-		PenetrateForce=150
-		bPenetrate=True
-		MuzzleFlashClass=Class'BallisticProV55.M353FlashEmitter'
-		FlashScaleFactor=0.700000
-		Recoil=96.000000
-		WarnTargetPct=0.200000
-		FireSound=(Sound=Sound'BWBP_APC_Sounds.CruMG.MG-Fire',Volume=1.400000,Slot=SLOT_Interact,bNoOverride=False)
 	End Object
 
 	Begin Object Class=FireParams Name=RealisticPrimaryFireParams
@@ -35,24 +22,9 @@ defaultproperties
     // SECONDARY FIRE
     //=================================================================	
 	
-	Begin Object Class=ShotgunEffectParams Name=RealisticSecondaryEffectParams
-        TraceRange=(Min=2048.000000,Max=2048.000000)
-        RangeAtten=0.350000
+	Begin Object Class=TridentMachinegunParams_SecondaryEffect Name=RealisticSecondaryEffectParams
         TraceCount=6
-        TracerClass=Class'BWBP_SKC_Pro.TraceEmitter_ShotgunHE'
-        ImpactManager=Class'BWBP_SKC_Pro.IM_ShellHE'
         Damage=11
-        DamageType=Class'BWBP_SKC_Pro.DT_SK410Shotgun'
-        DamageTypeHead=Class'BWBP_SKC_Pro.DT_SK410ShotgunHead'
-        DamageTypeArm=Class'BWBP_SKC_Pro.DT_SK410Shotgun'
-        MuzzleFlashClass=Class'BallisticProV55.M353FlashEmitter'
-        FlashScaleFactor=0.500000
-        Recoil=378.000000
-        Chaos=0.400000
-        BotRefireRate=0.900000
-        WarnTargetPct=0.500000
-		Inaccuracy=(X=256,Y=256)
-        FireSound=(Sound=Sound'BWBP_SKC_Sounds.M781.M781-Blast',Volume=1.300000)
     End Object
 
     Begin Object Class=FireParams Name=RealisticSecondaryFireParams
@@ -68,16 +40,7 @@ defaultproperties
 	// RECOIL
 	//=================================================================
 
-	Begin Object Class=RecoilParams Name=RealisticRecoilParams
-		HipMultiplier=1.5
-		ViewBindFactor=0.500000
-		XCurve=(Points=(,(InVal=0.070000,OutVal=0.050000),(InVal=0.100000,OutVal=0.085000),(InVal=0.180000,OutVal=0.060000),(InVal=0.300000,OutVal=0.100000),(InVal=0.500000,OutVal=0.200000),(InVal=0.650000,OutVal=0.300000),(InVal=0.700000,OutVal=0.4500000),(InVal=0.850000,OutVal=0.400000),(InVal=1.000000,OutVal=0.55)))
-		YCurve=(Points=(,(InVal=0.050000,OutVal=0.070000),(InVal=0.100000,OutVal=0.120000),(InVal=0.200000,OutVal=0.200000),(InVal=0.400000,OutVal=0.400000),(InVal=0.550000,OutVal=0.650000),(InVal=0.650000,OutVal=0.750000),(InVal=0.800000,OutVal=0.820000),(InVal=1.000000,OutVal=1.000000)))
-		XRandFactor=0.05000
-		YRandFactor=0.05000
-		MaxRecoil=12288.000000
-		DeclineTime=0.500000
-		DeclineDelay=0.150000
+	Begin Object Class=TridentMachinegunParams_Recoil Name=RealisticRecoilParams
 	End Object
 
 	//=================================================================
@@ -96,17 +59,9 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 
-    Begin Object Class=WeaponParams Name=RealisticParams
-		WeaponBoneScales(0)=(BoneName="Bullet1",Slot=101,Scale=0f)
+    Begin Object Class=TridentMachinegunParams_Layout Name=RealisticParams
 		SightOffset=(X=-15.000000,Y=-0.850000,Z=19.200000)
 		ViewOffset=(X=8.000000,Y=10.000000,Z=-12.000000)
-		PlayerSpeedFactor=0.950000
-        PlayerJumpFactor=0.950000
-        DisplaceDurationMult=1.25
-        SightMoveSpeedFactor=0.8
-		MagAmmo=100
-		SightingTime=0.45
-        InventorySize=6
         RecoilParams(0)=RecoilParams'RealisticRecoilParams'
         AimParams(0)=AimParams'RealisticAimParams'
 		FireParams(0)=FireParams'RealisticPrimaryFireParams'

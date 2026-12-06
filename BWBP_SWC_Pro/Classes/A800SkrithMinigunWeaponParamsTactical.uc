@@ -7,19 +7,10 @@ defaultproperties
 	// PRIMARY FIRE
 	//=================================================================	
 	
-	Begin Object Class=ProjectileEffectParams Name=TacticalPrimaryEffectParams
-		ProjectileClass=Class'BWBP_SWC_Pro.A73NewProjectile'
-		SpawnOffset=(X=1.000000,Y=5.000000,Z=-5.000000)
-		Speed=5500.000000
-		MaxSpeed=14000.000000
-		AccelSpeed=100000.000000
+	Begin Object Class=A800SkrithMinigunParams_PrimaryEffect_projectile Name=TacticalPrimaryEffectParams
 		Damage=45
-		MuzzleFlashClass=Class'BallisticProV55.A73FlashEmitter'
 		FlashScaleFactor=0.100000
-		FireSound=(Sound=SoundGroup'BWBP_SWC_Sounds.A800.A800-Fire',Slot=SLOT_Interact,bNoOverride=False)
 		Recoil=100.000000
-		Chaos=0.100000
-		WarnTargetPct=0.200000	
 	End Object
 
 	Begin Object Class=FireParams Name=TacticalPrimaryFireParams
@@ -34,21 +25,9 @@ defaultproperties
 	// SECONDARY FIRE
 	//=================================================================	
 	
-	Begin Object Class=ProjectileEffectParams Name=TacticalSecondaryEffectParams
-		ProjectileClass=Class'BWBP_SWC_Pro.A800StickyBombProjectile'
-		SpawnOffset=(X=400.000000,Y=7.000000,Z=-9.000000)
-		Speed=1000.000000
-		MaxSpeed=2000.000000
-		AccelSpeed=8000.000000
+	Begin Object Class=A800SkrithMinigunParams_SecondaryEffect Name=TacticalSecondaryEffectParams
 		Damage=75
-		DamageRadius=384.000000
-		MomentumTransfer=50000.000000
-		MuzzleFlashClass=Class'BallisticProV55.A73FlashEmitter'
 		FlashScaleFactor=0.400000
-		FireSound=(Sound=Sound'BWBP_SWC_Sounds.A800.A800-AltFire2',Slot=SLOT_Interact,bNoOverride=False)
-		Recoil=650.000000
-		Chaos=0.500000
-		WarnTargetPct=0.200000	
 	End Object
 
 	Begin Object Class=FireParams Name=TacticalSecondaryFireParams
@@ -97,51 +76,35 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=TacticalParams
+	Begin Object Class=A800SkrithMinigunParams_Layout Name=TacticalParams
 		//Layout core
 		LayoutName="Reloadable Cells"
-		Weight=30
 		//ADS
 		SightMoveSpeedFactor=0.35
-		SightingTime=0.6	
 		//Stats
-		PlayerSpeedFactor=0.750000
-		PlayerJumpFactor=0.750000
-		ZoomType=ZT_Logarithmic
         MagAmmo=100
         InventorySize=10
 		DisplaceDurationMult=1.5
 		SightOffset=(X=-15.000000,Y=-25.000000,Z=6.500000)
-		SightPivot=(Roll=-1900)
 		ViewOffset=(X=30.000000,Y=20.000000,Z=-16.000000)
-		ViewPivot=(Roll=-256)
-		ReloadAnimRate=1.300000
 		RecoilParams(0)=RecoilParams'TacticalRecoilParams'
 		AimParams(0)=AimParams'TacticalAimParams'
 		FireParams(0)=FireParams'TacticalPrimaryFireParams'
 		AltFireParams(0)=FireParams'TacticalSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=TacticalParams_BigBattery
+	Begin Object Class=A800SkrithMinigunParams_Layout Name=TacticalParams_BigBattery
 		//Layout core
 		LayoutName="Integrated Cells"
 		LayoutTags="no_reload"
-		Weight=30
 		//ADS
 		SightMoveSpeedFactor=0.35
-		SightingTime=0.6	
-		ZoomType=ZT_Logarithmic
 		//Stats
-		PlayerSpeedFactor=0.750000
-		PlayerJumpFactor=0.750000
         MagAmmo=250
         InventorySize=10
 		DisplaceDurationMult=1.5
 		SightOffset=(X=-15.000000,Y=-25.000000,Z=6.500000)
-		SightPivot=(Roll=-1900)
 		ViewOffset=(X=30.000000,Y=20.000000,Z=-16.000000)
-		ViewPivot=(Roll=-256)
-		ReloadAnimRate=1.300000
 		RecoilParams(0)=RecoilParams'TacticalRecoilParams'
 		AimParams(0)=AimParams'TacticalAimParams'
 		FireParams(0)=FireParams'TacticalPrimaryFireParams'

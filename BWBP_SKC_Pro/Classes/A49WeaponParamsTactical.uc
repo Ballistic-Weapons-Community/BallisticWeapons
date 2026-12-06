@@ -36,25 +36,17 @@ defaultproperties
 	End Object
 	
 	//Lob Shot
-	Begin Object Class=ProjectileEffectParams Name=TacticalPrimaryEffectParams_Bomb
+	Begin Object Class=A49Params_PrimaryEffect Name=TacticalPrimaryEffectParams_Bomb
 		ProjectileClass=Class'BWBP_SKC_Pro.A49LobProjectile'
-		SpawnOffset=(X=10.000000,Y=10.000000,Z=-9.000000)
-		Speed=3000.000000
-		MaxSpeed=15000.000000
-		AccelSpeed=4000.000000
 		Damage=100
 		DamageRadius=160.000000
         MaxDamageGainFactor=1.00
         DamageGainStartTime=0.05
         DamageGainEndTime=0.7
-		MuzzleFlashClass=Class'BallisticProV55.A42FlashEmitter'
-		FlashScaleFactor=1.200000
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.Autolaser.AutoLaser-Fire',Volume=1.300000)
 		Recoil=880.000000
      	Chaos=0.370000
 		Heat=5
 		Inaccuracy=(X=8,Y=4)
-		WarnTargetPct=0.300000	
 	End Object
 
 	Begin Object Class=FireParams Name=TacticalPrimaryFireParams_Bomb
@@ -65,12 +57,8 @@ defaultproperties
 	End Object
 	
 	//Charge Lob Shot
-	Begin Object Class=ProjectileEffectParams Name=TacticalPrimaryEffectParams_ChargeBomb
+	Begin Object Class=A49Params_PrimaryEffect Name=TacticalPrimaryEffectParams_ChargeBomb
 		ProjectileClass=Class'BWBP_SKC_Pro.A49LobProjectileRed'
-		SpawnOffset=(X=10.000000,Y=10.000000,Z=-9.000000)
-		Speed=3000.000000
-		MaxSpeed=15000.000000
-		AccelSpeed=4000.000000
 		Damage=100
 		DamageSpecial=60
 		DamageRadius=200.000000
@@ -78,13 +66,10 @@ defaultproperties
         DamageGainStartTime=0.05
         DamageGainEndTime=0.7
 		MuzzleFlashClass=Class'BallisticProV55.A73FlashEmitterB'
-		FlashScaleFactor=1.200000
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.Autolaser.AutoLaser-Fire',Volume=1.300000)
 		Recoil=1280.000000
      	Chaos=0.570000
 		Heat=6
 		Inaccuracy=(X=8,Y=8)
-		WarnTargetPct=0.300000	
 	End Object
 
 	Begin Object Class=FireParams Name=TacticalPrimaryFireParams_ChargeBomb
@@ -99,16 +84,11 @@ defaultproperties
     // SECONDARY FIRE
     //=================================================================
 
-	Begin Object Class=FireEffectParams Name=TacticalAltEffectParams
+	Begin Object Class=A49Params_AltEffect Name=TacticalAltEffectParams
 		MuzzleFlashClass=Class'BWBP_SKC_Pro.A49FlashEmitter'
-		FlashScaleFactor=1.200000
      	Recoil=512.000000
-     	Chaos=0.5
 		PushbackForce=1500.000000
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.A49.A49-ShockWave',Volume=2.000000)
-     	WarnTargetPct=0.100000
 		BotRefireRate=0.900000
-		Heat=9
 	End Object
 
 	Begin Object Class=FireParams Name=TacticalAltFireParams
@@ -119,16 +99,11 @@ defaultproperties
 	End Object
 
 	//Red shockwave for the Elite layout
-	Begin Object Class=FireEffectParams Name=TacticalAltEffectParams_Red
+	Begin Object Class=A49Params_AltEffect Name=TacticalAltEffectParams_Red
 		MuzzleFlashClass=Class'BWBP_SKC_Pro.A49FlashEmitterRed'
-		FlashScaleFactor=1.200000
      	Recoil=512.000000
-     	Chaos=0.5
 		PushbackForce=1500.000000
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.A49.A49-ShockWave',Volume=2.000000)
-     	WarnTargetPct=0.100000
 		BotRefireRate=0.900000
-		Heat=9
 	End Object
 
 	Begin Object Class=FireParams Name=TacticalAltFireParams_Red
@@ -177,36 +152,30 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 
-	Begin Object Class=WeaponParams Name=TacticalParams
+	Begin Object Class=A49Params_Layout Name=TacticalParams
 		//Layout Core
 		LayoutName="Standard"
         Weight=30
 		//ADS
 		SightMoveSpeedFactor=0.6
-		SightingTime=0.20
 		//Layout Core
 		InventorySize=4
 		DisplaceDurationMult=0.5
 		MagAmmo=32
 		bDualBlocked=True
 		WeaponModes(0)=(ModeName="Concussive Fire",ModeID="WM_SemiAuto",Value=1.000000)
-		WeaponModes(1)=(ModeName="Rapid Burst",ModeID="WM_BigBurst",Value=2.000000,bUnavailable=True)
-		WeaponModes(2)=(ModeName="Rapid Fire",ModeID="WM_FullAuto",bUnavailable=True)
-		InitialWeaponMode=0
         RecoilParams(0)=RecoilParams'TacticalRecoilParams'
         AimParams(0)=AimParams'TacticalAimParams'
 		FireParams(0)=FireParams'TacticalPrimaryFireParams_Bomb'
         AltFireParams(0)=FireParams'TacticalAltFireParams'
     End Object
 
-	Begin Object Class=WeaponParams Name=TacticalParams_Red
+	Begin Object Class=A49Params_Layout Name=TacticalParams_Red
 		//Layout Core
 		LayoutName="Elite"
 		LayoutTags="charge"
-        Weight=10
 		//ADS
 		SightMoveSpeedFactor=0.6
-		SightingTime=0.2
 		//Attachments
 		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
 		WeaponMaterialSwaps(1)=(Material=Shader'BWBP_SKC_Tex.A6Red.A49-RedFull',Index=1,AIndex=0,PIndex=0)
@@ -216,31 +185,23 @@ defaultproperties
 		MagAmmo=32
 		bDualBlocked=True
 		WeaponModes(0)=(ModeName="Concussive Fire",ModeID="WM_SemiAuto",Value=1.000000)
-		WeaponModes(1)=(ModeName="Rapid Burst",ModeID="WM_BigBurst",Value=2.000000,bUnavailable=True)
-		WeaponModes(2)=(ModeName="Rapid Fire",ModeID="WM_FullAuto",bUnavailable=True)
-		InitialWeaponMode=0
         RecoilParams(0)=RecoilParams'TacticalRecoilParams'
         AimParams(0)=AimParams'TacticalAimParams'
 		FireParams(0)=FireParams'TacticalPrimaryFireParams_ChargeBomb'
         AltFireParams(0)=FireParams'TacticalAltFireParams_Red'
     End Object
 
-	Begin Object Class=WeaponParams Name=TacticalParams_Pink
+	Begin Object Class=A49Params_Layout Name=TacticalParams_Pink
 		//Layout Core
 		LayoutName="CQC"
-		Weight=10
 		//ADS
 		SightMoveSpeedFactor=0.6
-		SightingTime=0.2
 		//Layout Core
 		InventorySize=4
 		DisplaceDurationMult=0.5
 		MagAmmo=32
 		bDualBlocked=True
 		WeaponModes(0)=(ModeName="Rapid Fire",ModeID="WM_FullAuto")
-		WeaponModes(1)=(ModeName="Rapid Burst",ModeID="WM_BigBurst",Value=2.000000,bUnavailable=True)
-		WeaponModes(2)=(ModeName="Rapid Fire",ModeID="WM_FullAuto",bUnavailable=True)
-		InitialWeaponMode=0
         RecoilParams(0)=RecoilParams'TacticalRecoilParams'
         AimParams(0)=AimParams'TacticalAimParams'
 		FireParams(0)=FireParams'TacticalProjFireParams'

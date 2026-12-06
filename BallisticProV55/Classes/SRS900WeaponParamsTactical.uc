@@ -1,4 +1,4 @@
-class SRS900WeaponParamsTactical extends BallisticWeaponParams;
+class SRS900WeaponParamsTactical extends SRS900WeaponParams;
 
 static simulated function SetAttachmentParams(BallisticAttachment BWA)
 {
@@ -11,91 +11,51 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=TacticalPrimaryEffectParams
-		TraceRange=(Min=30000.000000,Max=30000.000000)
+	Begin Object Class=SRS900Params_PrimaryEffect Name=TacticalPrimaryEffectParams
         DecayRange=(Min=2625,Max=6300) // 50-120m
 		RangeAtten=0.75
 		Damage=55 // 7.62 NATO
         HeadMult=3
-        LimbMult=0.75
-		DamageType=Class'BallisticProV55.DTSRS900Rifle'
-		DamageTypeHead=Class'BallisticProV55.DTSRS900RifleHead'
-		DamageTypeArm=Class'BallisticProV55.DTSRS900Rifle'
-        PenetrationEnergy=48
-		PenetrateForce=180
-		bPenetrate=True
-		MuzzleFlashClass=Class'BallisticProV55.M50FlashEmitter'
 		FireSound=(Sound=Sound'BW_Core_WeaponSound.SRS900.SRS-Fire',Radius=1536.000000,Slot=SLOT_Interact,bNoOverride=False,batten=false)
-		FlashScaleFactor=0.5
 		Recoil=600.000000
 		Chaos=0.070000
-		WarnTargetPct=0.200000
 	End Object
 
-	Begin Object Class=FireParams Name=TacticalPrimaryFireParams
-		FireInterval=0.25000
-		FireEndAnim=	
-		AimedFireAnim="AimedFire"
+	Begin Object Class=SRS900Params_PrimaryFire Name=TacticalPrimaryFireParams
 		FireEffectParams(0)=InstantEffectParams'TacticalPrimaryEffectParams'
 	End Object
 		
-	Begin Object Class=InstantEffectParams Name=TacticalPrimaryEffectParams_600
-		TraceRange=(Min=30000.000000,Max=30000.000000)
+	Begin Object Class=SRS900Params_PrimaryEffect Name=TacticalPrimaryEffectParams_600
         DecayRange=(Min=2625,Max=6300) // 50-120m
 		RangeAtten=0.75
 		Damage=65 //?
         HeadMult=3
-        LimbMult=0.75
-		DamageType=Class'BallisticProV55.DTSRS900Rifle'
-		DamageTypeHead=Class'BallisticProV55.DTSRS900RifleHead'
-		DamageTypeArm=Class'BallisticProV55.DTSRS900Rifle'
-        PenetrationEnergy=48
 		PenetrateForce=120
-		bPenetrate=True
 		Inaccuracy=(X=16,Y=16)
-		MuzzleFlashClass=Class'BallisticProV55.M50FlashEmitter'
         FireSound=(Sound=Sound'BW_Core_WeaponSound.SRS900.SRS-Fire',Radius=1536.000000,Slot=SLOT_Interact,bNoOverride=False,batten=false)
-		FlashScaleFactor=0.5
 		Recoil=600.000000
 		Chaos=0.065000
-		WarnTargetPct=0.200000
 	End Object
 
-	Begin Object Class=FireParams Name=TacticalPrimaryFireParams_600
-		FireInterval=0.25000
-		FireEndAnim=
+	Begin Object Class=SRS900Params_PrimaryFire Name=TacticalPrimaryFireParams_600
 		FireAnimRate=0.85
-		AimedFireAnim="AimedFire"	
 		FireEffectParams(0)=InstantEffectParams'TacticalPrimaryEffectParams_600'
 	End Object
 		
-	Begin Object Class=InstantEffectParams Name=TacticalPrimaryEffectParams_Relic
-		TraceRange=(Min=30000.000000,Max=30000.000000)
+	Begin Object Class=SRS900Params_PrimaryEffect Name=TacticalPrimaryEffectParams_Relic
         DecayRange=(Min=2625,Max=6300) // 50-120m
 		RangeAtten=0.75
 		Damage=65 //?
         HeadMult=3
-        LimbMult=0.75
-		DamageType=Class'BallisticProV55.DTSRS900Rifle'
-		DamageTypeHead=Class'BallisticProV55.DTSRS900RifleHead'
-		DamageTypeArm=Class'BallisticProV55.DTSRS900Rifle'
-        PenetrationEnergy=48
 		PenetrateForce=120
-		bPenetrate=True
 		Inaccuracy=(X=16,Y=16)
-		MuzzleFlashClass=Class'BallisticProV55.M50FlashEmitter'
         FireSound=(Sound=Sound'BWBP_SKC_Sounds.SRSM2.SRSM2-Fire3',Volume=1.500000,Pitch=0.900000,Radius=1536.000000,Slot=SLOT_Interact,bNoOverride=False,batten=false)
-		FlashScaleFactor=0.5
 		Recoil=550.000000
 		Chaos=0.065000
-		WarnTargetPct=0.200000
 	End Object
 
-	Begin Object Class=FireParams Name=TacticalPrimaryFireParams_Relic
-		FireInterval=0.25000
-		FireEndAnim=
+	Begin Object Class=SRS900Params_PrimaryFire Name=TacticalPrimaryFireParams_Relic
 		FireAnimRate=0.85
-		AimedFireAnim="AimedFire"	
 		FireEffectParams(0)=InstantEffectParams'TacticalPrimaryEffectParams_Relic'
 	End Object
 	
@@ -160,14 +120,12 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 
-    Begin Object Class=WeaponParams Name=TacticalParams_Scope
+    Begin Object Class=SRS900Params_Layout Name=TacticalParams_Scope
 		//Layout core
 		LayoutName="Adv Scope"
 		SpecialHint="-"
 		LayoutTags="no_suppress"
 		Weight=30
-		AllowedCamos(0)=0
-		AllowedCamos(1)=1
 		AllowedCamos(2)=2
 		AllowedCamos(3)=3
 		AllowedCamos(4)=4
@@ -187,21 +145,18 @@ defaultproperties
 		// sniper 4-8x
         ZoomType=ZT_Logarithmic
 		//Function
-		MagAmmo=20
         InventorySize=6
 		RecoilParams(0)=RecoilParams'TacticalRecoilParams'
 		AimParams(0)=AimParams'TacticalAimParams'
 		FireParams(0)=FireParams'TacticalPrimaryFireParams'
     End Object 
 	
-	Begin Object Class=WeaponParams Name=TacticalParams_RDS
+	Begin Object Class=SRS900Params_Layout Name=TacticalParams_RDS
 		//Layout core
 		LayoutName="Holosight"
 		SpecialHint="-"
 		LayoutTags="no_suppress"
 		Weight=10
-		AllowedCamos(0)=0
-		AllowedCamos(1)=1
 		AllowedCamos(2)=2
 		AllowedCamos(3)=3
 		AllowedCamos(4)=4
@@ -216,20 +171,17 @@ defaultproperties
         SightingTime=0.40
 		SightMoveSpeedFactor=0.45
 		//Function
-		MagAmmo=20
         InventorySize=6
 		RecoilParams(0)=RecoilParams'TacticalRecoilParams_600'
 		AimParams(0)=AimParams'TacticalAimParams_600'
 		FireParams(0)=FireParams'TacticalPrimaryFireParams_600'
     End Object 
 
-	Begin Object Class=WeaponParams Name=TacticalParams_IRONS
+	Begin Object Class=SRS900Params_Layout Name=TacticalParams_IRONS
 		//Layout core
 		LayoutName="Suppressor"
 		LayoutTags="irons, start_suppressed"
 		Weight=5
-		AllowedCamos(0)=0
-		AllowedCamos(1)=1
 		AllowedCamos(2)=2
 		AllowedCamos(3)=3
 		AllowedCamos(4)=4
@@ -244,14 +196,13 @@ defaultproperties
 		SightMoveSpeedFactor=0.45
 		SightOffset=(X=0.250000,Z=1.30000)
 		//Function
-		MagAmmo=20
         InventorySize=6
 		RecoilParams(0)=RecoilParams'TacticalRecoilParams_600'
 		AimParams(0)=AimParams'TacticalAimParams_600'
 		FireParams(0)=FireParams'TacticalPrimaryFireParams_600'
     End Object 
 
-	Begin Object Class=WeaponParams Name=TacticalParams_Relic
+	Begin Object Class=SRS900Params_Layout Name=TacticalParams_Relic
 		//Layout core
 		LayoutName="Relic"
 		Weight=1
@@ -265,7 +216,6 @@ defaultproperties
 		SightingTime=0.3
 		SightMoveSpeedFactor=0.45
 		//Function
-		MagAmmo=20
         InventorySize=6
 		WeaponName="SR18 Battle Rifle"
 		WeaponModes(0)=(ModeName="Semi-Auto",ModeID="WM_SemiAuto",Value=1.000000)
@@ -283,112 +233,8 @@ defaultproperties
 	Layouts(3)=WeaponParams'TacticalParams_Relic'
 	
 	//Camos ===================================
-	Begin Object Class=WeaponCamo Name=SRS_Gray
-		Index=0
-		CamoName="Gray"
-		Weight=30
+	Begin Object Class=SRS900Params_SRS_RedTiger Name=SRS_RedTiger
 	End Object
 	
-	Begin Object Class=WeaponCamo Name=SRS_Desert
-		Index=1
-		CamoName="Desert"
-		Weight=20
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.SRSCamos.SRS900-KMain",Index=1,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.SRSCamos.SRS900-KScopeShine",Index=2,AIndex=1,PIndex=1))
-		WeaponMaterialSwaps(3)=(MaterialName="BWBP_Camos_Tex.SRSCamos.SRS900-KAmmo",Index=3,AIndex=2,PIndex=2))
-		WeaponMaterialSwaps(4)=(MaterialName="BWBP_Camos_Tex.SRSCamos.SRS-HSight-FB",Index=4,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(5)=(MaterialName="BWBP_Camos_Tex.SRSCamos.SRS-HSight-S",Index=5,AIndex=-1,PIndex=-1)
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=SRS_DesertTac
-		Index=2
-		CamoName="Desert Tac"
-		Weight=10
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.SRSCamos.SRSNSDesert",Index=1,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.SRSCamos.SRS900-KScopeShine",Index=2,AIndex=1,PIndex=1)
-		WeaponMaterialSwaps(3)=(MaterialName="BWBP_Camos_Tex.SRSCamos.SRS900-KAmmo",Index=3,AIndex=2,PIndex=2)
-		WeaponMaterialSwaps(4)=(MaterialName="BWBP_Camos_Tex.SRSCamos.SRS-HSight-FB",Index=4,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(5)=(MaterialName="BWBP_Camos_Tex.SRSCamos.SRS-HSight-S",Index=5,AIndex=-1,PIndex=-1)
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=SRS_Black
-		Index=3
-		CamoName="Black"
-		Weight=10
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.SRSCamos.SRSNSGrey",Index=1,AIndex=0,PIndex=0)
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=SRS_Flecktarn
-		Index=4
-		CamoName="Flecktarn"
-		Weight=10
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.SRSCamos.SRSM2German",Index=1,AIndex=0,PIndex=0)
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=SRS_Blue
-		Index=5
-		CamoName="Blue"
-		Weight=5
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.SRSCamos.SRSNSJungle",Index=1,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.SRSCamos.SRS-BSight-FB",Index=4,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(3)=(MaterialName="BWBP_Camos_Tex.SRSCamos.SRS-BSight-S",Index=5,AIndex=-1,PIndex=-1)
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=SRS_Red
-		Index=6
-		CamoName="Red"
-		Weight=5
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.SRSCamos.SRSNSTiger",Index=1,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.SRSCamos.SRS-HSight-FB",Index=4,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(3)=(MaterialName="BWBP_Camos_Tex.SRSCamos.SRS-HSight-S",Index=5,AIndex=-1,PIndex=-1)
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=SRS_RedTiger
-		Index=7
-		CamoName="Red Tiger"
-		Weight=1
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.SRSCamos.SRSNSFlame",Index=1)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.SRSCamos.SRS-HSight-FB",Index=4,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(3)=(MaterialName="BWBP_Camos_Tex.SRSCamos.SRS-HSight-S",Index=5,AIndex=-1,PIndex=-1)
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=SRS_RelicWood
-		Index=8
-		CamoName="Wood"
-		Weight=20
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(Material=Texture'BW_Core_WeaponTex.SRS900.SR18-Main',Index=1,AIndex=0,PIndex=-1)
-		WeaponMaterialSwaps(2)=(Material=Texture'BW_Core_WeaponTex.SRS900.SR18-Misc',Index=2,AIndex=1,PIndex=-1))
-		WeaponMaterialSwaps(3)=(Material=Texture'BW_Core_WeaponTex.SRS900.SRS900Ammo',Index=3,AIndex=-1,PIndex=2))
-		WeaponMaterialSwaps(4)=(Material=Texture'BW_Core_WeaponTex.SRS900.SRS900Main',Index=4,AIndex=2,PIndex=-1)
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=SRS_RelicBlack
-		Index=9
-		CamoName="Black"
-		Weight=5
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.SRSCamos.SR18-MainBlack",Index=1,AIndex=0,PIndex=-1)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.SRSCamos.SR18-MiscBlack",Index=2,AIndex=1,PIndex=-1))
-		WeaponMaterialSwaps(3)=(Material=Texture'BW_Core_WeaponTex.SRS900.SRS900Ammo',Index=3,AIndex=-1,PIndex=2))
-		WeaponMaterialSwaps(4)=(Material=Texture'BW_Core_WeaponTex.SRS900.SRS900Main',Index=4,AIndex=2,PIndex=-1)
-	End Object
-	
-	Camos(0)=WeaponCamo'SRS_Gray'
-    Camos(1)=WeaponCamo'SRS_Desert'
-    Camos(2)=WeaponCamo'SRS_DesertTac'
-    Camos(3)=WeaponCamo'SRS_Black'
-    Camos(4)=WeaponCamo'SRS_Flecktarn'
-    Camos(5)=WeaponCamo'SRS_Blue'
-    Camos(6)=WeaponCamo'SRS_Red'
     Camos(7)=WeaponCamo'SRS_RedTiger'
-    Camos(8)=WeaponCamo'SRS_RelicWood'
-    Camos(9)=WeaponCamo'SRS_RelicBlack'
 }

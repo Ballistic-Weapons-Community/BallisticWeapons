@@ -1,4 +1,4 @@
-class SARWeaponParamsRealistic extends BallisticWeaponParams;
+class SARWeaponParamsRealistic extends SARWeaponParams;
 
 defaultproperties
 {
@@ -7,30 +7,21 @@ defaultproperties
 	// PRIMARY FIRE
 	//=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=RealisticPrimaryEffectParams
+	Begin Object Class=SARParams_PrimaryEffect Name=RealisticPrimaryEffectParams
 		TraceRange=(Min=1200.000000,Max=4800.000000) //5.56mm Short Barrel
 		WaterTraceRange=5000.0
-		DecayRange=(Min=0.0,Max=0.0)
 		RangeAtten=0.0500000
 		Damage=43.0
 		HeadMult=2.2
 		LimbMult=0.65
-		DamageType=Class'BallisticProV55.DTSARRifle'
-		DamageTypeHead=Class'BallisticProV55.DTSARRifleHead'
-		DamageTypeArm=Class'BallisticProV55.DTSARRifle'
 		PenetrationEnergy=16.000000
 		PenetrateForce=50
-		bPenetrate=True
-		PDamageFactor=0.6
-		WallPDamageFactor=0.4
-		SpreadMode=FSM_Rectangle
 		MuzzleFlashClass=Class'BallisticProV55.XK2FlashEmitter'
 		FlashScaleFactor=1.000000
 		FireSound=(Sound=Sound'BW_Core_WeaponSound.SAR.SAR-Fire',Pitch=1.250000,Volume=0.900000,Slot=SLOT_Interact,bNoOverride=False)
 		Recoil=775.000000
 		Chaos=0.05000
 		Inaccuracy=(X=12,Y=12)
-		WarnTargetPct=0.200000
 	End Object
 
 	Begin Object Class=FireParams Name=RealisticPrimaryFireParams
@@ -78,30 +69,21 @@ defaultproperties
 	End Object
 	
 	//Supp
-	Begin Object Class=InstantEffectParams Name=RealisticPrimaryEffectParams_Supp
+	Begin Object Class=SARParams_PrimaryEffect Name=RealisticPrimaryEffectParams_Supp
 		TraceRange=(Min=1200.000000,Max=4800.000000) //5.56mm Short Barrel
 		WaterTraceRange=5000.0
-		DecayRange=(Min=0.0,Max=0.0)
 		RangeAtten=0.0500000
 		Damage=43.0
 		HeadMult=2.2
 		LimbMult=0.65
-		DamageType=Class'BallisticProV55.DTSARRifle'
-		DamageTypeHead=Class'BallisticProV55.DTSARRifleHead'
-		DamageTypeArm=Class'BallisticProV55.DTSARRifle'
 		PenetrationEnergy=16.000000
 		PenetrateForce=50
-		bPenetrate=True
-		PDamageFactor=0.6
-		WallPDamageFactor=0.4
-		SpreadMode=FSM_Rectangle
 		MuzzleFlashClass=Class'BallisticProV55.XK2SilencedFlash'
 		FlashScaleFactor=1.400000
 		FireSound=(Sound=Sound'BW_Core_WeaponSound.M50.M50FireSil',Volume=1.200000,Pitch=1.1,Radius=192.000000,batten=false) //
 		Recoil=775.000000 //
 		Chaos=0.07000 //
 		Inaccuracy=(X=12,Y=12)
-		WarnTargetPct=0.200000
 	End Object
 
 	Begin Object Class=FireParams Name=RealisticPrimaryFireParams_Supp
@@ -126,13 +108,11 @@ defaultproperties
 		BotRefireRate=0.300000
 	End Object
 		
-	Begin Object Class=FireParams Name=RealisticSecondaryFireParams
+	Begin Object Class=SARParams_SecondaryFire Name=RealisticSecondaryFireParams
 		TargetState="Flash"
 		FireInterval=7.000000
-		AmmoPerFire=0
 		MaxHoldTime=0.500000
 		BurstFireRateFactor=1.00
-		FireAnim=
 		FireEndAnim=
 	FireEffectParams(0)=FireEffectParams'RealisticSecondaryEffectParams'
 	End Object
@@ -142,47 +122,20 @@ defaultproperties
 		BotRefireRate=0.300000
 	End Object
 	
-	Begin Object Class=FireParams Name=RealisticSecondaryFireParams_LaserSight
+	Begin Object Class=SARParams_SecondaryFire Name=RealisticSecondaryFireParams_LaserSight
 		TargetState="LaserSight"
-		FireInterval=10.000000
-		AmmoPerFire=0
 		MaxHoldTime=0.500000
-		FireAnim=
 		FireEndAnim=
 		FireEffectParams(0)=FireEffectParams'RealisticSecondaryEffectParams_LaserSight'
 	End Object
 	
 	//Combat Laser
-	Begin Object Class=InstantEffectParams Name=RealisticSecondaryEffectParams_CombatLaser
-		TraceRange=(Min=1500.000000,Max=6000.000000)
-		WaterTraceRange=4200.0
-		DecayRange=(Min=0.0,Max=0.0)
-		RangeAtten=0.10000
-		Damage=8.0
-		HeadMult=2.5
-		LimbMult=0.375
-		DamageType=Class'BallisticProV55.DTSARLaser'
-		DamageTypeHead=Class'BallisticProV55.DTSARLaserHead'
-		DamageTypeArm=Class'BallisticProV55.DTSARLaser'
-		PenetrateForce=10
-		bPenetrate=True
-		PDamageFactor=0.6
-		WallPDamageFactor=0.4
-		MuzzleFlashClass=Class'BallisticProV55.GRS9LaserFlashEmitter'
-		FlashScaleFactor=0.700000
-		SpreadMode=FSM_Rectangle
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.Glock.Glk-LaserFire')
-		Recoil=0.0
-		Chaos=0.000000
-		Inaccuracy=(X=2,Y=2)
-		BotRefireRate=0.999000
-		WarnTargetPct=0.010000
+	Begin Object Class=SARParams_SecondaryEffect_instant Name=RealisticSecondaryEffectParams_CombatLaser
 	End Object
 
-	Begin Object Class=FireParams Name=RealisticSecondaryFireParams_CombatLaser
+	Begin Object Class=SARParams_SecondaryFire Name=RealisticSecondaryFireParams_CombatLaser
 		TargetState="CombatLaser"
 		FireInterval=0.050000
-		AmmoPerFire=0
 		BurstFireRateFactor=1.00
 		FireAnim="Idle"	
 	FireEffectParams(0)=InstantEffectParams'RealisticSecondaryEffectParams_CombatLaser'
@@ -391,47 +344,4 @@ defaultproperties
 	Layouts(3)=WeaponParams'RealisticParams_Supp'
 	
 	//Camos =====================================
-	Begin Object Class=WeaponCamo Name=SAR_Green
-		Index=0
-		CamoName="Green"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=SAR_Desert
-		Index=1
-		CamoName="Desert"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.SARCamos.AAS-Shiny",Index=1,AIndex=0,PIndex=0)
-		Weight=15
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=SAR_Gray
-		Index=2
-		CamoName="Gray"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.SARCamos.SAR15-Shiny",Index=1,AIndex=0,PIndex=0)
-		Weight=15
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=SAR_Black
-		Index=3
-		CamoName="Black"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.SARCamos.DSARSkin-Shiny",Index=1,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=SAR_Ocean
-		Index=4
-		CamoName="Ocean"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.SARCamos.CSARSkin-Shiny",Index=1,AIndex=0,PIndex=0)
-		Weight=3
-	End Object
-	
-	Camos(0)=WeaponCamo'SAR_Green'
-	Camos(1)=WeaponCamo'SAR_Desert'
-	Camos(2)=WeaponCamo'SAR_Gray'
-	Camos(3)=WeaponCamo'SAR_Black'
-	Camos(4)=WeaponCamo'SAR_Ocean'
 }

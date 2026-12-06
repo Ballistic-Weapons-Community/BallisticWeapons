@@ -1,4 +1,4 @@
-class BOGPWeaponParamsRealistic extends BallisticWeaponParams;
+class BOGPWeaponParamsRealistic extends BOGPWeaponParams;
 
 defaultproperties
 {
@@ -7,9 +7,7 @@ defaultproperties
 	// PRIMARY FIRE
 	//=================================================================	
 	
-	Begin Object Class=GrenadeEffectParams Name=RealisticGrenadeEffectParams
-		ProjectileClass=class'BallisticProV55.BOGPGrenade'
-		SpawnOffset=(X=15.000000,Y=10.000000,Z=-9.000000)
+	Begin Object Class=BOGPParams_GrenadeEffect Name=RealisticGrenadeEffectParams
 		Speed=2400.000000
 		Damage=180.000000
 		DamageRadius=400.000000
@@ -17,16 +15,10 @@ defaultproperties
 		HeadMult=1.0
 		LimbMult=1.0
 		SpreadMode=FSM_Rectangle
-		MuzzleFlashClass=Class'BallisticProV55.M50M900FlashEmitter'
-		FireSound=(Sound=SoundGroup'BW_Core_WeaponSound.BOGP.BOGP_Fire',Volume=1.750000)
 		Recoil=1280.000000
 		Chaos=-1.0
 		Inaccuracy=(X=128,Y=128)
-		SplashDamage=True
-		RecommendSplashDamage=True
 		bLimitMomentumZ=False
-		BotRefireRate=0.300000
-		WarnTargetPct=0.300000	
 		bOverrideArming=true
 		ArmingDelay=0.25
 		UnarmedDetonateOn=DT_Disarm
@@ -43,22 +35,8 @@ defaultproperties
 	FireEffectParams(0)=GrenadeEffectParams'RealisticGrenadeEffectParams'
 	End Object
 	
-	Begin Object Class=ProjectileEffectParams Name=RealisticFlareEffectParams
-		ProjectileClass=Class'BallisticProV55.BOGPFlare'
-		SpawnOffset=(X=15.000000,Y=10.000000,Z=-9.000000)
-		Speed=5500.000000
-		MaxSpeed=7500.000000
-		AccelSpeed=100000.000000
-		Damage=50.000000
-		DamageRadius=64.000000
-		MomentumTransfer=0.000000
+	Begin Object Class=BOGPParams_FlareEffect_projectile Name=RealisticFlareEffectParams
 		RadiusFallOffType=RFO_Linear
-		MuzzleFlashClass=Class'BallisticProV55.M50M900FlashEmitter'
-		Chaos=0.700000
-		Inaccuracy=(X=64,Y=64)
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.BOGP.BOGP_FlareFire',Volume=2.000000,Radius=255.000000,Pitch=1.000000,bNoOverride=True)
-		WarnTargetPct=0.100000
-		BotRefireRate=0.300000
 	End Object
 
 	Begin Object Class=FireParams Name=RealisticFlareFireParams
@@ -146,29 +124,4 @@ defaultproperties
 	Layouts(0)=WeaponParams'RealisticParams'
 	
 	//Camos ====================================
-	Begin Object Class=WeaponCamo Name=BORT_Red
-		Index=0
-		CamoName="Red"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=BORT_White
-		Index=1
-		CamoName="White"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.BOGPCamos.whiteBOGP_Main",Index=1,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=BORT_Flame
-		Index=2
-		CamoName="Radical"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.BOGPCamos.FGP",Index=1,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Camos(0)=WeaponCamo'BORT_Red'
-	Camos(1)=WeaponCamo'BORT_White'
-	Camos(2)=WeaponCamo'BORT_Flame'
 }

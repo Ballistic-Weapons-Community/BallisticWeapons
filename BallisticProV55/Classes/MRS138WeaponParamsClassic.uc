@@ -1,4 +1,4 @@
-class MRS138WeaponParamsClassic extends BallisticWeaponParams;
+class MRS138WeaponParamsClassic extends MRS138WeaponParams;
 
 defaultproperties
 {
@@ -8,18 +8,13 @@ defaultproperties
     //=================================================================	
 	
 	//10ga Shot
-	Begin Object Class=ShotgunEffectParams Name=ClassicPrimaryEffectParams
+	Begin Object Class=MRS138Params_PrimaryEffect_shotgun Name=ClassicPrimaryEffectParams
 		TraceRange=(Min=2000.000000,Max=4000.000000)
 		WaterTraceRange=5000.0
 		RangeAtten=0.400000
 		TraceCount=10
-		TracerClass=Class'BallisticProV55.TraceEmitter_Shotgun'
-		ImpactManager=Class'BallisticProV55.IM_Shell'
 		Damage=30.0
 		LimbMult=0.35
-		DamageType=Class'BallisticProV55.DTMRS138Shotgun'
-		DamageTypeHead=Class'BallisticProV55.DTMRS138ShotgunHead'
-		DamageTypeArm=Class'BallisticProV55.DTMRS138Shotgun'
 		PenetrationEnergy=16.000000
 		PenetrateForce=120
 		bPenetrate=True
@@ -27,7 +22,6 @@ defaultproperties
 		WallPDamageFactor=0.4
 		SpreadMode=FSM_Rectangle
 		MuzzleFlashClass=Class'BallisticProV55.MRS138FlashEmitter_C'
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.MRS38.RSS-Fire',Volume=1.500000)
 		Recoil=512.000000
 		Chaos=-1.0
 		Inaccuracy=(X=900,Y=800)
@@ -135,15 +129,8 @@ defaultproperties
     // SECONDARY FIRE
     //=================================================================	
 	
-	Begin Object Class=ProjectileEffectParams Name=ClassicSecondaryEffectParams
-		ProjectileClass=Class'BallisticProV55.MRS138TazerProj'
-		SpawnOffset=(X=15.000000,Y=10.000000,Z=-9.000000)
-		Speed=12800.000000
-		MaxSpeed=12800.000000
+	Begin Object Class=MRS138Params_SecondaryEffect Name=ClassicSecondaryEffectParams
 		Damage=5
-		BotRefireRate=0.3
-		WarnTargetPct=0.5	
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.Tazer.BloodhoundTazerFire',Volume=2.250000)
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicSecondaryFireParams
@@ -195,16 +182,14 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=ClassicParams
+	Begin Object Class=MRS138Params_Layout Name=ClassicParams
 		//Layout core
 		Weight=30
 		LayoutName="10ga Shot"
 		//ADS
 		SightMoveSpeedFactor=0.500000
-		SightingTime=0.300000
 		SightOffset=(X=-6,Z=2.1)
 		//Function
-		InventorySize=6
 		bNeedCock=True
 		MagAmmo=7
 		RecoilParams(0)=RecoilParams'ClassicRecoilParams'
@@ -213,18 +198,15 @@ defaultproperties
 		AltFireParams(0)=FireParams'ClassicSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=ClassicParams_Frag
+	Begin Object Class=MRS138Params_Layout Name=ClassicParams_Frag
 		//Layout core
 		LayoutName="10ga HE Slug"
-		Weight=10
 		//Attachments
 		GunAugments(0)=(GunAugmentClass=class'BallisticProV55.Augment_Reflex',BoneName="CombatShotgun",Scale=0.05,AugmentOffset=(x=65,y=0,z=20),AugmentRot=(Pitch=0,Roll=0,Yaw=32768))
 		//ADS
 		SightMoveSpeedFactor=0.500000
-		SightingTime=0.300000
 		SightOffset=(X=-5.000000,Y=0.200000,Z=3.0000)
 		//Function
-		InventorySize=6
 		bNeedCock=True
 		MagAmmo=7
 		RecoilParams(0)=RecoilParams'ClassicRecoilParams'
@@ -233,16 +215,13 @@ defaultproperties
 		AltFireParams(0)=FireParams'ClassicSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=ClassicParams_Gas
+	Begin Object Class=MRS138Params_Layout Name=ClassicParams_Gas
 		//Layout core
 		LayoutName="10ga Teargas Slug"
-		Weight=10
 		//ADS
 		SightMoveSpeedFactor=0.500000
-		SightingTime=0.300000
 		SightOffset=(X=-6,Z=2.1)
 		//Function
-		InventorySize=6
 		bNeedCock=True
 		MagAmmo=7
 		RecoilParams(0)=RecoilParams'ClassicRecoilParams'
@@ -256,29 +235,4 @@ defaultproperties
 	Layouts(2)=WeaponParams'ClassicParams_Gas'
 	
 	//Camos =====================================
-	Begin Object Class=WeaponCamo Name=MRS_Silver
-		Index=0
-		CamoName="Silver"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=MRS_Arctic
-		Index=1
-		CamoName="Arctic"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.MRS138Camos.MRSArctic-Main-Shine",Index=1,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=MRS_Gold
-		Index=2
-		CamoName="Gold"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.MRS138Camos.MRSGold-Main-Shine",Index=1,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Camos(0)=WeaponCamo'MRS_Silver'
-	Camos(1)=WeaponCamo'MRS_Arctic'
-	Camos(2)=WeaponCamo'MRS_Gold'
 }

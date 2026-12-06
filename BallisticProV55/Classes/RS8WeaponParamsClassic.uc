@@ -1,4 +1,4 @@
-class RS8WeaponParamsClassic extends BallisticWeaponParams;
+class RS8WeaponParamsClassic extends RS8WeaponParams;
 
 defaultproperties
 {
@@ -8,19 +8,14 @@ defaultproperties
     //=================================================================	
 	
 	//Semi
-	Begin Object Class=InstantEffectParams Name=ClassicPrimaryEffectParams
+	Begin Object Class=RS8Params_PrimaryEffect Name=ClassicPrimaryEffectParams
 		WaterTraceRange=2250.0
 		DecayRange=(Min=0.0,Max=0.0)
 		RangeAtten=0.900000
 		Damage=30.0
 		HeadMult=2.3
 		LimbMult=0.3
-		DamageType=Class'BallisticProV55.DTRS8Pistol'
-		DamageTypeHead=Class'BallisticProV55.DTRS8PistolHead'
-		DamageTypeArm=Class'BallisticProV55.DTRS8Pistol'
 		PenetrationEnergy=20.000000
-		PenetrateForce=135
-		bPenetrate=True
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
 		SpreadMode=FSM_Rectangle
@@ -30,7 +25,6 @@ defaultproperties
 		Recoil=2048.000000
 		Chaos=0.015000
 		Inaccuracy=(X=8,Y=8)
-		BotRefireRate=0.750000
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicPrimaryFireParams
@@ -72,7 +66,7 @@ defaultproperties
 	End Object
 	
 	//H-Frame
-	Begin Object Class=InstantEffectParams Name=ClassicPrimaryEffectParams_Heavy
+	Begin Object Class=RS8Params_PrimaryEffect Name=ClassicPrimaryEffectParams_Heavy
 		TraceRange=(Max=6000.000000)
 		WaterTraceRange=2250.0
 		DecayRange=(Min=0.0,Max=0.0)
@@ -80,12 +74,7 @@ defaultproperties
 		Damage=42.0 //10mm Super
 		HeadMult=2.5
 		LimbMult=0.6
-		DamageType=Class'BallisticProV55.DTRS8Pistol'
-		DamageTypeHead=Class'BallisticProV55.DTRS8PistolHead'
-		DamageTypeArm=Class'BallisticProV55.DTRS8Pistol'
 		PenetrationEnergy=20.000000
-		PenetrateForce=135
-		bPenetrate=True
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
 		SpreadMode=FSM_Rectangle
@@ -95,7 +84,6 @@ defaultproperties
 		Recoil=3600.000000
 		Chaos=0.015000
 		Inaccuracy=(X=8,Y=8)
-		BotRefireRate=0.750000
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicPrimaryFireParams_Heavy
@@ -138,25 +126,8 @@ defaultproperties
 	End Object	
 	
 	//Stab
-	Begin Object Class=MeleeEffectParams Name=ClassicSecondaryEffectParams_TacKnife
-		TraceRange=(Min=96.000000,Max=96.000000)
-		WaterTraceRange=5000.0
+	Begin Object Class=RS8Params_SecondaryEffect_melee Name=ClassicSecondaryEffectParams_TacKnife
 		Damage=35.0
-		HeadMult=2.5
-		LimbMult=0.6
-		DamageType=Class'BallisticProV55.DTRS8Stab'
-		DamageTypeHead=Class'BallisticProV55.DTRS8Stab'
-		DamageTypeArm=Class'BallisticProV55.DTRS8Stab'
-		ChargeDamageBonusFactor=1
-		PenetrationEnergy=0.000000
-		HookStopFactor=1.700000
-		HookPullForce=100.000000
-		SpreadMode=FSM_Rectangle
-		FireSound=(Sound=SoundGroup'BW_Core_WeaponSound.X4.X4_Melee',Radius=32.000000,batten=false)
-		Recoil=0.0
-		Chaos=-1.0
-		BotRefireRate=0.800000
-		WarnTargetPct=0.100000
 	End Object
 	
 	Begin Object Class=FireParams Name=ClassicSecondaryFireParams_TacKnife
@@ -223,13 +194,10 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=ClassicParams
+	Begin Object Class=RS8Params_Layout Name=ClassicParams
 		//Layout core
 		LayoutName="Suppressable"
 		Weight=30
-		AllowedCamos(0)=0
-		AllowedCamos(1)=1
-		AllowedCamos(2)=2
 		AllowedCamos(3)=3
 		AllowedCamos(4)=4
 		//Attachments
@@ -237,9 +205,6 @@ defaultproperties
 		//ADS
 		SightOffset=(X=-43,Y=-1.4,Z=13.4)
 		SightPivot=(Pitch=-200,Roll=-1050)
-		bAdjustHands=true
-		RootAdjust=(Yaw=-290,Pitch=3000)
-		WristAdjust=(Yaw=-3000,Pitch=-000)
 		//Functions
 		PlayerSpeedFactor=1.100000
 		InventorySize=3
@@ -259,16 +224,12 @@ defaultproperties
 		AltFireParams(0)=FireParams'ClassicSecondaryFireParams'
 	End Object
 
-	Begin Object Class=WeaponParams Name=ClassicParams_TacKnife
+	Begin Object Class=RS8Params_Layout Name=ClassicParams_TacKnife
 		//Layout core
 		LayoutName="Classic Knife"
 		AltFireHint="Stab"
 		SpecialHint="Laser sight on/off"
 		LayoutTags="tacknife"
-		Weight=10
-		AllowedCamos(0)=0
-		AllowedCamos(1)=1
-		AllowedCamos(2)=2
 		AllowedCamos(3)=3
 		AllowedCamos(4)=4
 		//Attachments
@@ -299,12 +260,11 @@ defaultproperties
 		AltFireParams(0)=FireParams'ClassicSecondaryFireParams_TacKnife'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=ClassicParams_Heavy
+	Begin Object Class=RS8Params_Layout Name=ClassicParams_Heavy
 		//Layout core
 		LayoutName="RDS H-Frame"
 		SpecialHint="-"
 		LayoutTags="comp"
-		Weight=10
 		//Attachments
 		LayoutMesh=SkeletalMesh'BW_Core_WeaponAnim.RS8Heavy_FPm'
 		ViewOffset=(X=0.000000,Y=10.000000,Z=-10.000000)
@@ -316,9 +276,6 @@ defaultproperties
 		SightingTime=0.200000
 		SightOffset=(X=0,Y=-2,Z=21.8)
 		SightPivot=(Pitch=0,Roll=-1050)
-		bAdjustHands=true
-		RootAdjust=(Yaw=-290,Pitch=3000)
-		WristAdjust=(Yaw=-3000,Pitch=-000)
 		//Functions
 		PlayerSpeedFactor=1.100000
 		InventorySize=3
@@ -341,80 +298,4 @@ defaultproperties
 	Layouts(2)=WeaponParams'ClassicParams_Heavy'
 	
 //Camos =====================================
-	Begin Object Class=WeaponCamo Name=RS8_Silver
-		Index=0
-		CamoName="Silver"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=RS8_Gray
-		Index=1
-		CamoName="Gray"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.RS8Camos.M1911-Shiny",Index=1,AIndex=0,PIndex=0)
-		Weight=15
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=RS8_Black
-		Index=2
-		CamoName="Black"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.RS8Camos.RS8-K-Shiney",Index=1,AIndex=0,PIndex=0)
-		Weight=15
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=RS8_Rainbow
-		Index=3
-		CamoName="Rainbow"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.RS8Camos.RS8-MainRainbowShine",Index=1,AIndex=0,PIndex=0)
-		Weight=3
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=RS8_Gold
-		Index=4
-		CamoName="Gold"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.RS8Camos.RS8-MainGoldShine",Index=1,AIndex=0,PIndex=0)
-		Weight=1
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=RS45_Silver
-		Index=5
-		CamoName="Silver"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(Material=Texture'BW_Core_WeaponTex.RS8.RS8-MainHeavy',Index=1,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(2)=(Material=Shader'BW_Core_WeaponTex.RS8.RS8-RDS-Glow',Index=2,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(3)=(Material=Shader'BW_Core_WeaponTex.RS8.RS8-Shiney',Index=3,AIndex=0,PIndex=0)
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=RS45_Black
-		Index=6
-		CamoName="Black"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.RS8Camos.RS8-MainHeavyBlack",Index=1,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(2)=(Material=Shader'BW_Core_WeaponTex.RS8.RS8-RDS-Glow',Index=2,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(3)=(Material=Shader'BW_Core_WeaponTex.RS8.RS8-Shiney',Index=3,AIndex=0,PIndex=0)
-		Weight=20
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=RS45_Gold
-		Index=7
-		CamoName="Gold"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.RS8Camos.RS8-MainHeavyGoldShine",Index=1,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(2)=(Material=Shader'BW_Core_WeaponTex.RS8.RS8-RDS-Glow',Index=2,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(3)=(Material=Shader'BW_Core_WeaponTex.RS8.RS8-Shiney',Index=3,AIndex=0,PIndex=0)
-		Weight=1
-	End Object
-	
-	Camos(0)=WeaponCamo'RS8_Silver'
-	Camos(1)=WeaponCamo'RS8_Gray'
-	Camos(2)=WeaponCamo'RS8_Black'
-	Camos(3)=WeaponCamo'RS8_Rainbow'
-	Camos(4)=WeaponCamo'RS8_Gold'
-	Camos(5)=WeaponCamo'RS45_Silver'
-	Camos(6)=WeaponCamo'RS45_Black'
-	Camos(7)=WeaponCamo'RS45_Gold'
 }

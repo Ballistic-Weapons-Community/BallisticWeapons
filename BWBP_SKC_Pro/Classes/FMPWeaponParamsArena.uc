@@ -1,4 +1,4 @@
-class FMPWeaponParamsArena extends BallisticWeaponParams;
+class FMPWeaponParamsArena extends FMPWeaponParams;
 
 defaultproperties
 {
@@ -60,21 +60,10 @@ defaultproperties
     // FIRE PARAMS WEAPON MODE 1 - INCENDIARY AMP
     //=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=ArenaIncPrimaryEffectParams
-		TraceRange=(Min=9000.000000,Max=9000.000000)
-		RangeAtten=0.700000
+	Begin Object Class=FMPParams_IncPrimaryEffect Name=ArenaIncPrimaryEffectParams
 		Damage=35
-		DamageType=Class'BWBP_SKC_Pro.DT_MP40_Incendiary'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_MP40Head_Incendiary'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_MP40_Incendiary'
-		PenetrateForce=150
 		HookStopFactor=0.200000
 		HookPullForce=-10.000000
-		MuzzleFlashClass=Class'BallisticProV55.M50FlashEmitter'
-		FlashScaleFactor=1.100000
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.MP40.MP40-HotFire',Volume=1.600000)
-		Recoil=512.000000
-		Chaos=0.030000
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaIncPrimaryFireParams
@@ -88,21 +77,13 @@ defaultproperties
     // FIRE PARAMS WEAPON MODE 2 - CORROSIVE AMP
     //=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=ArenaCorrosivePrimaryEffectParams
-		TraceRange=(Min=9000.000000,Max=9000.000000)
-		RangeAtten=0.700000
+	Begin Object Class=FMPParams_CorrosivePrimaryEffect Name=ArenaCorrosivePrimaryEffectParams
 		Damage=20
-		DamageType=Class'BWBP_SKC_Pro.DT_MP40_Corrosive'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_MP40Head_Corrosive'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_MP40_Corrosive'
 		PenetrateForce=150
 		HookStopFactor=0.200000
 		HookPullForce=-10.000000
-		MuzzleFlashClass=Class'BallisticProV55.A500FlashEmitter'
-		FlashScaleFactor=0.400000
 		FireSound=(Sound=Sound'BWBP_SKC_Sounds.MP40.MP40-AcidFire',Volume=1.000000)
 		Recoil=60.000000
-		Chaos=0.030000
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaCorrosivePrimaryFireParams
@@ -280,61 +261,4 @@ defaultproperties
 	Layouts(2)=WeaponParams'ArenaParams_Holo'
 	
 	//Camos =====================================
-	Begin Object Class=WeaponCamo Name=MP40_Black
-		Index=0
-		CamoName="Schwarz"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=MP40_Rust
-		Index=1
-		CamoName="Rost"
-		WeaponMaterialSwaps(0)=(MaterialName="BW_Core_WeaponTex.Hands.Hands-Shiny",Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.FMPCamos.MP40-MainRust",Index=1,AIndex=0,PIndex=1)
-		WeaponMaterialSwaps(2)=(Material=Shader'BWBP_SKC_Tex.MP40.MP40-MagShine',Index=2,AIndex=1,PIndex=0)
-		Weight=15
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=MP40_Jungle
-		Index=2
-		CamoName="Dschungel"
-		WeaponMaterialSwaps(0)=(MaterialName="BW_Core_WeaponTex.Hands.Hands-Shiny",Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.FMPCamos.MP40-MainJungle",Index=1,AIndex=0,PIndex=1)
-		WeaponMaterialSwaps(2)=(Material=Shader'BWBP_SKC_Tex.MP40.MP40-MagShine',Index=2,AIndex=1,PIndex=0)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=MP40_Chrome
-		Index=3
-		CamoName="Chrom"
-		WeaponMaterialSwaps(0)=(MaterialName="BW_Core_WeaponTex.Hands.Hands-Shiny",Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.FMPCamos.MP40-MainChromeShine",Index=1,AIndex=0,PIndex=1)
-		WeaponMaterialSwaps(2)=(Material=Shader'BWBP_SKC_Tex.MP40.MP40-MagShine',Index=2,AIndex=1,PIndex=0)
-		Weight=5
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=MP40_Quantum
-		Index=4
-		CamoName="Quantum"
-		WeaponMaterialSwaps(0)=(MaterialName="BW_Core_WeaponTex.Hands.Hands-Shiny",Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.FMPCamos.MP40-MainQuantumShine",Index=1,AIndex=0,PIndex=1)
-		WeaponMaterialSwaps(2)=(Material=Shader'BWBP_SKC_Tex.MP40.MP40-MagShine',Index=2,AIndex=1,PIndex=0)
-		Weight=3
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=MP40_Gold
-		Index=5
-		CamoName="Gold"
-		WeaponMaterialSwaps(0)=(MaterialName="BW_Core_WeaponTex.Hands.Hands-Shiny",Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.FMPCamos.MP40-MainGoldShine",Index=1,AIndex=0,PIndex=1)
-		WeaponMaterialSwaps(2)=(Material=Shader'BWBP_SKC_Tex.MP40.MP40-MagShine',Index=2,AIndex=1,PIndex=0)
-		Weight=1
-	End Object
-	
-	Camos(0)=WeaponCamo'MP40_Black'
-	Camos(1)=WeaponCamo'MP40_Rust'
-	Camos(2)=WeaponCamo'MP40_Jungle'
-	Camos(3)=WeaponCamo'MP40_Chrome'
-	Camos(4)=WeaponCamo'MP40_Quantum'
-	Camos(5)=WeaponCamo'MP40_Gold'
 }

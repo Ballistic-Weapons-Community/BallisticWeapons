@@ -1,4 +1,4 @@
-class FG50WeaponParamsComp extends BallisticWeaponParams;
+class FG50WeaponParamsComp extends FG50WeaponParams;
 
 defaultproperties
 {
@@ -6,24 +6,12 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=ArenaPriStandardEffectParams
-		TraceRange=(Min=15000.000000,Max=15000.000000)
+	Begin Object Class=FG50Params_PriStandardEffect Name=ArenaPriStandardEffectParams
 		Damage=80
         HeadMult=1.75
         LimbMult=0.85
-		DamageType=Class'BWBP_SKC_Pro.DT_FG50Torso'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_FG50Head'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_FG50Limb'
-		PenetrateForce=150
-		PDamageFactor=0.800000
-		WallPDamageFactor=0.800000
 		PushbackForce=250.000000
-		MuzzleFlashClass=Class'BWBP_SKC_Pro.FG50FlashEmitter'
-		FlashScaleFactor=1.000000
 		Recoil=768.000000
-		Chaos=0.200000
-		WarnTargetPct=0.400000
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.AS50.FG50-Fire',Volume=7.100000,Slot=SLOT_Interact,bNoOverride=False)
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaPriStandardFireParams
@@ -35,23 +23,12 @@ defaultproperties
 		FireEffectParams(0)=InstantEffectParams'ArenaPriStandardEffectParams'
 	End Object
 	
-	Begin Object Class=InstantEffectParams Name=ArenaPriControlledEffectParams
-		TraceRange=(Min=15000.000000,Max=15000.000000)
+	Begin Object Class=FG50Params_PriControlledEffect Name=ArenaPriControlledEffectParams
 		Damage=80
         HeadMult=1.75
         LimbMult=0.85
-		DamageType=Class'BWBP_SKC_Pro.DT_FG50Torso'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_FG50Head'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_FG50Limb'
-		PenetrateForce=150
 		PushbackForce=64.000000
-		PDamageFactor=0.800000
-		WallPDamageFactor=0.800000
-		MuzzleFlashClass=Class'BWBP_SKC_Pro.FG50FlashEmitter'
-		FlashScaleFactor=1.000000
 		Recoil=512.000000
-		Chaos=0.070000
-		WarnTargetPct=0.400000
 		FireSound=(Sound=Sound'BWBP_SKC_Sounds.X82.X82-Fire2',Volume=7.100000,Pitch=1.000000,Slot=SLOT_Interact,bNoOverride=False)
 	End Object
 
@@ -96,22 +73,8 @@ defaultproperties
 		FireEffectParams(0)=InstantEffectParams'ArenaSecStandardEffectParams'
 	End Object
 	
-	Begin Object Class=InstantEffectParams Name=ArenaSecControlledEffectParams
-		TraceRange=(Min=15000.000000,Max=15000.000000)
+	Begin Object Class=FG50Params_SecControlledEffect Name=ArenaSecControlledEffectParams
 		Damage=80
-		DamageType=Class'BWBP_SKC_Pro.DT_FG50Torso'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_FG50Head'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_FG50Limb'
-		PenetrateForce=150
-		PDamageFactor=0.800000
-		WallPDamageFactor=0.800000
-		MuzzleFlashClass=Class'BWBP_SKC_Pro.FG50FlashEmitter'
-		FlashScaleFactor=1.500000
-		Recoil=512.000000
-		Chaos=0.5
-		PushBackForce=64.000000
-		WarnTargetPct=0.600000
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.X82.X82-Fire2',Volume=7.100000,Pitch=1.000000,Slot=SLOT_Interact,bNoOverride=False)
 		Heat=1.5
 	End Object
 
@@ -182,25 +145,16 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 
-	Begin Object Class=WeaponParams Name=ArenaParams
+	Begin Object Class=FG50Params_Layout Name=ArenaParams
 		//Layout core
 		Weight=30
 		LayoutName="Holosight"
 		//Attachments
-		WeaponBoneScales(0)=(BoneName="Scope",Slot=50,Scale=1f)
-		WeaponBoneScales(1)=(BoneName="Holosight",Slot=51,Scale=1f)
-		WeaponBoneScales(2)=(BoneName="Support",Slot=52,Scale=0f)
-		WeaponBoneScales(3)=(BoneName="LegLeft",Slot=53,Scale=0f)
-		WeaponBoneScales(4)=(BoneName="LegRight",Slot=54,Scale=0f)
-		SightOffset=(X=3.00,Y=0.00,Z=3.25)
 		SightMoveSpeedFactor=0.7
 		SightingTime=0.60000		
 		//Function
-		PlayerSpeedFactor=0.9
 		PlayerJumpFactor=0.9
-		InventorySize=6
 		DisplaceDurationMult=1.4
-		MagAmmo=40
 		ReloadAnimRate=1.25
 		CockAnimRate=1.25
         RecoilParams(0)=RecoilParams'ArenaRecoilParams'
@@ -212,7 +166,7 @@ defaultproperties
 		AltFireParams(1)=FireParams'ArenaSecStandardFireParams'
     End Object 
 
-	Begin Object Class=WeaponParams Name=ArenaParams_Bipod
+	Begin Object Class=FG50Params_Layout Name=ArenaParams_Bipod
 		//Layout core
 		Weight=20
 		LayoutName="Bipod"
@@ -227,11 +181,8 @@ defaultproperties
 		SightMoveSpeedFactor=0.7
 		SightingTime=0.60000		
 		//Function
-		PlayerSpeedFactor=0.9
 		PlayerJumpFactor=0.9
-		InventorySize=6
 		DisplaceDurationMult=1.4
-		MagAmmo=40
 		ReloadAnimRate=1.25
 		CockAnimRate=1.25
         RecoilParams(0)=RecoilParams'ArenaRecoilParams'
@@ -247,51 +198,4 @@ defaultproperties
     Layouts(1)=WeaponParams'ArenaParams_Bipod'
 
 	//Camos ===================================
-	Begin Object Class=WeaponCamo Name=FG50_Black
-		Index=0
-		CamoName="Black"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=FG50_Wood
-		Index=1
-		CamoName="Wood"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.FG50Camos.FG50-MainWood",Index=1,AIndex=1,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.FG50Camos.FG50-MiscDark",Index=2,AIndex=2,PIndex=3)
-		Weight=20
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=FG50_Desert
-		Index=2
-		CamoName="Desert"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.FG50Camos.FG50-MainDesert",Index=1,AIndex=1,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.FG50Camos.FG50-MiscDark",Index=2,AIndex=2,PIndex=3)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=FG50_Dazzle
-		Index=3
-		CamoName="Dazzle"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.FG50Camos.FG50-MainDazzle",Index=1,AIndex=1,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.FG50Camos.FG50-MiscDark",Index=2,AIndex=2,PIndex=3)
-		Weight=3
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=FG50_Gold
-		Index=4
-		CamoName="Gold"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.FG50Camos.FG50-MainGold",Index=1,AIndex=1,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.FG50Camos.FG50-MiscDark",Index=2,AIndex=2,PIndex=3)
-		Weight=1
-	End Object
-	
-	Camos(0)=WeaponCamo'FG50_Black'
-	Camos(1)=WeaponCamo'FG50_Wood'
-	Camos(2)=WeaponCamo'FG50_Desert'
-	Camos(3)=WeaponCamo'FG50_Dazzle'
-	Camos(4)=WeaponCamo'FG50_Gold'
 }

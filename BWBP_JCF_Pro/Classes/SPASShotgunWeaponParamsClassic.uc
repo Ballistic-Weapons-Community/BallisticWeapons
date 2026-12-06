@@ -1,4 +1,4 @@
-class SPASShotgunWeaponParamsClassic extends BallisticWeaponParams;
+class SPASShotgunWeaponParamsClassic extends SPASShotgunWeaponParams;
 
 defaultproperties
 {
@@ -8,7 +8,7 @@ defaultproperties
 	//=================================================================	
 	
 	//12 Gauge Slug
-	Begin Object Class=ShotgunEffectParams Name=ClassicPrimaryEffectParams
+	Begin Object Class=SPASShotgunParams_PrimaryEffect Name=ClassicPrimaryEffectParams
 		TraceRange=(Min=5500.000000,Max=7000.000000)
 		WaterTraceRange=5000.0
 		RangeAtten=0.150000
@@ -18,22 +18,15 @@ defaultproperties
 		Damage=100.0
 		HeadMult=1.35
 		LimbMult=0.3
-		DamageType=Class'BWBP_JCF_Pro.DTSPASShotgun'
-		DamageTypeHead=Class'BWBP_JCF_Pro.DTSPASShotgunHead'
-		DamageTypeArm=Class'BWBP_JCF_Pro.DTSPASShotgun'
 		PenetrationEnergy=16.000000
 		PenetrateForce=100
 		bPenetrate=True
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
-		MuzzleFlashClass=Class'BallisticProV55.MRT6FlashEmitter'
-		FlashScaleFactor=0.35
 		FireSound=(Sound=SoundGroup'BWBP_JCF_Sounds.SPAS.SPAS-HFire',Volume=1.800000)
 		Recoil=728.000000
 		Chaos=-1.0
 		Inaccuracy=(X=32,Y=32)
-		BotRefireRate=0.900000
-		WarnTargetPct=0.100000	
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicPrimaryFireParams
@@ -45,7 +38,7 @@ defaultproperties
 	End Object
 	
 	//12 Gauge Shot
-	Begin Object Class=ShotgunEffectParams Name=ClassicPrimaryEffectParams_Shot
+	Begin Object Class=SPASShotgunParams_PrimaryEffect Name=ClassicPrimaryEffectParams_Shot
 		TraceRange=(Min=1500.000000,Max=4000.000000)
 		WaterTraceRange=5000.0
 		RangeAtten=0.200000
@@ -55,22 +48,16 @@ defaultproperties
 		Damage=20.0
 		HeadMult=1.35
 		LimbMult=0.3
-		DamageType=Class'BWBP_JCF_Pro.DTSPASShotgun'
-		DamageTypeHead=Class'BWBP_JCF_Pro.DTSPASShotgunHead'
-		DamageTypeArm=Class'BWBP_JCF_Pro.DTSPASShotgun'
 		PenetrationEnergy=16.000000
 		PenetrateForce=100
 		bPenetrate=True
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
-		MuzzleFlashClass=Class'BallisticProV55.MRT6FlashEmitter'
 		FlashScaleFactor=2.000000
 		FireSound=(Sound=SoundGroup'BWBP_JCF_Sounds.SPAS.SPAS-Fire',Volume=1.500000)
 		Recoil=512.000000
 		Chaos=-1.0
 		Inaccuracy=(X=700,Y=700)
-		BotRefireRate=0.900000
-		WarnTargetPct=0.100000	
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicPrimaryFireParams_Shot
@@ -87,31 +74,22 @@ defaultproperties
 	//=================================================================	
 	
 	//alt shot
-	Begin Object Class=ShotgunEffectParams Name=ClassicSecondaryEffectParams
+	Begin Object Class=SPASShotgunParams_SecondaryEffect_shotgun Name=ClassicSecondaryEffectParams
 		TraceRange=(Min=1500.000000,Max=4000.000000)
 		WaterTraceRange=5000.0
 		RangeAtten=0.200000
 		TraceCount=12
-		TracerClass=Class'BallisticProV55.TraceEmitter_Shotgun'
-		ImpactManager=Class'BallisticProV55.IM_Shell'
 		Damage=20.0
 		HeadMult=1.35
 		LimbMult=0.3
-		DamageType=Class'BWBP_JCF_Pro.DTSPASShotgun'
-		DamageTypeHead=Class'BWBP_JCF_Pro.DTSPASShotgunHead'
-		DamageTypeArm=Class'BWBP_JCF_Pro.DTSPASShotgun'
 		PenetrationEnergy=16.000000
-		PenetrateForce=100
-		bPenetrate=True
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
-		MuzzleFlashClass=Class'BallisticProV55.MRT6FlashEmitter'
 		FlashScaleFactor=2.000000
 		FireSound=(Sound=Sound'BWBP_JCF_Sounds.SPAS.SPAS-FireCock',Volume=1.200000)
 		Recoil=512.000000
 		Chaos=-1.0
 		Inaccuracy=(X=32,Y=32)
-		BotRefireRate=0.900000
 		WarnTargetPct=0.100000	
 	End Object
 
@@ -220,47 +198,4 @@ defaultproperties
 	Layouts(1)=WeaponParams'ClassicParams_Shot'
 	
 	//Camos =====================================
-	Begin Object Class=WeaponCamo Name=SP_Gray
-		Index=0
-		CamoName="Gray"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=SP_Cobalt
-		Index=1
-		CamoName="Cobalt"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.SPASCamos.SPASShort_Main_S4",Index=1,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=SP_Bricks
-		Index=2
-		CamoName="Bricks"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.SPASCamos.SPASShort_Main_S2",Index=1,AIndex=0,PIndex=0)
-		Weight=5
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=SP_Hazard
-		Index=3
-		CamoName="Hazard"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.SPASCamos.SPASShort_Main_S5",Index=1,AIndex=0,PIndex=0)
-		Weight=3
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=SP_Gold
-		Index=4
-		CamoName="Gold"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.SPASCamos.SPASShort_Main_S3",Index=1,AIndex=0,PIndex=0)
-		Weight=1
-	End Object
-	
-	Camos(0)=WeaponCamo'SP_Gray'
-	Camos(1)=WeaponCamo'SP_Cobalt'
-	Camos(2)=WeaponCamo'SP_Bricks'
-	Camos(3)=WeaponCamo'SP_Hazard'
-	Camos(4)=WeaponCamo'SP_Gold'
 }

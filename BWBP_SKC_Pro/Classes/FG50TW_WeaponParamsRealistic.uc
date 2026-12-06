@@ -1,4 +1,4 @@
-class FG50TW_WeaponParamsRealistic extends BallisticWeaponParams;
+class FG50TW_WeaponParamsRealistic extends FG50TW_WeaponParams;
 
 defaultproperties
 {
@@ -39,24 +39,14 @@ defaultproperties
 	FireEffectParams(0)=InstantEffectParams'RealisticPrimaryEffectParams'
 	End Object
 	
-	Begin Object Class=InstantEffectParams Name=RealisticPriControlledEffectParams
-		TraceRange=(Min=15000.000000,Max=15000.000000)
+	Begin Object Class=FG50TW_Params_PriControlledEffect Name=RealisticPriControlledEffectParams
 		WaterTraceRange=12000.0
 		DecayRange=(Min=0.0,Max=0.0)
 		Damage=135.0
 		HeadMult=2.0
 		LimbMult=0.65
-		DamageType=Class'BWBP_SKC_Pro.DT_FG50Torso'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_FG50Head'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_FG50Limb'
-		PenetrateForce=150
-		PDamageFactor=0.800000
-		WallPDamageFactor=0.800000
-		MuzzleFlashClass=Class'BWBP_SKC_Pro.FG50FlashEmitter'
-		FlashScaleFactor=1.000000
 		Recoil=80.000000
 		//Chaos=0.070000
-		WarnTargetPct=0.400000
 		FireSound=(Sound=SoundGroup'BWBP_SKC_Sounds.AR23.AR23-HFire',Volume=6.750000,Slot=SLOT_Interact,bNoOverride=False)
 	End Object
 
@@ -180,30 +170,6 @@ defaultproperties
 	Layouts(1)=WeaponParams'RealisticParams_Bipod'
 
 	//Camos ===================================
-	Begin Object Class=WeaponCamo Name=FG50_Black
-		Index=0
-		CamoName="Black"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=FG50_Wood
-		Index=1
-		CamoName="Wood"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.FG50Camos.FG50-MainWood",Index=1,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.FG50Camos.FG50-MiscDark",Index=2,AIndex=1,PIndex=3)
-		Weight=20
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=FG50_Desert
-		Index=2
-		CamoName="Desert"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.FG50Camos.FG50-MainDesert",Index=1,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.FG50Camos.FG50-MiscDark",Index=2,AIndex=1,PIndex=3)
-		Weight=10
-	End Object
-	
 	Begin Object Class=WeaponCamo Name=FG50_Dazzle
 		Index=3
 		CamoName="Dazzle"
@@ -213,18 +179,5 @@ defaultproperties
 		Weight=3
 	End Object
 	
-	Begin Object Class=WeaponCamo Name=FG50_Gold
-		Index=4
-		CamoName="Gold"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.FG50Camos.FG50-MainGold",Index=1,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.FG50Camos.FG50-MiscDark",Index=2,AIndex=1,PIndex=3)
-		Weight=1
-	End Object
-	
-	Camos(0)=WeaponCamo'FG50_Black'
-	Camos(1)=WeaponCamo'FG50_Wood'
-	Camos(2)=WeaponCamo'FG50_Desert'
 	Camos(3)=WeaponCamo'FG50_Dazzle'
-	Camos(4)=WeaponCamo'FG50_Gold'
 }

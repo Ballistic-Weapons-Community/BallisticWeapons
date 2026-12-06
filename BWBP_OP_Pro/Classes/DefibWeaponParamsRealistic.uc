@@ -6,16 +6,8 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 	
-    Begin Object Class=MeleeEffectParams Name=RealisticPrimaryEffectParams
+    Begin Object Class=DefibParams_PrimaryEffect Name=RealisticPrimaryEffectParams
         TraceRange=(Min=100,Max=100)
-        Damage=40
-		Fatigue=0.015000
-        DamageType=Class'BWBP_OP_Pro.DTShockGauntlet'
-        DamageTypeHead=Class'BWBP_OP_Pro.DTShockGauntlet'
-        DamageTypeArm=Class'BWBP_OP_Pro.DTShockGauntlet'
-        BotRefireRate=0.800000
-        WarnTargetPct=0.050000
-        FireSound=(Sound=SoundGroup'BW_Core_WeaponSound.MRS38.RSS-ElectroSwing',Radius=32.000000,batten=false)
     End Object
     
     Begin Object Class=FireParams Name=RealisticPrimaryFireParams
@@ -30,16 +22,8 @@ defaultproperties
     // SECONDARY FIRE
     //=================================================================	
 	
-    Begin Object Class=MeleeEffectParams Name=RealisticSecondaryEffectParams
+    Begin Object Class=DefibParams_SecondaryEffect Name=RealisticSecondaryEffectParams
         TraceRange=(Min=100,Max=100)
-        Damage=65
-		Fatigue=0.030000
-        DamageType=Class'BWBP_OP_Pro.DTShockGauntletAlt'
-        DamageTypeHead=Class'BWBP_OP_Pro.DTShockGauntletAlt'
-        DamageTypeArm=Class'BWBP_OP_Pro.DTShockGauntletAlt'
-        BotRefireRate=0.800000
-        WarnTargetPct=0.050000
-        FireSound=(Sound=SoundGroup'BW_Core_WeaponSound.MRS38.RSS-ElectroSwing',Radius=32.000000,batten=false)
     End Object
     
     Begin Object Class=FireParams Name=RealisticSecondaryFireParams

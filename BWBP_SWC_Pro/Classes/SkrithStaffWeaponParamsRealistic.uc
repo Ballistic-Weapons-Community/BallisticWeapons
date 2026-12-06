@@ -7,23 +7,10 @@ defaultproperties
 	// PRIMARY FIRE PARAMS WEAPON MODE 0 - RAPID FIRE
 	//=================================================================	
 	
-	Begin Object Class=ProjectileEffectParams Name=RealisticRapidPrimaryEffectParams
-		ProjectileClass=Class'BWBP_SWC_Pro.SkrithStaffProjectile'
-		SpawnOffset=(X=10.000000,Y=10.000000,Z=-9.000000)
-		Speed=85.000000
-		MaxSpeed=4500.000000
-		AccelSpeed=100000.000000
-		Damage=40
+	Begin Object Class=SkrithStaffParams_RapidPrimaryEffect Name=RealisticRapidPrimaryEffectParams
 		HeadMult=2.2f
 		LimbMult=0.5f
-		DamageRadius=96.000000
-		MomentumTransfer=150.000000
-		MuzzleFlashClass=Class'BWBP_SWC_Pro.SkrithStaffBoltFlashEmitter'
-		FlashScaleFactor=0.200000
 		FireSound=(Sound=Sound'BWBP_SKC_Sounds.A73E.A73E-Fire',Volume=1.200000,Slot=SLOT_Interact,bNoOverride=False)
-		Recoil=102.000000
-		Chaos=0.005000
-		WarnTargetPct=0.200000	
 	End Object
 
 	Begin Object Class=FireParams Name=RealisticRapidPrimaryFireParams
@@ -38,21 +25,7 @@ defaultproperties
 	// PRIMARY FIRE PARAMS WEAPON MODE 1 - BOMBS
 	//=================================================================	
 	
-	Begin Object Class=ProjectileEffectParams Name=RealisticSlowPrimaryEffectParams
-		ProjectileClass=Class'BWBP_SWC_Pro.SkrithStaffPower'
-		SpawnOffset=(X=10.000000,Y=10.000000,Z=-9.000000)
-		Speed=90.000000
-		MaxSpeed=2000.000000
-		AccelSpeed=16000.000000
-		Damage=90
-		DamageRadius=270.000000
-		MomentumTransfer=150.000000
-		MuzzleFlashClass=Class'BWBP_SWC_Pro.SkrithStaffBoltFlashEmitter'
-		FlashScaleFactor=0.200000
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.A73E.A73E-Power',Volume=1.200000,Slot=SLOT_Interact,bNoOverride=False)
-		Recoil=241.000000
-		Chaos=0.020000
-		WarnTargetPct=0.200000	
+	Begin Object Class=SkrithStaffParams_SlowPrimaryEffect Name=RealisticSlowPrimaryEffectParams
 		RadiusFallOffType=RFO_Linear
 	End Object
 
@@ -69,21 +42,7 @@ defaultproperties
 	// SECONDARY FIRE
 	//=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=RealisticSecondaryEffectParams
-		TraceRange=(Min=10000.000000,Max=10000.000000)
-		Damage=8
-		DamageType=Class'BWBP_SWC_Pro.DT_SkrithStaff'
-		DamageTypeHead=Class'BWBP_SWC_Pro.DT_SkrithStaffHead'
-		DamageTypeArm=Class'BWBP_SWC_Pro.DT_SkrithStaff'
-		PenetrateForce=200
-		bPenetrate=True
-		MuzzleFlashClass=Class'BWBP_SKC_Pro.XM20FlashEmitter'
-		FlashScaleFactor=0.100000
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.VPR.VPR-Fire',Volume=1.200000,Slot=SLOT_Interact,bNoOverride=False)
-		Recoil=1.000000
-		Chaos=0.010000
-		BotRefireRate=0.99
-		WarnTargetPct=0.2
+	Begin Object Class=SkrithStaffParams_SecondaryEffect Name=RealisticSecondaryEffectParams
 	End Object
 
 	Begin Object Class=FireParams Name=RealisticSecondaryFireParams

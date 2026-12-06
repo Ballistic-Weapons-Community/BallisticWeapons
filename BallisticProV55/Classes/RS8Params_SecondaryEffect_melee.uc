@@ -1,0 +1,28 @@
+//=============================================================================
+// RS8Params_SecondaryEffect_melee.
+//
+// The values most RS8 SecondaryEffect blocks share (4 blocks in Classic, Comp, Realistic, Tactical).
+// Each of those blocks starts from this class and sets only what differs.
+//=============================================================================
+class RS8Params_SecondaryEffect_melee extends MeleeEffectParams;
+
+defaultproperties
+{
+	TraceRange=(Min=96.000000,Max=96.000000)
+	WaterTraceRange=5000.0
+	HeadMult=2.5
+	LimbMult=0.6
+	DamageType=Class'BallisticProV55.DTRS8Stab'
+	DamageTypeHead=Class'BallisticProV55.DTRS8Stab'
+	DamageTypeArm=Class'BallisticProV55.DTRS8Stab'
+	ChargeDamageBonusFactor=1
+	PenetrationEnergy=0.000000
+	HookStopFactor=1.700000
+	HookPullForce=100.000000
+	SpreadMode=FSM_Rectangle
+	FireSound=(Sound=SoundGroup'BW_Core_WeaponSound.X4.X4_Melee',Radius=32.000000,batten=false)
+	Recoil=0.0
+	Chaos=-1.0
+	BotRefireRate=0.800000
+	WarnTargetPct=0.100000
+}

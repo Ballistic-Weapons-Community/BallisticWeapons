@@ -1,4 +1,4 @@
-class SRXWeaponParamsTactical extends BallisticWeaponParams;
+class SRXWeaponParamsTactical extends SRXWeaponParams;
 
 defaultproperties
 {    
@@ -218,7 +218,7 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 
-    Begin Object Class=WeaponParams Name=TacticalParams
+    Begin Object Class=SRXParams_Layout Name=TacticalParams
 		//Layout core
 		Weight=30
 		LayoutName="Iron Sight"
@@ -232,7 +232,6 @@ defaultproperties
         SightingTime=0.35
         SightMoveSpeedFactor=0.45
 		//Function
-		MagAmmo=20
         InventorySize=6
 		RecoilParams(0)=RecoilParams'TacticalRecoilParams'
 		RecoilParams(1)=RecoilParams'TacticalExplosiveRecoilParams'
@@ -244,20 +243,18 @@ defaultproperties
 		AltFireParams(0)=FireParams'TacticalSecondaryFireParams'
     End Object 
 	
-    Begin Object Class=WeaponParams Name=TacticalParams_RDS
+    Begin Object Class=SRXParams_Layout Name=TacticalParams_RDS
 		//Layout core
 		Weight=30
 		LayoutName="Red Dot Sight"
 		LayoutTags="optic"
 		//Attachments
-		WeaponBoneScales(0)=(BoneName="Sight",Slot=53,Scale=0f)
 		WeaponBoneScales(1)=(BoneName="SightBase",Slot=54,Scale=0f)
 		//ADS
 		SightOffset=(X=0.000000,Y=0.06,Z=2.7)
         SightingTime=0.35
         SightMoveSpeedFactor=0.45
 		//Function
-		MagAmmo=20
         InventorySize=6
 		RecoilParams(0)=RecoilParams'TacticalRecoilParams'
 		RecoilParams(1)=RecoilParams'TacticalExplosiveRecoilParams'
@@ -269,13 +266,12 @@ defaultproperties
 		AltFireParams(0)=FireParams'TacticalSecondaryFireParams'
     End Object 
 	
-    Begin Object Class=WeaponParams Name=TacticalParams_ACOG
+    Begin Object Class=SRXParams_Layout Name=TacticalParams_ACOG
 		//Layout core
 		Weight=10
 		LayoutName="4X Scope"
 		LayoutTags="optic"
 		//Attachments
-		WeaponBoneScales(0)=(BoneName="Sight",Slot=53,Scale=0f)
 		WeaponBoneScales(1)=(BoneName="SightBase",Slot=54,Scale=0f)
 		GunAugments(0)=(GunAugmentClass=class'BallisticProV55.Augment_3XScope',BoneName="tip",Scale=0.065,AugmentOffset=(x=-60,y=-1.3,z=-0.125),AugmentRot=(Pitch=0,Roll=-16384,Yaw=0))
 		//Zoom
@@ -287,7 +283,6 @@ defaultproperties
 		SightingTime=0.45
 		SightOffset=(X=0.000000,Y=-0.4,Z=3.9)
 		//Function
-		MagAmmo=20
         InventorySize=6
 		RecoilParams(0)=RecoilParams'TacticalRecoilParams_Scope'
 		AimParams(0)=AimParams'TacticalAimParams_Scope'
@@ -295,14 +290,13 @@ defaultproperties
 		AltFireParams(0)=FireParams'TacticalSecondaryFireParams_Scope'
     End Object 
 	
-    Begin Object Class=WeaponParams Name=TacticalParams_IRNV
+    Begin Object Class=SRXParams_Layout Name=TacticalParams_IRNV
 		//Layout core
 		Weight=5
 		LayoutName="IRNV Scope"
 		SpecialHint="Suppressor / thermal"
 		LayoutTags="optic, IR"
 		//Attachments
-		WeaponBoneScales(0)=(BoneName="Sight",Slot=53,Scale=0f)
 		WeaponBoneScales(1)=(BoneName="SightBase",Slot=54,Scale=0f)
 		GunAugments(0)=(GunAugmentClass=class'BallisticProV55.Augment_IRScope',BoneName="tip",Scale=0.065,AugmentOffset=(x=-60,y=-1.55,z=-0.125),AugmentRot=(Pitch=0,Roll=-16384,Yaw=0))
 		//Zoom
@@ -314,7 +308,6 @@ defaultproperties
 		SightingTime=0.5
 		SightOffset=(X=0.000000,Y=-0.4,Z=4)
 		//Function
-		MagAmmo=20
         InventorySize=6
 		RecoilParams(0)=RecoilParams'TacticalRecoilParams_Scope'
 		AimParams(0)=AimParams'TacticalAimParams_Scope'
@@ -328,107 +321,4 @@ defaultproperties
     Layouts(3)=WeaponParams'TacticalParams_IRNV'
 	
 	//Camos =====================================
-	Begin Object Class=WeaponCamo Name=SRX_Gray
-		Index=0
-		CamoName="Gray"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=SRX_Wood
-		Index=1
-		CamoName="Wood"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-RifleV2",Index=1,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-StockV2",Index=2,AIndex=1,PIndex=1)
-		WeaponMaterialSwaps(3)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-IronsV2",Index=3)
-		WeaponMaterialSwaps(4)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-HoloV2",Index=4)
-		WeaponMaterialSwaps(5)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-CableV2",Index=5)
-		WeaponMaterialSwaps(6)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-PlatingV2",Index=6)
-		WeaponMaterialSwaps(7)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-BarrelV2",Index=7)
-		WeaponMaterialSwaps(8)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-MiscV2",Index=8)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=SRX_Desert
-		Index=2
-		CamoName="Desert"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-RifleTan",Index=1,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(2)=(Material=Texture'BWBP_SKC_Tex.SRX.SRX-StockBlack',Index=2,AIndex=1,PIndex=1)
-		WeaponMaterialSwaps(3)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-IronsV2",Index=3)
-		WeaponMaterialSwaps(4)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-HoloV2",Index=4)
-		WeaponMaterialSwaps(5)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-CableV2",Index=5)
-		WeaponMaterialSwaps(6)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-PlatingTan",Index=6)
-		WeaponMaterialSwaps(7)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-BarrelV2",Index=7)
-		WeaponMaterialSwaps(8)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-MiscV2",Index=8)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=SRX_Urban
-		Index=3
-		CamoName="Urban"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-RifleUrban",Index=1,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-StockUrban",Index=2,AIndex=1,PIndex=1)
-		WeaponMaterialSwaps(3)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-IronsV2",Index=3)
-		WeaponMaterialSwaps(4)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-HoloV2",Index=4)
-		WeaponMaterialSwaps(5)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-CableV2",Index=5)
-		WeaponMaterialSwaps(6)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-PlatingV2",Index=6)
-		WeaponMaterialSwaps(7)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-BarrelV2",Index=7)
-		WeaponMaterialSwaps(8)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-MiscV2",Index=8)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=SRX_Jungle
-		Index=4
-		CamoName="Jungle"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-RifleJungle",Index=1,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-StockJungle",Index=2,AIndex=1,PIndex=1)
-		WeaponMaterialSwaps(3)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-IronsV2",Index=3)
-		WeaponMaterialSwaps(4)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-HoloV2",Index=4)
-		WeaponMaterialSwaps(5)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-CableV2",Index=5)
-		WeaponMaterialSwaps(6)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-PlatingV2",Index=6)
-		WeaponMaterialSwaps(7)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-BarrelV2",Index=7)
-		WeaponMaterialSwaps(8)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-MiscV2",Index=8)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=SRX_RedWinter
-		Index=5
-		CamoName="Red Winter"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-RiflePatriot",Index=1,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-StockRedCamo",Index=2,AIndex=1,PIndex=1)
-		WeaponMaterialSwaps(3)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-IronsV2",Index=3)
-		WeaponMaterialSwaps(4)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-HoloV2",Index=4)
-		WeaponMaterialSwaps(5)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-CableV2",Index=5)
-		WeaponMaterialSwaps(6)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-PlatingV2",Index=6)
-		WeaponMaterialSwaps(7)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-BarrelV2",Index=7)
-		WeaponMaterialSwaps(8)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-MiscV2",Index=8)
-		Weight=5
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=SRX_RedTiger
-		Index=6
-		CamoName="Red Tiger"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-RifleTiger",Index=1,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-StockRedBlack",Index=2,AIndex=1,PIndex=1)
-		WeaponMaterialSwaps(3)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-IronsV2",Index=3)
-		WeaponMaterialSwaps(4)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-HoloV2",Index=4)
-		WeaponMaterialSwaps(5)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-CableV2",Index=5)
-		WeaponMaterialSwaps(6)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-PlatingV2",Index=6)
-		WeaponMaterialSwaps(7)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-BarrelV2",Index=7)
-		WeaponMaterialSwaps(8)=(MaterialName="BWBP_Camos_Tex.SRXCamos.SRX-MiscV2",Index=8)
-		Weight=3
-	End Object
-	
-	Camos(0)=WeaponCamo'SRX_Gray'
-	Camos(1)=WeaponCamo'SRX_Wood'
-	Camos(2)=WeaponCamo'SRX_Desert'
-	Camos(3)=WeaponCamo'SRX_Urban'
-	Camos(4)=WeaponCamo'SRX_Jungle'
-	Camos(5)=WeaponCamo'SRX_RedWinter'
-	Camos(6)=WeaponCamo'SRX_RedTiger'
 }

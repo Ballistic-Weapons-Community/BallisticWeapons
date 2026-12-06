@@ -1,4 +1,4 @@
-class CoachWeaponParamsComp extends BallisticWeaponParams;
+class CoachWeaponParamsComp extends CoachWeaponParams;
 
 defaultproperties
 {
@@ -78,7 +78,7 @@ defaultproperties
 	//=================================================================
 	// PRIMARY FIRE - 12ga Shot
 	//=================================================================	
-	Begin Object Class=ShotgunEffectParams Name=ArenaPrimaryEffectParams_12Sawn
+	Begin Object Class=CoachParams_PrimaryEffect_shotgun Name=ArenaPrimaryEffectParams_12Sawn
 		TraceRange=(Min=2560.000000,Max=3072.000000)
         DecayRange=(Min=1000,Max=2000)
 		RangeAtten=0.200000
@@ -90,12 +90,7 @@ defaultproperties
 		DamageType=Class'BWBP_SKC_Pro.DT_CoachSawnOff'
 		DamageTypeHead=Class'BWBP_SKC_Pro.DT_CoachSawnOff'
 		DamageTypeArm=Class'BWBP_SKC_Pro.DT_CoachSawnOff'
-		MuzzleFlashClass=Class'BallisticProV55.MRT6FlashEmitter'
-		FlashScaleFactor=1.500000
 		Recoil=1152.000000
-		Chaos=1.000000
-		BotRefireRate=0.60000
-		WarnTargetPct=0.500000
 		Inaccuracy=(X=550,Y=550)
 		FireSound=(Sound=Sound'BWBP_SKC_Sounds.SawnOff.SawnOff-DFire',Volume=1.900000)	
 	End Object
@@ -110,7 +105,7 @@ defaultproperties
 	//=================================================================
 	// PRIMARY FIRE - 12ga Slug
 	//=================================================================	
-	Begin Object Class=ShotgunEffectParams Name=ArenaPrimaryEffectParams_12SawnSlug
+	Begin Object Class=CoachParams_PrimaryEffect_shotgun Name=ArenaPrimaryEffectParams_12SawnSlug
 		TraceRange=(Min=9000.000000,Max=9000.000000)
 		RangeAtten=0.150000
 		TraceCount=1
@@ -125,12 +120,8 @@ defaultproperties
         LimbMult=0.8f
         PenetrateForce=500
 		bPenetrate=True
-		MuzzleFlashClass=Class'BallisticProV55.MRT6FlashEmitter'
 		FlashScaleFactor=3.000000
 		Recoil=1152.000000
-		Chaos=1.000000
-		BotRefireRate=0.60000
-		WarnTargetPct=0.500000	
 		Inaccuracy=(X=32,Y=16)
 		FireSound=(Sound=Sound'BWBP_SKC_Sounds.SawnOff.SawnOff-DFire',Volume=1.200000)
 	End Object
@@ -146,7 +137,7 @@ defaultproperties
 	//=================================================================
 	// PRIMARY FIRE - Explosive
 	//=================================================================	
-	Begin Object Class=ShotgunEffectParams Name=ArenaPrimaryEffectParams_HE
+	Begin Object Class=CoachParams_PrimaryEffect_shotgun Name=ArenaPrimaryEffectParams_HE
 		TraceRange=(Min=2048.000000,Max=2560.000000)
         DecayRange=(Min=788,Max=1838)
 		RangeAtten=0.250000
@@ -161,14 +152,9 @@ defaultproperties
 		DamageTypeArm=Class'DT_CoachGunExplosive'
 		PenetrateForce=0
 		bPenetrate=False
-		MuzzleFlashClass=Class'BallisticProV55.MRT6FlashEmitter'
-		FlashScaleFactor=1.500000
 		FireSound=(Sound=Sound'BWBP_SKC_Sounds.TechGun.frost_Shot',Volume=1.000000,Radius=384.000000,Pitch=1.400000)	FireAnim="FireCombined"
 		Recoil=1024.000000
-		Chaos=1.000000
 		PushbackForce=1200.000000
-		BotRefireRate=0.60000
-		WarnTargetPct=0.500000	
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaPrimaryFireParams_HE
@@ -182,7 +168,7 @@ defaultproperties
 	//=================================================================
 	// PRIMARY FIRE - Electric
 	//=================================================================	
-	Begin Object Class=ShotgunEffectParams Name=ArenaPrimaryEffectParams_Shock
+	Begin Object Class=CoachParams_PrimaryEffect_shotgun Name=ArenaPrimaryEffectParams_Shock
 		TraceRange=(Min=4096.000000,Max=5120.000000)
 		RangeAtten=1.000000
 		TraceCount=10
@@ -196,14 +182,9 @@ defaultproperties
 		DamageTypeHead=Class'DT_CoachGunElectro'
 		PenetrateForce=500
 		bPenetrate=True
-		MuzzleFlashClass=Class'BallisticProV55.MRT6FlashEmitter'
-		FlashScaleFactor=1.500000
 		FireSound=(Sound=Sound'BWBP_SKC_Sounds.TechGun.electro_Shot',Volume=1.000000,Radius=384.000000,Pitch=1.400000)	FireAnim="FireCombined"
 		Recoil=512.000000
-		Chaos=1.000000
 		PushbackForce=1200.000000
-		BotRefireRate=0.60000
-		WarnTargetPct=0.500000	
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaPrimaryFireParams_Shock
@@ -253,28 +234,16 @@ defaultproperties
 	End Object
 
 	//Slug single
-	Begin Object Class=ShotgunEffectParams Name=ArenaSecondarySlugEffectParams
+	Begin Object Class=CoachParams_SecondarySlugEffect Name=ArenaSecondarySlugEffectParams
 		TraceRange=(Min=9000.000000,Max=9000.000000)
         DecayRange=(Min=1536,Max=4096)
 		RangeAtten=0.25
-		TraceCount=1
-	    TracerClass=Class'BWBP_SKC_Pro.TraceEmitter_X83AM'
-		ImpactManager=Class'BWBP_SKC_Pro.IM_ExpBullet'
 		HeadMult=1.50f
 		LimbMult=0.85f
 		Damage=60
 		PushbackForce=250.000000
-		DamageType=Class'BWBP_SKC_Pro.DT_CoachSlug'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_CoachSlug'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_CoachSlug'
-        PenetrateForce=500
-		bPenetrate=True
 		MuzzleFlashClass=Class'BallisticProV55.MRT6FlashEmitter'
-		FlashScaleFactor=3.000000
 		Recoil=1280.000000
-		Chaos=1.000000
-		BotRefireRate=0.60000
-		WarnTargetPct=0.500000	
 		Inaccuracy=(X=16,Y=0)
 		FireSound=(Sound=Sound'BWBP_SKC_Sounds.Redwood.SuperMagnum-Fire',Volume=7.100000)
 	End Object
@@ -358,17 +327,14 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 
-	Begin Object Class=WeaponParams Name=ArenaParams
+	Begin Object Class=CoachParams_Layout Name=ArenaParams
 		//Layout core
 		LayoutName="Coach Gun"
-		Weight=10
-		AllowedCamos(0)=0
 		AllowedCamos(1)=1
 		AllowedCamos(2)=2
 		AllowedCamos(3)=3
 		AllowedCamos(4)=4
 		//ADS
-		SightMoveSpeedFactor=0.9
 		SightingTime=0.250000
 		//Function
 		bNeedCock=True
@@ -377,7 +343,6 @@ defaultproperties
 		PlayerJumpFactor=1.000000
 		InventorySize=5
 		DisplaceDurationMult=1
-		MagAmmo=2
         RecoilParams(0)=RecoilParams'ArenaRecoilParams'
         AimParams(0)=AimParams'ArenaAimParams'
 		FireParams(0)=FireParams'ArenaPrimaryFireShotParams'
@@ -386,12 +351,10 @@ defaultproperties
 		AltFireParams(1)=FireParams'ArenaSecondaryFireSlugParams'
     End Object 
 
-	Begin Object Class=WeaponParams Name=ArenaParams_SawnOff
+	Begin Object Class=CoachParams_Layout Name=ArenaParams_SawnOff
 		//Layout core
 		LayoutName="Sawn Off"
 		LayoutTags="quickload"
-		Weight=10
-		AllowedCamos(0)=0
 		AllowedCamos(1)=1
 		AllowedCamos(2)=2
 		AllowedCamos(3)=3
@@ -401,7 +364,6 @@ defaultproperties
 		PickupMesh=StaticMesh'BWBP_SKC_Static.SawnOff.SawnOffPickupLo'
 		PickupDrawScale=0.1
 		//ADS
-		SightMoveSpeedFactor=0.9
 		SightingTime=0.250000
 		//Function
 		bNeedCock=True
@@ -410,7 +372,6 @@ defaultproperties
 		PlayerJumpFactor=1.000000
 		InventorySize=5
 		DisplaceDurationMult=1
-		MagAmmo=2
         RecoilParams(0)=RecoilParams'ArenaRecoilParams_Sawn'
         AimParams(0)=AimParams'ArenaAimParams'
 		FireParams(0)=FireParams'ArenaPrimaryFireParams_12Sawn'
@@ -419,12 +380,11 @@ defaultproperties
 		AltFireParams(1)=FireParams'ArenaPrimaryFireParams_12SawnSlug'
     End Object 
 
-	Begin Object Class=WeaponParams Name=ArenaParams_Trench
+	Begin Object Class=CoachParams_Layout Name=ArenaParams_Trench
 		//Layout core
 		LayoutName="Trench Custom"
 		LayoutTags="shield"
 		SpecialHint="Deploy barrier"
-		Weight=10
 		AllowedCamos(0)=5
 		//Attachments
 		LayoutMesh=SkeletalMesh'BWBP_SKC_Anim.Trenchgun_FPm'
@@ -432,7 +392,6 @@ defaultproperties
 		PickupMesh=StaticMesh'BWBP_SKC_Static.TechGun.TechGunPickupHi'
 		PickupDrawScale=1.50000
 		//ADS
-		SightMoveSpeedFactor=0.9
 		SightingTime=0.250000
 		//Function
 		bNeedCock=True
@@ -441,7 +400,6 @@ defaultproperties
 		PlayerJumpFactor=1.000000
 		InventorySize=5
 		DisplaceDurationMult=1
-		MagAmmo=2
 		WeaponModes(0)=(ModeName="Ammo: Shot",Value=1.000000,bUnavailable=True)
 		WeaponModes(1)=(ModeName="Ammo: Slug",Value=1.000000,bUnavailable=True)
 		WeaponModes(2)=(ModeName="Ammo: Electro",Value=1.000000)
@@ -470,61 +428,4 @@ defaultproperties
 	Layouts(2)=WeaponParams'ArenaParams_Trench'
 	
 	//Camos ====================================
-	Begin Object Class=WeaponCamo Name=Coach_Black
-		Index=0
-		CamoName="Blued"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=Coach_Hunter
-		Index=1
-		CamoName="Hunter"
-		WeaponMaterialSwaps(0)=(MaterialName="BW_Core_WeaponTex.Hands.Hands-Shiny",Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.CoachCamos.Coach-MainHunter",Index=1,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=Coach_Veteran
-		Index=2
-		CamoName="Bloodied"
-		WeaponMaterialSwaps(0)=(MaterialName="BW_Core_WeaponTex.Hands.Hands-Shiny",Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.CoachCamos.Coach-MainVet",Index=1,AIndex=0,PIndex=0)
-		Weight=5
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=Coach_Silver
-		Index=3
-		CamoName="Nickel"
-		WeaponMaterialSwaps(0)=(MaterialName="BW_Core_WeaponTex.Hands.Hands-Shiny",Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.CoachCamos.Coach-MainChromeShine",Index=1,AIndex=0,PIndex=0)
-		Weight=5
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=Coach_Gold
-		Index=4
-		CamoName="Gold"
-		WeaponMaterialSwaps(0)=(MaterialName="BW_Core_WeaponTex.Hands.Hands-Shiny",Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.CoachCamos.Coach-MainGoldShine",Index=1,AIndex=0,PIndex=0)
-		Weight=1
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=Trench_Blue
-		Index=5
-		CamoName="Trench"
-		Weight=30
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(Material=Shader'BWBP_SKC_Tex.TechWrench.TechWrenchShiny',Index=1,AIndex=0,PIndex=-1)
-		WeaponMaterialSwaps(2)=(Material=Texture'BWBP_SKC_Tex.TechWrench.ExplodoShell',Index=2,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(3)=(Material=Texture'BWBP_SKC_Tex.TechWrench.ShockShell',Index=3,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(4)=(Material=Shader'BWBP_SKC_Tex.TechWrench.WrenchShiny',Index=4,AIndex=1,PIndex=-1)
-		WeaponMaterialSwaps(5)=(Material=Shader'BWBP_SKC_Tex.CYLO.ReflexShine',Index=5,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(6)=(Material=Shader'BWBP_SKC_Tex.CYLO.CYLO-SightShader',Index=6,AIndex=-1,PIndex=-1)
-	End Object
-	
-	Camos(0)=WeaponCamo'Coach_Black'
-	Camos(1)=WeaponCamo'Coach_Hunter'
-	Camos(2)=WeaponCamo'Coach_Veteran'
-	Camos(3)=WeaponCamo'Coach_Silver'
-	Camos(4)=WeaponCamo'Coach_Gold'
-	Camos(5)=WeaponCamo'Trench_Blue'
 }

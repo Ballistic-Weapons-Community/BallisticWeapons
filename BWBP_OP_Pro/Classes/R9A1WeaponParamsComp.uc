@@ -36,25 +36,13 @@ defaultproperties
 		FireEffectParams(0)=InstantEffectParams'ArenaPrimaryEffectParams'
 	End Object
 
-	Begin Object Class=InstantEffectParams Name=ArenaFreezeEffectParams
-		TraceRange=(Min=30000.000000,Max=30000.000000)
+	Begin Object Class=R9A1Params_FreezeEffect Name=ArenaFreezeEffectParams
         DecayRange=(Min=4000,Max=12000)
 		RangeAtten=0.75
 		Damage=50
         HeadMult=2.00
         LimbMult=0.75
-		DamageType=Class'BWBP_OP_Pro.DTR9A1Rifle_Freeze'
-		DamageTypeHead=Class'BWBP_OP_Pro.DTR9A1RifleHead_Freeze'
-		DamageTypeArm=Class'BWBP_OP_Pro.DTR9A1Rifle_Freeze'
-		PenetrateForce=150
-		bPenetrate=True
-		MuzzleFlashClass=Class'BallisticProV55.R9FlashEmitter'
-		FlashScaleFactor=1.400000
 		Recoil=512.000000
-		Chaos=0.450000
-		BotRefireRate=0.6
-		WarnTargetPct=0.35
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.USSR.USSR-Fire',Volume=0.800000)
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaFreezeFireParams
@@ -64,26 +52,13 @@ defaultproperties
 		FireEffectParams(0)=InstantEffectParams'ArenaFreezeEffectParams'
 	End Object
 
-	Begin Object Class=InstantEffectParams Name=ArenaHeatEffectParams
-		TraceRange=(Min=30000.000000,Max=30000.000000)
+	Begin Object Class=R9A1Params_HeatEffect Name=ArenaHeatEffectParams
         DecayRange=(Min=4000,Max=12000)
-		WaterTraceRange=5000
 		RangeAtten=0.75
 		Damage=32
         HeadMult=2.00
         LimbMult=0.75
-		DamageType=Class'BWBP_OP_Pro.DTR9A1Rifle_Laser'
-		DamageTypeHead=Class'BWBP_OP_Pro.DTR9A1RifleHead_Laser'
-		DamageTypeArm=Class'BWBP_OP_Pro.DTR9A1Rifle_Laser'
-		PenetrateForce=150
-		bPenetrate=True
-		MuzzleFlashClass=Class'BallisticProV55.R9FlashEmitter'
-		FlashScaleFactor=1.400000
 		Recoil=256.000000
-		Chaos=0.450000
-		BotRefireRate=0.6
-		WarnTargetPct=0.35
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.USSR.USSR-Fire',Volume=0.800000)
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaHeatFireParams

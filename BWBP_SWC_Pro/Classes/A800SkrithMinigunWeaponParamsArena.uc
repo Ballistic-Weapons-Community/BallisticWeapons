@@ -7,19 +7,10 @@ defaultproperties
 	// PRIMARY FIRE
 	//=================================================================	
 	
-	Begin Object Class=ProjectileEffectParams Name=ArenaPrimaryEffectParams
-		ProjectileClass=Class'BWBP_SWC_Pro.A73NewProjectile'
-		SpawnOffset=(X=1.000000,Y=5.000000,Z=-5.000000)
-		Speed=5500.000000
-		MaxSpeed=14000.000000
-		AccelSpeed=100000.000000
+	Begin Object Class=A800SkrithMinigunParams_PrimaryEffect_projectile Name=ArenaPrimaryEffectParams
 		Damage=30
-		MuzzleFlashClass=Class'BallisticProV55.A73FlashEmitter'
 		FlashScaleFactor=0.100000
-		FireSound=(Sound=SoundGroup'BWBP_SWC_Sounds.A800.A800-Fire',Slot=SLOT_Interact,bNoOverride=False)
 		Recoil=100.000000
-		Chaos=0.100000
-		WarnTargetPct=0.200000	
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaPrimaryFireParams
@@ -34,21 +25,9 @@ defaultproperties
 	// SECONDARY FIRE
 	//=================================================================	
 	
-	Begin Object Class=ProjectileEffectParams Name=ArenaSecondaryEffectParams
-		ProjectileClass=Class'BWBP_SWC_Pro.A800StickyBombProjectile'
-		SpawnOffset=(X=400.000000,Y=7.000000,Z=-9.000000)
-		Speed=1000.000000
-		MaxSpeed=2000.000000
-		AccelSpeed=8000.000000
+	Begin Object Class=A800SkrithMinigunParams_SecondaryEffect Name=ArenaSecondaryEffectParams
 		Damage=75
-		DamageRadius=384.000000
-		MomentumTransfer=50000.000000
-		MuzzleFlashClass=Class'BallisticProV55.A73FlashEmitter'
 		FlashScaleFactor=0.400000
-		FireSound=(Sound=Sound'BWBP_SWC_Sounds.A800.A800-AltFire2',Slot=SLOT_Interact,bNoOverride=False)
-		Recoil=650.000000
-		Chaos=0.500000
-		WarnTargetPct=0.200000	
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaSecondaryFireParams
@@ -91,49 +70,34 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=ArenaParams
+	Begin Object Class=A800SkrithMinigunParams_Layout Name=ArenaParams
 		//Layout core
 		LayoutName="Replacable Cells"
-		Weight=30
 		//ADS
-		SightingTime=0.600000
-        SightMoveSpeedFactor=0.75
-		ZoomType=ZT_Logarithmic
 		//Stats
 		PlayerSpeedFactor=0.780000
-		PlayerJumpFactor=0.750000
         MagAmmo=90
         InventorySize=7
 		SightOffset=(X=-15.000000,Y=-25.000000,Z=6.500000)
-		SightPivot=(Roll=-1900)
 		ViewOffset=(X=30.000000,Y=20.000000,Z=-16.000000)
-		ViewPivot=(Roll=-256)
-		ReloadAnimRate=1.300000
 		RecoilParams(0)=RecoilParams'ArenaRecoilParams'
 		AimParams(0)=AimParams'ArenaAimParams'
 		FireParams(0)=FireParams'ArenaPrimaryFireParams'
 		AltFireParams(0)=FireParams'ArenaSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=ArenaParams_BigBattery
+	Begin Object Class=A800SkrithMinigunParams_Layout Name=ArenaParams_BigBattery
 		//Layout core
 		LayoutName="Integrated Cells"
 		LayoutTags="no_reload"
 		Weight=10
 		//ADS
-		SightingTime=0.600000
-        SightMoveSpeedFactor=0.75
-		ZoomType=ZT_Logarithmic
 		//Stats
 		PlayerSpeedFactor=0.780000
-		PlayerJumpFactor=0.750000
         MagAmmo=225
         InventorySize=7
 		SightOffset=(X=-15.000000,Y=-25.000000,Z=6.500000)
-		SightPivot=(Roll=-1900)
 		ViewOffset=(X=30.000000,Y=20.000000,Z=-16.000000)
-		ViewPivot=(Roll=-256)
-		ReloadAnimRate=1.300000
 		RecoilParams(0)=RecoilParams'ArenaRecoilParams'
 		AimParams(0)=AimParams'ArenaAimParams'
 		FireParams(0)=FireParams'ArenaPrimaryFireParams'

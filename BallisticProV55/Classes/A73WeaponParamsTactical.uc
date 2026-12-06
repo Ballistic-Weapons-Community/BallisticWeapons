@@ -1,7 +1,7 @@
 //=============================================================================
 // A73WeaponParams
 //=============================================================================
-class A73WeaponParamsTactical extends BallisticWeaponParams;
+class A73WeaponParamsTactical extends A73WeaponParams;
 
 defaultproperties
 {
@@ -9,25 +9,17 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================
 
-    Begin Object Class=ProjectileEffectParams Name=TacticalProjEffectParams
+    Begin Object Class=A73Params_ProjEffect Name=TacticalProjEffectParams
     	MuzzleFlashClass=Class'BallisticProV55.A73FlashEmitter'
-    	SpawnOffset=(X=30.000000,Y=5.000000,Z=-8.000000)
         Speed=5500.000000
         AccelSpeed=100000.000000
-        MaxSpeed=14000.000000
         Damage=50.000000
         HeadMult=2.5
         LimbMult=0.75
-        MaxDamageGainFactor=0.75
-        DamageGainStartTime=0.05
-        DamageGainEndTime=0.25
     	Recoil=200.000000
-	    Chaos=0.020000
 		Heat=0.6
         FireSound=(Sound=Sound'BW_Core_WeaponSound.A73.A73Fire',Volume=1.200000,Slot=SLOT_Interact,bNoOverride=False)
 	    ProjectileClass=Class'BallisticProV55.A73Projectile'
-        WarnTargetPct=0.200000
-        BotRefireRate=0.5
     End Object
 
     Begin Object Class=FireParams Name=TacticalProjFireParams
@@ -38,25 +30,17 @@ defaultproperties
     End Object
 
 	//Rapid fire
-    Begin Object Class=ProjectileEffectParams Name=TacticalProjEffectParams_Rapid
+    Begin Object Class=A73Params_ProjEffect Name=TacticalProjEffectParams_Rapid
     	MuzzleFlashClass=Class'BallisticProV55.A73FlashEmitterBal'
-    	SpawnOffset=(X=30.000000,Y=5.000000,Z=-8.000000)
         Speed=5500.000000
         AccelSpeed=100000.000000
-        MaxSpeed=14000.000000
         Damage=30.000000
         HeadMult=2.5
         LimbMult=0.75
-        MaxDamageGainFactor=0.75
-        DamageGainStartTime=0.05
-        DamageGainEndTime=0.25
     	Recoil=130.000000
-	    Chaos=0.020000
 		Heat=0.4
         FireSound=(Sound=Sound'BW_Core_WeaponSound.A73.A73Fire',Pitch=1.1,Volume=1.200000,Slot=SLOT_Interact,bNoOverride=False)
 	    ProjectileClass=Class'BallisticProV55.A73ProjectileBal'
-        WarnTargetPct=0.200000
-        BotRefireRate=0.5
     End Object
 
     Begin Object Class=FireParams Name=TacticalProjFireParams_Rapid
@@ -67,25 +51,17 @@ defaultproperties
     End Object
 
 	//Elite, slow powerful
-    Begin Object Class=ProjectileEffectParams Name=TacticalProjEffectParams_Elite
+    Begin Object Class=A73Params_ProjEffect Name=TacticalProjEffectParams_Elite
 		ProjectileClass=Class'BallisticProV55.A73ProjectileB'
-    	SpawnOffset=(X=30.000000,Y=5.000000,Z=-8.000000)
         Speed=7500.000000
         AccelSpeed=150000.000000
-        MaxSpeed=14000.000000
         Damage=70.000000
         HeadMult=2.5
         LimbMult=0.75
-        MaxDamageGainFactor=0.75
-        DamageGainStartTime=0.05
-        DamageGainEndTime=0.25
     	Recoil=270.000000
-	    Chaos=0.020000
 		Heat=0.8
 		MuzzleFlashClass=Class'BallisticProV55.A73FlashEmitterB'
 		FireSound=(Sound=Sound'BWBP_SKC_Sounds.A73E.A73E-Fire',Volume=1.200000,Slot=SLOT_Interact,bNoOverride=False)
-        WarnTargetPct=0.200000
-        BotRefireRate=0.5
     End Object
 
     Begin Object Class=FireParams Name=TacticalProjFireParams_Elite
@@ -100,24 +76,14 @@ defaultproperties
     // SECONDARY FIRE
     //=================================================================
 
-    Begin Object Class=ProjectileEffectParams Name=TacticalPowerEffectParams
+    Begin Object Class=A73Params_PowerEffect Name=TacticalPowerEffectParams
     	MuzzleFlashClass=Class'BallisticProV55.A73FlashEmitter'
-        SpawnOffset=(X=30.000000,Y=5.000000,Z=-8.000000)
         Speed=2700.000000
-        AccelSpeed=0.000000
         MaxSpeed=2700.000000
         Damage=100.000000
         DamageRadius=192.000000
-        MomentumTransfer=2000.000000
-        MaxDamageGainFactor=1.00
-        DamageGainStartTime=0.05
-        DamageGainEndTime=0.7
-        Recoil=1536.000000
-        Chaos=0.5
 		Heat=3.4
-        FireSound=(Sound=Sound'BW_Core_WeaponSound.NovaStaff.Nova-Fire',Volume=1.200000,Slot=SLOT_Interact,bNoOverride=False)
         ProjectileClass=Class'BallisticProV55.A73PowerProjectile'
-        WarnTargetPct=0.5
         BotRefireRate=0.5
     End Object
 
@@ -130,24 +96,14 @@ defaultproperties
     End Object
 
 	//Pink alt for layout 2
-    Begin Object Class=ProjectileEffectParams Name=TacticalPowerEffectParams_Rapid
+    Begin Object Class=A73Params_PowerEffect Name=TacticalPowerEffectParams_Rapid
     	MuzzleFlashClass=Class'BallisticProV55.A73FlashEmitterBal'
-        SpawnOffset=(X=30.000000,Y=5.000000,Z=-8.000000)
         Speed=2700.000000
-        AccelSpeed=0.000000
         MaxSpeed=2700.000000
         Damage=100.000000
         DamageRadius=192.000000
-        MomentumTransfer=2000.000000
-        MaxDamageGainFactor=1.00
-        DamageGainStartTime=0.05
-        DamageGainEndTime=0.7
-        Recoil=1536.000000
-        Chaos=0.5
 		Heat=3.0 //
-        FireSound=(Sound=Sound'BW_Core_WeaponSound.NovaStaff.Nova-Fire',Volume=1.200000,Slot=SLOT_Interact,bNoOverride=False)
         ProjectileClass=Class'BallisticProV55.A73PowerProjectileBal'
-        WarnTargetPct=0.5
         BotRefireRate=0.5
     End Object
 
@@ -160,26 +116,17 @@ defaultproperties
     End Object
 	
 	//Elite layout alt orb
-	Begin Object Class=ProjectileEffectParams Name=TacticalPowerEffectParams_Elite
+	Begin Object Class=A73Params_PowerEffect Name=TacticalPowerEffectParams_Elite
     	MuzzleFlashClass=Class'BallisticProV55.A73FlashEmitterB'
-        SpawnOffset=(X=30.000000,Y=5.000000,Z=-8.000000)
         Speed=1500.000000
-        AccelSpeed=0.000000
         MaxSpeed=2000.000000
         Damage=110.000000
         DamageRadius=220.000000
-        MomentumTransfer=2000.000000
 		SplashDamage=True
 		RecommendSplashDamage=True
-        MaxDamageGainFactor=1.00
-        DamageGainStartTime=0.05
-        DamageGainEndTime=0.7
-        Recoil=1536.000000
-        Chaos=0.5
 		Heat=8.0
         FireSound=(Sound=Sound'BWBP_SKC_Sounds.A73E.A73E-Power',Volume=1.200000,Slot=SLOT_Interact,bNoOverride=False)
 		ProjectileClass=Class'BallisticProV55.A73PowerProjectileB'
-        WarnTargetPct=0.500000
     End Object
 
     Begin Object Class=FireParams Name=TacticalPowerFireParams_Elite
@@ -230,38 +177,31 @@ defaultproperties
     // WEAPON
     //=================================================================
 
-    Begin Object Class=WeaponParams Name=TacticalParams
+    Begin Object Class=A73Params_Layout Name=TacticalParams
 		//Layout core
 		LayoutName="Standard"
 		Weight=30
 		AllowedCamos(0)=0
 		//Attachments
 		//Function
-		MagAmmo=32
-		SightPivot=(Pitch=450)
 		//SightOffset=(X=10.000000,Z=11.90000)
         SightingTime=0.35
         SightMoveSpeedFactor=0.6
-		InventorySize=6
 	    RecoilParams(0)=RecoilParams'TacticalRecoilParams'
         AimParams(0)=AimParams'TacticalAimParams'
         FireParams(0)=FireParams'TacticalProjFireParams'
         AltFireParams(0)=FireParams'TacticalPowerFireParams'
     End Object 
 	
-	Begin Object Class=WeaponParams Name=TacticalParams_CQC
+	Begin Object Class=A73Params_Layout Name=TacticalParams_CQC
 		//Layout core
 		LayoutName="CQC"
-		Weight=10
 		AllowedCamos(0)=1
 		//Attachments
 		//Function
-		MagAmmo=32
-		SightPivot=(Pitch=450)
 		//SightOffset=(X=10.000000,Z=11.90000)
         SightingTime=0.35
         SightMoveSpeedFactor=0.6
-		InventorySize=6
 	    RecoilParams(0)=RecoilParams'TacticalRecoilParams'
         AimParams(0)=AimParams'TacticalAimParams'
         FireParams(0)=FireParams'TacticalProjFireParams_Rapid'
@@ -292,37 +232,4 @@ defaultproperties
     Layouts(2)=WeaponParams'TacticalParams_Elite'
 	
 	//Camos =========================================
-	Begin Object Class=WeaponCamo Name=A73_Blue
-		Index=0
-		CamoName="Blue"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=A73_Pink
-		Index=1
-		CamoName="Pink"
-		Weight=30
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(Material=Texture'BW_Core_WeaponTex.A73PurpleLayout.A73AmmoSkin',Index=1,AIndex=3,PIndex=3)
-		WeaponMaterialSwaps(2)=(Material=Shader'BW_Core_WeaponTex.A73PurpleLayout.A73Skin_SD',Index=2,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(3)=(Material=Shader'BW_Core_WeaponTex.A73PurpleLayout.A73Skin_SD',Index=2,AIndex=-1,PIndex=4)
-		WeaponMaterialSwaps(4)=(Material=Texture'BW_Core_WeaponTex.A73PurpleLayout.A73SkinB',Index=3,AIndex=2,PIndex=2)
-		WeaponMaterialSwaps(5)=(Material=Shader'BW_Core_WeaponTex.A73.A73BladeShader',Index=4,AIndex=1,PIndex=1)
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=A73_Orange
-		Index=2
-		CamoName="Orange"
-		Weight=30
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(Material=Texture'BW_Core_WeaponTex.A73RedLayout.A73BAmmoSkin',Index=1,AIndex=3,PIndex=3)
-		WeaponMaterialSwaps(2)=(Material=Shader'BW_Core_WeaponTex.A73RedLayout.A73BSkin_SD',Index=2,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(3)=(Material=Shader'BW_Core_WeaponTex.A73RedLayout.A73BSkin_SD',Index=2,AIndex=-1,PIndex=4)
-		WeaponMaterialSwaps(4)=(Material=Texture'BW_Core_WeaponTex.A73RedLayout.A73BSkinB0',Index=3,AIndex=2,PIndex=2)
-		WeaponMaterialSwaps(5)=(Material=Shader'BW_Core_WeaponTex.A73RedLayout.A73BBladeShader',Index=4,AIndex=1,PIndex=1)
-	End Object
-	
-	Camos(0)=WeaponCamo'A73_Blue'
-	Camos(1)=WeaponCamo'A73_Pink'
-	Camos(2)=WeaponCamo'A73_Orange'
 }
