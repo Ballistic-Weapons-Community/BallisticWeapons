@@ -32,7 +32,7 @@ defaultproperties
      DamageTypeArm=Class'BWBP_SKC_Pro.DTAH250Pistol'
      PenetrateForce=200
      bPenetrate=True
-     AimedFireAnim='SightFire'
+     AimedFireAnim="SightFire"
      MuzzleFlashClass=Class'BallisticProV55.D49FlashEmitter'
      FlashScaleFactor=0.500000
      BrassClass=Class'BallisticProV55.Brass_Pistol'

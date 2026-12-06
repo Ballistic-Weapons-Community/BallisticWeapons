@@ -64,7 +64,7 @@ defaultproperties
     YInaccuracy=64.000000
     BallisticFireSound=(Sound=Sound'BW_Core_WeaponSound.Glock.Glk-Fire',Volume=1.200000)
     FireEndAnim=
-    AimedFireAnim='SightFire'
+    AimedFireAnim="SightFire"
     FireAnimRate=1.700000
     FireRate=0.050000
     AmmoClass=Class'BallisticProV55.Ammo_GRSNine'

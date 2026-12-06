@@ -154,7 +154,7 @@ defaultproperties
 	bPawnRapidFireAnim=True
 	FireEndAnim=
 	FireAnimRate=2
-	AimedFireAnim='SightFire'
+	AimedFireAnim="SightFire"
 	FireRate=0.20000
 	AmmoClass=Class'BallisticProV55.Ammo_RS8Bullets'
 

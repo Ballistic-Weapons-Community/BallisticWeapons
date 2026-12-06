@@ -79,7 +79,7 @@ defaultproperties
 		FireInterval=0.700000
 		AmmoPerFire=0
 		FireAnim="FireAlt"
-		AimedFireAnim='FireAlt'
+		AimedFireAnim="FireAlt"
 		FireAnimRate=1.100000	
 		FireEffectParams(0)=ShotgunEffectParams'ArenaSecondaryEffectParams_SG'
 	End Object

@@ -160,7 +160,7 @@ defaultproperties
      bPawnRapidFireAnim=True
 	 FireEndAnim=
      FireAnimRate=2
-	 AimedFireAnim='SightFire'
+	 AimedFireAnim="SightFire"
      FireRate=0.20000
      AmmoClass=Class'BallisticProV55.Ammo_45HV'
      ShakeRotMag=(X=64.000000,Y=32.000000)

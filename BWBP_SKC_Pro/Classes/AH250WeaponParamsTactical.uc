@@ -40,7 +40,7 @@ defaultproperties
 		FireInterval=0.3000 //.5
 		FireAnimRate=0.9
 		FireEndAnim=
-		AimedFireAnim='SightFire'	
+		AimedFireAnim="SightFire"	
 		FireEffectParams(0)=InstantEffectParams'TacticalPrimaryEffectParams'
 	End Object
 
@@ -72,7 +72,7 @@ defaultproperties
 	Begin Object Class=FireParams Name=TacticalPrimaryFireParams_208
 		FireInterval=0.300000
 		FireEndAnim=
-		AimedFireAnim='SightFire'	
+		AimedFireAnim="SightFire"	
 		FireEffectParams(0)=InstantEffectParams'TacticalPrimaryEffectParams_208'
 	End Object
 
@@ -104,7 +104,7 @@ defaultproperties
 	Begin Object Class=FireParams Name=TacticalPrimaryFireParams_50
 		FireInterval=0.350000 //+.05
 		FireEndAnim=
-		AimedFireAnim='SightFire'	
+		AimedFireAnim="SightFire"	
 		FireEffectParams(0)=InstantEffectParams'TacticalPrimaryEffectParams_50'
 	End Object
 
