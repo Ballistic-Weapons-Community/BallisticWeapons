@@ -260,7 +260,7 @@ simulated function BringUp(optional Weapon PrevWeapon)
 					CommonSwitchWeaponMode(2);
 			}
 		}
-		bLightsOn == (FRand() > 0.5);
+		ServerFlashLight(FRand() > 0.5);
 	}
 
 	if (bAmped)
