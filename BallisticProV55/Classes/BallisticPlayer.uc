@@ -1728,7 +1728,7 @@ function ReplicateMove
 		LastFrameZ = Pawn.Location.Z;
 		Pawn.SetLocation(PendingMove.GetStartLocation());
 		Pawn.Velocity = PendingMove.StartVelocity;
-		if ( PendingMove.StartBase != Pawn.Base);
+		if ( PendingMove.StartBase != Pawn.Base)
 			Pawn.SetBase(PendingMove.StartBase);
 		Pawn.Floor = PendingMove.StartFloor;
 		NewMove.Delta += PendingMove.Delta;
