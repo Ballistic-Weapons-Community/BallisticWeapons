@@ -2,13 +2,14 @@
 // ConfigTab_ThirdPerson
 //
 // The third person camera's settings (BC_ThirdPersonSettings), kept on this
-// machine: whether to play in third person on foot, where the camera sits,
-// and how the sights work with it. Three presets set the camera's place in
-// one go. Whether the crosshair goes where shots land is on ConfigTab_GameplayPrefs.
+// machine: where the camera sits and how the sights work with it. Three
+// presets set the camera's place in one go. Whether to play in third person on
+// foot (bThirdPerson) is only switched by the behind view key, so this tab never
+// writes it. Whether the crosshair goes where shots land is on ConfigTab_GameplayPrefs.
 //=============================================================================
 class ConfigTab_ThirdPerson extends ConfigTabBase;
 
-var automated moCheckbox	ch_ThirdPerson, ch_SightsFirstPerson;
+var automated moCheckbox	ch_SightsFirstPerson;
 var automated moSlider		sl_Distance, sl_Height, sl_Side, sl_Smoothing;
 var automated GUILabel		l_Keys;
 var automated GUIButton		b_Shoulder, b_High, b_Close;
@@ -18,7 +19,6 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 {
 	Super.InitComponent(MyController, MyOwner);
 
-	SectionRow(i_Camera, ch_ThirdPerson);
 	SectionRow(i_Camera, sl_Distance);
 	SectionRow(i_Camera, sl_Height);
 	SectionRow(i_Camera, sl_Side);
@@ -37,7 +37,6 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 
 function LoadSettings()
 {
-	ch_ThirdPerson.Checked(class'BC_ThirdPersonSettings'.default.bThirdPerson);
 	sl_Distance.SetValue(class'BC_ThirdPersonSettings'.default.Distance);
 	sl_Height.SetValue(class'BC_ThirdPersonSettings'.default.Height);
 	sl_Side.SetValue(class'BC_ThirdPersonSettings'.default.Side);
@@ -50,7 +49,6 @@ function SaveSettings()
 	if (!bInitialized)
 		return;
 
-	class'BC_ThirdPersonSettings'.default.bThirdPerson			= ch_ThirdPerson.IsChecked();
 	class'BC_ThirdPersonSettings'.default.Distance				= sl_Distance.GetValue();
 	class'BC_ThirdPersonSettings'.default.Height				= sl_Height.GetValue();
 	class'BC_ThirdPersonSettings'.default.Side					= sl_Side.GetValue();
@@ -61,7 +59,6 @@ function SaveSettings()
 
 function DefaultSettings()
 {
-	ch_ThirdPerson.Checked(false);
 	SetCamera(1);
 	sl_Smoothing.SetValue(0.3);
 	ch_SightsFirstPerson.Checked(true);
