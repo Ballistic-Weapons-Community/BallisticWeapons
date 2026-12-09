@@ -1,4 +1,4 @@
-// Ported from BW 2.5 by port25.py (BWBPSkrithRecolors1) gen=53bbf848f3d1
+// Ported from BW 2.5 by port25.py (BWBPSkrithRecolors1) gen=2f1d4d3aa94b
 //=============================================================================
 // RSDeathBall.
 //
@@ -14,8 +14,7 @@ class A666DeathBall extends RSDeathBall;
 
 replication
 {
-	reliable if (Role == ROLE_Authority)
-		LastLoc, bSeeking, bDamaged;
+	
 }
 /*
 simulated function InitProjectile ()

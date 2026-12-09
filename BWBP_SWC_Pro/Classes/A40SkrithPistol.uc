@@ -1,4 +1,4 @@
-// Ported from BW 2.5 by port25.py (BWBPSkrithRecolors1) gen=d62a3e5e309d
+// Ported from BW 2.5 by port25.py (BWBPSkrithRecolors1) gen=b1fb74d1ee30
 //=============================================================================
 // A40SkrithPistol
 // Based on the older version of the A42, but with the overheating system from the lightning gun
@@ -42,20 +42,6 @@ simulated function float ChargeBar()
 }
 // BW Pro's A42 cools off fast once its HeatDeclineTime passes; the A40 vents at its own rate, so its Tick skips the
 // A42's and keeps only the charge coming back (as the BW 2.5 A42 did)
-// BW Pro's A42 cools off fast once its HeatDeclineTime passes; the A40 vents at its own rate, so its Tick skips the
-// A42's and keeps only the charge coming back (as the BW 2.5 A42 did)
-// BW Pro's A42 cools off fast once its HeatDeclineTime passes; the A40 vents at its own rate, so its Tick skips the
-// A42's and keeps only the charge coming back (as the BW 2.5 A42 did)
-// BW Pro's A42 cools off fast once its HeatDeclineTime passes; the A40 vents at its own rate, so its Tick skips the
-// A42's and keeps only the charge coming back (as the BW 2.5 A42 did)
-// BW Pro's A42 cools off fast once its HeatDeclineTime passes; the A40 vents at its own rate, so its Tick skips the
-// A42's and keeps only the charge coming back (as the BW 2.5 A42 did)
-// BW Pro's A42 cools off fast once its HeatDeclineTime passes; the A40 vents at its own rate, so its Tick skips the
-// A42's and keeps only the charge coming back (as the BW 2.5 A42 did)
-// BW Pro's A42 cools off fast once its HeatDeclineTime passes; the A40 vents at its own rate, so its Tick skips the
-// A42's and keeps only the charge coming back (as the BW 2.5 A42 did)
-// BW Pro's A42 cools off fast once its HeatDeclineTime passes; the A40 vents at its own rate, so its Tick skips the
-// A42's and keeps only the charge coming back (as the BW 2.5 A42 did)
 simulated event Tick (float DT)
 {
 	if (HeatLevel > 0)
@@ -86,13 +72,6 @@ simulated function ClientSetHeat(float NewHeat)
 	HeatLevel = NewHeat;
 }
 
-// A dropped A40 keeps its heat, less what it lost while on the ground
-// A dropped A40 keeps its heat, less what it lost while on the ground
-// A dropped A40 keeps its heat, less what it lost while on the ground
-// A dropped A40 keeps its heat, less what it lost while on the ground
-// A dropped A40 keeps its heat, less what it lost while on the ground
-// A dropped A40 keeps its heat, less what it lost while on the ground
-// A dropped A40 keeps its heat, less what it lost while on the ground
 // A dropped A40 keeps its heat, less what it lost while on the ground
 function GiveTo(Pawn Other, optional Pickup Pickup)
 {

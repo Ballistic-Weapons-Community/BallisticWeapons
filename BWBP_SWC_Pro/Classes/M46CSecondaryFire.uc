@@ -40,6 +40,13 @@ simulated event ModeDoFire()
 	Super.ModeDoFire();
 	bLoaded = false;
 }
+function SpawnProjectile (Vector Start, Rotator Dir)
+{
+	Proj = Spawn (ProjectileClass,,, Start, Dir);
+	if (Proj != None)
+		Proj.Instigator = Instigator;
+}
+
 defaultproperties
 {
 	ProjectileClass=Class'BWBP_SWC_Pro.M46CGrenade'

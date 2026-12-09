@@ -1079,6 +1079,18 @@ simulated event DrawThermalMode (Canvas C)
 // Changed to prevent bot errors
 //Stop viewing through the scope or sights and play scope down anim
 //Changed to prevent bot errors
+function ServerSwitchLaser(bool bNewLaserOn)
+{
+	if (bLaserOn == bNewLaserOn)
+		return;
+	bLaserOn = bNewLaserOn;
+	if (CSARAttachment(ThirdPersonActor) != None)
+		CSARAttachment(ThirdPersonActor).bLaserOn = bLaserOn;
+	OnLaserSwitched();
+	if (Instigator.IsLocallyControlled())
+		ClientSwitchLaser();
+}
+
 defaultproperties
 {
 	CamTex=ScriptedTexture'BWBP_SkrithWar_Tex.Main.CSARScreen'

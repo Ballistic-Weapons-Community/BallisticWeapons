@@ -1,4 +1,4 @@
-// Ported from BW 2.5 by port25.py (BWBPSkrithRecolors1) gen=83e4dd96ff56
+// Ported from BW 2.5 by port25.py (BWBPSkrithRecolors1) gen=1931f4418b52
 //=============================================================================
 // D49Attachment.
 //
@@ -16,8 +16,7 @@ class D66Attachment extends D49Attachment;
 
 replication
 {
-	reliable if (Role == ROLE_Authority)
-		RevolverBrass;
+	
 }
 
 simulated event PostNetReceive()

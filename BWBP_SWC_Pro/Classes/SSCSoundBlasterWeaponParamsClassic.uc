@@ -1,4 +1,4 @@
-// Ported from BW 2.5 by port25.py () gen=9ebcfbd8b134
+// Ported from BW 2.5 by port25.py () gen=364990fd8ac7
 class SSCSoundBlasterWeaponParamsClassic extends BallisticWeaponParams;
 
 #exec OBJ LOAD FILE=WeaponSounds.uax
@@ -66,6 +66,7 @@ defaultproperties
 		FireSound=(Sound=Sound'BWBP_SkrithWar_Sounds.SSCBowelDisruptor.MegaDrop',Volume=5.000000)
 		Recoil=96.000000
 		Chaos=-1.000000
+		PushbackForce=1600.000000
 		Inaccuracy=(X=2,Y=2)
 		SplashDamage=false
 		RecommendSplashDamage=false

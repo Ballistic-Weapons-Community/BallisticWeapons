@@ -1,4 +1,4 @@
-// Ported from BW 2.5 by port25.py (BWBPSkrithRecolors1) gen=e938da43afe9
+// Ported from BW 2.5 by port25.py (BWBPSkrithRecolors1) gen=b80af4776376
 //=============================================================================
 // FP7FireControl.
 //
@@ -13,8 +13,7 @@ class RX22EFireBombFireControl extends FP7FireControl;
 
 replication
 {
-	unreliable if (Role == ROLE_Authority)
-		GroundFireSpots;
+	
 }
 
 function Reset()

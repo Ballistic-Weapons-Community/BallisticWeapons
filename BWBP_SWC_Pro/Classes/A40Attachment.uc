@@ -1,4 +1,4 @@
-// Ported from BW 2.5 by port25.py (BWBPSkrithRecolors1) gen=db71c98889b1
+// Ported from BW 2.5 by port25.py (BWBPSkrithRecolors1) gen=f7fcd3c4e3f3
 //=============================================================================
 // A42Attachment.
 //
@@ -63,4 +63,5 @@ defaultproperties
 	bRapidFire=True
 	Mesh=SkeletalMesh'BW_Core_WeaponAnim.A42_TPm'
 	DrawScale=0.080000
+	WeaponClass=Class'A40SkrithPistol'
 }
