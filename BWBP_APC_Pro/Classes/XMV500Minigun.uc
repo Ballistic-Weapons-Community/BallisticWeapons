@@ -25,10 +25,7 @@
 //
 // Kab
 //=============================================================================
-class XMV500Minigun extends BallisticWeapon
-	transient
-	HideDropDown
-	CacheExempt;
+class XMV500Minigun extends BallisticWeapon;
 
 #exec OBJ LOAD FILE=BW_Core_WeaponTex.utx
 #exec OBJ LOAD FILE=BWBP_Camos_Tex.utx
