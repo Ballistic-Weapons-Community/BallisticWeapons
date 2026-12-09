@@ -61,6 +61,18 @@ simulated function PreBeginPlay()
 	local WeaponList_Killstreak streaks;
 	
 	Super.PreBeginPlay();
+
+	// guns new to the game join the slots that take their type (WeaponListJoin)
+	if (Level.NetMode != NM_Client)
+	{
+		class'WeaponListJoin'.static.JoinLoadout();
+		class'WeaponListJoin'.static.JoinStreaks(class'BallisticGameStyles'.static.GetReplicatedStyle().default.StyleName);
+		LoadoutGroup0 = default.LoadoutGroup0;
+		LoadoutGroup1 = default.LoadoutGroup1;
+		LoadoutGroup2 = default.LoadoutGroup2;
+		LoadoutGroup3 = default.LoadoutGroup3;
+		LoadoutGroup4 = default.LoadoutGroup4;
+	}
 	
 	if (Role == ROLE_Authority)
 		for (i=0; i < NUM_GROUPS; i++)
