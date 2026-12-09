@@ -15,9 +15,12 @@ var() int SplashDamageRadius;
 
 function ApplyDamage(Actor Victim, int Damage, Pawn Instigator, vector HitLocation, vector MomentumDir, class<DamageType> DamageType)
 {
+	local bool bSplash;
+
+	bSplash = Victim != None && Victim.bProjTarget;	// the hit can destroy the victim
 	super.ApplyDamage (Victim, Damage, Instigator, HitLocation, MomentumDir, DamageType);
 	
-	if (Victim.bProjTarget)
+	if (bSplash)
 	{
 		BW.TargetedHurtRadius(SplashDamage, SplashDamageRadius, class'DT_AH104Pistol', 200, HitLocation, Pawn(Victim));
 	}
