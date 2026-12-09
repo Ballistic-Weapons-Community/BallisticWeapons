@@ -106,7 +106,7 @@ defaultproperties
 	Description="A52E Skrith Toxic Grenade||Manuacturer: Unknown Skrith Engineers|Primary: Throw Grenade|Secondary: Roll Grenade|Special: Timed Detonation||The A52E, like its cousin (the A51 acid grenade), is based on the same technology that fuels a gun. While the A51 is based off of the A500 'Reptile', the A52E is based off of the A500E 'Dragon'. The same chemicals the Dragon uses to practically burn anything in its user's path are also extremely deadly when inhaled, making the A52E the bane of many unsuspecting terrans."
 	Priority=213
 	CustomCrossHairTextureName="Crosshairs.HUD.Crosshair_Cross1"
-	InventoryGroup=3
+	InventoryGroup=0
 	GroupOffset=6
 	PickupClass=Class'BWBP_SWC_Pro.A52EPickup'
 	PlayerViewOffset=(X=8.000000,Y=10.000000,Z=-12.000000)

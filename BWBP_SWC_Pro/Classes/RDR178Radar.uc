@@ -328,7 +328,7 @@ defaultproperties
 	Description="RDR178 Handheld Radar ''Gun''||Manufacturer: Black & Wood|Primary: Sights|Secondary: Sights|Special: Activate Motion Tracker||Black & Wood's BR1-NK assault rifle proved to be a very popular weapon, largely in thanks to its advanced motion tracking system. Tests found that the BR1-NK was often too cumbersome to use exclusively for scouting purposes, so the company opted to create a gun that couldn't fire bullets and couldn't be used to hit things, a move that was completely unheard of in a society that takes great pride in packing heat. The gambit paid off, and the radar gun was instantly popular among UTC soldiers and private citizens alike."
 	Priority=210
 	CustomCrossHairTextureName="Crosshairs.HUD.Crosshair_Cross1"
-	InventoryGroup=2
+	InventoryGroup=0
 	GroupOffset=18
 	PickupClass=Class'BWBP_SWC_Pro.RDR178Pickup'
 	PlayerViewOffset=(X=5.000000,Y=6.000000,Z=-6.000000)

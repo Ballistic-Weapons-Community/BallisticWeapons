@@ -208,6 +208,7 @@ defaultproperties
 	Description="AD-420 Combat Enhancing Stimulation Delivery Package||Manufacturer: UTC Defense Tech|Primary: Stab Other|Secondary: Stab Self||While developing a more efficient adrenaline delivery system, UTC scientists discovered a concoction that allows the user to make use of stored adrenaline and perform an adrenaline combo regardless of how much adrenaline they have. The user can stab the syringe into someone else in order to give an ally a combo that they couldn't use otherwise or force an enemy to waste adrenaline on a combo that they didn't want. The user may also self-medicate in order to reap the benefits. Though the UTC has yet to find any side effects of regular use, they have have discovered that an injection to the cranium causes severe seizures and temporary blindness."
 	Priority=124
 	CustomCrossHairTextureName="Crosshairs.HUD.Crosshair_Cross1"
+	InventoryGroup=0
 	GroupOffset=2
 	PickupClass=Class'BWBP_SWC_Pro.AdrenShotPickup'
 	PlayerViewOffset=(X=25.500000,Y=6.000000,Z=-10.500000)

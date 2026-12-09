@@ -140,6 +140,7 @@ defaultproperties
 	AIReloadTime=1.500000
 	BigIconMaterial=Texture'BWBP_SKBP10_Tex.GoldEagle.BigIcon_GoldEagle'
 	bWT_Bullet=True
+	bWT_Super=True
 	SpecialInfo(0)=(Info="999.0;70.0;2.0;125.0;15.0;2.0;0.0")
 	BringUpSound=(Sound=Sound'BW_Core_WeaponSound.M806.M806Pullout')
 	PutDownSound=(Sound=Sound'BW_Core_WeaponSound.M806.M806Putaway')
@@ -171,7 +172,7 @@ defaultproperties
 	Description="The Golden Gun||Manufacturer: Auric Enterprises|Primary: Golden Bullet|Secondary: Iron Sights||One bullet against my six? I only need one."
 	Priority=44
 	CustomCrossHairTextureName="Crosshairs.HUD.Crosshair_Cross1"
-	InventoryGroup=9
+	InventoryGroup=2
 	GroupOffset=10
 	PickupClass=Class'BWBP_SKC_Pro.GoldenPickup'
 	PlayerViewOffset=(X=-10.000000,Y=17.500000,Z=-22.000000)
