@@ -5,7 +5,7 @@ warnings a change adds. It runs on your own PC before you open a pull request, a
 request into `dev` or `master` once a build machine is set up (below).
 
 It compiles BCoreProV55, BallisticProV55, BWBP_SKC_Pro, BWBP_OP_Pro, BWBP_JCF_Pro, BWBP_SWC_Pro,
-BWBPAirstrikesPro, BWBP_APC_Pro, BWBP_VPC_Pro, BWInteractions3 and GunGameBW, in that order. `Legacy code`,
+BWBPAirstrikesPro, BWBP_APC_Pro, BWBP_VPC_Pro, BWInteractions3 (in `Server mutators`) and GunGameBW, in that order. `Legacy code`,
 `Ballistic Weapons Singleplayer mode` and BWBP_JWC_Pro aren't part of the release build and are left out.
 
 ## On your own PC

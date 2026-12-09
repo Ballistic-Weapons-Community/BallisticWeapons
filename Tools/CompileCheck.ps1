@@ -40,6 +40,8 @@ $KnownPackages = @(
 $Dependencies = @{ 'BWInteractions3' = @('unrealextension') }
 # Folders that hold code but are not part of the release build.
 $SkipFolders = @('Legacy code', 'Ballistic Weapons Singleplayer mode', 'BWBP_JWC_Pro')
+# Folders of the checkout that hold package folders: its top level, and the server-only packages.
+$PackageGroups = @('', 'Server mutators')
 # Asset folders the source loads with #exec OBJ LOAD FILE=..\<folder>\...
 $AssetFolders = @('Textures', 'Sounds', 'StaticMeshes', 'Animations', 'Music')
 # Warnings that come from the asset packages, not from the code.
@@ -52,10 +54,24 @@ function Stop-Setup([string]$Message) {
     exit 2
 }
 
+# The folder of package $Name in a checkout, relative to it ('' when the package isn't there), e.g. 'Server mutators/BWInteractions3'.
+function Get-PackagePath([string]$Root, [string]$Name) {
+    foreach ($g in $PackageGroups) {
+        $rel = if ($g) { "$g/$Name" } else { $Name }
+        if (Test-Path -LiteralPath (Join-Path (Join-Path $Root $rel) 'Classes')) { return $rel }
+    }
+    return ''
+}
+
 function Get-Packages([string]$Root) {
-    $found = @(Get-ChildItem -LiteralPath $Root -Directory |
-        Where-Object { ($SkipFolders -notcontains $_.Name) -and (Test-Path -LiteralPath (Join-Path $_.FullName 'Classes')) } |
-        ForEach-Object { $_.Name })
+    $found = @(foreach ($g in $PackageGroups) {
+        $dir = if ($g) { Join-Path $Root $g } else { $Root }
+        if (-not (Test-Path -LiteralPath $dir)) { continue }
+        Get-ChildItem -LiteralPath $dir -Directory |
+            Where-Object { ($SkipFolders -notcontains $_.Name) -and (Test-Path -LiteralPath (Join-Path $_.FullName 'Classes')) } |
+            ForEach-Object { $_.Name }
+    })
+    $found = @($found | Select-Object -Unique)
     $ordered = @($KnownPackages | Where-Object { $found -contains $_ })
     $extra = @($found | Where-Object { $KnownPackages -notcontains $_ } | Sort-Object)
     foreach ($p in $extra) { Write-Host "Note: $p is not in the compile order list of CompileCheck.ps1; compiling it last." }
@@ -159,9 +175,12 @@ function Invoke-Compile([string]$SourceRoot, [string[]]$Packages, [string]$Label
             if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f -Force }
         }
         # A plain copy of each package folder (never a link: the folder is mirrored, so extra files are deleted).
-        $null = & robocopy (Join-Path $SourceRoot $p) (Join-Path $WorkDir $p) /MIR /R:1 /W:1 /NFL /NDL /NJH /NJS /NP
+        # UCC looks for ..\<package>\Classes, so server packages land at the top of the build folder too.
+        $null = & robocopy (Join-Path $SourceRoot (Get-PackagePath $SourceRoot $p)) (Join-Path $WorkDir $p) /MIR /R:1 /W:1 /NFL /NDL /NJH /NJS /NP
         if ($LASTEXITCODE -ge 8) { Stop-Setup "Copying the $p source failed (robocopy exit code $LASTEXITCODE)." }
     }
+    # EditPackages of this compile only: a package the compared branch lacks must not be compiled from a stale copy.
+    Write-BuildIni $Packages
 
     $log = Join-Path $WorkDir "$Label.log"
     Write-Host "Compiling $Label ($($Packages.Count) packages)..."
@@ -232,9 +251,20 @@ function Get-NewWarnings($Head, $Base) {
     return $new
 }
 
+# A message's file as a path in the checkout. Messages keep the path from the package folder on (so a package
+# that moved between the two branches still compares), e.g. BWInteractions3/Classes/X.uc -> Server mutators/BWInteractions3/Classes/X.uc.
+function Get-RepoFile($m) {
+    if (-not $m.File) { return '' }
+    $pkg = ($m.File -split '/')[0]
+    $rel = Get-PackagePath $Source $pkg
+    if ($rel -and $rel -ne $pkg) { return ($rel -replace '\\', '/') + $m.File.Substring($pkg.Length) }
+    return $m.File
+}
+
 function Format-Location($m) {
-    if ($m.File -and $m.Line) { return "$($m.File)($($m.Line))" }
-    if ($m.File) { return $m.File }
+    $file = Get-RepoFile $m
+    if ($file -and $m.Line) { return "$file($($m.Line))" }
+    if ($file) { return $file }
     return '(no file)'
 }
 
@@ -299,8 +329,9 @@ if ($InActions) {
     foreach ($m in $errors + $warnings) {
         $kind = $m.Kind.ToLower()
         $msg = ConvertTo-AnnotationText $m.Message
-        if ($m.File -and $m.Line) { Write-Output "::${kind} file=$($m.File),line=$($m.Line),title=UCC $($m.Kind)::$msg" }
-        elseif ($m.File) { Write-Output "::${kind} file=$($m.File),title=UCC $($m.Kind)::$msg" }
+        $file = Get-RepoFile $m
+        if ($file -and $m.Line) { Write-Output "::${kind} file=$file,line=$($m.Line),title=UCC $($m.Kind)::$msg" }
+        elseif ($file) { Write-Output "::${kind} file=$file,title=UCC $($m.Kind)::$msg" }
         else { Write-Output "::${kind} title=UCC $($m.Kind)::$msg" }
     }
     if ($env:GITHUB_STEP_SUMMARY) {
