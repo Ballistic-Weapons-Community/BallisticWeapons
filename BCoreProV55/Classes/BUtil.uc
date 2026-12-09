@@ -150,10 +150,11 @@ static function Actor CleanTrace (Actor TraceOwner, Vector End, Vector Start, ou
 		HitLocation = End;
 		return None;
 	}
-	if (T.DrawType == DT_StaticMesh)
-		HitLocation -= HitNormal*3;
+	// the normal first: on a back face it points along the trace, and the 3 units would go back toward Start
 	if (HitNormal Dot Normal(End - Start) > 0.0)
 		HitNormal *= -1;
+	if (T.DrawType == DT_StaticMesh)
+		HitLocation -= HitNormal*3;
 	return T;
 }
 
