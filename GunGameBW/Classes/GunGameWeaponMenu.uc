@@ -18,6 +18,7 @@ var BC_TextFit			TextFit;		// keeps the text fitting at every resolution
 var automated BC_WeaponListEditor	Editor;
 var automated GUILabel				l_Status;
 var automated GUIButton				b_Reset;
+var BC_ClickConfirm					Confirm;	// DEFAULTS takes two clicks
 
 var() localized string				Heading;
 var() localized string				TooFewText;
@@ -40,6 +41,15 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 	b_Cancel.SetHint(CancelHint);
 	b_Reset.WinTop = b_OK.WinTop;
 	l_Status.WinTop = b_OK.WinTop;
+	// OK, DEFAULTS, then CANCEL on the right, like the other Ballistic menus
+	b_Cancel.WinLeft = b_OK.WinLeft;
+	b_OK.WinLeft = b_Reset.WinLeft;
+	b_OK.TabOrder = 1;
+	b_Reset.WinLeft = b_OK.WinLeft + b_OK.WinWidth + 0.02;
+	b_Reset.WinWidth = b_OK.WinWidth;
+	l_Status.WinLeft = b_Reset.WinLeft + b_Reset.WinWidth + 0.01;
+	l_Status.WinWidth = b_Cancel.WinLeft - 0.01 - l_Status.WinLeft;
+	Confirm = new class'BC_ClickConfirm';
 
 	// Ballistic weapons only: no UT2004 or other weapons on offer
 	Editor.AddAllGameWeapons(Heading, "", "");
@@ -131,6 +141,8 @@ function bool InternalOnClick(GUIComponent Sender)
 
 	if (Sender == b_Reset)
 	{
+		if (!Confirm.Check(b_Reset))
+			return true;
 		ClassNames(class'GunGameConfig'.default.StockWeaponList, Names);
 		Editor.SetChosen(Names);
 		Editor.SetTypeMask(class'BC_WeaponTypeRules'.static.StockGunGame());
@@ -175,13 +187,13 @@ defaultproperties
 	Editor=BC_WeaponListEditor'GunGameBW.GunGameWeaponMenu.WeaponEditor'
 
 	Begin Object Class=GUIButton Name=ResetButton
-		Caption="RESET TO DEFAULT"
+		Caption="DEFAULTS"
 		Hint="Put back the list GunGame comes with."
 		bBoundToParent=True
 		WinTop=0.900000
 		WinLeft=0.030000
 		WinWidth=0.200000
-		TabOrder=1
+		TabOrder=2
 		OnClick=GunGameWeaponMenu.InternalOnClick
 		OnKeyEvent=ResetButton.InternalOnKeyEvent
 	End Object
@@ -200,7 +212,7 @@ defaultproperties
 
 	Heading="Ballistic Weapons"
 	TooFewText="GunGame needs at least 2 weapons"
-	DoneText="DONE"
+	DoneText="OK"
 	DoneHint="Save the level order to GunGameBW.ini."
 	CancelText="CANCEL"
 	CancelHint="Close without saving."
