@@ -6594,7 +6594,7 @@ simulated final function vector GetCrosshairHit()
 
 // Where on the screen (X, Y) the crosshair goes, if it is to go where the shot lands. Always in third person: the camera is
 // beside the eyes, so the middle of the screen is only right far off. In first person, where the gun moves off the
-// middle, if the player wants it (BC_CrosshairSettings, Crosshair Follows Aim In First Person) and the game style allows
+// middle, if the player wants it (BC_CrosshairSettings, Crosshair Follows Aim) and the game style allows
 // it (Pro and Classic). The HUD's own crosshair uses it too (BallisticPawn)
 simulated final function bool GetCrosshairAim(Canvas C, out float X, out float Y)
 {

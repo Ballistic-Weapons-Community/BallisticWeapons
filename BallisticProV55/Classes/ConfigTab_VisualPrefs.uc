@@ -12,7 +12,7 @@ class ConfigTab_VisualPrefs extends ConfigTabBase;
 var automated moCheckbox	ch_UseBrass, ch_ImpStay, ch_MSmoke, ch_MotionBlur;
 var automated moComboBox	co_WeaponDet, co_CamRate, co_EffectDet;
 var automated moFloatEdit	fl_BrassTime;
-var automated BWMenuSection	i_Detail, i_Effects, i_Heavy, i_Menus;	// titled boxes round the rows
+var automated BWMenuSection	i_Detail, i_Effects, i_Heavy;	// titled boxes round the rows
 
 var			  int			OldWeaponDet;
 
@@ -140,7 +140,7 @@ defaultproperties
      Begin Object Class=moComboBox Name=co_WeaponDetCombo
          ComponentJustification=TXTA_Left
          CaptionWidth=0.550000
-         Caption="Weapon Texture Detail"
+         Caption="Gun Texture Detail"
          OnCreateComponent=co_WeaponDetCombo.InternalOnCreateComponent
          IniOption="@Internal"
          IniDefault="High"
@@ -166,7 +166,7 @@ defaultproperties
 	 Begin Object Class=moComboBox Name=co_CamRateCombo
          ComponentJustification=TXTA_Left
          CaptionWidth=0.550000
-         Caption="Gun Screen Update Rate"
+         Caption="Gun Screen Rate"
          OnCreateComponent=co_CamRateCombo.InternalOnCreateComponent
          IniOption="@Internal"
          Hint="How fast camera view screens like the M50's LCD should update."

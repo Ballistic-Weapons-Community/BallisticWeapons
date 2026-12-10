@@ -7,32 +7,18 @@
 //=============================================================================
 class ConfigMenuBase extends UT2K4GUIPage;
 
+var BC_TextFit			TextFit;		// keeps the text fitting at every resolution
 var class<BC_GameStyle>		ConfiguredStyle;
 
-var automated GUIImage		MyBack;
+var automated GUIImage		MyBlack, MyBack;
+var automated GUILabel		l_Hint;			// the hint of the control under the mouse, or of the one with focus
 var automated GUIButton		BDone, BCancel, BReset, BDefault, BPurge;
 var automated GUIHeader		MyHeader;
 var automated GUITabControl	c_Tabs;
 
 var() localized string		HeaderCaption;
 var bool					bAddingTabs;	// the first tab added activates itself: not a tab the player chose
-var() bool					bThemed;		// takes the menu theme of BC_MenuMemory.MenuTheme
 var GUIPage					HiddenParent;	// the config menu this one was opened from, hidden while this is open
-
-// The dark menu theme, for a menu that takes it
-function bool DarkTheme()
-{
-	return bThemed && class'BWMenuTheme'.static.IsDark();
-}
-
-// Header, footer, tabs and background; each tab does its own controls when shown (some are made then)
-function ApplyTheme()
-{
-	if (!DarkTheme())
-		return;
-	class'BWMenuTheme'.static.DarkBackground(MyBack);
-	class'BWMenuTheme'.static.Apply(Controller, self);
-}
 
 // Opened from another config menu (Preferences from Configuration's Game tab): its background lets
 // that menu show through, so it is hidden until this one closes
@@ -62,7 +48,9 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 
     Super.InitComponent(MyController, MyOwner);
 
+	TextFit = class'BC_TextFit'.static.Attach(self);
 	MyHeader.DockedTabs = c_Tabs;
+	l_Hint.OnDraw = DrawHint;
 
 	LastTab = class'BC_MenuMemory'.static.GetLastTab(string(Class.Name));
 	bAddingTabs = true;
@@ -72,8 +60,6 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 	// back on the tab last used
 	if (LastTab != "")
 		c_Tabs.ActivateTabByName(LastTab, true);
-
-	ApplyTheme();
 }
 
 function AddTabs();
@@ -88,8 +74,67 @@ function InternalOnChange(GUIComponent Sender)
 		class'BC_MenuMemory'.static.SetLastTab(string(Class.Name), GUITabButton(Sender).Caption);
 }
 
+// The nearest hint going up from C, not past this page
+function string HintOf(GUIComponent C)
+{
+	while (C != None && C != self)
+	{
+		if (C.Hint != "")
+			return C.Hint;
+		C = C.MenuOwner;
+	}
+	return "";
+}
+
+// Draws the hint line above the buttons. Long hints get cut at two lines; the tooltip still has all of it.
+function bool DrawHint(Canvas C)
+{
+	local string S;
+	local array<string> Lines;
+	local float XL, YL, Y;
+	local int i, n;
+
+	if (Controller.ActivePage == self)
+		S = HintOf(Controller.ActiveControl);
+	if (S == "")
+		S = HintOf(Controller.FocusedControl);
+	if (S == "")
+		return true;
+
+	// Tooltips break lines on |
+	S = Repl(Repl(S, "||", " "), "|", " ");
+	C.Font = Controller.GetMenuFont("UT2SmallFont").GetFont(C.ClipX);
+	C.WrapStringToArray(S, Lines, l_Hint.ActualWidth(), "|");
+	C.TextSize("Wg", XL, YL);
+	n = Clamp(int(l_Hint.ActualHeight() / YL), 1, 2);
+	if (Lines.Length > n)
+	{
+		Lines.Length = n;
+		Lines[n - 1] = Lines[n - 1] $ "...";
+	}
+	n = Lines.Length;
+
+	C.DrawColor = l_Hint.TextColor;
+	Y = l_Hint.ActualTop() + (l_Hint.ActualHeight() - n * YL) / 2;
+	for (i = 0; i < n; i++)
+	{
+		C.TextSize(Lines[i], XL, YL);
+		C.SetPos(l_Hint.ActualLeft() + (l_Hint.ActualWidth() - XL) / 2, Y + i * YL);
+		C.DrawText(Lines[i]);
+	}
+	return true;
+}
+
+// Enter in a text box finishes typing there. Elsewhere it is OK.
+function bool TypingInBox()
+{
+	return GUIEditBox(Controller.FocusedControl) != None && !GUIEditBox(Controller.FocusedControl).bReadOnly;
+}
+
 function bool InternalOnKeyEvent(out byte Key, out byte State, float delta)
 {
+	if (Key == 0x0D && State == 3 && TypingInBox())	// Enter
+		return false;
 	if (Key == 0x0D && State == 3)	// Enter
 		return InternalOnClick(BDone);
 	else if (Key == 0x1B && State == 3)	// Escape
@@ -198,6 +243,28 @@ function DefaultSettings()
 
 defaultproperties
 {
+     // The game behind the menu shows through the panel without this
+     Begin Object Class=GUIImage Name=BlackImage
+         Image=Texture'Engine.MenuBlack'
+         ImageStyle=ISTY_Stretched
+         WinTop=0.020000
+         WinLeft=0.115000
+         WinWidth=0.770000
+         WinHeight=0.960000
+         RenderWeight=0.000500
+     End Object
+     MyBlack=GUIImage'BallisticProV55.ConfigMenuBase.BlackImage'
+
+     Begin Object Class=GUILabel Name=HintLabel
+         TextColor=(B=200,G=200,R=200)
+         WinTop=0.843000
+         WinLeft=0.120000
+         WinWidth=0.760000
+         WinHeight=0.050000
+         RenderWeight=0.600000
+     End Object
+     l_Hint=GUILabel'BallisticProV55.ConfigMenuBase.HintLabel'
+
      Begin Object Class=GUIImage Name=BackImage
          Image=Texture'2K4Menus.NewControls.Display95'
          ImageStyle=ISTY_Stretched
@@ -284,7 +351,6 @@ defaultproperties
      //WIP
 	 HeaderCaption="Ballistic Settings"
 
-     bThemed=True
      bRenderWorld=True
      bAllowedAsLast=True
      OnKeyEvent=ConfigMenuBase.InternalOnKeyEvent
