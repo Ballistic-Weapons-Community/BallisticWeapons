@@ -332,6 +332,14 @@ function string GetInventoryClassOverride(string InventoryClassName)
 function PostBeginPlay()
 {
 	local int i;
+
+	// guns new to the game join the slots that take their type (WeaponListJoin)
+	if (Level.NetMode != NM_Client)
+	{
+		class'WeaponListJoin'.static.JoinEvolution();
+		Items = default.Items;
+	}
+
 	super.PostBeginPlay();
 
 	LoadoutRules = spawn(class'Rules_Loadout');

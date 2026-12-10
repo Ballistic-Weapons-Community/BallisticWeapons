@@ -524,7 +524,7 @@ defaultproperties
 	Begin Object Class=moCheckBox Name=ch_FirstPersonAimCheck
 		ComponentJustification=TXTA_Left
 		CaptionWidth=0.900000
-		Caption="Crosshair Follows Aim In First Person"
+		Caption="Crosshair Follows Aim"
 		OnCreateComponent=ch_FirstPersonAimCheck.InternalOnCreateComponent
 		IniOption="@Internal"
 		Hint="The crosshair goes where a shot would land, following the gun's sway, recoil and the drop of a sprint, as it always does in third person (where the camera is beside your eyes). Off: it stays in the middle of the screen. Pro and Classic only: Realism and Tactical keep it in the middle."

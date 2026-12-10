@@ -33,13 +33,18 @@ var array<HiddenRow>	Hidden;
 var array<int>			Orig;		// for each row shown, its place in the whole list
 var string				Filter;
 var bool				bSetting;
+var float				RowH;		// the row's height as made; it grows to fit its text
+var int					LaidY;
+var string				LaidFont;
 
-var localized string	SearchCaption, BoxHint, ClearHint, OfText, WeaponsText;
+var localized string	SearchCaption, BoxHint, ClearHint, OfText;
 
 // A search can hide the selected weapon: the first weapon found is selected instead. Owners that keep
 // edit boxes for the selected weapon store them in OnBeforeSelect and show the new one in OnAfterSelect
 delegate OnBeforeSelect();
 delegate OnAfterSelect();
+// The row grew or shrank to fit its text and moved the list's top
+delegate OnRowFitted();
 
 //=============================================================================
 // Setup
@@ -70,35 +75,80 @@ function Init(GUIMultiComponent Owner, GUIComponent TheBox, GUIList TheList, flo
 	Y = ListBox.WinTop;
 	W = ListBox.WinWidth;
 	H = RowHeight * 0.85;
+	RowH = RowHeight;
 
 	SearchLabel = GUILabel(Owner.AddComponent("XInterface.GUILabel"));
 	SearchLabel.Caption = SearchCaption;
 	SearchLabel.TextColor = class'Canvas'.static.MakeColor(255, 255, 255, 255);
-	SearchLabel.FontScale = FNS_Small;
-	Place(SearchLabel, X, Y, W * 0.16, H);
+	SearchLabel.TextFont = "UT2SmallFont";	// a label without a style ignores FontScale
+	Place(SearchLabel, X, Y, W * 0.18, H);
 
 	Box = GUIEditBox(Owner.AddComponent("XInterface.GUIEditBox"));
 	Box.Hint = BoxHint;
 	Box.OnChange = BoxChanged;
 	Box.OnKeyEvent = BoxKeyEvent;
-	Place(Box, X + W * 0.16, Y, W * 0.42, H);
+	Place(Box, X + W * 0.18, Y, W * 0.45, H);
 
 	ClearButton = GUIButton(Owner.AddComponent("XInterface.GUIButton"));
 	ClearButton.Caption = "X";
 	ClearButton.Hint = ClearHint;
 	ClearButton.OnClick = ClearClicked;
-	Place(ClearButton, X + W * 0.59, Y, W * 0.07, H);
+	Place(ClearButton, X + W * 0.64, Y, W * 0.08, H);
 
 	CountLabel = GUILabel(Owner.AddComponent("XInterface.GUILabel"));
 	CountLabel.TextAlign = TXTA_Right;
 	CountLabel.TextColor = class'Canvas'.static.MakeColor(255, 255, 255, 255);
-	CountLabel.FontScale = FNS_Small;
-	Place(CountLabel, X + W * 0.67, Y, W * 0.33, H);
+	CountLabel.TextFont = "UT2SmallFont";
+	Place(CountLabel, X + W * 0.73, Y, W * 0.27, H);
 
 	ListBox.WinTop += RowHeight;
 	ListBox.WinHeight -= RowHeight;
+	SearchLabel.OnPreDraw = FitRow;
 
 	Refresh();
+}
+
+// Drawn before the row: on a short screen the row's share of the page is less than its text needs
+// (13 px at 800x600), so it grows to the text's height and the list below gives up the room.
+// The owner may move the row and the list after making them (a type row above them), so this works from where
+// they are now: the row's top and the list's bottom stay put
+function bool FitRow(Canvas C)
+{
+	local float Need, PerPx, Row, RowX, RowY, RowW, Bottom;
+	local GUIFont GF;
+	local float XL, YL;
+
+	if ((C.SizeY == LaidY && SearchLabel.TextFont == LaidFont) || SearchLabel.WinHeight <= 0 || SearchLabel.ActualHeight() <= 0)
+		return false;
+	LaidY = C.SizeY;
+	LaidFont = SearchLabel.TextFont;
+	GF = SearchLabel.Controller.GetMenuFont(SearchLabel.TextFont);
+	if (GF == None || GF.GetFont(C.SizeX) == None)
+		return false;
+	C.Font = GF.GetFont(C.SizeX);
+	C.TextSize("Ag", XL, YL);
+	Need = YL * 1.25;						// pixels the row's controls need
+	PerPx = SearchLabel.WinHeight / SearchLabel.ActualHeight();	// share per pixel, in the row's own units
+	RowX = SearchLabel.WinLeft;
+	RowY = SearchLabel.WinTop;
+	RowW = SearchLabel.WinWidth / 0.18;
+	Bottom = ListBox.WinTop + ListBox.WinHeight;
+	Row = FMax(RowH, Need * PerPx / 0.85);
+	Row = FMin(Row, (Bottom - RowY) * 0.3);
+	Place(SearchLabel, RowX, RowY, RowW * 0.18, Row * 0.85);
+	Place(Box, RowX + RowW * 0.18, RowY, RowW * 0.45, Row * 0.85);
+	Place(ClearButton, RowX + RowW * 0.64, RowY, RowW * 0.08, Row * 0.85);
+	Place(CountLabel, RowX + RowW * 0.73, RowY, RowW * 0.27, Row * 0.85);
+	ListBox.WinTop = RowY + Row;
+	ListBox.WinHeight = Bottom - ListBox.WinTop;
+	OnRowFitted();
+	return true;
+}
+
+// The owner moved the row and the list: fit the row again at the next draw
+function Refit()
+{
+	LaidY = 0;
 }
 
 // Placed the way the list box is: inside a tab, relative to the tab
@@ -272,7 +322,7 @@ function CountRows(bool bHideEmpty)
 	if (CountLabel != None)
 	{
 		if (Filter == "")
-			CountLabel.Caption = Total @ WeaponsText;
+			CountLabel.Caption = string(Total);
 		else
 			CountLabel.Caption = Shown @ OfText @ Total;
 	}
@@ -404,9 +454,8 @@ function ResetView(int Sel)
 
 defaultproperties
 {
-	SearchCaption="Search"
+	SearchCaption="Find"
 	BoxHint="Type part of a weapon's name. Esc or X clears it."
 	ClearHint="Clear the search."
 	OfText="of"
-	WeaponsText="weapons"
 }

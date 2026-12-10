@@ -29,6 +29,7 @@ struct LoadOutBox
 var LoadoutBox				Boxes[5];
 var localized string		BoxNames[5];
 var int						SelectedBox;
+var int						SlotTypes[5];		// the weapon types each slot takes (BC_WeaponTypeRules.EvolutionTypes)
 var int						CurrentWeapon;		// WeaponInfo index of the weapon whose requirements the boxes show, -1 none
 var bool					bLoading;
 
@@ -68,6 +69,9 @@ function InitializeConfigTab()
 
 	Editor.OnChosenChanged = ChosenChanged;
 	Editor.OnWeaponSelected = WeaponSelected;
+	Editor.EnableTypes(0.17, 2);
+	Editor.OnTypesChanged = TypesChanged;
+	LoadSlotTypes();
 
 	LoadList();
 	LoadBoxesFromMutator();
@@ -297,6 +301,7 @@ function ShowBox()
 	bLoading = true;
 	Editor.ChosenCaption = Repl(ChosenCaptionFormat, "%s", BoxNames[SelectedBox]);
 	Editor.SetChosen(Boxes[SelectedBox].WeaponNames);
+	Editor.SetTypeMask(SlotTypes[SelectedBox]);
 	bLoading = false;
 
 	// "Primary (32)"
@@ -319,6 +324,21 @@ function ChosenChanged(BC_WeaponListEditor Sender)
 	Editor.GetChosen(Names);
 	Boxes[SelectedBox].WeaponNames = Names;
 	SlotRow.SetCaption(SelectedBox, BoxNames[SelectedBox] @ "(" $ Names.Length $ ")");
+}
+
+// The type boxes over the lists: the types the slot shown takes
+function TypesChanged(BC_WeaponListEditor Sender, int Mask)
+{
+	if (!bLoading)
+		SlotTypes[SelectedBox] = Mask;
+}
+
+function LoadSlotTypes()
+{
+	local int i;
+
+	for (i = 0; i < 5; i++)
+		SlotTypes[i] = class'BC_WeaponTypeRules'.static.Evolution(i);
 }
 
 function SlotSwitched(BC_TabRow Sender, int Index)
@@ -411,6 +431,7 @@ function DisplayWeapon()
 
 function LoadSettings()
 {
+	LoadSlotTypes();
 	LoadBoxesFromMutator();
 	ShowLoaded();
 }
@@ -428,16 +449,26 @@ function ShowLoaded()
 
 function SaveSettings()
 {
+	local int i;
+
 	if (!bInitialized)
 		return;
 	StoreRequirements();
 	SaveBoxesToMutator();
+	for (i = 0; i < 5; i++)
+		class'BC_WeaponTypeRules'.default.EvolutionTypes[i] = SlotTypes[i];
+	class'BC_WeaponTypeRules'.default.bSet = true;
+	class'BC_WeaponTypeRules'.static.StaticSaveConfig();
 	SaveConfig();
 }
 
+// DEFAULTS: the list the mod comes with, the slot types it comes with, and every other gun of the game
+// in the slots that take its type
 function DefaultSettings()
 {
 	local array<Mut_Loadout.LOItem> Saved;
+	local array<string> All;
+	local int i;
 
 	// ResetConfig is the only way to see the list the mutator came with, and it takes the saved one out of the ini at once.
 	// Put the saved one back afterwards: nothing is final before OK.
@@ -445,6 +476,12 @@ function DefaultSettings()
 	class'Mut_Loadout'.static.ResetConfig("Items");
 
 	LoadBoxesFromMutator();
+	class'BC_WeaponTypes'.static.GetAllBallistic(All);
+	for (i = 0; i < 5; i++)
+	{
+		SlotTypes[i] = class'BC_WeaponTypeRules'.static.StockLoadout(i);
+		class'BC_WeaponTypes'.static.Fill(Boxes[i].WeaponNames, All, SlotTypes[i]);
+	}
 	ShowLoaded();
 
 	class'Mut_Loadout'.default.Items = Saved;
