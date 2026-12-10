@@ -546,6 +546,27 @@ function bool InternalOnKeyEvent(out byte Key, out byte State, float delta)
 	return false;
 }
 
+// What a slot has now, for the weapon picker to open on: "Class|Layout|Camo"
+function string SlotData(int Group)
+{
+	switch (Group)
+	{
+		case 0: return ItemData(Item_Melee, cb_Melee_LI, cb_Melee_CI);
+		case 1: return ItemData(Item_SideArm, cb_SideArm_LI, cb_SideArm_CI);
+		case 2: return ItemData(Item_Primary, cb_Primary_LI, cb_Primary_CI);
+		case 3: return ItemData(Item_Secondary, cb_Secondary_LI, cb_Secondary_CI);
+		case 4: return ItemData(Item_Grenade, cb_Grenade_LI, cb_Grenade_CI);
+	}
+	return "";
+}
+
+function string ItemData(GUILoadOutItem It, GUIComboBox LI, GUIComboBox CI)
+{
+	if (It.Index < 0 || It.Index >= It.Items.Length)
+		return "";
+	return It.Items[It.Index].Text $ "|" $ LI.GetIndex() $ "|" $ CI.GetExtra();
+}
+
 function bool InternalOnClick(GUIComponent Sender)
 {
     if (Sender == Item_Melee)
@@ -555,6 +576,7 @@ function bool InternalOnClick(GUIComponent Sender)
         if (BallisticOutfittingWeaponSelect(Controller.ActivePage) != None)
         {
 		    BallisticOutfittingWeaponSelect(Controller.ActivePage).LoadWeapons(COI, 0);
+		    BallisticOutfittingWeaponSelect(Controller.ActivePage).SelectCurrent(SlotData(0));
             ActiveIndex = 0;
             Controller.ActivePage.OnClose = WeaponSelectClosed;
         }
@@ -569,6 +591,7 @@ function bool InternalOnClick(GUIComponent Sender)
         if (BallisticOutfittingWeaponSelect(Controller.ActivePage) != None)
         {
 		    BallisticOutfittingWeaponSelect(Controller.ActivePage).LoadWeapons(COI, 1);
+		    BallisticOutfittingWeaponSelect(Controller.ActivePage).SelectCurrent(SlotData(1));
             ActiveIndex = 1;
             Controller.ActivePage.OnClose = WeaponSelectClosed;
         }
@@ -583,6 +606,7 @@ function bool InternalOnClick(GUIComponent Sender)
         if (BallisticOutfittingWeaponSelect(Controller.ActivePage) != None)
         {
 		    BallisticOutfittingWeaponSelect(Controller.ActivePage).LoadWeapons(COI, 2);
+		    BallisticOutfittingWeaponSelect(Controller.ActivePage).SelectCurrent(SlotData(2));
             ActiveIndex = 2;
             Controller.ActivePage.OnClose = WeaponSelectClosed;
         }
@@ -597,6 +621,7 @@ function bool InternalOnClick(GUIComponent Sender)
         if (BallisticOutfittingWeaponSelect(Controller.ActivePage) != None)
         {
 		    BallisticOutfittingWeaponSelect(Controller.ActivePage).LoadWeapons(COI, 3);
+		    BallisticOutfittingWeaponSelect(Controller.ActivePage).SelectCurrent(SlotData(3));
             ActiveIndex = 3;
             Controller.ActivePage.OnClose = WeaponSelectClosed;
         }
@@ -611,6 +636,7 @@ function bool InternalOnClick(GUIComponent Sender)
         if (BallisticOutfittingWeaponSelect(Controller.ActivePage) != None)
         {
 		    BallisticOutfittingWeaponSelect(Controller.ActivePage).LoadWeapons(COI, 4);
+		    BallisticOutfittingWeaponSelect(Controller.ActivePage).SelectCurrent(SlotData(4));
             ActiveIndex = 4;
             Controller.ActivePage.OnClose = WeaponSelectClosed;
         }
