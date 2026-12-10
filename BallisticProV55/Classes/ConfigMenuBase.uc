@@ -13,6 +13,7 @@ var class<BC_GameStyle>		ConfiguredStyle;
 var automated GUIImage		MyBlack, MyBack;
 var automated GUILabel		l_Hint;			// the hint of the control under the mouse, or of the one with focus
 var automated GUIButton		BDone, BCancel, BReset, BDefault, BPurge;
+var() localized string		PrefsCaptions[3];
 var automated GUIButton		BPrefs;			// your own Preferences, at the right end of the tab row
 var automated GUIHeader		MyHeader;
 var automated GUITabControl	c_Tabs;
@@ -57,6 +58,8 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 	MyHeader.DockedTabs = c_Tabs;
 	l_Hint.OnDraw = DrawHint;
 	BPrefs.SetVisibility(bStyleInHeader);
+	BPrefs.OnDraw = SkipDraw;
+	c_Tabs.OnRendered = DrawPrefs;
 
 	LastTab = class'BC_MenuMemory'.static.GetLastTab(string(Class.Name));
 	bAddingTabs = true;
@@ -108,6 +111,45 @@ function string HintOf(GUIComponent C)
 		C = C.MenuOwner;
 	}
 	return "";
+}
+
+function bool SkipDraw(Canvas C)
+{
+	return true;
+}
+
+// The tab row's background covers anything put on it, so My Preferences is drawn here once the row is done.
+// It takes the room after the last tab, with the longest caption that fits there.
+function DrawPrefs(Canvas C)
+{
+	local GUITabButton Last;
+	local float XL, YL, Left, Right, Top, Bottom;
+	local string S;
+	local int i;
+
+	if (!BPrefs.bVisible || BPrefs.Style == None || c_Tabs.TabStack.Length == 0)
+		return;
+	Last = c_Tabs.TabStack[c_Tabs.TabStack.Length - 1];
+	if (Last.Bounds[3] <= Last.Bounds[1])
+		return;
+	Right = c_Tabs.ActualLeft() + c_Tabs.ActualWidth() - 4;
+	Top = Last.Bounds[1];
+	Bottom = Last.Bounds[3];
+	for (i = 0; i < ArrayCount(PrefsCaptions); i++)
+	{
+		S = PrefsCaptions[i];
+		BPrefs.Style.TextSize(C, BPrefs.MenuState, S, XL, YL, BPrefs.FontScale);
+		if (Right - XL - 12 >= Last.Bounds[2] + 4)
+			break;
+	}
+	Left = FMax(Last.Bounds[2] + 4, Right - XL - 12);
+	BPrefs.Caption = S;
+	BPrefs.WinLeft = Left / Controller.ResX;
+	BPrefs.WinWidth = (Right - Left) / Controller.ResX;
+	BPrefs.WinTop = Top / Controller.ResY;
+	BPrefs.WinHeight = (Bottom - Top) / Controller.ResY;
+	BPrefs.Style.Draw(C, BPrefs.MenuState, Left, Top, Right - Left, Bottom - Top);
+	BPrefs.Style.DrawText(C, BPrefs.MenuState, Left, Top, Right - Left, Bottom - Top, TXTA_Center, S, BPrefs.FontScale);
 }
 
 // Draws the hint line above the buttons. Long hints get cut at two lines; the tooltip still has all of it.
@@ -381,11 +423,7 @@ defaultproperties
          Hint="Your own settings on this PC: gameplay, visuals, crosshairs, blood and third person. They aren't part of the game style."
          FontScale=FNS_Small
          bVisible=False
-         // the right end of the tab row, which sits this far down at every resolution
-         WinTop=0.055500
-         WinLeft=0.775000
-         WinWidth=0.113000
-         WinHeight=0.031000
+         // DrawPrefs puts it after the last tab
          RenderWeight=0.600000
          TabOrder=4
          OnClick=ConfigMenuBase.InternalOnClick
@@ -427,4 +465,7 @@ defaultproperties
      bRenderWorld=True
      bAllowedAsLast=True
      OnKeyEvent=ConfigMenuBase.InternalOnKeyEvent
+     PrefsCaptions(0)="My Preferences"
+     PrefsCaptions(1)="Preferences"
+     PrefsCaptions(2)="Prefs"
 }

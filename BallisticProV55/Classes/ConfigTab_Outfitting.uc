@@ -29,6 +29,8 @@ var automated GUIComboBox				co_Team;		// same lists for every team, or the team
 var bool								bSameTeams;		// the teams use the free-for-all lists
 var automated moFloatEdit				fl_ChangeInterval;
 var BC_TabRow							SlotRow;
+var int								TeamPlacedX;	// the screen width the team box was placed for
+var float							TeamTop;
 
 struct LoadOutBox
 {
@@ -71,6 +73,8 @@ function InitializeConfigTab()
 	for (i = 0; i < 3; i++)
 		co_Team.AddItem(TeamCaptions[i]);
 	co_Team.ReadOnly(true);
+	co_Team.OnPreDraw = PlaceTeam;
+	TeamTop = co_Team.WinTop;
 
 	Editor.OnChosenChanged = ChosenChanged;
 	Editor.OnWeaponSelected = WeaponSelected;
@@ -89,11 +93,33 @@ function InitializeConfigTab()
 	ShowBox();
 }
 
+// The team box sits beside the slot tabs. On small screens the tabs need the whole line, so it goes
+// to the right end of the Auto-fill line instead
+function bool PlaceTeam(Canvas C)
+{
+	if (C.SizeX == TeamPlacedX || SlotRow == None || Editor.TypeRow == None)
+		return false;
+	TeamPlacedX = C.SizeX;
+	if (SlotRow.Fits(C, 0.75))
+	{
+		SlotRow.SetWidth(0.75);
+		Editor.TypeRow.SetWidth(1.0);
+		co_Team.WinTop = TeamTop;
+	}
+	else
+	{
+		SlotRow.SetWidth(0.96);
+		Editor.TypeRow.SetWidth(1.0 - 0.21 / Editor.WinWidth);
+		co_Team.WinTop = Editor.WinTop;
+	}
+	return false;
+}
+
 //===========================================================================
 // LoadList
 //
 // The weapons that can go in a slot, by weapon kind, from the weapon cache
-// (no classes loaded). Ballistic weapons only, unless Show Non-BW Weapons.
+// (no classes loaded). Ballistic weapons only, unless Non-BW Weapons is ticked.
 //===========================================================================
 function LoadList()
 {
@@ -133,7 +159,7 @@ function LoadList()
 
 		// Use the BW weapon cache system to get the info needed without loading the classes (huge optimization)
 		WI = class'BC_WeaponInfoCache'.static.AutoWeaponInfo(Recs[i].ClassName, j);
-		// The cache only has Ballistic weapons: any other is listed under Non-BW with Show Non-BW Weapons, and kept either way
+		// The cache only has Ballistic weapons: any other is listed under Non-BW with Non-BW Weapons ticked, and kept either way
 		if (j == -1 || WI.ClassName == "")
 		{
 			AddOtherWeaponInfo(Recs[i]);
@@ -642,14 +668,14 @@ defaultproperties
 
 	Begin Object Class=moCheckBox Name=ch_AllWeapsCheck
 		ComponentJustification=TXTA_Left
-		CaptionWidth=0.900000
-		Caption="Show Non-BW Weapons"
+		CaptionWidth=0.880000
+		Caption="Non-BW Weapons"
 		OnCreateComponent=ch_AllWeapsCheck.InternalOnCreateComponent
 		IniOption="@Internal"
 		Hint="List weapons from other mods and UT2004 too."
 		WinTop=0.893000
 		WinLeft=0.340000
-		WinWidth=0.295000
+		WinWidth=0.260000
 		WinHeight=0.040000
 		OnChange=ConfigTab_Outfitting.InternalOnChange
 	End Object
@@ -660,14 +686,14 @@ defaultproperties
          MinValue=0.000000
          MaxValue=600.000000
          ComponentJustification=TXTA_Left
-         CaptionWidth=0.650000
-         Caption="Loadout Change Delay"
+         CaptionWidth=0.620000
+         Caption="Change Delay"
          OnCreateComponent=fl_ChangeIntervalFloat.InternalOnCreateComponent
          IniOption="@Internal"
          Hint="Time which must pass before you can change your weapons with Loadout while still alive."
          WinTop=0.893000
-         WinLeft=0.660000
-         WinWidth=0.320000
+         WinLeft=0.620000
+         WinWidth=0.360000
          WinHeight=0.040000
      End Object
      fl_ChangeInterval=moFloatEdit'BallisticProV55.ConfigTab_Outfitting.fl_ChangeIntervalFloat'

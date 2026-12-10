@@ -269,6 +269,12 @@ function Place(GUIComponent C, GUIComponent Like, float X, float Y, float W, flo
 	C.RenderWeight = 0.6;
 }
 
+function SetWidth(float W)
+{
+	MadeW = W;
+	LaidSig = 0;
+}
+
 function SetMask(int Mask)
 {
 	local int i;

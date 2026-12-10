@@ -164,6 +164,23 @@ function bool ShareRow(Canvas C)
 	return true;
 }
 
+// Whether the captions fit in a row W wide (counts may go, nothing else)
+function bool Fits(Canvas C, float W)
+{
+	local array<float> Want;
+
+	if (Buttons.Length < 2 || Buttons[0].Style == None || Buttons[0].WinWidth <= 0)
+		return true;
+	LaidSig = 0;	// Measure changes the captions, so lay the row out again
+	return Measure(C, Want, 1) + Buttons.Length * Buttons[0].ActualHeight() * 0.3 <= Buttons[0].ActualWidth() * W / Buttons[0].WinWidth;
+}
+
+function SetWidth(float W)
+{
+	RowW = W;
+	LaidSig = 0;
+}
+
 // Sets each caption at Level (0 as given, 1 without its count, 2 also without its last word) and returns the
 // width of all the captions; Want gets each one's
 function float Measure(Canvas C, out array<float> Want, int Level)

@@ -89,7 +89,7 @@ function InitializeConfigTab()
 //
 // The weapons that can go in a slot, by weapon kind, from the weapon cache
 // (no classes loaded), with their requirements. Ballistic weapons only,
-// unless Show Non-BW Weapons.
+// unless Non-BW Weapons is ticked.
 //===========================================================================
 function LoadList()
 {
@@ -596,7 +596,7 @@ defaultproperties
      Begin Object Class=moCheckBox Name=ch_AllWeapsCheck
          ComponentJustification=TXTA_Left
          CaptionWidth=0.900000
-         Caption="Show Non-BW Weapons"
+         Caption="Non-BW Weapons"
          OnCreateComponent=ch_AllWeapsCheck.InternalOnCreateComponent
          IniOption="@Internal"
          Hint="List weapons from other mods and UT2004 too."
