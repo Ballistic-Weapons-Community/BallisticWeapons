@@ -91,7 +91,7 @@ function InitializeConfigTab()
 // LoadList
 //
 // The weapons that can go in a slot, by weapon kind, from the weapon cache
-// (no classes loaded). Ballistic weapons only, unless Use All Weapons.
+// (no classes loaded). Ballistic weapons only, unless Show Non-BW Weapons.
 //===========================================================================
 function LoadList()
 {
@@ -131,7 +131,7 @@ function LoadList()
 
 		// Use the BW weapon cache system to get the info needed without loading the classes (huge optimization)
 		WI = class'BC_WeaponInfoCache'.static.AutoWeaponInfo(Recs[i].ClassName, j);
-		// The cache only has Ballistic weapons: any other is listed under Non-BW with Use All Weapons, and kept either way
+		// The cache only has Ballistic weapons: any other is listed under Non-BW with Show Non-BW Weapons, and kept either way
 		if (j == -1 || WI.ClassName == "")
 		{
 			AddOtherWeaponInfo(Recs[i]);
@@ -346,6 +346,7 @@ function ShowBox()
 	Editor.SetChosen(Boxes[ShownBox()].WeaponNames);
 	Editor.SetTypeMask(SlotTypes[SelectedBox]);
 	bLoading = false;
+	Editor.SelectFirst();
 
 	for (i = 0; i < NUM_BOXES; i++)
 		UpdateSlotCaption(i);
@@ -638,13 +639,13 @@ defaultproperties
 	Begin Object Class=moCheckBox Name=ch_AllWeapsCheck
 		ComponentJustification=TXTA_Left
 		CaptionWidth=0.900000
-		Caption="Use All Weapons"
+		Caption="Show Non-BW Weapons"
 		OnCreateComponent=ch_AllWeapsCheck.InternalOnCreateComponent
 		IniOption="@Internal"
-		Hint="List non Ballistic weapons too."
+		Hint="List weapons from other mods and UT2004 too."
 		WinTop=0.893000
 		WinLeft=0.340000
-		WinWidth=0.230000
+		WinWidth=0.270000
 		WinHeight=0.040000
 		OnChange=ConfigTab_Outfitting.InternalOnChange
 	End Object
@@ -661,8 +662,8 @@ defaultproperties
          IniOption="@Internal"
          Hint="Time which must pass before you can change your weapons with Loadout while still alive."
          WinTop=0.893000
-         WinLeft=0.580000
-         WinWidth=0.400000
+         WinLeft=0.640000
+         WinWidth=0.340000
          WinHeight=0.040000
      End Object
      fl_ChangeInterval=moFloatEdit'BallisticProV55.ConfigTab_Outfitting.fl_ChangeIntervalFloat'

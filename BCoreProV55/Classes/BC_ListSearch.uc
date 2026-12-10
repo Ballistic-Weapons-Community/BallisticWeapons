@@ -45,6 +45,8 @@ delegate OnBeforeSelect();
 delegate OnAfterSelect();
 // The row grew or shrank to fit its text and moved the list's top
 delegate OnRowFitted();
+// The list was filtered again (typing, clearing)
+delegate OnFiltered();
 
 //=============================================================================
 // Setup
@@ -172,6 +174,7 @@ function BoxChanged(GUIComponent Sender)
 		return;
 	Filter = Box.GetText();
 	Refresh();
+	OnFiltered();
 }
 
 function bool BoxKeyEvent(out byte Key, out byte State, float delta)
@@ -182,7 +185,26 @@ function bool BoxKeyEvent(out byte Key, out byte State, float delta)
 			Clear();
 		return true;
 	}
+	if (Key == 0x0D || Key == 0x28)	// Enter or Down goes to the first weapon found
+	{
+		if (State == 1)
+			GoToList();
+		return true;
+	}
 	return Box.InternalOnKeyEvent(Key, State, delta);
+}
+
+function GoToList()
+{
+	local int i;
+
+	for (i = 0; i < List.ItemCount; i++)
+		if (!List.Elements[i].bSection)
+			break;
+	if (i >= List.ItemCount)
+		return;
+	List.SetFocus(None);
+	List.SetIndex(i);
 }
 
 function bool ClearClicked(GUIComponent Sender)
@@ -198,6 +220,7 @@ function Clear()
 	bSetting = false;
 	Filter = "";
 	Refresh();
+	OnFiltered();
 }
 
 //=============================================================================
@@ -455,7 +478,7 @@ function ResetView(int Sel)
 defaultproperties
 {
 	SearchCaption="Find"
-	BoxHint="Type part of a weapon's name. Esc or X clears it."
+	BoxHint="Type part of a weapon's name. Enter goes to the first one found, Esc or X clears it."
 	ClearHint="Clear the search."
 	OfText="of"
 }

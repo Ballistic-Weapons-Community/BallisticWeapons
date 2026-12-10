@@ -4,9 +4,10 @@
 // The weapon chooser of the Ballistic settings menus: spare weapons on the
 // left (with a search row), the chosen ones on the right, buttons between.
 // ADD > / < REMOVE move the selected weapon, ALL > adds every weapon the
-// search shows, < EMPTY empties the chosen list; double click and drag move
-// weapons too. In an ordered list (bOrdered) UP / DOWN move the selected
-// weapon and ADD puts a weapon after the selected one.
+// search shows (ADD SHOWN > while searching), < EMPTY empties the chosen list;
+// double click, drag and the keys (Enter or Right adds, Delete or Left takes
+// out) move weapons too. In an ordered list (bOrdered) UP / DOWN or dragging
+// inside the chosen list move a weapon, and ADD puts it after the selected one.
 //
 // The owner fills the catalogue (AddSection / AddWeapon, in the order shown),
 // sets the chosen class names, and reads them back with GetChosen.
@@ -29,6 +30,9 @@ var() bool					bOrdered;		// the order matters: UP / DOWN, ADD after the selecte
 var() bool					bNumbered;		// the chosen list shows numbers (1. Name)
 var() int					MaxChosen;		// 0: no limit
 var() localized string		ChosenCaption;	// shown with the count: "In Play (16)"
+var() localized string		AllCaption, AllHint, ShownCaption, ShownHint;
+var() localized string		AddedText, MatchesText, FullText;
+var string					FillNote;		// what the last FILL did, after the count until the next change
 
 var automated GUIImage		i_Spare, i_Chosen;		// the frames behind the lists
 var automated GUILabel		l_Spare, l_Chosen;
@@ -57,6 +61,8 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 
 	lb_Spare.List.bSorted = false;
 	lb_Chosen.List.bSorted = false;
+	lb_Spare.List.OnKeyEvent = ListKeyEvent;
+	lb_Chosen.List.OnKeyEvent = ListKeyEvent;
 	lb_Spare.List.OnDblClick = ListDblClick;
 	lb_Chosen.List.OnDblClick = ListDblClick;
 	lb_Spare.List.OnChange = ListChange;
@@ -81,7 +87,10 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 
 	Search = class'BC_ListSearch'.static.Create(self, lb_Spare, lb_Spare.List, 0.065);
 	if (Search != None)
+	{
 		Search.OnRowFitted = LevelLists;
+		Search.OnFiltered = UpdateButtons;
+	}
 
 	// the first rows of both lists side by side
 	lb_Chosen.WinTop = lb_Spare.WinTop;
@@ -174,7 +183,16 @@ function TypeRowChanged(BC_WeaponTypeRow Sender, int Mask)
 
 function TypeRowFill(BC_WeaponTypeRow Sender)
 {
-	FillByType(Sender.GetMask());
+	local int Added;
+
+	Added = FillByType(Sender.GetMask());
+	if (Added > 0)
+		FillNote = Repl(AddedText, "%n", Added);
+	else if (Full())
+		FillNote = FullText;
+	else
+		FillNote = MatchesText;
+	ShowCount();
 }
 
 // Adds every weapon of the catalogue of a type in Mask that isn't chosen, in the catalogue's order
@@ -325,6 +343,7 @@ function SetChosen(array<string> Names)
 {
 	local int i;
 
+	FillNote = "";
 	Chosen.Length = 0;
 	for (i = 0; i < Names.Length; i++)
 		if (Names[i] != "" && !IsChosen(Names[i]))
@@ -430,9 +449,29 @@ function Rebuild()
 
 	Search.Refresh();
 
-	l_Chosen.Caption = ChosenCaption @ "(" $ Chosen.Length $ ")";
+	ShowCount();
 	bRebuilding = false;
 	UpdateButtons();
+}
+
+function ShowCount()
+{
+	if (FillNote != "")
+		l_Chosen.Caption = ChosenCaption @ "(" $ Chosen.Length $ "," @ FillNote $ ")";
+	else
+		l_Chosen.Caption = ChosenCaption @ "(" $ Chosen.Length $ ")";
+}
+
+// Nothing selected in either list (just opened, another slot): the first chosen weapon, or the first spare one,
+// so the picture and boxes that go with the selected weapon aren't empty
+function SelectFirst()
+{
+	if (lb_Spare.List.IsValid() || lb_Chosen.List.IsValid())
+		return;
+	if (lb_Chosen.List.ItemCount > 0)
+		SelectRow(lb_Chosen.List, 0);
+	else
+		SelectRow(lb_Spare.List, 0);
 }
 
 function UpdateButtons()
@@ -440,9 +479,20 @@ function UpdateButtons()
 	local int i;
 
 	i = lb_Chosen.List.Index;
-	SetEnabled(b_Add, lb_Spare.List.IsValid() && !lb_Spare.List.IsSection() && !Full());
+	SetEnabled(b_Add, lb_Spare.List.IsValid() && !Full());
 	SetEnabled(b_Remove, lb_Chosen.List.IsValid());
 	SetEnabled(b_All, !Full());
+	// while searching it only adds what the search shows
+	if (Search != None && Search.Filter != "")
+	{
+		b_All.Caption = ShownCaption;
+		b_All.SetHint(ShownHint);
+	}
+	else
+	{
+		b_All.Caption = AllCaption;
+		b_All.SetHint(AllHint);
+	}
 	SetEnabled(b_None, Chosen.Length > 0);
 	SetEnabled(b_Up, bOrdered && i > 0);
 	SetEnabled(b_Down, bOrdered && i >= 0 && i < lb_Chosen.List.ItemCount - 1);
@@ -500,6 +550,7 @@ function RemoveWeapons(array<string> Names)
 
 function Changed()
 {
+	FillNote = "";
 	Rebuild();
 	OnChosenChanged(self);
 }
@@ -518,13 +569,32 @@ function AddSelected()
 	local array<string> Names;
 	local int i;
 
-	if (!lb_Spare.List.IsValid() || lb_Spare.List.IsSection())
+	if (!lb_Spare.List.IsValid())
 		return;
+	if (lb_Spare.List.IsSection())
+	{
+		AddHeading(lb_Spare.List.Index);
+		return;
+	}
 	// the next spare weapon is selected after, for adding several in a row
 	i = lb_Spare.List.Index;
 	Names[0] = lb_Spare.List.GetExtra();
 	AddWeapons(Names);
 	SelectRow(lb_Spare.List, i);
+}
+
+// A heading of the spare list: every weapon under it (that the search shows) goes in
+function AddHeading(int i)
+{
+	local array<string> Names;
+	local int Before;
+
+	for (i = i + 1; i < lb_Spare.List.ItemCount && !lb_Spare.List.Elements[i].bSection; i++)
+		Names[Names.Length] = lb_Spare.List.Elements[i].ExtraStrData;
+	Before = Chosen.Length;
+	AddWeapons(Names);
+	FillNote = Repl(AddedText, "%n", Chosen.Length - Before);
+	ShowCount();
 }
 
 function RemoveSelected()
@@ -587,6 +657,25 @@ function Move(int Dir)
 	SelectChosen(S);
 }
 
+// Dragged inside an ordered chosen list: the weapon goes to the row it was dropped on (past the end: last)
+function MoveChosenTo(string S, int Row)
+{
+	local int i;
+
+	i = FindChosen(S);
+	if (!bOrdered || i < 0)
+		return;
+	if (Row < 0 || Row >= Chosen.Length)
+		Row = Chosen.Length - 1;
+	if (Row == i)
+		return;
+	Chosen.Remove(i, 1);
+	Chosen.Insert(Row, 1);
+	Chosen[Row] = S;
+	Changed();
+	SelectChosen(S);
+}
+
 //=============================================================================
 // Input
 //=============================================================================
@@ -625,6 +714,61 @@ function ListChange(GUIComponent Sender)
 		OnWeaponSelected(self, GUIList(Sender).GetExtra());
 }
 
+// Enter or Right adds the selected spare weapon, Delete or Left takes the selected one out. The arrow keys
+// step over headings.
+function bool ListKeyEvent(out byte Key, out byte State, float delta)
+{
+	local GUIList L;
+	local int Dir;
+
+	if (Controller.FocusedControl == lb_Spare.List)
+		L = lb_Spare.List;
+	else
+		L = lb_Chosen.List;
+
+	if (L == lb_Spare.List && (Key == 0x0D || Key == 0x27))
+	{
+		if (State == 3)
+			AddSelected();
+		return true;
+	}
+	if (L == lb_Chosen.List && (Key == 0x2E || Key == 0x25))
+	{
+		if (State == 3)
+			RemoveSelected();
+		return true;
+	}
+
+	if (!L.InternalOnKeyEvent(Key, State, delta))
+		return false;
+	// Up and Page Up go back, the rest forward; at the end of the list the other way
+	if (State == 1 && L.IsValid() && L.IsSection())
+	{
+		Dir = 1;
+		if (Key == 0x26 || Key == 0x21 || Key == 0x24)
+			Dir = -1;
+		StepOverHeading(L, Dir);
+	}
+	return true;
+}
+
+function StepOverHeading(GUIList L, int Dir)
+{
+	local int i;
+
+	i = L.Index;
+	while (i >= 0 && i < L.ItemCount && L.Elements[i].bSection)
+		i += Dir;
+	if (i < 0 || i >= L.ItemCount)
+	{
+		i = L.Index;
+		while (i >= 0 && i < L.ItemCount && L.Elements[i].bSection)
+			i -= Dir;
+	}
+	if (i >= 0 && i < L.ItemCount)
+		L.SetIndex(i);
+}
+
 // Dropped from one list on the other: added or taken out
 function bool ListDragDrop(GUIComponent Sender)
 {
@@ -632,8 +776,18 @@ function bool ListDragDrop(GUIComponent Sender)
 	local array<string> Names;
 	local int i;
 
-	if (Controller.DropTarget != Sender || GUIList(Controller.DropSource) == None || Controller.DropSource == Sender)
+	if (Controller.DropTarget != Sender || GUIList(Controller.DropSource) == None)
 		return false;
+	if (Controller.DropSource == Sender)
+	{
+		// moved inside the chosen list (an ordered one)
+		if (Sender != lb_Chosen.List || !bOrdered)
+			return false;
+		Dropped = lb_Chosen.List.GetPendingElements();
+		if (Dropped.Length > 0)
+			MoveChosenTo(Dropped[0].ExtraStrData, lb_Chosen.List.DropIndex);
+		return true;
+	}
 
 	Dropped = GUIList(Controller.DropSource).GetPendingElements();
 	for (i = 0; i < Dropped.Length; i++)
@@ -663,6 +817,13 @@ function ListEndDrag(GUIComponent Accepting, bool bAccepted)
 defaultproperties
 {
 	ChosenCaption="Chosen"
+	AllCaption="ALL >"
+	AllHint="Choose every spare weapon."
+	ShownCaption="ADD SHOWN >"
+	ShownHint="Choose every spare weapon the search shows."
+	AddedText="+%n added"
+	MatchesText="nothing to add"
+	FullText="full"
 	PropagateVisibility=True
 
 	Begin Object Class=GUIImage Name=SpareBox
@@ -720,7 +881,7 @@ defaultproperties
 		bVisibleWhenEmpty=True
 		OnCreateComponent=SpareList.InternalOnCreateComponent
 		IniOption="@Internal"
-		Hint="Weapons not chosen. Double click, drag or ADD to choose one."
+		Hint="Weapons not chosen. Double click, drag, Enter or ADD to choose one. On a heading they add all its weapons."
 		bBoundToParent=True
 		bScaleToParent=True
 		WinTop=0.085000
@@ -735,7 +896,7 @@ defaultproperties
 		bVisibleWhenEmpty=True
 		OnCreateComponent=ChosenList.InternalOnCreateComponent
 		IniOption="@Internal"
-		Hint="The chosen weapons. Double click, drag or REMOVE to take one out."
+		Hint="The chosen weapons. Double click, drag, Delete or REMOVE to take one out."
 		bBoundToParent=True
 		bScaleToParent=True
 		WinTop=0.085000
@@ -748,7 +909,7 @@ defaultproperties
 
 	Begin Object Class=GUIButton Name=AddButton
 		Caption="ADD >"
-		Hint="Choose the selected spare weapon."
+		Hint="Choose the selected spare weapon, or every weapon under the selected heading."
 		bBoundToParent=True
 		bScaleToParent=True
 		WinTop=0.150000
@@ -778,7 +939,7 @@ defaultproperties
 
 	Begin Object Class=GUIButton Name=AllButton
 		Caption="ALL >"
-		Hint="Choose every spare weapon the search shows."
+		Hint="Choose every spare weapon."
 		bBoundToParent=True
 		bScaleToParent=True
 		WinTop=0.380000

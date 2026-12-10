@@ -11,7 +11,7 @@
 //=============================================================================
 class BC_WeaponTypeRow extends GUI;
 
-var array<moCheckBox>	Boxes;
+var array<BC_TypeCheckBox>	Boxes;
 var GUILabel			Caption;
 var GUIButton			FillButton;
 var bool				bSetting;
@@ -42,7 +42,7 @@ static function BC_WeaponTypeRow Create(GUIMultiComponent Owner, GUIComponent Pl
 function Init(GUIMultiComponent Owner, GUIComponent PlaceLike, float X, float Y, float W, float H, int Rows)
 {
 	local int i;
-	local moCheckBox B;
+	local BC_TypeCheckBox B;
 
 	if (Rows < 1)
 		Rows = 1;
@@ -61,11 +61,11 @@ function Init(GUIMultiComponent Owner, GUIComponent PlaceLike, float X, float Y,
 
 	for (i = 0; i < class'BC_WeaponTypes'.static.NumTypes(); i++)
 	{
-		B = new(None) class'moCheckBox';
+		B = new(None) class'BC_TypeCheckBox';
 		B.Caption = class'BC_WeaponTypes'.default.TypeNames[i];
 		B.Hint = class'BC_WeaponTypes'.default.TypeHints[i];
 		B.bFlipped = true;
-		B.CaptionWidth = 0.8;
+		B.CaptionWidth = 0.9;
 		B.FontScale = FNS_Small;
 		B.IniOption = "@Internal";
 		Owner.AppendComponent(B);
@@ -144,8 +144,10 @@ function bool FitRows(Canvas C)
 	for (Rows = MadeRows; Rows < 4; Rows++)
 	{
 		PerRow = (Boxes.Length + Rows - 1) / Rows;
-		Room = (MadeW - LabelW - ButtonW - MadeW * 0.01) / PerRow * 0.97 * Boxes[0].CaptionWidth * PxW;
-		if (Widest + 2 <= Room)
+		// the column, less the square box (as tall as its row) and the gap after it
+		NewH = FMax(MadeH, Rows * TextH * 1.15 / PxH);
+		Room = (MadeW - LabelW - ButtonW - MadeW * 0.01) / PerRow * 0.97 * PxW - NewH / Rows * 0.9 * PxH * (1 + Boxes[0].GapScale);
+		if (Widest + 4 <= Room)
 			break;
 	}
 	NewH = FMax(MadeH, Rows * TextH * 1.15 / PxH);
@@ -245,7 +247,7 @@ function bool FillClicked(GUIComponent Sender)
 
 defaultproperties
 {
-	TakesCaption="Takes:"
+	TakesCaption="Auto-fill:"
 	FillCaption="FILL BY TYPE"
 	FillHint="Add every weapon of the ticked types this list doesn't have yet. Weapons already in it stay. A weapon's type is its weapon key, or Super for heavy weapons."
 }

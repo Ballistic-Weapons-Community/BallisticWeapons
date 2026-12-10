@@ -16,7 +16,7 @@ class ConfigTab_Loadout extends ConfigTabBase
 var config bool						bUseAllWeapons;
 
 var automated GUIImage				Box_WeapIcon, Pic_Weapon;
-var automated GUILabel				l_WeapTitle;
+var automated GUILabel				l_WeapTitle, l_ReqHeading;
 var automated BC_WeaponListEditor	Editor;
 var automated moCheckbox			ch_AllWeaps;
 var automated moFloatEdit			fl_RequiredTime, fl_RequiredFrags, fl_RequiredEfficiency, fl_RequiredDmgRate, fl_RequiredSnprEff, fl_RequiredStgnEff, fl_RequiredHzrdEff;
@@ -35,6 +35,7 @@ var bool					bLoading;
 
 var() localized string 		Headings[12];
 var() localized string		ChosenCaptionFormat;
+var() localized string		ReqHeadingFormat, NoWeaponText;
 
 struct LOWeapInfo
 {
@@ -87,7 +88,7 @@ function InitializeConfigTab()
 //
 // The weapons that can go in a slot, by weapon kind, from the weapon cache
 // (no classes loaded), with their requirements. Ballistic weapons only,
-// unless Use All Weapons.
+// unless Show Non-BW Weapons.
 //===========================================================================
 function LoadList()
 {
@@ -303,6 +304,7 @@ function ShowBox()
 	Editor.SetChosen(Boxes[SelectedBox].WeaponNames);
 	Editor.SetTypeMask(SlotTypes[SelectedBox]);
 	bLoading = false;
+	Editor.SelectFirst();
 
 	// "Primary (32)"
 	for (i = 0; i < 5; i++)
@@ -406,10 +408,14 @@ function DisplayWeapon()
 	if (i < 0 || i >= WeaponInfo.Length)
 	{
 		l_WeapTitle.Caption = "";
+		l_ReqHeading.Caption = NoWeaponText;
 		Pic_Weapon.Image = None;
+		EnableRequirements(false);
 		return;
 	}
+	EnableRequirements(true);
 	l_WeapTitle.Caption = Editor.NameOf(WeaponInfo[i].ClassName);
+	l_ReqHeading.Caption = Repl(ReqHeadingFormat, "%s", l_WeapTitle.Caption);
 	Pic_Weapon.Image = WeaponInfo[i].Icon;
 	Pic_Weapon.X1 	 = WeaponInfo[i].IconCoords.X1;
 	Pic_Weapon.X2	 = WeaponInfo[i].IconCoords.X2;
@@ -423,6 +429,28 @@ function DisplayWeapon()
 	fl_RequiredSnprEff.SetValue(WeaponInfo[i].ReqSnprEff);
 	fl_RequiredStgnEff.SetValue(WeaponInfo[i].ReqStgnEff);
 	fl_RequiredHzrdEff.SetValue(WeaponInfo[i].ReqHzrdEff);
+}
+
+// The boxes are for one weapon: with none picked there's nothing to type in them
+function EnableRequirements(bool bEnable)
+{
+	local array<GUIComponent> Edits;
+	local int i;
+
+	Edits[0] = fl_RequiredTime;
+	Edits[1] = fl_RequiredFrags;
+	Edits[2] = fl_RequiredEfficiency;
+	Edits[3] = fl_RequiredDmgRate;
+	Edits[4] = fl_RequiredSnprEff;
+	Edits[5] = fl_RequiredStgnEff;
+	Edits[6] = fl_RequiredHzrdEff;
+	for (i = 0; i < Edits.Length; i++)
+	{
+		if (bEnable)
+			Edits[i].EnableMe();
+		else
+			Edits[i].DisableMe();
+	}
 }
 
 //==================================================================
@@ -530,13 +558,22 @@ defaultproperties
 	End Object
 	l_WeapTitle=GUILabel'BallisticProV55.ConfigTab_Loadout.l_WeapTitlelabel'
 
+	Begin Object Class=GUILabel Name=ReqHeadingLabel
+		TextColor=(B=255,G=255,R=255)
+		WinTop=0.640000
+		WinLeft=0.340000
+		WinWidth=0.640000
+		WinHeight=0.040000
+	End Object
+	l_ReqHeading=GUILabel'BallisticProV55.ConfigTab_Loadout.ReqHeadingLabel'
+
      Begin Object Class=moCheckBox Name=ch_AllWeapsCheck
          ComponentJustification=TXTA_Left
          CaptionWidth=0.900000
-         Caption="Use All Weapons"
+         Caption="Show Non-BW Weapons"
          OnCreateComponent=ch_AllWeapsCheck.InternalOnCreateComponent
          IniOption="@Internal"
-         Hint="Enable non BW weapons in the list."
+         Hint="List weapons from other mods and UT2004 too."
          WinTop=0.885000
          WinLeft=0.340000
          WinWidth=0.300000
@@ -554,7 +591,7 @@ defaultproperties
          OnCreateComponent=RequirementTimeEdit.InternalOnCreateComponent
          IniOption="@Internal"
          Hint="How much match time must have passed for this weapon to be available (simply delays availability)"
-         WinTop=0.655000
+         WinTop=0.685000
          WinLeft=0.340000
          WinWidth=0.300000
          WinHeight=0.040000
@@ -568,8 +605,8 @@ defaultproperties
          Caption="Frags"
          OnCreateComponent=RequirementFragsEdit.InternalOnCreateComponent
          IniOption="@Internal"
-         Hint="Mimimum frags required to choose this weapon (benefit by killing lots)"
-         WinTop=0.705000
+         Hint="Minimum frags required to choose this weapon (benefit by killing lots)"
+         WinTop=0.735000
          WinLeft=0.340000
          WinWidth=0.300000
          WinHeight=0.040000
@@ -584,7 +621,7 @@ defaultproperties
          OnCreateComponent=RequirementEffEdit.InternalOnCreateComponent
          IniOption="@Internal"
          Hint="Frags divided by Deaths efficiency required to access this weapon (benefit by not wasting lives)"
-         WinTop=0.755000
+         WinTop=0.785000
          WinLeft=0.340000
          WinWidth=0.300000
          WinHeight=0.040000
@@ -595,11 +632,11 @@ defaultproperties
          MaxValue=999999.000000
          ComponentJustification=TXTA_Left
          CaptionWidth=0.400000
-         Caption="DamageRate"
+         Caption="Damage Rate"
          OnCreateComponent=RequirementDmgRtEdit.InternalOnCreateComponent
          IniOption="@Internal"
-         Hint="Damage Inflicted divided by Kills. How much the player has contibuted to kills (benfit by targeting strong players)"
-         WinTop=0.805000
+         Hint="Damage Inflicted divided by Kills. How much the player has contributed to kills (benefit by targeting strong players)"
+         WinTop=0.835000
          WinLeft=0.340000
          WinWidth=0.300000
          WinHeight=0.040000
@@ -613,8 +650,8 @@ defaultproperties
          Caption="Sniper Eff"
          OnCreateComponent=RequirementDmgRtEdit.InternalOnCreateComponent
          IniOption="@Internal"
-         Hint="Headshot kills divided by deaths. How efficient the player is at headshots (benfit by getting headshots and avoiding death)"
-         WinTop=0.655000
+         Hint="Headshot kills divided by deaths. How efficient the player is at headshots (benefit by getting headshots and avoiding death)"
+         WinTop=0.685000
          WinLeft=0.670000
          WinWidth=0.310000
          WinHeight=0.040000
@@ -629,7 +666,7 @@ defaultproperties
          OnCreateComponent=RequirementDmgRtEdit.InternalOnCreateComponent
          IniOption="@Internal"
          Hint="Gun kills divided by range and deaths. How efficient the player is at close combat with guns (benefit by using guns close up and avoiding death)"
-         WinTop=0.705000
+         WinTop=0.735000
          WinLeft=0.670000
          WinWidth=0.310000
          WinHeight=0.040000
@@ -643,8 +680,8 @@ defaultproperties
          Caption="Hazard Eff"
          OnCreateComponent=RequirementDmgRtEdit.InternalOnCreateComponent
          IniOption="@Internal"
-         Hint="Kills minus deaths with traps and hazardous weapons divided by deaths. (benfit by killing with hazardous weapons and avoiding death)"
-         WinTop=0.755000
+         Hint="Kills minus deaths with traps and hazardous weapons divided by deaths. (benefit by killing with hazardous weapons and avoiding death)"
+         WinTop=0.785000
          WinLeft=0.670000
          WinWidth=0.310000
          WinHeight=0.040000
@@ -657,6 +694,8 @@ defaultproperties
 	BoxNames(3)="Secondary"
 	BoxNames(4)="Grenade"
 	ChosenCaptionFormat="In %s"
+	ReqHeadingFormat="Unlock requirements for: %s"
+	NoWeaponText="Pick a weapon to set what unlocks it."
 	Headings(0)="Melee"
 	Headings(1)="Sidearms"
 	Headings(2)="Sub Machineguns"
