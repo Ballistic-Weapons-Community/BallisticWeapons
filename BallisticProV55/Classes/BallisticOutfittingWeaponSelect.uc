@@ -6,6 +6,7 @@ var BC_ListSearch			Search;		// the search row over the weapon list
 var automated GUIImage		    Box_WeapList, Box_Inventory, Pic_Weapon, Box_WeapIcon;
 var automated GUIComboBox	 	cb_WeapLayoutIndex, cb_WeapCamoIndex;
 var automated GUILabel   	    l_WeapTitle;
+var automated GUILabel		l_Layout, l_Camo;	// the names beside the two boxes
 var automated GUIScrollTextBox	tb_Desc;
 var automated GUIButton         b_Cancel, b_OK;
 var() float                     EdgeBorder[4];
@@ -233,8 +234,7 @@ function UpdateWeaponIconAndDesc() //and layout and camo
     {
         tb_Desc.SetContent("");
         Pic_Weapon.Image = None;
-        cb_WeapLayoutIndex.SetVisibility(false);
-        cb_WeapCamoIndex.SetVisibility(false);
+        ShowPickers(false);
         return;
     }
 
@@ -243,8 +243,7 @@ function UpdateWeaponIconAndDesc() //and layout and camo
     {
         tb_Desc.SetContent(class'BallisticWeaponClassInfo'.static.GetClassDescription(lb_Weapons.List.SelectedText()));
         Pic_Weapon.Image = None;
-		cb_WeapLayoutIndex.SetVisibility(false);
-		cb_WeapCamoIndex.SetVisibility(false);
+		ShowPickers(false);
         return;
     }
 
@@ -260,8 +259,7 @@ function UpdateWeaponIconAndDesc() //and layout and camo
 			LoadLIFromBW(BW);
 			cb_WeapLayoutIndex.setIndex(LayoutIndexList[FullRow()]);
 			LoadCIFromBW(BW, LayoutIndexList[FullRow()]);
-			cb_WeapLayoutIndex.SetVisibility(true);
-			cb_WeapCamoIndex.SetVisibility(true);
+			ShowPickers(true);
 			bUpdatingWeapon=false;
             return;
         }
@@ -269,8 +267,7 @@ function UpdateWeaponIconAndDesc() //and layout and camo
         {
             Pic_Weapon.Image = class<ConflictItem>(lb_Weapons.List.GetObject()).default.Icon;
             tb_Desc.SetContent(class<ConflictItem>(lb_Weapons.List.GetObject()).default.Description);
-			cb_WeapLayoutIndex.SetVisibility(false);
-			cb_WeapCamoIndex.SetVisibility(false);
+			ShowPickers(false);
             return;
         }
         return;
@@ -299,8 +296,7 @@ function UpdateWeaponIconAndDesc() //and layout and camo
 				LoadCIFromBW(BW, LayoutIndexList[FullRow()]);
 			}
 			CamoIndexList[FullRow()] = cb_WeapCamoIndex.getIndex();
-			cb_WeapLayoutIndex.SetVisibility(true);
-			cb_WeapCamoIndex.SetVisibility(true);
+			ShowPickers(true);
 			bUpdatingWeapon=false;
         }
     }	
@@ -311,6 +307,29 @@ function UpdateWeaponIconAndDesc() //and layout and camo
 //
 // Dynamically load weapons we haven't yet selected.
 //===========================================================================
+
+// The layout and camo boxes with their names. A box with only one choice is greyed out
+function ShowPickers(bool bShow)
+{
+	cb_WeapLayoutIndex.SetVisibility(bShow);
+	cb_WeapCamoIndex.SetVisibility(bShow);
+	l_Layout.SetVisibility(bShow);
+	l_Camo.SetVisibility(bShow);
+	if (bShow)
+		GreyPickers();
+}
+
+function GreyPickers()
+{
+	if (cb_WeapLayoutIndex.ItemCount() > 1)
+		cb_WeapLayoutIndex.EnableMe();
+	else
+		cb_WeapLayoutIndex.DisableMe();
+	if (cb_WeapCamoIndex.ItemCount() > 1)
+		cb_WeapCamoIndex.EnableMe();
+	else
+		cb_WeapCamoIndex.DisableMe();
+}
 
 // The selected weapon's place in the whole list, for the arrays kept beside it (the search hides rows)
 function int FullRow()
@@ -337,6 +356,7 @@ function InternalOnChange(GUIComponent Sender)
 			{
 				BW = class<BallisticWeapon>(lb_Weapons.List.GetObject());
 				LoadCIFromBW(BW, LayoutIndexList[FullRow()]);
+				GreyPickers();
 			}
 		}
 	}	
@@ -564,8 +584,8 @@ defaultproperties
          MaxVisibleItems=16
          Hint="Weapon layouts."
          WinTop=0.280000
-         WinLeft=0.48
-         WinWidth=0.196094
+         WinLeft=0.540000
+         WinWidth=0.170000
          WinHeight=0.040000
          TabOrder=0
          OnChange=BallisticOutfittingWeaponSelect.InternalOnChange
@@ -578,12 +598,38 @@ defaultproperties
          MaxVisibleItems=16
          Hint="Weapon camos."
          WinTop=0.280000
-         WinLeft=0.74
-         WinWidth=0.196094
+         WinLeft=0.790000
+         WinWidth=0.170000
          WinHeight=0.040000
          TabOrder=0
          OnChange=BallisticOutfittingWeaponSelect.InternalOnChange
          OnKeyEvent=cb_WeapCamoIndexComBox.InternalOnKeyEvent
      End Object
      cb_WeapCamoIndex=GUIComboBox'cb_WeapCamoIndexComBox'
+
+     Begin Object Class=GUILabel Name=LayoutLabel
+        bBoundToParent=true
+         Caption="Layout"
+         TextAlign=TXTA_Right
+         TextColor=(B=255,G=255,R=255)
+         TextFont="UT2SmallFont"
+         WinTop=0.280000
+         WinLeft=0.450000
+         WinWidth=0.085000
+         WinHeight=0.040000
+     End Object
+     l_Layout=GUILabel'LayoutLabel'
+
+     Begin Object Class=GUILabel Name=CamoLabel
+        bBoundToParent=true
+         Caption="Camo"
+         TextAlign=TXTA_Right
+         TextColor=(B=255,G=255,R=255)
+         TextFont="UT2SmallFont"
+         WinTop=0.280000
+         WinLeft=0.715000
+         WinWidth=0.070000
+         WinHeight=0.040000
+     End Object
+     l_Camo=GUILabel'CamoLabel'
 }

@@ -25,9 +25,12 @@ var automated GUIListBox			lb_Weapons;
 var GUIList                 		li_Weapons;
 var Automated GUIImage				Box_WeapList, Box_Inventory, Pic_Weapon, Box_WeapIcon;
 var automated GUILabel   			l_WeapTitle;
+var automated GUILabel				l_Layout, l_Camo;	// the names beside the two boxes
 var automated GUIComboBox	 		cb_WeapLayoutIndex, cb_WeapCamoIndex;
 var automated GUIScrollTextBox		tb_Desc;
 var Automated GUIButton 			BStats, BClear, BSave, BLoad;
+var automated GUIButton				BAdd;			// puts the weapon picked in the list into the tray
+var automated GUILabel				l_TrayHelp, l_Space;	// what clicks in the tray do, and the room left in it
 var automated GUILabel				l_StatTime, l_StatFrags, l_StatEfficiency, l_StatDamageRate, l_StatSniperEff, l_StatShotgunEff, l_StatHazardEff, l_StatHeading, l_Loading;
 var automated moComboBox			cb_Presets;
 
@@ -39,6 +42,7 @@ var() localized string				StatSnprEffCaption;
 var() localized string				StatStgnEffCaption;
 var() localized string 				StatHzrdEffCaption;
 
+var() localized string				SpaceFormat, EquipSpaceFormat;	// Weapons 3/10, Equipment 1/2
 var() localized string 				HealthText;
 var() localized string 				ArmorText;
 var() localized string 				AmmoText;
@@ -111,8 +115,7 @@ function ShowPanel(bool bShow)
 	
 	if (li_Weapons != None && li_Weapons.IsSection())
 	{
-		cb_WeapLayoutIndex.SetVisibility(false); //begone boxes!
-		cb_WeapCamoIndex.SetVisibility(false); //begone from me!
+		ShowPickers(false);
 	}
 	
 	//Update menu if we're in evolution loadout
@@ -767,6 +770,29 @@ function bool AddInventory(string ClassName, class<actor> InvClass, string Frien
 }
 
 
+// The layout and camo boxes with their names. A box with only one choice is greyed out
+function ShowPickers(bool bShow)
+{
+	cb_WeapLayoutIndex.SetVisibility(bShow);
+	cb_WeapCamoIndex.SetVisibility(bShow);
+	l_Layout.SetVisibility(bShow);
+	l_Camo.SetVisibility(bShow);
+	if (bShow)
+		GreyPickers();
+}
+
+function GreyPickers()
+{
+	if (cb_WeapLayoutIndex.ItemCount() > 1)
+		cb_WeapLayoutIndex.EnableMe();
+	else
+		cb_WeapLayoutIndex.DisableMe();
+	if (cb_WeapCamoIndex.ItemCount() > 1)
+		cb_WeapCamoIndex.EnableMe();
+	else
+		cb_WeapCamoIndex.DisableMe();
+}
+
 // The selected row's place in the whole list (the search hides rows): LayoutIndexList, CamoIndexList and
 // Inventory[].ListIndex go by it
 function int FullRow()
@@ -844,13 +870,19 @@ function bool HandleConflictItem(class<actor> InvClass, string FriendlyName)
 // Click Events
 // =================================================================
 
+// The weapon picked can go in the tray (it may still not fit)
+function bool CanAddPicked()
+{
+	return li_Weapons != None && li_Weapons.Index >= 0 && !li_Weapons.IsSection() && (CLRI == None || CLRI.CanUseWeaponAtIndex(int(li_Weapons.GetExtra())));
+}
+
 //Add inventory to the bottom bar
 function bool InternalOnDblClick(GUIComponent Sender)
 {
-	if (Sender==li_Weapons)
+	if (Sender==li_Weapons || Sender == BAdd)
 	{
 		// Rows drawn as disabled are weapons the other team gets: the server would take them out again
-		if (li_Weapons.Index < 0 || li_Weapons.IsSection() || (CLRI != None && !CLRI.CanUseWeaponAtIndex(int(li_Weapons.GetExtra()))))
+		if (!CanAddPicked())
 			return true;
 		bUserAdd = true;
 		if (AddInventory(string(li_Weapons.GetObject()), class<Actor>(li_Weapons.GetObject()), li_Weapons.Get(), LayoutIndexList[FullRow()], int(cb_WeapCamoIndex.getExtra())))
@@ -954,6 +986,9 @@ function bool InternalOnClick(GUIComponent Sender)
         return true;
 	}
 
+	if (Sender == BAdd)
+		return InternalOnDblClick(BAdd);
+
 	return true;
 }
 
@@ -1031,8 +1066,7 @@ function InternalOnChange(GUIComponent Sender)
 		{
 			tb_Desc.SetContent(class'BallisticWeaponClassInfo'.static.GetClassDescription(li_Weapons.SelectedText()));
 			Pic_Weapon.Image = None;
-			cb_WeapLayoutIndex.SetVisibility(false);
-			cb_WeapCamoIndex.SetVisibility(false);
+			ShowPickers(false);
 			return;
 		}
 
@@ -1050,8 +1084,7 @@ function InternalOnChange(GUIComponent Sender)
 				cb_WeapLayoutIndex.setIndex(LayoutIndexList[FullRow()]);
 				LoadCIFromBW(BW, LayoutIndexList[FullRow()]);
 				//cb_WeapCamoIndex.setIndex(CamoIndexList[FullRow()]);
-				cb_WeapLayoutIndex.SetVisibility(true);
-				cb_WeapCamoIndex.SetVisibility(true);
+				ShowPickers(true);
 				bUpdatingWeapon=false;
 				return;
 			}
@@ -1059,8 +1092,7 @@ function InternalOnChange(GUIComponent Sender)
 			{
 				Pic_Weapon.Image = class<ConflictItem>(li_Weapons.GetObject()).default.Icon;
 				tb_Desc.SetContent(class<ConflictItem>(li_Weapons.GetObject()).default.Description);
-				cb_WeapLayoutIndex.SetVisibility(false);
-				cb_WeapCamoIndex.SetVisibility(false);
+				ShowPickers(false);
 				return;
 			}
 			return;
@@ -1092,8 +1124,7 @@ function InternalOnChange(GUIComponent Sender)
 						LoadCIFromBW(BW, LayoutIndexList[FullRow()]);
 					}
 					CamoIndexList[FullRow()] = cb_WeapCamoIndex.getIndex();
-					cb_WeapLayoutIndex.SetVisibility(true);
-					cb_WeapCamoIndex.SetVisibility(true);
+					ShowPickers(true);
 					bUpdatingWeapon=false;
                 }
             }
@@ -1109,6 +1140,7 @@ function InternalOnChange(GUIComponent Sender)
 				BW = class<BallisticWeapon>(li_Weapons.GetObject());
 				LoadCIFromBW(BW, LayoutIndexList[FullRow()]);
 				tb_Desc.SetContent(BW.static.GetShortManual(cb_WeapLayoutIndex.getIndex()));
+				GreyPickers();
 			}
 			//log("Setting layout index of gun at loc "$li_Weapons.Index$" to "$cb_WeapLayoutIndex.getIndex()); 
 
@@ -1327,6 +1359,15 @@ function DrawInventory(Canvas C)
 
     initial_wep_index = class'ConflictLoadoutConfig'.static.GetSavedInitialWeaponIndex();
 
+	l_Space.Caption = Repl(Repl(SpaceFormat, "%a", SpaceUsed[MAIN_SECTION_INDEX]), "%b", SectionSizes[MAIN_SECTION_INDEX]);
+	// styles without equipment slots
+	if (SectionSizes[SUB_SECTION_INDEX] > 0)
+		l_Space.Caption = l_Space.Caption $ "  " $ Repl(Repl(EquipSpaceFormat, "%c", SpaceUsed[SUB_SECTION_INDEX]), "%d", SectionSizes[SUB_SECTION_INDEX]);
+	if (CanAddPicked())
+		BAdd.EnableMe();
+	else
+		BAdd.DisableMe();
+
 	ScaleFactor = float(Controller.ResX)/1600;
 	MyX = Box_Inventory.Bounds[0] + 24*ScaleFactor;
 	MyY = Box_Inventory.Bounds[1] + 24*ScaleFactor;
@@ -1454,16 +1495,18 @@ defaultproperties
 {
     SectionSizes(0)=10
     SectionSizes(1)=2
+	SpaceFormat="Weapons %a/%b"
+	EquipSpaceFormat="Equipment %c/%d"
 
      Begin Object Class=GUIListBox Name=lb_WeaponsList
          bVisibleWhenEmpty=True
          OnCreateComponent=lb_WeaponsList.InternalOnCreateComponent
          IniOption="@Internal"
-         Hint="Available items. Double-click to add them to your inventory."
+         Hint="Available items. Double-click one, or pick it and click + ADD, to put it in your inventory."
          WinTop=0.070000
          WinLeft=0.0150000
          WinWidth=0.400000
-         WinHeight=0.580000
+         WinHeight=0.500000
          RenderWeight=0.520000
          StyleName="Page"
 		 SelectedStyleName="Page"
@@ -1477,7 +1520,7 @@ defaultproperties
          ImageStyle=ISTY_Stretched
          WinTop=0.02000
          WinWidth=0.430000
-         WinHeight=0.675000
+         WinHeight=0.635000
          RenderWeight=0.002000
      End Object
      Box_WeapList=GUIImage'BallisticProV55.MidGameTab_Conflict.Box_WeapListImg'
@@ -1513,7 +1556,7 @@ defaultproperties
          WinTop=0.020000
          WinLeft=0.450000
          WinWidth=0.540000
-         WinHeight=0.675000
+         WinHeight=0.635000
          RenderWeight=0.002000
      End Object
      Box_WeapIcon=GUIImage'BallisticProV55.MidGameTab_Conflict.Box_WeapIconImg'
@@ -1538,7 +1581,7 @@ defaultproperties
          WinTop=0.320000
          WinLeft=0.480000
          WinWidth=0.500000
-         WinHeight=0.3750000
+         WinHeight=0.3350000
          RenderWeight=0.510000
          TabOrder=0
          bAcceptsInput=False
@@ -1550,8 +1593,8 @@ defaultproperties
          MaxVisibleItems=16
          Hint="Weapon layouts."
          WinTop=0.280000
-         WinLeft=0.48
-         WinWidth=0.196094
+         WinLeft=0.540000
+         WinWidth=0.170000
          WinHeight=0.040000
          TabOrder=0
          OnChange=MidGameTab_Conflict.InternalOnChange
@@ -1563,8 +1606,8 @@ defaultproperties
          MaxVisibleItems=16
          Hint="Weapon camos."
          WinTop=0.280000
-         WinLeft=0.74
-         WinWidth=0.196094
+         WinLeft=0.790000
+         WinWidth=0.170000
          WinHeight=0.040000
          TabOrder=0
          OnChange=MidGameTab_Conflict.InternalOnChange
@@ -1578,7 +1621,7 @@ defaultproperties
          Caption="Presets"
          OnCreateComponent=co_PresetsCB.InternalOnCreateComponent
          IniOption="@Internal"
-         Hint="Choose a preset replacements configuration, or type a new preset name here and click 'Save' to make the current configuration a new preset."
+         Hint="Pick one of your saved loadouts to use it. To keep the one you have now, pick its place or type a new name, then click Save Loadout."
          WinTop=0.92000
          WinLeft=0.000000
          WinWidth=0.280000
@@ -1608,6 +1651,41 @@ defaultproperties
      End Object
      bClear=GUIButton'BallisticProV55.MidGameTab_Conflict.BClearButton'
 	 
+	Begin Object Class=GUIButton Name=BAddButton
+		Caption="+ ADD"
+		Hint="Put the weapon picked in the list into your inventory."
+		WinTop=0.580000
+		WinLeft=0.015000
+		WinWidth=0.400000
+		WinHeight=0.055000
+		TabOrder=2
+		OnClick=MidGameTab_Conflict.InternalOnClick
+		OnKeyEvent=BAddButton.InternalOnKeyEvent
+	End Object
+	BAdd=GUIButton'BallisticProV55.MidGameTab_Conflict.BAddButton'
+
+	Begin Object Class=GUILabel Name=TrayHelpLabel
+		Caption="Click: starting weapon | Right click: take out"
+		TextFont="UT2SmallFont"
+		TextColor=(B=200,G=200,R=200)
+		WinTop=0.655000
+		WinLeft=0.015000
+		WinWidth=0.600000
+		WinHeight=0.045000
+	End Object
+	l_TrayHelp=GUILabel'BallisticProV55.MidGameTab_Conflict.TrayHelpLabel'
+
+	Begin Object Class=GUILabel Name=SpaceLabel
+		TextAlign=TXTA_Right
+		TextFont="UT2SmallFont"
+		TextColor=(B=0,G=210,R=255)
+		WinTop=0.655000
+		WinLeft=0.610000
+		WinWidth=0.375000
+		WinHeight=0.045000
+	End Object
+	l_Space=GUILabel'BallisticProV55.MidGameTab_Conflict.SpaceLabel'
+
 	 Begin Object Class=GUIButton Name=BStatButton
          Caption="Stats"
          WinTop=0.920000
@@ -1735,4 +1813,28 @@ defaultproperties
      StatStgnEffCaption="Shotgun Efficiency: "
      StatHzrdEffCaption="Hazard Efficiency: "
      BoxTex=Texture'BW_Core_WeaponTex.ui.SelectionBox'
+
+     Begin Object Class=GUILabel Name=LayoutLabel
+         Caption="Layout"
+         TextAlign=TXTA_Right
+         TextColor=(B=255,G=255,R=255)
+         TextFont="UT2SmallFont"
+         WinTop=0.280000
+         WinLeft=0.450000
+         WinWidth=0.085000
+         WinHeight=0.040000
+     End Object
+     l_Layout=GUILabel'LayoutLabel'
+
+     Begin Object Class=GUILabel Name=CamoLabel
+         Caption="Camo"
+         TextAlign=TXTA_Right
+         TextColor=(B=255,G=255,R=255)
+         TextFont="UT2SmallFont"
+         WinTop=0.280000
+         WinLeft=0.715000
+         WinWidth=0.070000
+         WinHeight=0.040000
+     End Object
+     l_Camo=GUILabel'CamoLabel'
 }

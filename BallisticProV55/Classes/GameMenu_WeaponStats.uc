@@ -29,7 +29,11 @@ var automated GUILabel			    l_WeaponCaption,
 											db_Dshot, db_HeadMult, db_LimbMult, db_RPM, db_Recoil,
 											db_DshotAlt, db_HeadMultAlt, db_LimbMultAlt, db_RPMAlt, db_RecoilAlt,
 											db_Mag, db_RangeOpt, db_RangeOptAlt, db_RangeDecayed, db_RangeDecayedAlt, db_RangeMax, db_RangeMaxAlt, db_ADSMultiplier, db_CrouchMultiplier;
-var automated moComboBox	        cb_Display;
+var automated moComboBox	        cb_Layout;		// the layout whose stats are shown
+var BC_TabRow						ViewRow;		// Statistics | Manual
+var int								ShownView;		// 0 statistics, 1 manual
+var class<BallisticWeapon>			ShownWeapon;	// the weapon the layout box lists the layouts of
+var bool							bFillingLayouts;
 var automated GUIScrollTextBox      sb_Desc;
 var automated GUIProgressBar	    pb_DPS, pb_TTK, pb_RPS, pb_DPSAlt, pb_TTKAlt, pb_RPSAlt, pb_Raise, pb_ViewRecoilFactor, pb_DPM, pb_MoveSpeed, pb_ADSMoveSpeed, pb_Displacement;
 
@@ -41,7 +45,7 @@ var bool							bShowTextBox;
 
 var class<BallisticWeapon>          BaselineClass;
 
-var() localized string Headings[10];
+var() localized string ViewCaptions[2], DefaultLayoutText, LayoutFormat;
 
 function InitBaselineParams()
 {
@@ -59,6 +63,8 @@ function InitBaselineParams()
 
 function InitComponent(GUIController MyController, GUIComponent MyOwner)
 {
+	local array<string> Captions;
+
 	Super.InitComponent(MyController, MyOwner);
 
 	TextFit = class'BC_TextFit'.static.Attach(self);
@@ -168,16 +174,22 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 	sb_Desc.bVisible = False;
 	Box_Desc.bVisible = False;
 	
-	cb_Display.AddItem("Statistics");
-	cb_Display.AddItem("Manual");
+	cb_Layout.ReadOnly(true);
 
-	cb_Display.bReadOnly = True;
+	Captions[0] = ViewCaptions[0];
+	Captions[1] = ViewCaptions[1];
+	ViewRow = class'BC_TabRow'.static.Create(self, lb_Weapons, 0.035, 0.315, 0.265, 0.045, Captions);
+	ViewRow.OnSwitch = ViewSwitched;
+	// the view last used, Statistics the first time
+	ShownView = 0;
+	if (class'BC_MenuMemory'.static.GetLastTab(string(Class.Name)) ~= ViewCaptions[1])
+		ShownView = 1;
+	ViewRow.Select(ShownView);
 
 	LoadList();
 	Search = class'BC_ListSearch'.static.Create(self, lb_Weapons, lb_Weapons.List);
 	bInitialized = true;
-	cb_Display.SetIndex(1);
-	SwitchDisplay(cb_Display.GetIndex());
+	SwitchDisplay(ShownView);
 	UpdateInfo();
 }
 
@@ -190,16 +202,16 @@ function LoadList()
 	//local BC_WeaponInfoCache.WeaponInfo WI;
 	local array<BC_WeaponInfoCache.WeaponInfo> WIRecs;
 
-	lb_Weapons.List.Add(Headings[0],,"MELEE",true);
-	lb_Weapons.List.Add(Headings[1],,"SIDEARM",true);
-	lb_Weapons.List.Add(Headings[2],,"SMG",true);
-	lb_Weapons.List.Add(Headings[3],,"ASSAULT",true);
-	lb_Weapons.List.Add(Headings[4],,"ENERGY",true);
-	lb_Weapons.List.Add(Headings[5],,"MACHINEGUN",true);
-	lb_Weapons.List.Add(Headings[6],,"SHOTGUN",true);
-	lb_Weapons.List.Add(Headings[7],,"HEAVY",true);
-	lb_Weapons.List.Add(Headings[8],,"SNIPER",true);
-	lb_Weapons.List.Add(Headings[9],,"GRENADES",true);
+	lb_Weapons.List.Add(class'BallisticWeaponClassInfo'.default.Headings[0],,"MELEE",true);
+	lb_Weapons.List.Add(class'BallisticWeaponClassInfo'.default.Headings[1],,"SIDEARM",true);
+	lb_Weapons.List.Add(class'BallisticWeaponClassInfo'.default.Headings[2],,"SMG",true);
+	lb_Weapons.List.Add(class'BallisticWeaponClassInfo'.default.Headings[3],,"ASSAULT",true);
+	lb_Weapons.List.Add(class'BallisticWeaponClassInfo'.default.Headings[4],,"ENERGY",true);
+	lb_Weapons.List.Add(class'BallisticWeaponClassInfo'.default.Headings[5],,"MACHINEGUN",true);
+	lb_Weapons.List.Add(class'BallisticWeaponClassInfo'.default.Headings[6],,"SHOTGUN",true);
+	lb_Weapons.List.Add(class'BallisticWeaponClassInfo'.default.Headings[7],,"HEAVY",true);
+	lb_Weapons.List.Add(class'BallisticWeaponClassInfo'.default.Headings[8],,"SNIPER",true);
+	lb_Weapons.List.Add(class'BallisticWeaponClassInfo'.default.Headings[9],,"GRENADES",true);
 	for (j=0;j<10;j++)
 		Index[j] = j+1;
 
@@ -259,10 +271,39 @@ function InternalOnChange(GUIComponent Sender)
 	if (!bInitialized)
 		return;
 	
-	if (Sender == lb_Weapons.List)
+	if (Sender == lb_Weapons.List || (Sender == cb_Layout && !bFillingLayouts))
 		UpdateInfo();
-	else if (Sender == cb_Display)
-		SwitchDisplay(cb_Display.GetIndex());
+}
+
+function ViewSwitched(BC_TabRow Sender, int Index)
+{
+	ShownView = Index;
+	class'BC_MenuMemory'.static.SetLastTab(string(Class.Name), ViewCaptions[Index]);
+	SwitchDisplay(Index);
+}
+
+// Fills the box with the weapon's layouts and picks the first. It's greyed out for a weapon with one layout
+function FillLayouts(class<BallisticWeaponParams> Params)
+{
+	local int i;
+
+	bFillingLayouts = true;
+	cb_Layout.MyComboBox.Clear();
+	for (i = 0; i < Params.default.Layouts.Length; i++)
+	{
+		if (Params.default.Layouts[i].LayoutName != "")
+			cb_Layout.AddItem(Params.default.Layouts[i].LayoutName);
+		else if (Params.default.Layouts.Length == 1)
+			cb_Layout.AddItem(DefaultLayoutText);
+		else
+			cb_Layout.AddItem(Repl(LayoutFormat, "%n", i + 1));
+	}
+	cb_Layout.SetIndex(0);
+	bFillingLayouts = false;
+	if (Params.default.Layouts.Length > 1)
+		cb_Layout.EnableMe();
+	else
+		cb_Layout.DisableMe();
 }
 
 function SwitchDisplay(int Index)
@@ -271,6 +312,7 @@ function SwitchDisplay(int Index)
 	
 	if (Index == 0)
 	{
+		cb_Layout.SetVisibility(true);
 		GenBack.bVisible = True;
 		for(i=0; i < GenBack.AlignStack.Length; i++)
 			GenBack.AlignStack[i].bVisible = True;
@@ -286,6 +328,8 @@ function SwitchDisplay(int Index)
 	}
 	else
 	{
+		// the manual is the same for every layout
+		cb_Layout.SetVisibility(false);
 		GenBack.bVisible = False;
 		for(i=0; i < GenBack.AlignStack.Length; i++)
 			GenBack.AlignStack[i].bVisible = False;
@@ -306,6 +350,7 @@ function UpdateInfo()
     local class<BallisticWeaponParams> params;
 
 	local FireEffectParams.FireModeStats FS, AFS;
+	local int L;
 
 	//FIXME DynamicLoadObject
 	BW = class<BallisticWeapon>(DynamicLoadObject(lb_Weapons.List.GetExtra(), class'Class', True));
@@ -315,8 +360,14 @@ function UpdateInfo()
 
     if (params != None)
 	{
-		FS = params.static.GetFireStats();
-		AFS = params.static.GetAltFireStats();
+		if (BW != ShownWeapon)
+		{
+			ShownWeapon = BW;
+			FillLayouts(params);
+		}
+		L = Clamp(cb_Layout.GetIndex(), 0, params.default.Layouts.Length - 1);
+		FS = params.default.Layouts[L].GetFireStats();
+		AFS = params.default.Layouts[L].GetAltFireStats();
 		WeaponIcon.Image = BW.default.BigIconMaterial;
 		l_WeaponCaption.Caption = BW.default.ItemName;
 		l_WeaponCaption.TextColor = BW.default.HUDColor;
@@ -430,36 +481,36 @@ function UpdateInfo()
 		pb_RPSAlt.BarColor = ColorBar(pb_RPSAlt.Value / pb_RPSAlt.High);
 				
 		//general stats
-		pb_Raise.Value = params.default.Layouts[0].SightingTime;
+		pb_Raise.Value = params.default.Layouts[L].SightingTime;
 		pb_Raise.Caption = String(pb_Raise.Value);
 		pb_Raise.BarColor = ColorBar(pb_Raise.Value/pb_Raise.High);
 		
-		pb_ViewRecoilFactor.Value = params.default.Layouts[0].RecoilParams[0].ViewBindFactor;
+		pb_ViewRecoilFactor.Value = params.default.Layouts[L].RecoilParams[0].ViewBindFactor;
 		pb_ViewRecoilFactor.Caption = string(int(Ceil(pb_ViewRecoilFactor.Value * 100f)))$ "%";
 		pb_ViewRecoilFactor.BarColor = ColorBar(pb_ViewRecoilFactor.Value / pb_ViewRecoilFactor.High);
 
-        pb_MoveSpeed.Value = params.default.Layouts[0].PlayerSpeedFactor;
+        pb_MoveSpeed.Value = params.default.Layouts[L].PlayerSpeedFactor;
 		pb_MoveSpeed.Caption = string(int(Ceil(pb_MoveSpeed.Value * 100f)))$ "%";
 		pb_MoveSpeed.BarColor = ColorBar(pb_MoveSpeed.Value / pb_MoveSpeed.High);
 
-        pb_ADSMoveSpeed.Value = params.default.Layouts[0].SightMoveSpeedFactor;
+        pb_ADSMoveSpeed.Value = params.default.Layouts[L].SightMoveSpeedFactor;
         
 		pb_ADSMoveSpeed.Caption = string(int(Ceil(pb_ADSMoveSpeed.Value * 100f)))$ "%";
 		pb_ADSMoveSpeed.BarColor = ColorBar(pb_ADSMoveSpeed.Value / pb_ADSMoveSpeed.High);
 
-        pb_Displacement.Value = params.default.Layouts[0].DisplaceDurationMult;
+        pb_Displacement.Value = params.default.Layouts[L].DisplaceDurationMult;
 		pb_Displacement.Caption = string(int(Ceil(pb_Displacement.Value * 100f)))$ "%";
 		pb_Displacement.BarColor = ColorBar(pb_Displacement.Value / pb_Displacement.High);
 
-		db_Mag.Caption = String(params.default.Layouts[0].MagAmmo);
+		db_Mag.Caption = String(params.default.Layouts[L].MagAmmo);
 		
-		pb_DPM.Value = FMin(params.default.Layouts[0].MagAmmo * FS.DamageInt, pb_DPM.High);
+		pb_DPM.Value = FMin(params.default.Layouts[L].MagAmmo * FS.DamageInt, pb_DPM.High);
 		pb_DPM.Caption = String(int(pb_DPM.Value)) @ "("$int(pb_DPM.Value / 6.0f)$"%)";
 		pb_DPM.BarColor = ColorBar(pb_DPM.Value / pb_DPM.High);
 		
-		db_CrouchMultiplier.Caption = string(int(Ceil(100f * params.default.Layouts[0].AimParams[0].CrouchMultiplier)))$"%";
+		db_CrouchMultiplier.Caption = string(int(Ceil(100f * params.default.Layouts[L].AimParams[0].CrouchMultiplier)))$"%";
 		
-		db_ADSMultiplier.Caption = string(int(100 * params.default.Layouts[0].AimParams[0].ADSMultiplier))$"%";
+		db_ADSMultiplier.Caption = string(int(100 * params.default.Layouts[L].AimParams[0].ADSMultiplier))$"%";
 	}
 }
 
@@ -704,19 +755,20 @@ defaultproperties
 
      db_CrouchMultiplier=GUILabel'BallisticProV55.GameMenu_WeaponStats.MyData'
 
-     Begin Object Class=moComboBox Name=co_DisplayCB
+     Begin Object Class=moComboBox Name=co_LayoutCB
          ComponentJustification=TXTA_Left
-         CaptionWidth=0.400000
-         Caption="Show"
-         OnCreateComponent=co_DisplayCB.InternalOnCreateComponent
+         CaptionWidth=0.350000
+         Caption="Layout"
+         OnCreateComponent=co_LayoutCB.InternalOnCreateComponent
          IniOption="@Internal"
-         Hint="Choose the information to show."
-         WinTop=0.310000
-         WinLeft=0.043000
-         WinWidth=0.250000
+         Hint="The weapon's layout to show the stats of. Layouts can change damage, fire rate, magazine and more."
+         WinTop=0.925000
+         WinLeft=0.035000
+         WinWidth=0.265000
+         WinHeight=0.040000
          OnChange=GameMenu_WeaponStats.InternalOnChange
      End Object
-     cb_Display=moComboBox'BallisticProV55.GameMenu_WeaponStats.co_DisplayCB'
+     cb_Layout=moComboBox'BallisticProV55.GameMenu_WeaponStats.co_LayoutCB'
 
      Begin Object Class=GUIScrollTextBox Name=WeaponDescription
          CharDelay=0.001000
@@ -772,16 +824,10 @@ defaultproperties
 
      pb_DPM=GUIProgressBar'BallisticProV55.GameMenu_WeaponStats.myPB'
 
-     Headings(0)="Melee"
-     Headings(1)="Sidearms"
-     Headings(2)="Sub Machineguns"
-     Headings(3)="Assault Rifles"
-     Headings(4)="Energy Weapons"
-     Headings(5)="Heavy Machineguns"
-     Headings(6)="Shotguns"
-     Headings(7)="Ordnance"
-     Headings(8)="Sniper Rifles"
-     Headings(9)="Grenades"
+     ViewCaptions(0)="Statistics"
+     ViewCaptions(1)="Manual"
+     DefaultLayoutText="Default"
+     LayoutFormat="Layout %n"
      bRenderWorld=True
      bAllowedAsLast=True
      OnClose=GameMenu_WeaponStats.InternalOnClose
