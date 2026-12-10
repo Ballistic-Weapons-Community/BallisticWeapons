@@ -13,10 +13,14 @@ var class<BC_GameStyle>		ConfiguredStyle;
 var automated GUIImage		MyBlack, MyBack;
 var automated GUILabel		l_Hint;			// the hint of the control under the mouse, or of the one with focus
 var automated GUIButton		BDone, BCancel, BReset, BDefault, BPurge;
+var automated GUIButton		BPrefs;			// your own Preferences, at the right end of the tab row
 var automated GUIHeader		MyHeader;
 var automated GUITabControl	c_Tabs;
 
 var() localized string		HeaderCaption;
+var() bool					bStyleInHeader;	// the menu sets up a game style, and the header names it
+var() localized string		ResetHintFormat, DefaultsHintFormat, DiscardQuestion;
+var BC_ClickConfirm			Confirm;		// DEFAULTS takes two clicks
 var bool					bAddingTabs;	// the first tab added activates itself: not a tab the player chose
 var GUIPage					HiddenParent;	// the config menu this one was opened from, hidden while this is open
 
@@ -49,8 +53,10 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
     Super.InitComponent(MyController, MyOwner);
 
 	TextFit = class'BC_TextFit'.static.Attach(self);
+	Confirm = new class'BC_ClickConfirm';
 	MyHeader.DockedTabs = c_Tabs;
 	l_Hint.OnDraw = DrawHint;
+	BPrefs.SetVisibility(bStyleInHeader);
 
 	LastTab = class'BC_MenuMemory'.static.GetLastTab(string(Class.Name));
 	bAddingTabs = true;
@@ -69,9 +75,27 @@ function InternalOnChange(GUIComponent Sender)
     if (GUITabButton(Sender)==none)
         return;
 
-    MyHeader.SetCaption(HeaderCaption@"|"@GUITabButton(Sender).Caption);
+	if (bStyleInHeader && GetGameStyle() != None)
+		MyHeader.SetCaption(HeaderCaption@"("$GetGameStyle().default.StyleName$")"@"|"@GUITabButton(Sender).Caption);
+	else
+		MyHeader.SetCaption(HeaderCaption@"|"@GUITabButton(Sender).Caption);
+	SetScopeHints(GUITabButton(Sender).Caption);
+	Confirm.Disarm();
 	if (!bAddingTabs)
 		class'BC_MenuMemory'.static.SetLastTab(string(Class.Name), GUITabButton(Sender).Caption);
+}
+
+// RESET and DEFAULTS act on the tab shown. A tab can say more about what that covers (on Evolution it's every slot)
+function SetScopeHints(string TabCaption)
+{
+	local ConfigTabBase Tab;
+	local string More;
+
+	Tab = ConfigTabBase(c_Tabs.ActiveTab.MyPanel);
+	if (Tab != None)
+		More = Tab.ScopeNote();
+	BReset.SetHint(Repl(ResetHintFormat, "%t", TabCaption));
+	BDefault.SetHint(Repl(DefaultsHintFormat, "%t", TabCaption) @ More);
 }
 
 // The nearest hint going up from C, not past this page
@@ -146,7 +170,13 @@ function bool InternalOnKeyEvent(out byte Key, out byte State, float delta)
 function bool InternalOnClick(GUIComponent Sender)
 {
 	if (Sender==BCancel) // CANCEL
-		Controller.CloseMenu();
+	{
+		// Ask first if anything would be lost
+		if (HasChanges() && Controller.ShowQuestionDialog(DiscardQuestion, QBTN_YesNo, QBTN_No) != None)
+			GUIQuestionPage(Controller.TopPage()).NewOnButtonClick = DiscardAnswer;
+		else
+			Controller.CloseMenu();
+	}
 
 	else if (Sender==BPurge) // ???
 	{
@@ -160,6 +190,9 @@ function bool InternalOnClick(GUIComponent Sender)
 		Controller.CloseMenu();
 	}
 
+	else if (Sender==BPrefs)
+		Controller.OpenMenu("BallisticProV55.ConfigMenu_Preferences");
+
 	else if (Sender==BReset) // RESET
 	{
 		ConfigTabBase(c_Tabs.ActiveTab.MyPanel).LoadSettings();
@@ -167,10 +200,30 @@ function bool InternalOnClick(GUIComponent Sender)
 	
 	else if (Sender==BDefault) // DEFAULTS
 	{
-		ConfigTabBase(c_Tabs.ActiveTab.MyPanel).DefaultSettings();
+		if (Confirm.Check(BDefault))
+			ConfigTabBase(c_Tabs.ActiveTab.MyPanel).DefaultSettings();
 	}
 
 	return true;
+}
+
+// Yes closes the question and then this menu, without saving
+function bool DiscardAnswer(byte bButton)
+{
+	Controller.CloseMenu(false);
+	if (bButton == QBTN_Yes)
+		Controller.CloseMenu();
+	return false;
+}
+
+function bool HasChanges()
+{
+	local int i;
+
+	for (i = 0; i < c_Tabs.TabStack.Length; ++i)
+		if (ConfigTabBase(c_Tabs.TabStack[i].MyPanel) != None && ConfigTabBase(c_Tabs.TabStack[i].MyPanel).HasChanges())
+			return true;
+	return false;
 }
 
 function PurgeSettings()
@@ -289,7 +342,7 @@ defaultproperties
 
      Begin Object Class=GUIButton Name=CancelButton
          Caption="CANCEL"
-         Hint="Exit menu without saving."
+         Hint="Close the menu without saving. If anything changed, it asks first."
          WinTop=0.900000
          WinLeft=0.700000
          WinWidth=0.100000
@@ -323,6 +376,23 @@ defaultproperties
      End Object
      bDefault=GUIButton'BallisticProV55.ConfigMenuBase.BDefaultButton'
 
+     Begin Object Class=GUIButton Name=PrefsButton
+         Caption="My Preferences"
+         Hint="Your own settings on this PC: gameplay, visuals, crosshairs, blood and third person. They aren't part of the game style."
+         FontScale=FNS_Small
+         bVisible=False
+         // the right end of the tab row, which sits this far down at every resolution
+         WinTop=0.055500
+         WinLeft=0.775000
+         WinWidth=0.113000
+         WinHeight=0.031000
+         RenderWeight=0.600000
+         TabOrder=4
+         OnClick=ConfigMenuBase.InternalOnClick
+         OnKeyEvent=PrefsButton.InternalOnKeyEvent
+     End Object
+     BPrefs=GUIButton'BallisticProV55.ConfigMenuBase.PrefsButton'
+
      Begin Object Class=GUIHeader Name=DaBeegHeader
          bUseTextHeight=True
          Caption="Ballistic Settings"
@@ -350,6 +420,9 @@ defaultproperties
 
      //WIP
 	 HeaderCaption="Ballistic Settings"
+	 ResetHintFormat="Undo the changes on the %t tab since you last saved."
+	 DefaultsHintFormat="Put everything on the %t tab back to how Ballistic Weapons comes. Takes two clicks, and nothing is saved until OK."
+	 DiscardQuestion="Close without saving? Your changes will be lost."
 
      bRenderWorld=True
      bAllowedAsLast=True

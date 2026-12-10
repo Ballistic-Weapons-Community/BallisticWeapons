@@ -20,6 +20,7 @@ var BC_ListSearch			Search;		// the search row over the weapon list
 var automated GUIComboBox	cb_CrossList1, cb_CrossList2;
 
 var() array<BallisticWeapon.NonDefCrosshairCfg>		Crosshairs;
+var array< class<BallisticWeapon> >	CrossWeapons;	// the weapon of each of Crosshairs. The search can hide rows of the list
 
 function InitializeConfigTab()
 {
@@ -81,8 +82,12 @@ function LoadSettings()
 	if (Search != None)
 		Search.ShowAll();
 
+	CrossWeapons.Length = lb_Weapons.List.Elements.Length;
 	for (i=0;i<lb_Weapons.List.Elements.Length;i++)
-		Crosshairs[i] = class<BallisticWeapon>(lb_Weapons.List.Elements[i].ExtraData).default.NDCrosshairCfg;
+	{
+		CrossWeapons[i] = class<BallisticWeapon>(lb_Weapons.List.Elements[i].ExtraData);
+		Crosshairs[i] = CrossWeapons[i].default.NDCrosshairCfg;
+	}
 	UpdateSettings();
 	bInitialized=true;
 	if (Search != None)
@@ -267,6 +272,19 @@ function bool InternalOnPreDraw(Canvas Canvas)
 	Img_Cross2.WinLeft =	ActualWidth()*0.75 - Img_Cross2.WinWidth/2;
 	Img_Cross2.WinHeight =	ScaleFactor * Crosshairs[CHIndex].StartSize2;
 	Img_Cross2.WinTop =		ActualHeight()*0.325 - Img_Cross2.WinHeight/2;
+	return false;
+}
+
+// The sliders show one weapon. Changed is any weapon whose crosshair isn't the saved one, as SaveSettings sees it
+function bool HasChanges()
+{
+	local int i;
+
+	if (!bLoadInitialized || !bInitialized)
+		return false;
+	for (i = 0; i < CrossWeapons.Length && i < Crosshairs.Length; i++)
+		if (CrossWeapons[i].default.NDCrosshairCfg != Crosshairs[i])
+			return true;
 	return false;
 }
 

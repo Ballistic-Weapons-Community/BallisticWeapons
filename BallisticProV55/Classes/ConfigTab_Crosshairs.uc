@@ -473,6 +473,11 @@ function DrawPreview(Canvas C)
 	DrawPreviewCrosshair(C, Left + Width * 0.5, Top + Height * 0.5, COLOUR_MAIN, DistanceScale);
 }
 
+function bool HasChanges()
+{
+	return Super.HasChanges() || (PerWeapon != None && PerWeapon.HasChanges());
+}
+
 defaultproperties
 {
 	Begin Object Class=BWMenuSection Name=GeneralSection

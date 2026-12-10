@@ -24,6 +24,7 @@ function AddTabs()
 defaultproperties
 {
 	HeaderCaption="Ballistic Configuration"
+	bStyleInHeader=True
 
 	GameTabLabel="Game"
 	GameTabHint="Adjust rules and settings that affect the behaviour of the game."
