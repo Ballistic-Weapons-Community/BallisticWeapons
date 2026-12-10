@@ -15,6 +15,8 @@
 // 1300 px high or more where the bigger size still fits. Controls side by side
 // in a row (same kind, style and size) all take the row's smallest size, and
 // option captions share one size across the page, so columns match.
+// A list whose longest row doesn't fit even at the small size draws that
+// size one step smaller (BC_SmallerFont, in copies of its styles).
 // Drop-downs size their text by their widest item. An option whose caption
 // the engine sizes to its text (bAutoSizeCaption), or whose field has a share
 // of its own, keeps its field at least FieldRoom wide: a long caption or a
@@ -53,6 +55,18 @@ struct CapEntry
 	var float			OrigField;	// its ComponentWidth: a share of the width (0 to 1), or -1 for whatever the caption leaves
 };
 var array<CapEntry>		Caps;
+
+// Lists whose longest row doesn't fit even at the small size draw their small size one step smaller: copies of their
+// styles with BC_SmallerFont in the small slots, swapped in and out as the screen changes
+struct ListEntry
+{
+	var GUIList			L;
+	var GUIStyles		Style, Sel, Sec;		// the styles it was made with
+	var GUIStyles		TStyle, TSel, TSec;		// their copies with the smaller font
+	var bool			bSmaller;				// the copies are in use
+};
+var array<ListEntry>	Lists;
+var BC_SmallerFont		SmallerFont;
 var int					LastX, LastY, LastSig, Frame;
 var bool				bFitting;
 
@@ -498,7 +512,7 @@ function int FitCombo(Canvas C, GUIComboBox B)
 // Lists: the widest row decides, and rows only get smaller, never bigger
 function int FitList(Canvas C, GUIList L)
 {
-	local int Size, S, i;
+	local int Size, S, i, E;
 	local float XL, YL, MaxXL;
 
 	if (L.Style == None || L.ItemCount == 0)
@@ -506,19 +520,95 @@ function int FitList(Canvas C, GUIList L)
 	Size = MadeSize(L);
 	if (Size < 0)
 		return -1;
-	for (S = Size; S > 0; S--)
+	E = ListOf(L);
+	for (S = Size; S >= 0; S--)
 	{
 		MaxXL = 0;
 		for (i = 0; i < L.ItemCount; i++)
 		{
-			L.Style.TextSize(C, MSAT_Blurry, L.GetItemAtIndex(i), XL, YL, ScaleOf(S));
+			Lists[E].Style.TextSize(C, MSAT_Blurry, L.GetItemAtIndex(i), XL, YL, ScaleOf(S));
 			if (XL > MaxXL)
 				MaxXL = XL;
 		}
-		if (MaxXL <= L.ActualWidth() * (1.0 - Pad))
+		if (MaxXL <= L.ActualWidth() * (1.0 - Pad) || S == 0)
 			break;
 	}
+	// still too wide at the small size: the small size draws one step smaller
+	UseSmaller(E, S == 0 && MaxXL > L.ActualWidth() * (1.0 - Pad));
 	return S;
+}
+
+// Its index in Lists, added the first time with the styles it has now
+function int ListOf(GUIList L)
+{
+	local int i;
+
+	for (i = 0; i < Lists.Length; i++)
+		if (Lists[i].L == L)
+			return i;
+	Lists.Length = i + 1;
+	Lists[i].L = L;
+	Lists[i].Style = L.Style;
+	Lists[i].Sel = L.SelectedStyle;
+	Lists[i].Sec = L.SectionStyle;
+	return i;
+}
+
+function UseSmaller(int E, bool bOn)
+{
+	local GUIList L;
+
+	L = Lists[E].L;
+	if (bOn)
+	{
+		if (SmallerFont == None)
+			SmallerFont = new class'BC_SmallerFont';
+		// copied each time, so a Menu Look change since the last fit shows up
+		Lists[E].TStyle = SmallerCopy(Lists[E].Style, Lists[E].TStyle);
+		Lists[E].TSel = SmallerCopy(Lists[E].Sel, Lists[E].TSel);
+		Lists[E].TSec = SmallerCopy(Lists[E].Sec, Lists[E].TSec);
+		L.Style = Lists[E].TStyle;
+		L.SelectedStyle = Lists[E].TSel;
+		L.SectionStyle = Lists[E].TSec;
+	}
+	else if (Lists[E].bSmaller)
+	{
+		L.Style = Lists[E].Style;
+		L.SelectedStyle = Lists[E].Sel;
+		L.SectionStyle = Lists[E].Sec;
+	}
+	Lists[E].bSmaller = bOn;
+}
+
+// A copy of a style (into Into when there is one) with BC_SmallerFont in its five small slots
+function GUIStyles SmallerCopy(GUIStyles Src, GUIStyles Into)
+{
+	local int i;
+
+	if (Src == None)
+		return None;
+	if (Into == None || Into.Class != Src.Class)
+		Into = new(None) Src.Class;
+	Into.Controller = Src.Controller;
+	for (i = 0; i < 15; i++)
+		Into.Fonts[i] = Src.Fonts[i];
+	for (i = 0; i < 5; i++)
+	{
+		Into.Fonts[i] = SmallerFont;
+		Into.FontColors[i] = Src.FontColors[i];
+		Into.FontBKColors[i] = Src.FontBKColors[i];
+		Into.ImgColors[i] = Src.ImgColors[i];
+		Into.RStyles[i] = Src.RStyles[i];
+		Into.Images[i] = Src.Images[i];
+		Into.ImgStyle[i] = Src.ImgStyle[i];
+		Into.ImgWidths[i] = Src.ImgWidths[i];
+		Into.ImgHeights[i] = Src.ImgHeights[i];
+	}
+	for (i = 0; i < 4; i++)
+		Into.BorderOffsets[i] = Src.BorderOffsets[i];
+	Into.OnDraw = Src.OnDraw;
+	Into.OnDrawText = Src.OnDrawText;
+	return Into;
 }
 
 defaultproperties
