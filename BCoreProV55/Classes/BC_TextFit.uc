@@ -16,8 +16,9 @@
 // in a row (same kind, style and size) all take the row's smallest size, and
 // option captions share one size across the page, so columns match.
 // Drop-downs size their text by their widest item. An option whose caption
-// the engine sizes to its text (bAutoSizeCaption) keeps its field at least
-// FieldRoom wide: a long caption used to squeeze a drop-down to a sliver.
+// the engine sizes to its text (bAutoSizeCaption), or whose field has a share
+// of its own, keeps its field at least FieldRoom wide: a long caption or a
+// small screen used to squeeze a drop-down to a sliver and cut "2048" to "8".
 //
 // Sizes: a control with a style steps through its style's Small / Medium /
 // Large fonts (FontScale). A label without a style draws in its TextFont and
@@ -48,7 +49,8 @@ var array<FitPick>		Picks;
 struct CapEntry
 {
 	var GUIMenuOption	O;
-	var float			Orig;	// the CaptionWidth it was made with
+	var float			Orig;		// the CaptionWidth it was made with
+	var float			OrigField;	// its ComponentWidth: a share of the width (0 to 1), or -1 for whatever the caption leaves
 };
 var array<CapEntry>		Caps;
 var int					LastX, LastY, LastSig, Frame;
@@ -108,6 +110,8 @@ function int Signature(GUIComponent X)
 		S += GUIList(X).ItemCount * 3;
 	else if (GUIComboBox(X) != None && GUIComboBox(X).List != None)
 		S += GUIComboBox(X).List.ItemCount * 11 + Len(GUIComboBox(X).List.Get());	// its items change with the gun shown
+	else if (NumberBox(X) != None)
+		S += Len(NumberBox(X).TextStr) * 13;
 	M = GUIMultiComponent(X);
 	if (M != None)
 		for (i = 0; i < M.Controls.Length; i++)
@@ -136,19 +140,37 @@ function FitAll(Canvas C, GUIComponent X)
 			CapCaption(C, Caps[i]);
 }
 
-// The room an option's field needs: a drop-down 4 times its height, a number box twice (0: not one of these)
+// The room an option's field needs: a drop-down 4 times its height, a whole number box 3.8 times (four digits beside
+// its +/- buttons), a decimal one 3.2 times ("1.00") (0: not one of these)
 function float FieldRoom(GUIMenuOption O)
 {
-	if (O == None || O.bVerticalLayout || O.CaptionWidth <= 0 || O.CaptionWidth > 1)
+	if (O == None || O.bVerticalLayout || O.bSquare || O.CaptionWidth <= 0 || O.CaptionWidth > 1)
 		return 0;
 	if (moComboBox(O) != None || moEditBox(O) != None)
 		return O.ActualHeight() * 4;
-	if (moNumericEdit(O) != None || moFloatEdit(O) != None)
-		return O.ActualHeight() * 2;
+	if (moNumericEdit(O) != None)
+		return O.ActualHeight() * 3.8;
+	if (moFloatEdit(O) != None)
+		return O.ActualHeight() * 3.2;
 	return 0;
 }
 
-// Its index in Caps, added the first time (only options the engine sizes the caption of)
+// The share of the option's width its field gets: a field with a share of its own grows to FieldRoom (at most 0.6),
+// one that takes what the caption leaves gets at least FieldRoom, unless the caption was made wider than that
+function float FieldShare(CapEntry E)
+{
+	local float AW;
+
+	AW = E.O.ActualWidth();
+	if (AW <= 0)
+		return 0;
+	if (E.OrigField > 0 && E.OrigField < 1)
+		return FMin(FMax(E.OrigField, FieldRoom(E.O) / AW), 0.6);
+	return FMin(FieldRoom(E.O) / AW, 1 - E.Orig);
+}
+
+// Its index in Caps, added the first time (options with a field that has a share of its own, or whose caption the
+// engine sizes to its text)
 function int CapOf(GUIMenuOption O)
 {
 	local int i;
@@ -156,11 +178,12 @@ function int CapOf(GUIMenuOption O)
 	for (i = 0; i < Caps.Length; i++)
 		if (Caps[i].O == O)
 			return i;
-	if (!O.bAutoSizeCaption || FieldRoom(O) <= 0)
+	if (FieldRoom(O) <= 0 || !(O.bAutoSizeCaption || (O.ComponentWidth > 0 && O.ComponentWidth < 1)))
 		return -1;
 	Caps.Length = i + 1;
 	Caps[i].O = O;
 	Caps[i].Orig = O.CaptionWidth;
+	Caps[i].OrigField = O.ComponentWidth;
 	return i;
 }
 
@@ -171,9 +194,27 @@ function CapCaption(Canvas C, CapEntry E)
 	AW = E.O.ActualWidth();
 	if (AW <= 0 || E.O.MyLabel == None || !TextOf(C, E.O.MyLabel, XL, YL))
 		return;
-	Most = FMax((AW - FieldRoom(E.O)) / AW, E.Orig);
+	Most = 1 - FieldShare(E);
+	if (E.OrigField > 0 && E.OrigField < 1)
+		E.O.ComponentWidth = FieldShare(E);
 	E.O.bAutoSizeCaption = false;
 	E.O.CaptionWidth = FMin(FMax(XL * 1.05 / AW, E.Orig), Most);
+	// the field was drawn narrower before this and its edit box only ever scrolls on: show from the first letter
+	if (EditOf(E.O) != None)
+		EditOf(E.O).FirstVis = 0;
+}
+
+function GUIEditBox EditOf(GUIMenuOption O)
+{
+	if (moFloatEdit(O) != None && moFloatEdit(O).MyNumericEdit != None)
+		return moFloatEdit(O).MyNumericEdit.MyEditBox;
+	if (moNumericEdit(O) != None && moNumericEdit(O).MyNumericEdit != None)
+		return moNumericEdit(O).MyNumericEdit.MyEditBox;
+	if (moComboBox(O) != None && moComboBox(O).MyComboBox != None)
+		return moComboBox(O).MyComboBox.Edit;
+	if (moEditBox(O) != None)
+		return moEditBox(O).MyEditBox;
+	return None;
 }
 
 // The size of a label's caption in the font it has now
@@ -204,6 +245,19 @@ function Pick(Canvas C, GUIComponent X)
 		return;
 	if (GUIMenuOption(X) != None)
 		CapOf(GUIMenuOption(X));
+	if (NumberBox(X) != None)
+	{
+		// its value is all it shows: one size for every number box on the page
+		S = FitNumber(C, NumberBox(X));
+		if (S >= 0)
+		{
+			Picks.Length = Picks.Length + 1;
+			Picks[Picks.Length - 1].C = NumberBox(X);
+			Picks[Picks.Length - 1].Size = S;
+			Picks[Picks.Length - 1].Key = "num" $ MadeSize(NumberBox(X));
+		}
+		return;
+	}
 	if (GUIComboBox(X) != None)
 	{
 		// its text box shows one of its list's items: the widest one decides, like a list
@@ -320,7 +374,7 @@ function float BoxWidth(GUIComponent X)
 	{
 		i = CapOf(O);
 		if (i >= 0)		// its caption can grow until the field is at its least
-			return O.ActualWidth() - FMin(FieldRoom(O), O.ActualWidth() * (1 - Caps[i].Orig));
+			return O.ActualWidth() * (1 - FieldShare(Caps[i]));
 	}
 	if (O != None && O.MyLabel == X && !O.bVerticalLayout && O.CaptionWidth > 0 && O.CaptionWidth < 1)
 		return O.ActualWidth() * O.CaptionWidth;
@@ -385,6 +439,36 @@ function int FitButton(Canvas C, GUIButton B)
 }
 
 // Drop-downs: the widest of the list's items and the text shown decides, and it only gets smaller
+// The edit box of a number box (whole or decimal), or None
+function GUIEditBox NumberBox(GUIComponent X)
+{
+	if (GUINumericEdit(X) != None)
+		return GUINumericEdit(X).MyEditBox;
+	if (GUIFloatEdit(X) != None)
+		return GUIFloatEdit(X).MyEditBox;
+	return None;
+}
+
+// A number box's value in the biggest size it fits ("2048" was cut to "8" on small screens)
+function int FitNumber(Canvas C, GUIEditBox E)
+{
+	local int Size, S;
+	local float XL, YL;
+
+	if (E == None || E.Style == None)
+		return -1;
+	Size = MadeSize(E);
+	if (Size < 0)
+		return -1;
+	for (S = Size; S > 0; S--)
+	{
+		E.Style.TextSize(C, E.MenuState, E.TextStr, XL, YL, ScaleOf(S));
+		if (Fits(XL, YL, E))
+			break;
+	}
+	return S;
+}
+
 function int FitCombo(Canvas C, GUIComboBox B)
 {
 	local int Size, S, i;

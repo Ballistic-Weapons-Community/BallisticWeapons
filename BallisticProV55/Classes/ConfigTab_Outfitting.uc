@@ -643,8 +643,8 @@ defaultproperties
 		IniOption="@Internal"
 		Hint="List non Ballistic weapons too."
 		WinTop=0.893000
-		WinLeft=0.020000
-		WinWidth=0.360000
+		WinLeft=0.340000
+		WinWidth=0.230000
 		WinHeight=0.040000
 		OnChange=ConfigTab_Outfitting.InternalOnChange
 	End Object
@@ -655,15 +655,14 @@ defaultproperties
          MinValue=0.000000
          MaxValue=600.000000
          ComponentJustification=TXTA_Left
-         CaptionWidth=0.750000
-         bAutoSizeCaption=False
-         Caption="Loadout Change Interval"
+         CaptionWidth=0.650000
+         Caption="Loadout Change Delay"
          OnCreateComponent=fl_ChangeIntervalFloat.InternalOnCreateComponent
          IniOption="@Internal"
          Hint="Time which must pass before you can change your weapons with Loadout while still alive."
          WinTop=0.893000
-         WinLeft=0.420000
-         WinWidth=0.560000
+         WinLeft=0.580000
+         WinWidth=0.400000
          WinHeight=0.040000
      End Object
      fl_ChangeInterval=moFloatEdit'BallisticProV55.ConfigTab_Outfitting.fl_ChangeIntervalFloat'

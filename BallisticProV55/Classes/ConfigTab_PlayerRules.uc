@@ -230,7 +230,7 @@ defaultproperties
          MinValue=0
          MaxValue=999
          ComponentWidth=0.175000
-         Caption="Health Kill Reward Cap"
+         Caption="Health Reward Cap"
          OnCreateComponent=ne_KillRewardHealthMaxE.InternalOnCreateComponent
          Hint="The maximum health value that can be reached through health kill rewards. 0 uses the player's maximum health value."
          WinTop=0.35000
@@ -295,7 +295,7 @@ defaultproperties
          MinValue=0
          MaxValue=999
          ComponentWidth=0.175000
-         Caption="Shield Kill Reward Cap"
+         Caption="Shield Reward Cap"
          OnCreateComponent=ne_KillRewardShieldMaxC.InternalOnCreateComponent
          Hint="The maximum shield value that can be reached through shield kill rewards. 0 uses the player's maximum shield value."
          WinTop=0.650000

@@ -463,7 +463,7 @@ defaultproperties
          MaxValue=5.000000
          Step=0.1
          ComponentWidth=0.175000
-         Caption="Stamina Recharge Delay"
+         Caption="Stamina Regen Delay"
          OnCreateComponent=fe_StaminaRechargeDelayC.InternalOnCreateComponent
          Hint="The delay before stamina starts to recharge."
          WinTop=0.450000

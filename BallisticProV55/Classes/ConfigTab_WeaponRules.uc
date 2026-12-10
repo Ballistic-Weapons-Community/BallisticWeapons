@@ -300,7 +300,7 @@ defaultproperties
          MaxValue=999
          ComponentJustification=TXTA_Left
          CaptionWidth=0.800000
-         Caption="Player Inventory Capacity"
+         Caption="Inventory Capacity"
          OnCreateComponent=int_MaxWepsInt.InternalOnCreateComponent
          IniOption="@Internal"
          Hint="Sets the player's maximum inventory capacity. 0 is infinite."
