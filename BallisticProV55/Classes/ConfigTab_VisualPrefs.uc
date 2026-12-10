@@ -12,7 +12,7 @@ class ConfigTab_VisualPrefs extends ConfigTabBase;
 var automated moCheckbox	ch_UseBrass, ch_ImpStay, ch_MSmoke, ch_MotionBlur;
 var automated moComboBox	co_WeaponDet, co_CamRate, co_EffectDet;
 var automated moFloatEdit	fl_BrassTime;
-var automated BWMenuSection	i_Detail, i_Effects, i_Heavy, i_Menus;	// titled boxes round the rows
+var automated BWMenuSection	i_Detail, i_Effects, i_Heavy;	// titled boxes round the rows
 
 var			  int			OldWeaponDet;
 

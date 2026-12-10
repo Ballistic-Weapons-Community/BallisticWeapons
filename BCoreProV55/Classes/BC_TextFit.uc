@@ -563,7 +563,7 @@ function UseSmaller(int E, bool bOn)
 	{
 		if (SmallerFont == None)
 			SmallerFont = new class'BC_SmallerFont';
-		// copied each time, so a Menu Look change since the last fit shows up
+		// copied each time, so a change to the list's own style since the last fit shows up
 		Lists[E].TStyle = SmallerCopy(Lists[E].Style, Lists[E].TStyle);
 		Lists[E].TSel = SmallerCopy(Lists[E].Sel, Lists[E].TSel);
 		Lists[E].TSec = SmallerCopy(Lists[E].Sec, Lists[E].TSec);

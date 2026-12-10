@@ -30,9 +30,6 @@ function ShowPanel(bool bShow)
 		LoadSettings();
 		bInitialized = true;
 	}
-
-	if (bShow && ConfigMenuBase(PageOwner) != None && ConfigMenuBase(PageOwner).DarkTheme())
-		class'BWMenuTheme'.static.Apply(Controller, self);
 }
 
 //==================================================================
