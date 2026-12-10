@@ -1,5 +1,6 @@
 class BallisticTeamOutfittingWeaponSelect extends FloatingWindow;
 
+var BC_TextFit			TextFit;		// keeps the text fitting at every resolution
 var automated GUIListBox	    lb_Weapons;
 var BC_ListSearch			Search;		// the search row over the weapon list
 var automated GUIImage		    Box_WeapList, Box_Inventory, Pic_Weapon, Box_WeapIcon;
@@ -11,6 +12,7 @@ var() float                     EdgeBorder[4];
 
 var() array<byte> 					LayoutIndexList;
 var() array<byte> 					CamoIndexList;
+var bool							bScrollToPick;	// SelectCurrent ran before the list knew how many rows it shows
 var() bool 							bUpdatingWeapon; //dont change layout unless we click the box
 
 function AlignButtons()
@@ -25,7 +27,7 @@ function AlignButtons()
 	Ys = b_Ok.ActualHeight() * 0.1;
 
 	X = 1 - ( (b_Ok.ActualWidth()  + Xs) / WIP) - (EdgeBorder[2] / WIP);
-	Y = 1 - ( (b_Ok.ActualHeight() + Ys) / HIP) - (EdgeBorder[3] / WIP);
+	Y = 1 - ( (b_Ok.ActualHeight() + Ys) / HIP) - (EdgeBorder[3] / HIP);
 
 	b_Ok.WinLeft = X;
 	b_Ok.WinTop = Y;
@@ -42,8 +44,11 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 
 	Super.InitComponent(MyController, MyOwner);
 
+	TextFit = class'BC_TextFit'.static.Attach(self);
     AlignButtons();
     lb_Weapons.List.OnChange = InternalOnChange;
+	lb_Weapons.List.OnDblClick = ListDblClick;
+	lb_Weapons.List.OnRendered = ListRendered;
 	Search = class'BC_ListSearch'.static.Create(self, lb_Weapons, lb_Weapons.List);
 }
 
@@ -182,9 +187,10 @@ function bool LoadCIFromBW(class<BallisticWeapon> BW, int LayoutIndex)
 				if (BW.static.GetParams().default.Camos.length == 1)
 					cb_WeapCamoIndex.AddItem("None",, "0");
 				else
-					cb_WeapCamoIndex.AddItem("Layout: "$string(i),, String(BW.static.GetParams().default.Camos[i].Index));
+					cb_WeapCamoIndex.AddItem("Camo "$string(i),, String(BW.static.GetParams().default.Camos[i].Index));
 			}
-			cb_WeapCamoIndex.AddItem(BW.static.GetParams().default.Camos[i].CamoName,, String(BW.static.GetParams().default.Camos[i].Index));
+			else
+				cb_WeapCamoIndex.AddItem(BW.static.GetParams().default.Camos[i].CamoName,, String(BW.static.GetParams().default.Camos[i].Index));
 		}
 		cb_WeapCamoIndex.setIndex(CamoIndexList[FullRow()]);
 	}
@@ -356,6 +362,60 @@ function bool InternalOnClick(GUIComponent Sender)
 		Controller.CloseMenu(true);
 		return true;
 	}
+	return false;
+}
+
+// Opens on the weapon the slot has now, with its layout and camo ("Class|Layout|Camo", like GetDataString)
+function SelectCurrent(string Data)
+{
+	local array<string> Parts;
+	local int i, Full;
+
+	if (Data == "")
+		return;
+	Split(Data, "|", Parts);
+	for (i = 0; i < lb_Weapons.List.ItemCount; i++)
+	{
+		if (lb_Weapons.List.Elements[i].bSection || !(lb_Weapons.List.Elements[i].ExtraStrData ~= Parts[0]))
+			continue;
+		Full = i;
+		if (Search != None)
+			Full = Search.FullIndex(i);
+		if (Parts.Length > 2)
+		{
+			LayoutIndexList[Full] = int(Parts[1]);
+			CamoIndexList[Full] = int(Parts[2]);
+		}
+		lb_Weapons.List.SetIndex(i);
+		bScrollToPick = true;
+		return;
+	}
+}
+
+// The list has no row count until it's drawn once, so the scroll to the slot's weapon waits for that
+function ListRendered(Canvas C)
+{
+	if (!bScrollToPick || lb_Weapons.List.ItemsPerPage <= 0)
+		return;
+	bScrollToPick = false;
+	lb_Weapons.List.SetTopItem(lb_Weapons.List.Index - lb_Weapons.List.ItemsPerPage / 2);
+}
+
+// Double click or Enter on a weapon picks it, Esc closes without picking
+function bool ListDblClick(GUIComponent Sender)
+{
+	if (GetDataString() != "")
+		return InternalOnClick(b_OK);
+	return true;
+}
+
+function bool InternalOnKeyEvent(out byte Key, out byte State, float delta)
+{
+	if (Key == 0x0D && State == 3 && GetDataString() != "")
+		return InternalOnClick(b_OK);
+	if (Key == 0x1B && State == 3)
+		return InternalOnClick(b_Cancel);
+	return false;
 }
 
 function string GetDataString()
@@ -387,6 +447,7 @@ defaultproperties
 	WinHeight=0.7
 
     WindowName="Select Weapon"
+	OnKeyEvent=InternalOnKeyEvent
 
     EdgeBorder(0)=16
     EdgeBorder(1)=24
@@ -422,7 +483,7 @@ defaultproperties
          bVisibleWhenEmpty=True
          OnCreateComponent=lb_WeaponsList.InternalOnCreateComponent
          IniOption="@Internal"
-         Hint="Available items. Double-click to add them to your inventory."
+         Hint="Available items. Double click one or press Enter to pick it."
          WinTop=0.095000
          WinLeft=0.0150000
          WinWidth=0.400000

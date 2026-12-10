@@ -9,6 +9,7 @@
 //=============================================================================
 class ConfigMenu_AdvancedWeaponRules extends UT2K4GUIPage;
 
+var BC_TextFit			TextFit;		// keeps the text fitting at every resolution
 var automated GUIImage		MyBlack, MyBack;
 var automated GUIHeader		MyHeader;
 var automated GUILabel		l_Movement, l_Handling, l_Damage;
@@ -26,6 +27,12 @@ var automated moFloatEdit	fl_BlastRadius;		//Explosion Radius Scale
 var automated moFloatEdit	fl_Penetration;		//Penetration Scale
 
 var class<BC_GameStyle_Config>	GameStyle;
+
+function InitComponent(GUIController MyController, GUIComponent MyOwner)
+{
+	Super.InitComponent(MyController, MyOwner);
+	TextFit = class'BC_TextFit'.static.Attach(self);
+}
 
 event HandleParameters(string Param1, string Param2)
 {

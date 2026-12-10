@@ -7,6 +7,7 @@
 //=============================================================================
 class BallisticConflictWeaponMenuPro extends UT2K4GUIPage;
 
+var BC_TextFit			TextFit;		// keeps the text fitting at every resolution
 var automated GUIImage				MyBack;
 var automated GUIHeader				MyHeader;
 var automated BC_WeaponListEditor	Editor;
@@ -34,6 +35,7 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 
 	Super.InitComponent(MyController, MyOwner);
 
+	TextFit = class'BC_TextFit'.static.Attach(self);
 	// Ballistic weapons, the Conflict items, UT2004 weapons, the rest
 	class'CacheManager'.static.GetWeaponList(Recs);
 	class'BC_WeaponInfoCache'.static.SortWeaponRecords(Recs);
@@ -226,7 +228,7 @@ defaultproperties
 	Begin Object Class=moCheckBox Name=SameTeamsCheck
 		ComponentJustification=TXTA_Left
 		CaptionWidth=0.900000
-		Caption="Both teams use the same weapons"
+		Caption="Same lists for teams"
 		OnCreateComponent=SameTeamsCheck.InternalOnCreateComponent
 		IniOption="@Internal"
 		Hint="One list for both teams. Untick to give the teams different weapons."

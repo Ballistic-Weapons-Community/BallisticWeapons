@@ -172,7 +172,7 @@ defaultproperties
 	Begin Object Class=moCheckBox Name=ch_SightsFirstPersonCheck
 		ComponentJustification=TXTA_Left
 		CaptionWidth=0.900000
-		Caption="First Person While Using Sights"
+		Caption="First Person In Sights"
 		OnCreateComponent=ch_SightsFirstPersonCheck.InternalOnCreateComponent
 		IniOption="@Internal"
 		Hint="Switch to first person while the sights or the scope are up, and back when they come down."
