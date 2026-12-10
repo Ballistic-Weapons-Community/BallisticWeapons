@@ -4,8 +4,8 @@
 // The Loadout mutator's weapons: one list per loadout slot (Melee, Sidearm,
 // Primary, Secondary, Grenade, the two killstreak rewards), for free-for-all
 // games and for each team of team games (Team Loadout), in the shared weapon
-// chooser. Slot tabs pick the slot, a switch picks the team; 'Teams use the
-// free-for-all weapons' edits one set of lists for everyone.
+// chooser. Slot tabs pick the slot, the box beside them the team, or one set
+// of lists for everyone ('All teams').
 //
 // Azarael edits:
 // This tab also sets up Team Outfitting.
@@ -21,12 +21,14 @@ const NUM_BOXES_TOTAL=21;
 var config bool							bUseAllWeapons;
 
 var automated GUIImage					Box_WeapIcon, Pic_Weapon;
-var automated GUILabel					l_WeapTitle, l_Team;
+var automated GUILabel					l_WeapTitle;
 var automated BC_WeaponListEditor		Editor;
 var automated GUIScrollTextBox			lb_Desc;
-var automated moCheckbox				ch_AllWeaps, ch_SameTeams;
+var automated moCheckbox				ch_AllWeaps;
+var automated GUIComboBox				co_Team;		// same lists for every team, or the team whose lists are shown
+var bool								bSameTeams;		// the teams use the free-for-all lists
 var automated moFloatEdit				fl_ChangeInterval;
-var BC_TabRow							SlotRow, TeamRow;
+var BC_TabRow							SlotRow;
 
 struct LoadOutBox
 {
@@ -40,7 +42,8 @@ var int						SelectedTeam;		// 0 free-for-all, 1 red, 2 blue
 var int						SlotTypes[NUM_BOXES];	// the weapon types each slot takes (BC_WeaponTypeRules.LoadoutTypes)
 var bool					bLoading;
 var() localized string 		Headings[12];
-var() localized string		TeamCaptions[3], ChosenCaptionFormat, ChosenCaptionTeamFormat;
+var() localized string		ScopeText;
+var() localized string		TeamCaptions[3], SameTeamsCaption, ChosenCaptionFormat, ChosenCaptionTeamFormat;
 
 struct LOWeapInfo
 {
@@ -61,14 +64,13 @@ function InitializeConfigTab()
 
 	for (i = 0; i < NUM_BOXES; i++)
 		Captions[i] = BoxNames[i];
-	SlotRow = class'BC_TabRow'.static.Create(self, Editor, 0.020000, 0.015000, 0.960000, 0.050000, Captions);
+	SlotRow = class'BC_TabRow'.static.Create(self, Editor, 0.020000, 0.015000, 0.750000, 0.050000, Captions);
 	SlotRow.OnSwitch = SlotSwitched;
 
-	Captions.Length = 3;
+	co_Team.AddItem(SameTeamsCaption);
 	for (i = 0; i < 3; i++)
-		Captions[i] = TeamCaptions[i];
-	TeamRow = class'BC_TabRow'.static.Create(self, Editor, 0.190000, 0.080000, 0.420000, 0.045000, Captions);
-	TeamRow.OnSwitch = TeamSwitched;
+		co_Team.AddItem(TeamCaptions[i]);
+	co_Team.ReadOnly(true);
 
 	Editor.OnChosenChanged = ChosenChanged;
 	Editor.OnWeaponSelected = WeaponSelected;
@@ -317,7 +319,7 @@ function bool IsStreakSlot(int Slot)
 // The box shown: the killstreak slots have one list for everyone, and the teams use the free-for-all box when ticked
 function int ShownBox()
 {
-	if (IsStreakSlot(SelectedBox) || ch_SameTeams.IsChecked())
+	if (IsStreakSlot(SelectedBox) || bSameTeams)
 		return SelectedBox;
 	return SelectedBox + SelectedTeam * NUM_BOXES;
 }
@@ -327,22 +329,21 @@ function ShowBox()
 	local int i;
 
 	bLoading = true;
-	if (IsStreakSlot(SelectedBox) || ch_SameTeams.IsChecked())
+	// the killstreak slots have one list for everyone
+	if (IsStreakSlot(SelectedBox) || bSameTeams)
 	{
-		TeamRow.Select(0);
-		TeamRow.SetEnabled(false);
+		co_Team.SetIndex(0);
 		Editor.ChosenCaption = Repl(ChosenCaptionFormat, "%s", BoxNames[SelectedBox]);
 	}
 	else
 	{
-		TeamRow.Select(SelectedTeam);
-		TeamRow.SetEnabled(true);
+		co_Team.SetIndex(SelectedTeam + 1);
 		Editor.ChosenCaption = Repl(Repl(ChosenCaptionTeamFormat, "%s", BoxNames[SelectedBox]), "%t", TeamCaptions[SelectedTeam]);
 	}
 	if (IsStreakSlot(SelectedBox))
-		ch_SameTeams.DisableMe();
+		co_Team.DisableMe();
 	else
-		ch_SameTeams.EnableMe();
+		co_Team.EnableMe();
 	Editor.SetChosen(Boxes[ShownBox()].WeaponNames);
 	Editor.SetTypeMask(SlotTypes[SelectedBox]);
 	bLoading = false;
@@ -358,7 +359,7 @@ function UpdateSlotCaption(int Slot)
 	local int b, i, n;
 
 	b = Slot;
-	if (!IsStreakSlot(Slot) && !ch_SameTeams.IsChecked())
+	if (!IsStreakSlot(Slot) && !bSameTeams)
 		b += SelectedTeam * NUM_BOXES;
 	for (i = 0; i < Boxes[b].WeaponNames.Length; i++)
 		if (Boxes[b].WeaponNames[i] != "")
@@ -399,13 +400,6 @@ function SlotSwitched(BC_TabRow Sender, int Index)
 	ShowBox();
 }
 
-function TeamSwitched(BC_TabRow Sender, int Index)
-{
-	SelectedTeam = Index;
-	class'BC_MenuMemory'.static.SetLoadout(SelectedBox, SelectedTeam);
-	ShowBox();
-}
-
 // Ticked when every slot's team lists are the free-for-all ones
 function SetSameTeamsFromBoxes()
 {
@@ -416,9 +410,7 @@ function SetSameTeamsFromBoxes()
 	for (i = 0; i < STREAK_BOX && bSame; i++)
 		bSame = class'ConfigTab_ConflictLoadout'.static.SameNames(Boxes[i].WeaponNames, Boxes[i + NUM_BOXES].WeaponNames)
 			&& class'ConfigTab_ConflictLoadout'.static.SameNames(Boxes[i].WeaponNames, Boxes[i + 2 * NUM_BOXES].WeaponNames);
-	bLoading = true;
-	ch_SameTeams.Checked(bSame);
-	bLoading = false;
+	bSameTeams = bSame;
 }
 
 // The teams' lists follow the free-for-all ones while ticked
@@ -438,12 +430,16 @@ function InternalOnChange(GUIComponent Sender)
 	if (bLoading || SlotRow == None)
 		return;
 
-	if (Sender == ch_SameTeams)
+	if (Sender == co_Team)
 	{
-		// both ways the teams start from the free-for-all lists
-		CopyFreeForAllToTeams();
-		if (ch_SameTeams.IsChecked())
-			SelectedTeam = 0;
+		// Same lists, or a team. Going from one to the other the teams start from the free-for-all lists
+		if (bSameTeams != (co_Team.GetIndex() == 0))
+		{
+			bSameTeams = co_Team.GetIndex() == 0;
+			CopyFreeForAllToTeams();
+		}
+		SelectedTeam = Max(co_Team.GetIndex() - 1, 0);
+		class'BC_MenuMemory'.static.SetLoadout(SelectedBox, SelectedTeam);
 		ShowBox();
 	}
 	else if (Sender == ch_AllWeaps)
@@ -499,7 +495,7 @@ function SaveSettings()
 	if (!bInitialized)
 		return;
 
-	if (ch_SameTeams.IsChecked())
+	if (bSameTeams)
 		CopyFreeForAllToTeams();
 
 	class'ClientOutfittingInterface'.default.ChangeInterval = fl_ChangeInterval.GetValue();
@@ -557,38 +553,46 @@ function DefaultSettings()
 	fl_ChangeInterval.SetValue(60);
 }
 
+// The editor and the team box show one slot of Boxes
+function bool IsViewOnly(GUIComponent C)
+{
+	return C == co_Team || C == Editor;
+}
+
+function string HiddenState()
+{
+	local int i;
+	local string S;
+
+	for (i = 0; i < NUM_BOXES_TOTAL; i++)
+		S = S $ JoinNames(Boxes[i].WeaponNames) $ ";";
+	for (i = 0; i < NUM_BOXES; i++)
+		S = S $ SlotTypes[i] $ ",";
+	return S $ bSameTeams;
+}
+
+function string ScopeNote()
+{
+	return ScopeText;
+}
+
 defaultproperties
 {
-	Begin Object Class=GUILabel Name=TeamLabel
-		Caption="Weapons for:"
-		TextColor=(B=255,G=255,R=255)
-		WinTop=0.080000
-		WinLeft=0.020000
-		WinWidth=0.170000
+	Begin Object Class=GUIComboBox Name=TeamCombo
+		Hint="All teams: one set of lists for every game. Or pick a team to give the red and blue teams their own weapons in team games. Going back to All teams copies the free-for-all lists over the teams'."
+		WinTop=0.017000
+		WinLeft=0.780000
+		WinWidth=0.200000
 		WinHeight=0.045000
-	End Object
-	l_Team=GUILabel'BallisticProV55.ConfigTab_Outfitting.TeamLabel'
-
-	Begin Object Class=moCheckBox Name=SameTeamsCheck
-		ComponentJustification=TXTA_Left
-		CaptionWidth=0.900000
-		Caption="Same lists for teams"
-		OnCreateComponent=SameTeamsCheck.InternalOnCreateComponent
-		IniOption="@Internal"
-		Hint="One set of lists for every game. Untick to give the red and blue teams their own weapons in team games."
-		WinTop=0.083000
-		WinLeft=0.620000
-		WinWidth=0.360000
-		WinHeight=0.040000
 		OnChange=ConfigTab_Outfitting.InternalOnChange
 	End Object
-	ch_SameTeams=moCheckBox'BallisticProV55.ConfigTab_Outfitting.SameTeamsCheck'
+	co_Team=GUIComboBox'BallisticProV55.ConfigTab_Outfitting.TeamCombo'
 
 	Begin Object Class=BC_WeaponListEditor Name=WeaponEditor
-		WinTop=0.140000
+		WinTop=0.080000
 		WinLeft=0.020000
 		WinWidth=0.960000
-		WinHeight=0.540000
+		WinHeight=0.600000
 		TabOrder=0
 	End Object
 	Editor=BC_WeaponListEditor'BallisticProV55.ConfigTab_Outfitting.WeaponEditor'
@@ -645,7 +649,7 @@ defaultproperties
 		Hint="List weapons from other mods and UT2004 too."
 		WinTop=0.893000
 		WinLeft=0.340000
-		WinWidth=0.270000
+		WinWidth=0.295000
 		WinHeight=0.040000
 		OnChange=ConfigTab_Outfitting.InternalOnChange
 	End Object
@@ -662,8 +666,8 @@ defaultproperties
          IniOption="@Internal"
          Hint="Time which must pass before you can change your weapons with Loadout while still alive."
          WinTop=0.893000
-         WinLeft=0.640000
-         WinWidth=0.340000
+         WinLeft=0.660000
+         WinWidth=0.320000
          WinHeight=0.040000
      End Object
      fl_ChangeInterval=moFloatEdit'BallisticProV55.ConfigTab_Outfitting.fl_ChangeIntervalFloat'
@@ -675,6 +679,7 @@ defaultproperties
 	BoxNames(4)="Grenade"
 	BoxNames(5)="Streak 1"
 	BoxNames(6)="Streak 2"
+	SameTeamsCaption="All teams"
 	TeamCaptions(0)="Free-for-all"
 	TeamCaptions(1)="Red team"
 	TeamCaptions(2)="Blue team"
@@ -692,4 +697,5 @@ defaultproperties
 	Headings(9)="Grenades"
 	Headings(10)="Miscellaneous"
 	Headings(11)="Non-BW"
+	ScopeText="On Loadout that's every slot and team, not just the one shown."
 }

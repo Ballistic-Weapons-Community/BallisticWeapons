@@ -24,6 +24,10 @@ struct ArenaPreset
 };
 var() config Array<ArenaPreset>		Presets;
 var bool							bIgnorePresetChange;	// The preset box is being changed by code
+var BC_ClickConfirm					Confirm;				// DELETE takes two clicks
+
+var() localized string				SavedCaption;			// SAVE says this for a moment after saving
+var string							SaveText;				// and then its own caption again
 
 var() localized string Headings[3];
 
@@ -36,6 +40,27 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 	for (i = 0; i < Presets.length; i++)
 		cb_Presets.AddItem(Presets[i].PresetName,, string(i));
 	cb_Presets.SetText("");
+	Confirm = new class'BC_ClickConfirm';
+	SaveText = BSave.Caption;
+	UpdatePresetButtons();
+}
+
+// SAVE needs a name, DELETE a name that is a preset
+function UpdatePresetButtons()
+{
+	if (cb_Presets.GetText() != "")
+		BSave.EnableMe();
+	else
+		BSave.DisableMe();
+	if (FindPreset(cb_Presets.GetText()) >= 0)
+		BDelete.EnableMe();
+	else
+		BDelete.DisableMe();
+}
+
+event Timer()
+{
+	BSave.Caption = SaveText;
 }
 
 // The weapons are listed when the tab is first shown: going through every weapon of the game is too much for opening the menu
@@ -71,9 +96,13 @@ function bool InternalOnClick(GUIComponent Sender)
 		Editor.GetChosen(Names);
 		Presets[i].WeaponClassNames = Names;
 		SaveConfig();
+		BSave.Caption = SavedCaption;
+		SetTimer(2.0, false);
 	}
 	else if (Sender == BDelete) // Delete Preset
 	{
+		if (!Confirm.Check(BDelete))
+			return true;
 		i = FindPreset(cb_Presets.GetText());
 		if (i >= 0)
 		{
@@ -88,6 +117,7 @@ function bool InternalOnClick(GUIComponent Sender)
 			SaveConfig();
 		}
 	}
+	UpdatePresetButtons();
 	return true;
 }
 
@@ -95,6 +125,8 @@ function InternalOnChange(GUIComponent Sender)
 {
 	local int i;
 
+	if (Sender == cb_Presets)
+		UpdatePresetButtons();
 	// GetExtra is empty while a name is being typed
 	if (Sender == cb_Presets && !bIgnorePresetChange && cb_Presets.GetExtra() != "")
 	{
@@ -159,6 +191,12 @@ function SaveSettings()
 	SaveConfig();
 }
 
+// The preset box holds a name being typed, or the preset last loaded
+function bool IsViewOnly(GUIComponent C)
+{
+	return C == cb_Presets;
+}
+
 defaultproperties
 {
 	Begin Object Class=BC_WeaponListEditor Name=WeaponEditor
@@ -174,6 +212,7 @@ defaultproperties
 
      Begin Object Class=GUIButton Name=SaveButton
          Caption="SAVE"
+         Hint="Save the weapons in play as the preset named in the box."
          WinTop=0.740000
          WinLeft=0.725000
          WinWidth=0.100000
@@ -186,6 +225,7 @@ defaultproperties
 
      Begin Object Class=GUIButton Name=DeleteButton
          Caption="DELETE"
+         Hint="Delete the preset named in the box."
          WinTop=0.740000
          WinLeft=0.825000
          WinWidth=0.100000
@@ -227,7 +267,7 @@ defaultproperties
 
 
      Begin Object Class=GUIComboBox Name=PresetsComboBox
-         Hint="Pick a preset list of weapons."
+         Hint="Pick a preset to load its weapons, or type a new name and click SAVE to keep this list as a preset."
          WinTop=0.740000
          WinLeft=0.400000
          WinWidth=0.300000
@@ -265,4 +305,5 @@ defaultproperties
 	 Headings(0)="Ballistic Weapons"
      Headings(1)="UT2004 Standard"
      Headings(2)="Other"
+	SavedCaption="SAVED"
 }

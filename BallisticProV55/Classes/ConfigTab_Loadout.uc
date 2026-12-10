@@ -35,6 +35,7 @@ var bool					bLoading;
 
 var() localized string 		Headings[12];
 var() localized string		ChosenCaptionFormat;
+var() localized string		ScopeText;
 var() localized string		ReqHeadingFormat, NoWeaponText;
 
 struct LOWeapInfo
@@ -516,6 +517,31 @@ function DefaultSettings()
 	class'Mut_Loadout'.static.StaticSaveConfig();
 }
 
+// The editor shows one slot of Boxes, the requirement boxes one weapon of WeaponInfo
+function bool IsViewOnly(GUIComponent C)
+{
+	return C == Editor || C == fl_RequiredTime || C == fl_RequiredFrags || C == fl_RequiredEfficiency || C == fl_RequiredDmgRate
+		|| C == fl_RequiredSnprEff || C == fl_RequiredStgnEff || C == fl_RequiredHzrdEff;
+}
+
+function string HiddenState()
+{
+	local int i;
+	local string S;
+
+	for (i = 0; i < ArrayCount(Boxes); i++)
+		S = S $ JoinNames(Boxes[i].WeaponNames) $ SlotTypes[i] $ ";";
+	for (i = 0; i < WeaponInfo.Length; i++)
+		S = S $ WeaponInfo[i].ReqTime $ "," $ WeaponInfo[i].ReqFrags $ "," $ WeaponInfo[i].ReqEff $ "," $ WeaponInfo[i].ReqDmgRate
+			$ "," $ WeaponInfo[i].ReqSnprEff $ "," $ WeaponInfo[i].ReqStgnEff $ "," $ WeaponInfo[i].ReqHzrdEff $ ";";
+	return S;
+}
+
+function string ScopeNote()
+{
+	return ScopeText;
+}
+
 defaultproperties
 {
 	Begin Object Class=BC_WeaponListEditor Name=WeaponEditor
@@ -708,4 +734,5 @@ defaultproperties
 	Headings(9)="Grenades"
 	Headings(10)="Miscellaneous"
 	Headings(11)="Non-BW"
+	ScopeText="On Evolution that's every slot, not just the one shown."
 }
