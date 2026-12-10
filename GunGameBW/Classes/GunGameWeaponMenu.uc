@@ -152,6 +152,9 @@ function bool XButtonClicked(GUIComponent Sender)
 
 function bool InternalOnKeyEvent(out byte Key, out byte State, float delta)
 {
+	// Enter in the Find box is for the search, not DONE
+	if (GUIEditBox(Controller.FocusedControl) != None)
+		return false;
 	if (Key == 0x0D && State == 3)	// Enter
 		return InternalOnClick(b_OK);
 	return false;
