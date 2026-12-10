@@ -36,6 +36,9 @@ var() config bool				bDefaultsWritten;		// The defaults have been written to the
 
 var int							OldIndex;
 var bool						bLoading;
+var BC_ClickConfirm			Confirm;			// Delete takes two clicks
+var string						SaveText;			// Save's own caption, back after it said Saved for a moment
+var() localized string			SavedCaption;
 
 var() localized string 		Headings[12];
 var() localized string		ChosenCaptionFormat;
@@ -93,6 +96,27 @@ function InitializeConfigTab()
 		cb_Presets.AddItem(Repl(PresetNames[i], Chr(27), " "), new(None, PresetNames[i]) class'BallisticSwapPreset',);
 	cb_Presets.SetIndex(0);
 	cb_Presets.SetText("");
+	Confirm = new class'BC_ClickConfirm';
+	SaveText = BSavePreset.Caption;
+	UpdatePresetButtons();
+}
+
+// Save needs a name, Delete a name that is a preset
+function UpdatePresetButtons()
+{
+	if (cb_Presets.GetText() != "")
+		BSavePreset.EnableMe();
+	else
+		BSavePreset.DisableMe();
+	if (cb_Presets.FindIndex(cb_Presets.GetText(), True, False) != -1)
+		BDeletePreset.EnableMe();
+	else
+		BDeletePreset.DisableMe();
+}
+
+event Timer()
+{
+	BSavePreset.Caption = SaveText;
 }
 
 //===========================================================================
@@ -133,6 +157,8 @@ function InternalOnChange(GUIComponent Sender)
 	if (bLoading)
 		return;
 
+	if (Sender == cb_Presets)
+		UpdatePresetButtons();
 	// A preset that holds nothing (one that is just being made) must not wipe the lists
 	if (Sender == cb_Presets && cb_Presets.GetObject() != None && BallisticSwapPreset(cb_Presets.GetObject()).Swaps.length > 0)
 	{
@@ -183,19 +209,31 @@ function bool InternalOnClick(GUIComponent Sender)
 		{
 			BallisticSwapPreset(cb_Presets.GetObject()).Swaps = Swaps;
 			cb_Presets.GetObject().SaveConfig();
+			BSavePreset.Caption = SavedCaption;
+			SetTimer(2.0, false);
 		}
 	}
 	// DELETE PRESET
 	else if (Sender == BDeletePreset)
 	{
-		// GetObject is None when the box holds a name that is not a preset
-		if (cb_Presets.GetObject() != None)
+		if (!Confirm.Check(BDeletePreset))
+			return true;
+		// The preset with the name in the box, which need not be the one picked last
+		i = cb_Presets.FindIndex(cb_Presets.GetText(), True, False);
+		if (i != -1)
+		{
+			bLoading = true;
+			cb_Presets.SetIndex(i);
+			bLoading = false;
+		}
+		if (i != -1 && cb_Presets.GetObject() != None)
 		{
 			cb_Presets.GetObject().ClearConfig();
 			cb_Presets.RemoveItem(cb_Presets.GetIndex(), 0);
 			cb_Presets.SetText("");
 		}
 	}
+	UpdatePresetButtons();
 	return true;
 }
 
@@ -279,6 +317,22 @@ function DefaultSettings()
 	nu_SwitchTime.SetValue(60);
 }
 
+// The weapon picked and its replacements are just one of Swaps, and the preset box is a name
+function bool IsViewOnly(GUIComponent C)
+{
+	return C == cb_Presets || C == co_Old || C == Editor || C == ch_Independent;
+}
+
+function string HiddenState()
+{
+	local int i;
+	local string S;
+
+	for (i = 0; i < Swaps.Length; i++)
+		S = S $ JoinNames(Swaps[i].NIs) $ Swaps[i].R $ ";";
+	return S;
+}
+
 defaultproperties
 {
 	Begin Object Class=GUILabel Name=l_OldLabel
@@ -333,7 +387,7 @@ defaultproperties
          Caption="Presets"
          OnCreateComponent=co_PresetsCB.InternalOnCreateComponent
          IniOption="@Internal"
-         Hint="Choose a preset replacements configuration, or type a new preset name here and click 'Save' to make the current configuration a new preset."
+         Hint="Pick a preset to load its replacements, or type a new name and click Save to keep these replacements as a preset."
          WinTop=0.750000
          WinLeft=0.050000
          WinWidth=0.450000
@@ -344,7 +398,7 @@ defaultproperties
 
      Begin Object Class=GUIButton Name=BSavePresetButton
          Caption="Save"
-         Hint="Saves the current configuration as a new preset Type the name of your new preset in the preset box."
+         Hint="Save every replacement as the preset named in the box."
          WinTop=0.750000
          WinLeft=0.520000
          WinWidth=0.120000
@@ -357,7 +411,7 @@ defaultproperties
 
      Begin Object Class=GUIButton Name=BDeletePresetButton
          Caption="Delete"
-         Hint="Deletes the currently selected preset."
+         Hint="Delete the preset named in the box."
          WinTop=0.750000
          WinLeft=0.660000
          WinWidth=0.120000
@@ -416,4 +470,5 @@ defaultproperties
 	Headings(9)="Grenades"
 	Headings(10)="Miscellaneous"
 	Headings(11)="Non-BW"
+	SavedCaption="Saved"
 }

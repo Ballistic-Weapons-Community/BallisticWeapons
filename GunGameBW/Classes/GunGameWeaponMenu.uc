@@ -14,9 +14,11 @@
 //=============================================================================
 class GunGameWeaponMenu extends GUICustomPropertyPage;
 
+var BC_TextFit			TextFit;		// keeps the text fitting at every resolution
 var automated BC_WeaponListEditor	Editor;
 var automated GUILabel				l_Status;
 var automated GUIButton				b_Reset;
+var BC_ClickConfirm					Confirm;	// DEFAULTS takes two clicks
 
 var() localized string				Heading;
 var() localized string				TooFewText;
@@ -25,9 +27,11 @@ var() localized string				DoneText, DoneHint, CancelText, CancelHint;
 function InitComponent(GUIController MyController, GUIComponent MyOwner)
 {
 	local array<string> Names;
+	local array<int> Order;
 
 	Super.InitComponent(MyController, MyOwner);
 
+	TextFit = class'BC_TextFit'.static.Attach(self);
 	// the chooser has its own frames
 	sb_Main.SetVisibility(false);
 
@@ -37,11 +41,24 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 	b_Cancel.SetHint(CancelHint);
 	b_Reset.WinTop = b_OK.WinTop;
 	l_Status.WinTop = b_OK.WinTop;
+	// OK, DEFAULTS, then CANCEL on the right, like the other Ballistic menus
+	b_Cancel.WinLeft = b_OK.WinLeft;
+	b_OK.WinLeft = b_Reset.WinLeft;
+	b_OK.TabOrder = 1;
+	b_Reset.WinLeft = b_OK.WinLeft + b_OK.WinWidth + 0.02;
+	b_Reset.WinWidth = b_OK.WinWidth;
+	l_Status.WinLeft = b_Reset.WinLeft + b_Reset.WinWidth + 0.01;
+	l_Status.WinWidth = b_Cancel.WinLeft - 0.01 - l_Status.WinLeft;
+	Confirm = new class'BC_ClickConfirm';
 
 	// Ballistic weapons only: no UT2004 or other weapons on offer
 	Editor.AddAllGameWeapons(Heading, "", "");
 	Editor.MaxChosen = class'GunGameConfig'.static.MaxWeapons();
 	Editor.OnChosenChanged = ChosenChanged;
+	// FILL BY TYPE puts each weapon among the levels of its type (BC_WeaponTypeRules.GunGameOrder)
+	Editor.EnableTypes(0.12, 2);
+	Editor.SetTypeMask(class'BC_WeaponTypeRules'.static.GunGame(Order));
+	Editor.TypeOrder = Order;
 
 	// the saved list as written, so a weapon not loaded yet is not lost from it
 	if (class'GunGameConfig'.default.WeaponList.Length > 0)
@@ -103,6 +120,9 @@ function bool Save()
 
 	class'GunGameConfig'.default.WeaponList = List;
 	class'GunGameConfig'.static.StaticSaveConfig();
+	class'BC_WeaponTypeRules'.static.Check();
+	class'BC_WeaponTypeRules'.default.GunGameTypes = Editor.GetTypeMask();
+	class'BC_WeaponTypeRules'.static.StaticSaveConfig();
 	return true;
 }
 
@@ -121,8 +141,11 @@ function bool InternalOnClick(GUIComponent Sender)
 
 	if (Sender == b_Reset)
 	{
+		if (!Confirm.Check(b_Reset))
+			return true;
 		ClassNames(class'GunGameConfig'.default.StockWeaponList, Names);
 		Editor.SetChosen(Names);
+		Editor.SetTypeMask(class'BC_WeaponTypeRules'.static.StockGunGame());
 		l_Status.Caption = "";
 	}
 	else if (Sender == b_Cancel)
@@ -141,6 +164,9 @@ function bool XButtonClicked(GUIComponent Sender)
 
 function bool InternalOnKeyEvent(out byte Key, out byte State, float delta)
 {
+	// Enter in the Find box is for the search, not DONE
+	if (GUIEditBox(Controller.FocusedControl) != None)
+		return false;
 	if (Key == 0x0D && State == 3)	// Enter
 		return InternalOnClick(b_OK);
 	return false;
@@ -161,13 +187,13 @@ defaultproperties
 	Editor=BC_WeaponListEditor'GunGameBW.GunGameWeaponMenu.WeaponEditor'
 
 	Begin Object Class=GUIButton Name=ResetButton
-		Caption="RESET TO DEFAULT"
+		Caption="DEFAULTS"
 		Hint="Put back the list GunGame comes with."
 		bBoundToParent=True
 		WinTop=0.900000
 		WinLeft=0.030000
 		WinWidth=0.200000
-		TabOrder=1
+		TabOrder=2
 		OnClick=GunGameWeaponMenu.InternalOnClick
 		OnKeyEvent=ResetButton.InternalOnKeyEvent
 	End Object
@@ -186,7 +212,7 @@ defaultproperties
 
 	Heading="Ballistic Weapons"
 	TooFewText="GunGame needs at least 2 weapons"
-	DoneText="DONE"
+	DoneText="OK"
 	DoneHint="Save the level order to GunGameBW.ini."
 	CancelText="CANCEL"
 	CancelHint="Close without saving."

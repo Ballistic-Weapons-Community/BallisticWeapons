@@ -5,13 +5,13 @@
 // Loadout, Evolution Loadout, Pickup Swaps and Arena, as tabs of their own
 // inside it. It opens on the list of the inventory mode the Game tab has set,
 // marked "(in use)". OK saves every list; RESET and DEFAULTS act on the list
-// shown.
+// shown. Guns new to the game join the lists when it is first shown.
 //=============================================================================
 class ConfigTab_WeaponLists extends ConfigTabBase;
 
 var automated GUITabControl		c_Lists;
 
-var() localized string			ListLabels[5], ListHints[5], InUseText;
+var() localized string			ListLabels[5], ListHints[5], InUseText, ListScopeText;
 var() string					ListClasses[5];
 var bool						bOpened;
 
@@ -46,8 +46,16 @@ function int InUseIndex()
 	return -1;
 }
 
+// Shows list i (Edit on the Game tab)
+function ShowList(int i)
+{
+	if (i < 0 || i >= c_Lists.TabStack.Length)
+		return;
+	c_Lists.ActivateTab(c_Lists.TabStack[i], true);
+}
+
 // Inventory modes: 0 Inventory (Conflict), 1 Loadout, 2 Evolution, 3 Pickups, 4 Arena, 5 Melee
-function int ListOfMode(int Mode)
+static function int ListOfMode(int Mode)
 {
 	if (Mode >= 0 && Mode < 5)
 		return Mode;
@@ -75,6 +83,9 @@ function ShowPanel(bool bShow)
 	if (!bOpened)
 	{
 		bOpened = true;
+		// guns new to the game join the lists that take their type, before any list is read
+		if (BaseMenu != None && BaseMenu.GetGameStyle() != None)
+			class'WeaponListJoin'.static.JoinAll(BaseMenu.GetGameStyle().default.StyleName);
 		c_Lists.SetVisibility(true);
 		if (InUse < 0 || InUse >= c_Lists.TabStack.Length)
 			InUse = 0;
@@ -124,6 +135,37 @@ function SaveSettings()
 			ListTab(i).SaveSettings();
 }
 
+// Each list is a tab of its own
+function bool HasChanges()
+{
+	local int i;
+
+	for (i = 0; i < c_Lists.TabStack.Length; i++)
+		if (ListTab(i) != None && ListTab(i).HasChanges())
+			return true;
+	return false;
+}
+
+// Keeps the RESET and DEFAULTS hints on the list shown
+function ListChanged(GUIComponent Sender)
+{
+	if (BaseMenu != None && BaseMenu.c_Tabs.ActiveTab != None && BaseMenu.c_Tabs.ActiveTab.MyPanel == self)
+	{
+		BaseMenu.SetScopeHints(BaseMenu.c_Tabs.ActiveTab.Caption);
+		BaseMenu.Confirm.Disarm();
+	}
+}
+
+function string ScopeNote()
+{
+	local int i;
+
+	for (i = 0; i < c_Lists.TabStack.Length && i < ArrayCount(ListLabels); i++)
+		if (c_Lists.TabStack[i] == c_Lists.ActiveTab && ShownList() != None)
+			return Repl(ListScopeText, "%l", ListLabels[i]) @ ShownList().ScopeNote();
+	return "";
+}
+
 defaultproperties
 {
 	Begin Object Class=GUITabControl Name=ListTabs
@@ -137,6 +179,7 @@ defaultproperties
 		RenderWeight=0.490000
 		bAcceptsInput=True
 		OnActivate=ListTabs.InternalOnActivate
+		OnChange=ConfigTab_WeaponLists.ListChanged
 	End Object
 	c_Lists=GUITabControl'BallisticProV55.ConfigTab_WeaponLists.ListTabs'
 
@@ -156,4 +199,5 @@ defaultproperties
 	ListClasses(3)="BallisticProV55.ConfigTab_Swappings"
 	ListClasses(4)="BallisticProV55.ConfigTab_Arena"
 	InUseText="(in use)"
+	ListScopeText="Here that's only the %l list."
 }

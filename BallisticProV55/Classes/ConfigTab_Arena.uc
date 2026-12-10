@@ -24,6 +24,10 @@ struct ArenaPreset
 };
 var() config Array<ArenaPreset>		Presets;
 var bool							bIgnorePresetChange;	// The preset box is being changed by code
+var BC_ClickConfirm					Confirm;				// DELETE takes two clicks
+
+var() localized string				SavedCaption;			// SAVE says this for a moment after saving
+var string							SaveText;				// and then its own caption again
 
 var() localized string Headings[3];
 
@@ -36,11 +40,34 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 	for (i = 0; i < Presets.length; i++)
 		cb_Presets.AddItem(Presets[i].PresetName,, string(i));
 	cb_Presets.SetText("");
+	Confirm = new class'BC_ClickConfirm';
+	SaveText = BSave.Caption;
+	UpdatePresetButtons();
+}
+
+// SAVE needs a name, DELETE a name that is a preset
+function UpdatePresetButtons()
+{
+	if (cb_Presets.GetText() != "")
+		BSave.EnableMe();
+	else
+		BSave.DisableMe();
+	if (FindPreset(cb_Presets.GetText()) >= 0)
+		BDelete.EnableMe();
+	else
+		BDelete.DisableMe();
+}
+
+event Timer()
+{
+	BSave.Caption = SaveText;
 }
 
 // The weapons are listed when the tab is first shown: going through every weapon of the game is too much for opening the menu
 function InitializeConfigTab()
 {
+	Editor.EnableTypes(0.13, 2);
+	Editor.SetTypeMask(class'BC_WeaponTypeRules'.static.Arena());
 	Editor.AddAllGameWeapons(Headings[0], Headings[1], Headings[2]);
 }
 
@@ -69,9 +96,13 @@ function bool InternalOnClick(GUIComponent Sender)
 		Editor.GetChosen(Names);
 		Presets[i].WeaponClassNames = Names;
 		SaveConfig();
+		BSave.Caption = SavedCaption;
+		SetTimer(2.0, false);
 	}
 	else if (Sender == BDelete) // Delete Preset
 	{
+		if (!Confirm.Check(BDelete))
+			return true;
 		i = FindPreset(cb_Presets.GetText());
 		if (i >= 0)
 		{
@@ -86,6 +117,7 @@ function bool InternalOnClick(GUIComponent Sender)
 			SaveConfig();
 		}
 	}
+	UpdatePresetButtons();
 	return true;
 }
 
@@ -93,6 +125,8 @@ function InternalOnChange(GUIComponent Sender)
 {
 	local int i;
 
+	if (Sender == cb_Presets)
+		UpdatePresetButtons();
 	// GetExtra is empty while a name is being typed
 	if (Sender == cb_Presets && !bIgnorePresetChange && cb_Presets.GetExtra() != "")
 	{
@@ -123,6 +157,7 @@ function LoadSettings()
 	ch_Random.Checked(class'Mut_BallisticArena'.default.bRandomPickOne);
 	ch_PerSpawn.Checked(class'Mut_BallisticArena'.default.bRandomPerSpawn);
 	Editor.SetChosen(class'Mut_BallisticArena'.default.WeaponClassNames);
+	Editor.SetTypeMask(class'BC_WeaponTypeRules'.static.Arena());
 }
 
 function DefaultSettings()
@@ -133,6 +168,7 @@ function DefaultSettings()
 	ch_PerSpawn.Checked(true);
 	Names[0] = "BallisticProV55.D49Revolver";
 	Editor.SetChosen(Names);
+	Editor.SetTypeMask(class'BC_WeaponTypeRules'.static.StockArena());
 }
 
 function SaveSettings()
@@ -149,7 +185,16 @@ function SaveSettings()
 	class'Mut_BallisticArena'.default.bRandomPickOne = ch_Random.IsChecked();
 	class'Mut_BallisticArena'.default.bRandomPerSpawn = ch_PerSpawn.IsChecked();
 	class'Mut_BallisticArena'.static.StaticSaveConfig();
+	class'BC_WeaponTypeRules'.static.Check();
+	class'BC_WeaponTypeRules'.default.ArenaTypes = Editor.GetTypeMask();
+	class'BC_WeaponTypeRules'.static.StaticSaveConfig();
 	SaveConfig();
+}
+
+// The preset box holds a name being typed, or the preset last loaded
+function bool IsViewOnly(GUIComponent C)
+{
+	return C == cb_Presets;
 }
 
 defaultproperties
@@ -167,6 +212,7 @@ defaultproperties
 
      Begin Object Class=GUIButton Name=SaveButton
          Caption="SAVE"
+         Hint="Save the weapons in play as the preset named in the box."
          WinTop=0.740000
          WinLeft=0.725000
          WinWidth=0.100000
@@ -179,6 +225,7 @@ defaultproperties
 
      Begin Object Class=GUIButton Name=DeleteButton
          Caption="DELETE"
+         Hint="Delete the preset named in the box."
          WinTop=0.740000
          WinLeft=0.825000
          WinWidth=0.100000
@@ -220,7 +267,7 @@ defaultproperties
 
 
      Begin Object Class=GUIComboBox Name=PresetsComboBox
-         Hint="Pick a preset list of weapons."
+         Hint="Pick a preset to load its weapons, or type a new name and click SAVE to keep this list as a preset."
          WinTop=0.740000
          WinLeft=0.400000
          WinWidth=0.300000
@@ -258,4 +305,5 @@ defaultproperties
 	 Headings(0)="Ballistic Weapons"
      Headings(1)="UT2004 Standard"
      Headings(2)="Other"
+	SavedCaption="SAVED"
 }

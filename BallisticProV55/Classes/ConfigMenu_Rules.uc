@@ -33,6 +33,7 @@ function AddTabs()
 defaultproperties
 { 
 	HeaderCaption="Ballistic Configuration"
+	bStyleInHeader=True
 	
 	// rules
 	GameTabLabel="Game"

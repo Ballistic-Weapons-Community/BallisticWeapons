@@ -11,6 +11,7 @@ class ConfigTabBase extends UT2K4TabPanel;
 var ConfigMenuBase     		BaseMenu;
 var bool                    bInitialized;
 var bool                    bRowsFixed;		// The game style has this tab's rules fixed
+var string					LoadedState;	// SettingsState() as loaded or saved. CANCEL asks first when it's changed
 
 function InitComponent(GUIController MyController, GUIComponent MyOwner)
 {
@@ -29,10 +30,82 @@ function ShowPanel(bool bShow)
 		InitializeConfigTab();
 		LoadSettings();
 		bInitialized = true;
+		MarkSaved();
 	}
+}
 
-	if (bShow && ConfigMenuBase(PageOwner) != None && ConfigMenuBase(PageOwner).DarkTheme())
-		class'BWMenuTheme'.static.Apply(Controller, self);
+//==================================================================
+// Unsaved changes
+//==================================================================
+
+function MarkSaved()
+{
+	LoadedState = SettingsState();
+}
+
+function bool HasChanges()
+{
+	return bInitialized && SettingsState() != LoadedState;
+}
+
+// Everything the tab would save as text. That's its rows plus what it keeps off screen (HiddenState)
+function string SettingsState()
+{
+	return ControlsState(self) $ "#" $ HiddenState();
+}
+
+// What a tab keeps that its rows don't show, like the lists of the slots not shown
+function string HiddenState()
+{
+	return "";
+}
+
+// Rows that only pick what is shown, or hold a name being typed, are no settings
+function bool IsViewOnly(GUIComponent C)
+{
+	return false;
+}
+
+function string ControlsState(GUIMultiComponent M)
+{
+	local int i;
+	local GUIComponent C;
+	local string S;
+	local array<string> Names;
+
+	for (i = 0; i < M.Controls.Length; i++)
+	{
+		C = M.Controls[i];
+		// a tab inside this one has its own state
+		if (ConfigTabBase(C) != None || IsViewOnly(C))
+			continue;
+		if (BC_WeaponListEditor(C) != None)
+		{
+			BC_WeaponListEditor(C).GetChosen(Names);
+			S = S $ JoinNames(Names) $ "/" $ BC_WeaponListEditor(C).GetTypeMask() $ ";";
+		}
+		else if (GUIMenuOption(C) != None)
+			S = S $ GUIMenuOption(C).GetComponentValue() $ ";";
+		else if (GUIComboBox(C) != None)
+			S = S $ GUIComboBox(C).GetText() $ ";";
+		else if (GUICheckBoxButton(C) != None)
+			S = S $ GUICheckBoxButton(C).bChecked $ ";";
+		else if (GUIEditBox(C) != None)
+			S = S $ GUIEditBox(C).GetText() $ ";";
+		else if (GUIMultiComponent(C) != None)
+			S = S $ ControlsState(GUIMultiComponent(C));
+	}
+	return S;
+}
+
+static function string JoinNames(array<string> Names)
+{
+	local int i;
+	local string S;
+
+	for (i = 0; i < Names.Length; i++)
+		S = S $ Names[i] $ ",";
+	return S;
 }
 
 //==================================================================
@@ -72,6 +145,12 @@ function InitializeConfigTab()
 function LoadSettings();
 
 function DefaultSettings();
+
+// What RESET and DEFAULTS cover on this tab, past the rows shown (added to their hints)
+function string ScopeNote()
+{
+	return "";
+}
 
 function SaveSettings();
 

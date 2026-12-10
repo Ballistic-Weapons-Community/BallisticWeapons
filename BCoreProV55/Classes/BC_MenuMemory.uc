@@ -3,7 +3,8 @@
 //
 // Where the player was in the Ballistic menus, so they reopen there: the
 // last tab of each menu (by the menu's class name and the tab's caption),
-// the in-game tab last used, and the loadout slot and team being edited.
+// the in-game tab last used, the loadout slot and team being edited, and
+// whether the weapon type boxes are open.
 // Kept with the other preferences in BallisticPreferences.ini.
 //=============================================================================
 class BC_MenuMemory extends Object
@@ -18,7 +19,7 @@ struct MenuTab
 var config array<MenuTab>	LastTabs;
 var config string			LastInGameTab;		// caption of the Ballistic in-game tab last shown, "" when another tab was
 var config int				LoadoutSlot, LoadoutTeam, EvolutionSlot;
-var config byte				MenuTheme;			// 0 the game's blue menus, 1 the dark theme (BallisticProV55.BWMenuTheme)
+var config bool				bTypeRowOpen;		// the weapon type boxes over the weapon lists are shown (BC_WeaponTypeRow)
 
 static function string GetLastTab(string Menu)
 {
@@ -67,5 +68,13 @@ static function SetEvolutionSlot(int Slot)
 	if (default.EvolutionSlot == Slot)
 		return;
 	default.EvolutionSlot = Slot;
+	StaticSaveConfig();
+}
+
+static function SetTypeRowOpen(bool bOpen)
+{
+	if (default.bTypeRowOpen == bOpen)
+		return;
+	default.bTypeRowOpen = bOpen;
 	StaticSaveConfig();
 }

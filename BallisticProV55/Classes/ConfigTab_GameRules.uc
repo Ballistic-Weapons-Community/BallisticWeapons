@@ -13,10 +13,12 @@ var automated moCheckbox	ch_ForceBWPawn;				//Force Ballistic Pawn
 var automated moCheckbox	ch_PreCacheWeapons;			//Precache Weapons
 var automated moCheckbox	ch_KillStreaks;				//Killstreaks
 var automated moCheckbox	ch_NoRandomCamo;			//Disable Camo Randomizer
-var automated GUIButton		bn_ClientSettings;
+var automated GUILabel		l_ModeInfo;					// what the weapon spawning picked does
+var automated GUIButton		bn_EditList;				// to that mode's list on Weapon Lists
 var automated BWMenuSection	i_Weapons, i_Players, i_Loading;	// titled boxes round the rows
 
-var() localized string		ArenaLOHint, SwapLOHint, LoadoutLOHint, InventoryLOHint, MeleeLOHint;
+var() localized string		ModeInfo[6];				// for each weapon spawning mode
+var() localized string		EditListFormat;
 //==================================================================
 // Settings & Defaults
 //==================================================================
@@ -31,12 +33,22 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 	SectionRow(i_Players, ch_BrightPlayers);
 	SectionRow(i_Players, ch_ForceBWPawn);
 	SectionRow(i_Loading, ch_PreCacheWeapons);
+}
 
-	// your own settings, under the rules
-	bn_ClientSettings.WinLeft = 0.015;
-	bn_ClientSettings.WinTop = 0.37;
-	bn_ClientSettings.WinWidth = 0.475;
-	bn_ClientSettings.WinHeight = 0.06;
+// The mode picked, said in words, and the way to its list. Melee has no list
+function UpdateRows()
+{
+	local int Mode, List;
+
+	Mode = co_InventoryMode.GetIndex();
+	if (Mode >= 0 && Mode < ArrayCount(ModeInfo))
+		l_ModeInfo.Caption = ModeInfo[Mode];
+	else
+		l_ModeInfo.Caption = "";
+	List = class'ConfigTab_WeaponLists'.static.ListOfMode(Mode);
+	bn_EditList.SetVisibility(List >= 0);
+	if (List >= 0)
+		bn_EditList.Caption = Repl(EditListFormat, "%l", class'ConfigTab_WeaponLists'.default.ListLabels[List]);
 }
 
 function LoadSettings()
@@ -71,6 +83,7 @@ function LoadSettings()
 		ch_BrightPlayers.Checked(game_style.default.bBrightPlayers);
 		ch_NoRandomCamo.Checked(game_style.default.bNoRandomCamo);
 	}
+	UpdateRows();
 }
 
 function SaveSettings()
@@ -114,14 +127,23 @@ function DefaultSettings()
 	ch_PreCacheWeapons.Checked(true);
 	ch_KillStreaks.Checked(true);
 	ch_NoRandomCamo.Checked(false);
+	UpdateRows();
 }
 
 function bool InternalOnClick(GUIComponent Sender)
 {
-	if (Sender==bn_ClientSettings) // DONE
+	local int i;
+
+	// Weapon Lists, on the list of the mode picked
+	if (Sender == bn_EditList && BaseMenu != None)
 	{
-		Controller.OpenMenu("BallisticProV55.ConfigMenu_Preferences");
-		return true;
+		for (i = 0; i < BaseMenu.c_Tabs.TabStack.Length; i++)
+			if (ConfigTab_WeaponLists(BaseMenu.c_Tabs.TabStack[i].MyPanel) != None)
+			{
+				BaseMenu.c_Tabs.ActivateTab(BaseMenu.c_Tabs.TabStack[i], true);
+				ConfigTab_WeaponLists(BaseMenu.c_Tabs.TabStack[i].MyPanel).ShowList(class'ConfigTab_WeaponLists'.static.ListOfMode(co_InventoryMode.GetIndex()));
+				return true;
+			}
 	}
 
 	return false;
@@ -152,7 +174,8 @@ defaultproperties
 		WinTop=0.300000
 		WinLeft=0.510000
 		WinWidth=0.475000
-		WinHeight=0.117904
+		// the box's frame takes 62 px: one row needs this much room at 800x600
+		WinHeight=0.200000
 	End Object
 	i_Loading=BWMenuSection'BallisticProV55.ConfigTab_GameRules.LoadingSection'
 
@@ -163,10 +186,11 @@ defaultproperties
          OnCreateComponent=co_InventoryModeCombo.InternalOnCreateComponent
          IniOption="@Internal"
          IniDefault="High"
-         Hint="Determines the Weapon Spawns of Ballistic Weapons"
+         Hint="How players get their weapons. What each way does is written under the Weapons box."
          WinTop=0.100000
          WinLeft=0.250000
 		 WinHeight=0.040000
+         OnChange=ConfigTab_GameRules.RowChanged
      End Object
      co_InventoryMode=moComboBox'co_InventoryModeCombo'
 
@@ -225,7 +249,7 @@ defaultproperties
 	 Begin Object Class=moCheckBox Name=ch_NoRandomCamoCheck
          ComponentJustification=TXTA_Left
          CaptionWidth=0.900000
-         Caption="Disable Random Camos/Layouts"
+         Caption="No Random Camos/Layouts"
          OnCreateComponent=ch_NoRandomCamoCheck.InternalOnCreateComponent
          IniOption="@Internal"
          Hint="Generated guns will come with the basic variant."
@@ -235,22 +259,35 @@ defaultproperties
      End Object
      ch_NoRandomCamo=moCheckBox'BallisticProV55.ConfigTab_GameRules.ch_NoRandomCamoCheck'
 
-	Begin Object Class=GUIButton Name=ClientSettingsButton
-         Caption="Preferences"
-         Hint="Edit preferences."
-         WinTop=0.450000
-		 WinHeight=0.060000
-         WinLeft=0.250000
-         WinWidth=0.50000
-         TabOrder=0
-         OnClick=ConfigTab_GameRules.InternalOnClick
-         OnKeyEvent=ClientSettingsButton.InternalOnKeyEvent
-     End Object
-     bn_ClientSettings=GUIButton'ClientSettingsButton'
-	 
-	ArenaLOHint="Arena gives everyoen one weapon, with the option of multiple/random weapons."
-	SwapLOHint="Pickup spawns weapons in their map pickup spots."
-	LoadoutLOHint="Loadout allows choosing starting weapons from 5 customizable categories."
-	InventoryLOHint="Inventory allows choosing starting weapons based on a limited inventory space."
-	MeleeLOHint="Only melee weapons spawn. Break some bones!"
+	Begin Object Class=GUILabel Name=ModeInfoLabel
+		bMultiLine=True
+		TextFont="UT2SmallFont"
+		TextColor=(B=255,G=255,R=255)
+		VertAlign=TXTA_Left
+		WinTop=0.350000
+		WinLeft=0.025000
+		WinWidth=0.455000
+		WinHeight=0.130000
+	End Object
+	l_ModeInfo=GUILabel'BallisticProV55.ConfigTab_GameRules.ModeInfoLabel'
+
+	Begin Object Class=GUIButton Name=EditListButton
+		Hint="Go to the Weapon Lists tab, on the list this way of spawning uses."
+		WinTop=0.490000
+		WinLeft=0.015000
+		WinWidth=0.475000
+		WinHeight=0.060000
+		TabOrder=0
+		OnClick=ConfigTab_GameRules.InternalOnClick
+		OnKeyEvent=EditListButton.InternalOnKeyEvent
+	End Object
+	bn_EditList=GUIButton'BallisticProV55.ConfigTab_GameRules.EditListButton'
+
+	ModeInfo(0)="Inventory: everyone picks their starting weapons from the Inventory list, as many as fit in a limited inventory space."
+	ModeInfo(1)="Loadout: everyone picks their starting weapons from the Loadout list, one from each of its 5 slots."
+	ModeInfo(2)="Evolution: like Loadout, but the better weapons unlock as you play well enough (time played, frags, accuracy), set per weapon."
+	ModeInfo(3)="Pickups: weapons spawn in the map's own pickup spots, swapped for the Ballistic weapons on the Pickup Swaps list."
+	ModeInfo(4)="Arena gives everyone one weapon from the Arena list, with the option of multiple or random weapons."
+	ModeInfo(5)="Melee: only melee weapons spawn. Break some bones!"
+	EditListFormat="Edit the %l list"
 }

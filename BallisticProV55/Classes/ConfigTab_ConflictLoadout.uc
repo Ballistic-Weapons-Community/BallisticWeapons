@@ -2,8 +2,8 @@
 // ConfigTab_ConflictLoadout
 //
 // The weapons each team can buy in Conflict (the Inventory mode), in the
-// shared weapon chooser. A switch picks the team shown; 'Both teams use the
-// same weapons' edits one list for both.
+// shared weapon chooser. The box under it picks the team shown, or one list
+// for both teams ('Same list for both teams').
 //
 // Edit By OJMoody
 //
@@ -13,23 +13,22 @@
 class ConfigTab_ConflictLoadout extends ConfigTabBase;
 
 var automated BC_WeaponListEditor	Editor;			// every weapon and item, and the shown team's
-var automated GUILabel				l_Team;			// "Weapons for:"
-var automated moCheckBox			ch_SameTeams;	// both teams use the same weapons
+var automated GUIComboBox			co_Team;		// one list for both teams, or the team shown
 var automated moComboBox			co_LoadOpt;		// Loadout Options
-var BC_TabRow						TeamRow;		// Red team / Blue team
+var bool							bSameTeams;		// both teams use the same weapons
 
 var array<string>					RedNames, BlueNames;
 var int								ShownTeam;		// 0 red, 1 blue
 var bool							bLoading;
 
 var() localized string Headings[2];
-var() localized string TeamCaptions[2], TeamListCaptions[2], BothListCaption;
+var() localized string TeamCaptions[2], TeamListCaptions[2], BothListCaption, SameTeamsCaption;
 
 // The lists are filled when the tab is first shown. Going through every weapon of the game is too much for opening the menu.
 function InitializeConfigTab()
 {
 	local array<CacheManager.WeaponRecord> Recs;
-	local array<string> ItemNameList, Captions;
+	local array<string> ItemNameList;
 	local class<ConflictItem> CI;
 	local class<BC_GameStyle> game_style;
 	local WeaponList_ConflictLoadout ConfigList;
@@ -63,11 +62,13 @@ function InitializeConfigTab()
 			Editor.AddWeapon(CI.default.ItemName, ItemNameList[i]);
 	}
 	Editor.OnChosenChanged = ChosenChanged;
+	Editor.EnableTypes(0.13, 2);
+	Editor.SetTypeMask(class'BC_WeaponTypeRules'.static.Conflict());
 
-	Captions[0] = TeamCaptions[0];
-	Captions[1] = TeamCaptions[1];
-	TeamRow = class'BC_TabRow'.static.Create(self, Editor, 0.200000, 0.035000, 0.300000, 0.050000, Captions);
-	TeamRow.OnSwitch = TeamSwitched;
+	co_Team.AddItem(SameTeamsCaption);
+	co_Team.AddItem(TeamCaptions[0]);
+	co_Team.AddItem(TeamCaptions[1]);
+	co_Team.ReadOnly(true);
 
 	for (i = 0; i < class'Mut_ConflictLoadout'.default.LoadoutOptionText.Length; i++)
 		co_LoadOpt.AddItem(class'Mut_ConflictLoadout'.default.LoadoutOptionText[i],, string(i));
@@ -98,7 +99,7 @@ static function bool SameNames(array<string> A, array<string> B)
 
 function ShowTeam()
 {
-	if (ch_SameTeams.IsChecked())
+	if (bSameTeams)
 	{
 		Editor.ChosenCaption = BothListCaption;
 		Editor.SetChosen(RedNames);
@@ -111,7 +112,6 @@ function ShowTeam()
 		else
 			Editor.SetChosen(BlueNames);
 	}
-	TeamRow.SetEnabled(!ch_SameTeams.IsChecked());
 }
 
 function ChosenChanged(BC_WeaponListEditor Sender)
@@ -119,7 +119,7 @@ function ChosenChanged(BC_WeaponListEditor Sender)
 	local array<string> Names;
 
 	Editor.GetChosen(Names);
-	if (ch_SameTeams.IsChecked())
+	if (bSameTeams)
 	{
 		RedNames = Names;
 		BlueNames = Names;
@@ -130,23 +130,26 @@ function ChosenChanged(BC_WeaponListEditor Sender)
 		BlueNames = Names;
 }
 
-function TeamSwitched(BC_TabRow Sender, int Index)
-{
-	ShownTeam = Index;
-	ShowTeam();
-}
-
-// Ticked: both teams get the list shown now
+// Picking the same list gives both teams the list shown
 function InternalOnChange(GUIComponent Sender)
 {
-	if (Sender != ch_SameTeams || bLoading || TeamRow == None)
+	if (Sender != co_Team || bLoading)
 		return;
-	if (ch_SameTeams.IsChecked())
+	if (co_Team.GetIndex() == 0)
 	{
-		if (ShownTeam == 0)
-			BlueNames = RedNames;
-		else
-			RedNames = BlueNames;
+		if (!bSameTeams)
+		{
+			if (ShownTeam == 0)
+				BlueNames = RedNames;
+			else
+				RedNames = BlueNames;
+		}
+		bSameTeams = true;
+	}
+	else
+	{
+		bSameTeams = false;
+		ShownTeam = co_Team.GetIndex() - 1;
 	}
 	ShowTeam();
 }
@@ -170,11 +173,14 @@ function UseList(array<WeaponList_ConflictLoadout.Entry> Weapons, byte Option)
 			BlueNames[BlueNames.Length] = Weapons[i].ClassName;
 	}
 
-	bLoading = true;
-	ch_SameTeams.Checked(SameNames(RedNames, BlueNames));
-	bLoading = false;
+	bSameTeams = SameNames(RedNames, BlueNames);
 	ShownTeam = 0;
-	TeamRow.Select(0);
+	bLoading = true;
+	if (bSameTeams)
+		co_Team.SetIndex(0);
+	else
+		co_Team.SetIndex(1);
+	bLoading = false;
 	ShowTeam();
 	co_LoadOpt.SetIndex(Option);
 }
@@ -192,14 +198,16 @@ function LoadSettings()
 		return;
 	ConfigList = new(None, game_style.default.StyleName) class'WeaponList_ConflictLoadout';
 	UseList(ConfigList.ConflictWeapons, ConfigList.LoadoutOption);
+	Editor.SetTypeMask(class'BC_WeaponTypeRules'.static.Conflict());
 }
 
 // DEFAULTS: the list the mod came with
 function DefaultSettings()
 {
-	if (BaseMenu.GetGameStyle() == None || TeamRow == None)
+	if (BaseMenu.GetGameStyle() == None || !bInitialized)
 		return;
 	UseList(class'WeaponList_ConflictLoadout'.default.ConflictWeapons, class'WeaponList_ConflictLoadout'.default.LoadoutOption);
+	Editor.SetTypeMask(class'BC_WeaponTypeRules'.static.StockConflict());
 }
 
 function SaveSettings()
@@ -238,6 +246,9 @@ function SaveSettings()
 	}
 
 	ConfigList.SaveConfig();
+	class'BC_WeaponTypeRules'.static.Check();
+	class'BC_WeaponTypeRules'.default.ConflictTypes = Editor.GetTypeMask();
+	class'BC_WeaponTypeRules'.static.StaticSaveConfig();
 	SaveConfig();
 }
 
@@ -251,38 +262,34 @@ static function bool HasName(array<string> Names, string S)
 	return false;
 }
 
+// The editor and the team box show one team's list
+function bool IsViewOnly(GUIComponent C)
+{
+	return C == co_Team || C == Editor;
+}
+
+function string HiddenState()
+{
+	return JoinNames(RedNames) $ "#" $ JoinNames(BlueNames) $ "#" $ bSameTeams $ Editor.GetTypeMask();
+}
+
 defaultproperties
 {
-	Begin Object Class=GUILabel Name=TeamLabel
-		Caption="Weapons for:"
-		TextColor=(B=255,G=255,R=255)
-		WinTop=0.035000
-		WinLeft=0.050000
-		WinWidth=0.150000
-		WinHeight=0.050000
-	End Object
-	l_Team=GUILabel'BallisticProV55.ConfigTab_ConflictLoadout.TeamLabel'
-
-	Begin Object Class=moCheckBox Name=SameTeamsCheck
-		ComponentJustification=TXTA_Left
-		CaptionWidth=0.900000
-		Caption="Both teams use the same weapons"
-		OnCreateComponent=SameTeamsCheck.InternalOnCreateComponent
-		IniOption="@Internal"
-		Hint="One list for both teams. Untick to give the teams different weapons."
-		WinTop=0.040000
-		WinLeft=0.540000
-		WinWidth=0.410000
+	Begin Object Class=GUIComboBox Name=TeamCombo
+		Hint="Same list for both teams, or pick a team to give the teams different weapons. Going back to the same list gives both teams the list shown."
+		WinTop=0.825000
+		WinLeft=0.510000
+		WinWidth=0.440000
 		WinHeight=0.040000
 		OnChange=ConfigTab_ConflictLoadout.InternalOnChange
 	End Object
-	ch_SameTeams=moCheckBox'BallisticProV55.ConfigTab_ConflictLoadout.SameTeamsCheck'
+	co_Team=GUIComboBox'BallisticProV55.ConfigTab_ConflictLoadout.TeamCombo'
 
 	Begin Object Class=BC_WeaponListEditor Name=WeaponEditor
-		WinTop=0.110000
+		WinTop=0.035000
 		WinLeft=0.050000
 		WinWidth=0.900000
-		WinHeight=0.693563
+		WinHeight=0.768563
 		TabOrder=0
 	End Object
 	Editor=BC_WeaponListEditor'BallisticProV55.ConfigTab_ConflictLoadout.WeaponEditor'
@@ -294,8 +301,8 @@ defaultproperties
 		IniDefault="High"
 		Hint="Choose the type of loadout."
 		WinTop=0.825000
-		WinLeft=0.275000
-		WinWidth=0.450000
+		WinLeft=0.050000
+		WinWidth=0.440000
 		WinHeight=0.040000
 	End Object
 	co_LoadOpt=moComboBox'BallisticProV55.ConfigTab_ConflictLoadout.LoadOptCombo'
@@ -307,4 +314,5 @@ defaultproperties
 	TeamListCaptions(0)="Red team's weapons"
 	TeamListCaptions(1)="Blue team's weapons"
 	BothListCaption="Both teams' weapons"
+	SameTeamsCaption="Same list for both teams"
 }
