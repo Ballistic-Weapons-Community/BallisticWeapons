@@ -38,8 +38,15 @@ var automated GUIButton		b_Add, b_Remove, b_All, b_None, b_Up, b_Down;
 var BC_ListSearch			Search;
 var bool					bRebuilding;
 
+var BC_WeaponTypeRow		TypeRow;		// EnableTypes: the type check boxes and FILL BY TYPE over the lists
+var array<GUIComponent>	Below;			// what EnableTypes moved down, with where it put each
+var array<float>		BelowTop, BelowHeight;
+var float				TypeGrew;		// how much taller than asked the type row is now
+var array<int>				TypeOrder;		// an ordered list fills by these types, first to last (BC_WeaponTypes.Fill)
+
 delegate OnChosenChanged(BC_WeaponListEditor Sender);
 delegate OnWeaponSelected(BC_WeaponListEditor Sender, string ClassName);
+delegate OnTypesChanged(BC_WeaponListEditor Sender, int Mask);
 
 //=============================================================================
 // Setup
@@ -73,6 +80,8 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 	}
 
 	Search = class'BC_ListSearch'.static.Create(self, lb_Spare, lb_Spare.List, 0.065);
+	if (Search != None)
+		Search.OnRowFitted = LevelLists;
 
 	// the first rows of both lists side by side
 	lb_Chosen.WinTop = lb_Spare.WinTop;
@@ -88,6 +97,100 @@ event SetVisibility(bool bIsVisible)
 		b_Up.SetVisibility(false);
 		b_Down.SetVisibility(false);
 	}
+}
+
+// The weapon type check boxes and FILL BY TYPE in a row over the lists, which give up that much height.
+// RowHeight is a part of this panel's height; Rows 1 or 2.
+function EnableTypes(optional float RowHeight, optional int Rows)
+{
+	local array<GUIComponent> Before;
+	local int i;
+
+	if (TypeRow != None)
+		return;
+	if (RowHeight <= 0)
+		RowHeight = 0.09;
+
+	Before = Controls;
+	TypeRow = class'BC_WeaponTypeRow'.static.Create(self, lb_Spare, 0.0, 0.0, 1.0, RowHeight * 0.88, Rows);
+	TypeRow.OnMaskChanged = TypeRowChanged;
+	TypeRow.OnFill = TypeRowFill;
+	TypeRow.OnResize = TypeRowResize;
+	// Everything moves down by the row. Labels, the search row and buttons keep their size (their text doesn't
+	// get smaller); only what would now reach past the bottom, the lists and their frames, gets shorter.
+	for (i = 0; i < Before.Length; i++)
+	{
+		Before[i].WinTop += RowHeight;
+		if (Before[i].WinTop + Before[i].WinHeight > 1.0)
+			Before[i].WinHeight = 1.0 - Before[i].WinTop;
+		Below[i] = Before[i];
+		BelowTop[i] = Before[i].WinTop;
+		BelowHeight[i] = Before[i].WinHeight;
+	}
+}
+
+// The type row took more rows to fit its names (small screens): what's under it moves down by as much, and
+// the lists get shorter. Works from the places EnableTypes gave them, so a bigger screen gets the room back.
+function TypeRowResize(BC_WeaponTypeRow Sender, float Grew)
+{
+	local int i;
+
+	TypeGrew += Grew;
+	for (i = 0; i < Below.Length; i++)
+	{
+		Below[i].WinTop = BelowTop[i] + TypeGrew;
+		Below[i].WinHeight = BelowHeight[i];
+		if (Below[i].WinTop + Below[i].WinHeight > 1.0)
+			Below[i].WinHeight = 1.0 - Below[i].WinTop;
+	}
+	if (Search != None)
+		Search.Refit();		// the search row grows again from its new place
+}
+
+// The search row grew to fit its text and pushed the spare list down: the chosen list starts level with it
+function LevelLists()
+{
+	lb_Chosen.WinTop = lb_Spare.WinTop;
+	lb_Chosen.WinHeight = lb_Spare.WinHeight;
+}
+
+function SetTypeMask(int Mask)
+{
+	if (TypeRow != None)
+		TypeRow.SetMask(Mask);
+}
+
+function int GetTypeMask()
+{
+	if (TypeRow == None)
+		return 0;
+	return TypeRow.GetMask();
+}
+
+function TypeRowChanged(BC_WeaponTypeRow Sender, int Mask)
+{
+	OnTypesChanged(self, Mask);
+}
+
+function TypeRowFill(BC_WeaponTypeRow Sender)
+{
+	FillByType(Sender.GetMask());
+}
+
+// Adds every weapon of the catalogue of a type in Mask that isn't chosen, in the catalogue's order
+// (an ordered list: each by its type, TypeOrder). Returns how many went in.
+function int FillByType(int Mask)
+{
+	local array<string> Names;
+	local int i, Added;
+
+	for (i = 0; i < Catalogue.Length; i++)
+		if (!Catalogue[i].bSection)
+			Names[Names.Length] = Catalogue[i].ClassName;
+	Added = class'BC_WeaponTypes'.static.Fill(Chosen, Names, Mask, bOrdered, TypeOrder, MaxChosen);
+	if (Added > 0)
+		Changed();
+	return Added;
 }
 
 function SetOrdered(bool bNewOrdered, optional bool bNewNumbered)
@@ -136,39 +239,53 @@ function AddWeapon(string Name, string ClassName, optional Object Data)
 	Catalogue[i].Data = Data;
 }
 
-// Every weapon of the game, by name: Ballistic, then UT2004, then the rest.
-// A section given no heading is left out.
+// Every weapon of the game, by name: Ballistic ones under their weapon types (Melee, Sidearms ... Misc),
+// then UT2004, then the rest. A part given no heading is left out.
 function AddAllGameWeapons(string BWHeading, string UTHeading, string OtherHeading)
 {
 	local array<CacheManager.WeaponRecord> Recs;
-	local array<byte> Kind;
-	local int i, k;
+	local array<int> Kind;
+	local int i, k, t;
 
 	class'CacheManager'.static.GetWeaponList(Recs);
 	class'BC_WeaponInfoCache'.static.SortWeaponRecords(Recs);
 
+	// Kind: the weapon type of a Ballistic weapon (0-11), 100 UT2004, 101 the rest, -1 left out
 	Kind.Length = Recs.Length;
 	for (i = 0; i < Recs.Length; i++)
 	{
+		t = -1;
+		if (class'BC_WeaponInfoCache'.static.IsValid(Recs[i].ClassName))
+			t = class'BC_WeaponTypes'.static.TypeOf(Recs[i].ClassName);
 		if (!class'BC_WeaponInfoCache'.static.IsValid(Recs[i].ClassName))
-			Kind[i] = 255;
-		else if (class'BC_WeaponInfoCache'.static.AutoWeaponInfo(Recs[i].ClassName).bIsBW)
-			Kind[i] = 0;
+			Kind[i] = -1;
+		else if (t != -1)
+			Kind[i] = t;
 		else if (Left(Recs[i].ClassName, 9) ~= "XWeapons." || Left(Recs[i].ClassName, 10) ~= "UTClassic." || Left(Recs[i].ClassName, 9) ~= "Onslaught")
-			Kind[i] = 1;
+			Kind[i] = 100;
 		else
-			Kind[i] = 2;
+			Kind[i] = 101;
 	}
 	class'BC_WeaponInfoCache'.static.EndSession();
 
 	ClearCatalogue();
-	for (k = 0; k < 3; k++)
+	if (BWHeading != "")
+		for (k = 0; k < 12; k++)
+		{
+			// the order of the weapon keys, 1 to 9 then 0, then Super and Misc
+			t = (k + 1) % 10;
+			if (k >= 10)
+				t = k;
+			AddSection(class'BC_WeaponTypes'.static.TypeName(t));
+			for (i = 0; i < Recs.Length; i++)
+				if (Kind[i] == t)
+					AddWeapon(Recs[i].FriendlyName, Recs[i].ClassName);
+		}
+	for (k = 100; k < 102; k++)
 	{
-		if ((k == 0 && BWHeading == "") || (k == 1 && UTHeading == "") || (k == 2 && OtherHeading == ""))
+		if ((k == 100 && UTHeading == "") || (k == 101 && OtherHeading == ""))
 			continue;
-		if (k == 0)
-			AddSection(BWHeading);
-		else if (k == 1)
+		if (k == 100)
 			AddSection(UTHeading);
 		else
 			AddSection(OtherHeading);
@@ -635,8 +752,8 @@ defaultproperties
 		bBoundToParent=True
 		bScaleToParent=True
 		WinTop=0.150000
-		WinLeft=0.435000
-		WinWidth=0.130000
+		WinLeft=0.425000
+		WinWidth=0.150000
 		WinHeight=0.070000
 		TabOrder=2
 		OnClick=BC_WeaponListEditor.ButtonClick
@@ -650,8 +767,8 @@ defaultproperties
 		bBoundToParent=True
 		bScaleToParent=True
 		WinTop=0.240000
-		WinLeft=0.435000
-		WinWidth=0.130000
+		WinLeft=0.425000
+		WinWidth=0.150000
 		WinHeight=0.070000
 		TabOrder=3
 		OnClick=BC_WeaponListEditor.ButtonClick
@@ -665,8 +782,8 @@ defaultproperties
 		bBoundToParent=True
 		bScaleToParent=True
 		WinTop=0.380000
-		WinLeft=0.435000
-		WinWidth=0.130000
+		WinLeft=0.425000
+		WinWidth=0.150000
 		WinHeight=0.070000
 		TabOrder=4
 		OnClick=BC_WeaponListEditor.ButtonClick
@@ -680,8 +797,8 @@ defaultproperties
 		bBoundToParent=True
 		bScaleToParent=True
 		WinTop=0.470000
-		WinLeft=0.435000
-		WinWidth=0.130000
+		WinLeft=0.425000
+		WinWidth=0.150000
 		WinHeight=0.070000
 		TabOrder=5
 		OnClick=BC_WeaponListEditor.ButtonClick
@@ -695,8 +812,8 @@ defaultproperties
 		bBoundToParent=True
 		bScaleToParent=True
 		WinTop=0.610000
-		WinLeft=0.435000
-		WinWidth=0.130000
+		WinLeft=0.425000
+		WinWidth=0.150000
 		WinHeight=0.070000
 		TabOrder=6
 		OnClick=BC_WeaponListEditor.ButtonClick
@@ -710,8 +827,8 @@ defaultproperties
 		bBoundToParent=True
 		bScaleToParent=True
 		WinTop=0.700000
-		WinLeft=0.435000
-		WinWidth=0.130000
+		WinLeft=0.425000
+		WinWidth=0.150000
 		WinHeight=0.070000
 		TabOrder=7
 		OnClick=BC_WeaponListEditor.ButtonClick

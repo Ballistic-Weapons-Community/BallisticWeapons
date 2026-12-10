@@ -37,6 +37,7 @@ var LoadoutBox				Boxes[NUM_BOXES_TOTAL]; //DM, and the two teams
 var localized string		BoxNames[NUM_BOXES];
 var int						SelectedBox;		// the slot shown
 var int						SelectedTeam;		// 0 free-for-all, 1 red, 2 blue
+var int						SlotTypes[NUM_BOXES];	// the weapon types each slot takes (BC_WeaponTypeRules.LoadoutTypes)
 var bool					bLoading;
 var() localized string 		Headings[12];
 var() localized string		TeamCaptions[3], ChosenCaptionFormat, ChosenCaptionTeamFormat;
@@ -66,11 +67,14 @@ function InitializeConfigTab()
 	Captions.Length = 3;
 	for (i = 0; i < 3; i++)
 		Captions[i] = TeamCaptions[i];
-	TeamRow = class'BC_TabRow'.static.Create(self, Editor, 0.170000, 0.080000, 0.420000, 0.045000, Captions);
+	TeamRow = class'BC_TabRow'.static.Create(self, Editor, 0.190000, 0.080000, 0.420000, 0.045000, Captions);
 	TeamRow.OnSwitch = TeamSwitched;
 
 	Editor.OnChosenChanged = ChosenChanged;
 	Editor.OnWeaponSelected = WeaponSelected;
+	Editor.EnableTypes(0.17, 2);
+	Editor.OnTypesChanged = TypesChanged;
+	LoadSlotTypes();
 
 	LoadList();
 	LoadBoxesFromMutator();
@@ -340,6 +344,7 @@ function ShowBox()
 	else
 		ch_SameTeams.EnableMe();
 	Editor.SetChosen(Boxes[ShownBox()].WeaponNames);
+	Editor.SetTypeMask(SlotTypes[SelectedBox]);
 	bLoading = false;
 
 	for (i = 0; i < NUM_BOXES; i++)
@@ -369,6 +374,21 @@ function ChosenChanged(BC_WeaponListEditor Sender)
 	Editor.GetChosen(Names);
 	Boxes[ShownBox()].WeaponNames = Names;
 	UpdateSlotCaption(SelectedBox);
+}
+
+// The type boxes over the lists: the types the slot shown takes
+function TypesChanged(BC_WeaponListEditor Sender, int Mask)
+{
+	if (!bLoading)
+		SlotTypes[SelectedBox] = Mask;
+}
+
+function LoadSlotTypes()
+{
+	local int i;
+
+	for (i = 0; i < NUM_BOXES; i++)
+		SlotTypes[i] = class'BC_WeaponTypeRules'.static.Loadout(i);
 }
 
 function SlotSwitched(BC_TabRow Sender, int Index)
@@ -465,6 +485,7 @@ function WeaponSelected(BC_WeaponListEditor Sender, string ClassName)
 function LoadSettings()
 {
 	fl_ChangeInterval.SetValue(class'ClientOutfittingInterface'.default.ChangeInterval);
+	LoadSlotTypes();
 	LoadBoxesFromMutator();
 	SetSameTeamsFromBoxes();
 	ShowBox();
@@ -472,6 +493,8 @@ function LoadSettings()
 
 function SaveSettings()
 {
+	local int i;
+
 	if (!bInitialized)
 		return;
 
@@ -484,13 +507,23 @@ function SaveSettings()
 	class'ClientTeamOutfittingInterface'.default.ChangeInterval = fl_ChangeInterval.GetValue();
 	class'ClientTeamOutfittingInterface'.static.StaticSaveConfig();
 	SaveBoxesToMutator();
+	for (i = 0; i < NUM_BOXES; i++)
+		class'BC_WeaponTypeRules'.default.LoadoutTypes[i] = SlotTypes[i];
+	class'BC_WeaponTypeRules'.default.bSet = true;
+	class'BC_WeaponTypeRules'.static.StaticSaveConfig();
 	SaveConfig();
 }
 
-// DEFAULTS: the lists the mod comes with (LoadoutStockLists: ResetConfig would empty these globalconfig lists)
+// DEFAULTS: the lists the mod comes with (LoadoutStockLists: ResetConfig would empty these globalconfig lists),
+// the slot types it comes with, and every other gun of the game in the slots that take its type
 function DefaultSettings()
 {
 	local int i, t, j, k;
+	local array<string> All;
+
+	for (i = 0; i < NUM_BOXES; i++)
+		SlotTypes[i] = class'BC_WeaponTypeRules'.static.StockLoadout(i);
+	class'BC_WeaponTypes'.static.GetAllBallistic(All);
 
 	for (t = 0; t < 3; t++)
 		for (i = 0; i < STREAK_BOX; i++)
@@ -515,6 +548,9 @@ function DefaultSettings()
 		Boxes[STREAK_BOX + i*NUM_BOXES].WeaponNames = class'WeaponList_Killstreak'.default.Streak1s;
 		Boxes[STREAK_BOX + 1 + i*NUM_BOXES].WeaponNames = class'WeaponList_Killstreak'.default.Streak2s;
 	}
+	for (t = 0; t < 3; t++)
+		for (i = 0; i < NUM_BOXES; i++)
+			class'BC_WeaponTypes'.static.Fill(Boxes[i + t * NUM_BOXES].WeaponNames, All, SlotTypes[i]);
 	SetSameTeamsFromBoxes();
 	ShowBox();
 	fl_ChangeInterval.SetValue(60);
@@ -527,7 +563,7 @@ defaultproperties
 		TextColor=(B=255,G=255,R=255)
 		WinTop=0.080000
 		WinLeft=0.020000
-		WinWidth=0.150000
+		WinWidth=0.170000
 		WinHeight=0.045000
 	End Object
 	l_Team=GUILabel'BallisticProV55.ConfigTab_Outfitting.TeamLabel'
@@ -535,7 +571,7 @@ defaultproperties
 	Begin Object Class=moCheckBox Name=SameTeamsCheck
 		ComponentJustification=TXTA_Left
 		CaptionWidth=0.900000
-		Caption="Teams use the free-for-all weapons"
+		Caption="Same lists for teams"
 		OnCreateComponent=SameTeamsCheck.InternalOnCreateComponent
 		IniOption="@Internal"
 		Hint="One set of lists for every game. Untick to give the red and blue teams their own weapons in team games."
@@ -608,7 +644,7 @@ defaultproperties
 		Hint="List non Ballistic weapons too."
 		WinTop=0.893000
 		WinLeft=0.340000
-		WinWidth=0.280000
+		WinWidth=0.230000
 		WinHeight=0.040000
 		OnChange=ConfigTab_Outfitting.InternalOnChange
 	End Object
@@ -620,13 +656,13 @@ defaultproperties
          MaxValue=600.000000
          ComponentJustification=TXTA_Left
          CaptionWidth=0.650000
-         Caption="Loadout Change Interval"
+         Caption="Loadout Change Delay"
          OnCreateComponent=fl_ChangeIntervalFloat.InternalOnCreateComponent
          IniOption="@Internal"
          Hint="Time which must pass before you can change your weapons with Loadout while still alive."
          WinTop=0.893000
-         WinLeft=0.640000
-         WinWidth=0.340000
+         WinLeft=0.580000
+         WinWidth=0.400000
          WinHeight=0.040000
      End Object
      fl_ChangeInterval=moFloatEdit'BallisticProV55.ConfigTab_Outfitting.fl_ChangeIntervalFloat'

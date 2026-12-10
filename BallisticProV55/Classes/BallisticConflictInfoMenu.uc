@@ -8,6 +8,7 @@
 //=============================================================================
 class BallisticConflictInfoMenu extends UT2K4GUIPage;
 
+var BC_TextFit			TextFit;		// keeps the text fitting at every resolution
 var Automated GUIImage		MyBack, Box_WeaponList, Box_WeaponIcon, IconBack, WeaponIcon;
 var Automated GUIButton		BDone;
 var automated GUIHeader 	MyHeader;
@@ -38,6 +39,7 @@ var array<s_WeaponInfo> WeaponInfo;
 function InitComponent(GUIController MyController, GUIComponent MyOwner)
 {
 	Super.InitComponent(MyController, MyOwner);
+	TextFit = class'BC_TextFit'.static.Attach(self);
 	Search = class'BC_ListSearch'.static.Create(self, lb_Weapons, lb_Weapons.List);
 }
 
