@@ -11,6 +11,7 @@ class MidGameTab_Conflict extends MidGamePanel;
 const MAIN_SECTION_INDEX = 0;
 const SUB_SECTION_INDEX = 1;
 
+var BC_TextFit			TextFit;		// keeps the text fitting at every resolution
 var bool							bInitialized; // showpanel
 var bool							bLoadInitialized;
 var bool							bCamosInstalled;
@@ -82,6 +83,12 @@ var bool							bFillingPresets;
 var GUIStyles 						ConflictListStyle;
 
 // Check for PRI update
+function InitComponent(GUIController MyController, GUIComponent MyOwner)
+{
+	Super.InitComponent(MyController, MyOwner);
+	TextFit = class'BC_TextFit'.static.Attach(self);
+}
+
 function InitPanel()
 {   
 	super.InitPanel();

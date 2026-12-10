@@ -63,12 +63,12 @@ function InitializeConfigTab()
 			Editor.AddWeapon(CI.default.ItemName, ItemNameList[i]);
 	}
 	Editor.OnChosenChanged = ChosenChanged;
-	Editor.EnableTypes(0.10, 2);
+	Editor.EnableTypes(0.13, 2);
 	Editor.SetTypeMask(class'BC_WeaponTypeRules'.static.Conflict());
 
 	Captions[0] = TeamCaptions[0];
 	Captions[1] = TeamCaptions[1];
-	TeamRow = class'BC_TabRow'.static.Create(self, Editor, 0.200000, 0.035000, 0.300000, 0.050000, Captions);
+	TeamRow = class'BC_TabRow'.static.Create(self, Editor, 0.220000, 0.035000, 0.290000, 0.050000, Captions);
 	TeamRow.OnSwitch = TeamSwitched;
 
 	for (i = 0; i < class'Mut_ConflictLoadout'.default.LoadoutOptionText.Length; i++)
@@ -265,7 +265,7 @@ defaultproperties
 		TextColor=(B=255,G=255,R=255)
 		WinTop=0.035000
 		WinLeft=0.050000
-		WinWidth=0.150000
+		WinWidth=0.170000
 		WinHeight=0.050000
 	End Object
 	l_Team=GUILabel'BallisticProV55.ConfigTab_ConflictLoadout.TeamLabel'
@@ -273,7 +273,7 @@ defaultproperties
 	Begin Object Class=moCheckBox Name=SameTeamsCheck
 		ComponentJustification=TXTA_Left
 		CaptionWidth=0.900000
-		Caption="Both teams use the same weapons"
+		Caption="Same lists for teams"
 		OnCreateComponent=SameTeamsCheck.InternalOnCreateComponent
 		IniOption="@Internal"
 		Hint="One list for both teams. Untick to give the teams different weapons."

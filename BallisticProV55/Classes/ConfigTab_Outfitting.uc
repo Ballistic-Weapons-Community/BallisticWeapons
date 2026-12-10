@@ -67,12 +67,12 @@ function InitializeConfigTab()
 	Captions.Length = 3;
 	for (i = 0; i < 3; i++)
 		Captions[i] = TeamCaptions[i];
-	TeamRow = class'BC_TabRow'.static.Create(self, Editor, 0.170000, 0.080000, 0.420000, 0.045000, Captions);
+	TeamRow = class'BC_TabRow'.static.Create(self, Editor, 0.190000, 0.080000, 0.420000, 0.045000, Captions);
 	TeamRow.OnSwitch = TeamSwitched;
 
 	Editor.OnChosenChanged = ChosenChanged;
 	Editor.OnWeaponSelected = WeaponSelected;
-	Editor.EnableTypes(0.14, 2);
+	Editor.EnableTypes(0.17, 2);
 	Editor.OnTypesChanged = TypesChanged;
 	LoadSlotTypes();
 
@@ -563,7 +563,7 @@ defaultproperties
 		TextColor=(B=255,G=255,R=255)
 		WinTop=0.080000
 		WinLeft=0.020000
-		WinWidth=0.150000
+		WinWidth=0.170000
 		WinHeight=0.045000
 	End Object
 	l_Team=GUILabel'BallisticProV55.ConfigTab_Outfitting.TeamLabel'
@@ -571,7 +571,7 @@ defaultproperties
 	Begin Object Class=moCheckBox Name=SameTeamsCheck
 		ComponentJustification=TXTA_Left
 		CaptionWidth=0.900000
-		Caption="Teams use the free-for-all weapons"
+		Caption="Same lists for teams"
 		OnCreateComponent=SameTeamsCheck.InternalOnCreateComponent
 		IniOption="@Internal"
 		Hint="One set of lists for every game. Untick to give the red and blue teams their own weapons in team games."
@@ -643,8 +643,8 @@ defaultproperties
 		IniOption="@Internal"
 		Hint="List non Ballistic weapons too."
 		WinTop=0.893000
-		WinLeft=0.340000
-		WinWidth=0.280000
+		WinLeft=0.020000
+		WinWidth=0.360000
 		WinHeight=0.040000
 		OnChange=ConfigTab_Outfitting.InternalOnChange
 	End Object
@@ -655,14 +655,15 @@ defaultproperties
          MinValue=0.000000
          MaxValue=600.000000
          ComponentJustification=TXTA_Left
-         CaptionWidth=0.650000
+         CaptionWidth=0.750000
+         bAutoSizeCaption=False
          Caption="Loadout Change Interval"
          OnCreateComponent=fl_ChangeIntervalFloat.InternalOnCreateComponent
          IniOption="@Internal"
          Hint="Time which must pass before you can change your weapons with Loadout while still alive."
          WinTop=0.893000
-         WinLeft=0.640000
-         WinWidth=0.340000
+         WinLeft=0.420000
+         WinWidth=0.560000
          WinHeight=0.040000
      End Object
      fl_ChangeInterval=moFloatEdit'BallisticProV55.ConfigTab_Outfitting.fl_ChangeIntervalFloat'

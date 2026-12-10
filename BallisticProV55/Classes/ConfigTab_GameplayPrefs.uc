@@ -117,7 +117,7 @@ defaultproperties
      Begin Object Class=moComboBox Name=co_ADSHandlingCombo
         ComponentJustification=TXTA_Left
         CaptionWidth=0.550000
-        Caption="Aim Down Sight Handling"
+        Caption="Sights Key Mode"
         OnCreateComponent=co_ADSHandlingCombo.InternalOnCreateComponent
         IniOption="@Internal"
         Hint="How the ADS key should function.||Default: Hold to raise the weapon into scope. Weapon stays in scope until key is pressed again.||Hold: Hold key to ADS. Release to lower.||Toggle: Press key to ADS. Press again to lower."
@@ -129,7 +129,7 @@ defaultproperties
 	 Begin Object Class=moComboBox Name=co_ModeCombo
          ComponentJustification=TXTA_Left
          CaptionWidth=0.550000
-         Caption="Fire Mode When Drawn"
+         Caption="Fire Mode On Draw"
          OnCreateComponent=co_ModeCombo.InternalOnCreateComponent
          IniOption="@Internal"
          IniDefault="High"
@@ -170,7 +170,7 @@ defaultproperties
 	 Begin Object Class=moCheckBox Name=ch_KeyHintsCheck
          ComponentJustification=TXTA_Left
          CaptionWidth=0.900000
-         Caption="Show A Gun's Keys When Drawn"
+         Caption="Show Gun Keys On Draw"
          OnCreateComponent=ch_KeyHintsCheck.InternalOnCreateComponent
          IniOption="@Internal"
          Hint="For a few seconds after you draw a gun, the HUD says what alt fire, Weapon Special and Switch Fire Mode do on it, with your keys."

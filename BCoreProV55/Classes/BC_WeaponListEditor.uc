@@ -39,6 +39,9 @@ var BC_ListSearch			Search;
 var bool					bRebuilding;
 
 var BC_WeaponTypeRow		TypeRow;		// EnableTypes: the type check boxes and FILL BY TYPE over the lists
+var array<GUIComponent>	Below;			// what EnableTypes moved down, with where it put each
+var array<float>		BelowTop, BelowHeight;
+var float				TypeGrew;		// how much taller than asked the type row is now
 var array<int>				TypeOrder;		// an ordered list fills by these types, first to last (BC_WeaponTypes.Fill)
 
 delegate OnChosenChanged(BC_WeaponListEditor Sender);
@@ -77,6 +80,8 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 	}
 
 	Search = class'BC_ListSearch'.static.Create(self, lb_Spare, lb_Spare.List, 0.065);
+	if (Search != None)
+		Search.OnRowFitted = LevelLists;
 
 	// the first rows of both lists side by side
 	lb_Chosen.WinTop = lb_Spare.WinTop;
@@ -110,6 +115,7 @@ function EnableTypes(optional float RowHeight, optional int Rows)
 	TypeRow = class'BC_WeaponTypeRow'.static.Create(self, lb_Spare, 0.0, 0.0, 1.0, RowHeight * 0.88, Rows);
 	TypeRow.OnMaskChanged = TypeRowChanged;
 	TypeRow.OnFill = TypeRowFill;
+	TypeRow.OnResize = TypeRowResize;
 	// Everything moves down by the row. Labels, the search row and buttons keep their size (their text doesn't
 	// get smaller); only what would now reach past the bottom, the lists and their frames, gets shorter.
 	for (i = 0; i < Before.Length; i++)
@@ -117,7 +123,35 @@ function EnableTypes(optional float RowHeight, optional int Rows)
 		Before[i].WinTop += RowHeight;
 		if (Before[i].WinTop + Before[i].WinHeight > 1.0)
 			Before[i].WinHeight = 1.0 - Before[i].WinTop;
+		Below[i] = Before[i];
+		BelowTop[i] = Before[i].WinTop;
+		BelowHeight[i] = Before[i].WinHeight;
 	}
+}
+
+// The type row took more rows to fit its names (small screens): what's under it moves down by as much, and
+// the lists get shorter. Works from the places EnableTypes gave them, so a bigger screen gets the room back.
+function TypeRowResize(BC_WeaponTypeRow Sender, float Grew)
+{
+	local int i;
+
+	TypeGrew += Grew;
+	for (i = 0; i < Below.Length; i++)
+	{
+		Below[i].WinTop = BelowTop[i] + TypeGrew;
+		Below[i].WinHeight = BelowHeight[i];
+		if (Below[i].WinTop + Below[i].WinHeight > 1.0)
+			Below[i].WinHeight = 1.0 - Below[i].WinTop;
+	}
+	if (Search != None)
+		Search.Refit();		// the search row grows again from its new place
+}
+
+// The search row grew to fit its text and pushed the spare list down: the chosen list starts level with it
+function LevelLists()
+{
+	lb_Chosen.WinTop = lb_Spare.WinTop;
+	lb_Chosen.WinHeight = lb_Spare.WinHeight;
 }
 
 function SetTypeMask(int Mask)
@@ -718,8 +752,8 @@ defaultproperties
 		bBoundToParent=True
 		bScaleToParent=True
 		WinTop=0.150000
-		WinLeft=0.435000
-		WinWidth=0.130000
+		WinLeft=0.425000
+		WinWidth=0.150000
 		WinHeight=0.070000
 		TabOrder=2
 		OnClick=BC_WeaponListEditor.ButtonClick
@@ -733,8 +767,8 @@ defaultproperties
 		bBoundToParent=True
 		bScaleToParent=True
 		WinTop=0.240000
-		WinLeft=0.435000
-		WinWidth=0.130000
+		WinLeft=0.425000
+		WinWidth=0.150000
 		WinHeight=0.070000
 		TabOrder=3
 		OnClick=BC_WeaponListEditor.ButtonClick
@@ -748,8 +782,8 @@ defaultproperties
 		bBoundToParent=True
 		bScaleToParent=True
 		WinTop=0.380000
-		WinLeft=0.435000
-		WinWidth=0.130000
+		WinLeft=0.425000
+		WinWidth=0.150000
 		WinHeight=0.070000
 		TabOrder=4
 		OnClick=BC_WeaponListEditor.ButtonClick
@@ -763,8 +797,8 @@ defaultproperties
 		bBoundToParent=True
 		bScaleToParent=True
 		WinTop=0.470000
-		WinLeft=0.435000
-		WinWidth=0.130000
+		WinLeft=0.425000
+		WinWidth=0.150000
 		WinHeight=0.070000
 		TabOrder=5
 		OnClick=BC_WeaponListEditor.ButtonClick
@@ -778,8 +812,8 @@ defaultproperties
 		bBoundToParent=True
 		bScaleToParent=True
 		WinTop=0.610000
-		WinLeft=0.435000
-		WinWidth=0.130000
+		WinLeft=0.425000
+		WinWidth=0.150000
 		WinHeight=0.070000
 		TabOrder=6
 		OnClick=BC_WeaponListEditor.ButtonClick
@@ -793,8 +827,8 @@ defaultproperties
 		bBoundToParent=True
 		bScaleToParent=True
 		WinTop=0.700000
-		WinLeft=0.435000
-		WinWidth=0.130000
+		WinLeft=0.425000
+		WinWidth=0.150000
 		WinHeight=0.070000
 		TabOrder=7
 		OnClick=BC_WeaponListEditor.ButtonClick
