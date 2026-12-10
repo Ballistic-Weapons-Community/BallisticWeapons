@@ -2,7 +2,7 @@
 // BC_WeaponListEditor
 //
 // The weapon chooser of the Ballistic settings menus: spare weapons on the
-// left (with a search row), the chosen ones on the right, buttons between.
+// left, the chosen ones on the right (each with a search row), buttons between.
 // ADD > / < REMOVE move the selected weapon, ALL > adds every weapon the
 // search shows (ADD SHOWN > while searching), < EMPTY empties the chosen list;
 // double click, drag and the keys (Enter or Right adds, Delete or Left takes
@@ -14,7 +14,8 @@
 // OnChosenChanged tells it the choice changed, OnWeaponSelected which weapon
 // was picked in either list (for an icon, a description, edit boxes).
 //=============================================================================
-class BC_WeaponListEditor extends GUIPanel;
+class BC_WeaponListEditor extends GUIPanel
+	dependson(BC_WeaponInfoCache);
 
 struct CatalogueEntry
 {
@@ -33,18 +34,23 @@ var() localized string		ChosenCaption;	// shown with the count: "In Play (16)"
 var() localized string		AllCaption, AllHint, ShownCaption, ShownHint;
 var() localized string		AddedText, MatchesText, FullText;
 var string					FillNote;		// what the last FILL did, after the count until the next change
+var() localized string		MissingText;	// a chosen weapon the game doesn't have
+var array<CacheManager.WeaponRecord>	Installed;	// every weapon the game has, for chosen ones the catalogue leaves out
+var bool					bHaveInstalled;
 
 var automated GUIImage		i_Spare, i_Chosen;		// the frames behind the lists
 var automated GUILabel		l_Spare, l_Chosen;
 var automated GUIListBox	lb_Spare, lb_Chosen;
 var automated GUIButton		b_Add, b_Remove, b_All, b_None, b_Up, b_Down;
 
-var BC_ListSearch			Search;
+var BC_ClickConfirm		Confirm;		// EMPTY takes two clicks
+var BC_ListSearch			Search, ChosenSearch;	// the search rows over the two lists
 var bool					bRebuilding;
 
 var BC_WeaponTypeRow		TypeRow;		// EnableTypes: the type check boxes and FILL BY TYPE over the lists
 var array<GUIComponent>	Below;			// what EnableTypes moved down, with where it put each
 var array<float>		BelowTop, BelowHeight;
+var array<byte>			BelowStretch;	// reaches the bottom: it gets taller when the type row gets shorter
 var float				TypeGrew;		// how much taller than asked the type row is now
 var array<int>				TypeOrder;		// an ordered list fills by these types, first to last (BC_WeaponTypes.Fill)
 
@@ -91,13 +97,16 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 		Search.OnRowFitted = LevelLists;
 		Search.OnFiltered = UpdateButtons;
 	}
+	ChosenSearch = class'BC_ListSearch'.static.Create(self, lb_Chosen, lb_Chosen.List, 0.065);
+	if (ChosenSearch != None)
+		ChosenSearch.OnFiltered = UpdateButtons;
 
 	// the first rows of both lists side by side
 	lb_Chosen.WinTop = lb_Spare.WinTop;
 	lb_Chosen.WinHeight = lb_Spare.WinHeight;
 }
 
-// Showing the tab this is on shows every control on it: UP and DOWN only for an ordered list
+// Showing the tab this is on shows every control on it: UP and DOWN only for an ordered list,
 event SetVisibility(bool bIsVisible)
 {
 	Super.SetVisibility(bIsVisible);
@@ -106,6 +115,9 @@ event SetVisibility(bool bIsVisible)
 		b_Up.SetVisibility(false);
 		b_Down.SetVisibility(false);
 	}
+	// and the type boxes only when their row is open
+	if (bIsVisible && TypeRow != None)
+		TypeRow.ShowFold();
 }
 
 // The weapon type check boxes and FILL BY TYPE in a row over the lists, which give up that much height.
@@ -130,8 +142,11 @@ function EnableTypes(optional float RowHeight, optional int Rows)
 	for (i = 0; i < Before.Length; i++)
 	{
 		Before[i].WinTop += RowHeight;
-		if (Before[i].WinTop + Before[i].WinHeight > 1.0)
+		if (Before[i].WinTop + Before[i].WinHeight > 0.999)
+		{
 			Before[i].WinHeight = 1.0 - Before[i].WinTop;
+			BelowStretch[i] = 1;
+		}
 		Below[i] = Before[i];
 		BelowTop[i] = Before[i].WinTop;
 		BelowHeight[i] = Before[i].WinHeight;
@@ -149,11 +164,13 @@ function TypeRowResize(BC_WeaponTypeRow Sender, float Grew)
 	{
 		Below[i].WinTop = BelowTop[i] + TypeGrew;
 		Below[i].WinHeight = BelowHeight[i];
-		if (Below[i].WinTop + Below[i].WinHeight > 1.0)
+		if (Below[i].WinTop + Below[i].WinHeight > 1.0 || BelowStretch[i] != 0)
 			Below[i].WinHeight = 1.0 - Below[i].WinTop;
 	}
 	if (Search != None)
-		Search.Refit();		// the search row grows again from its new place
+		Search.Refit();		// the search rows grow again from their new places
+	if (ChosenSearch != None)
+		ChosenSearch.Refit();
 }
 
 // The search row grew to fit its text and pushed the spare list down: the chosen list starts level with it
@@ -359,11 +376,23 @@ function GetChosen(out array<string> Names)
 function string NameOf(string ClassName)
 {
 	local int i;
+	local BC_WeaponInfoCache.WeaponInfo WI;
 
 	i = FindInCatalogue(ClassName);
 	if (i != -1)
 		return Catalogue[i].Name;
-	return Mid(ClassName, InStr(ClassName, ".") + 1);
+	// Not in the catalogue. Either another mod's weapon while those are hidden, or one that's gone from the game
+	if (!bHaveInstalled)
+	{
+		class'CacheManager'.static.GetWeaponList(Installed);
+		bHaveInstalled = true;
+	}
+	for (i = 0; i < Installed.Length; i++)
+		if (Installed[i].ClassName ~= ClassName)
+			return Installed[i].FriendlyName;
+	if (class'BC_WeaponInfoCache'.static.FindWeaponInfo(ClassName, WI) && WI.ItemName != "")
+		return Repl(MissingText, "%s", WI.ItemName);
+	return Repl(MissingText, "%s", Mid(ClassName, InStr(ClassName, ".") + 1));
 }
 
 //=============================================================================
@@ -408,6 +437,7 @@ function Rebuild()
 	}
 
 	// chosen: in their order, or in the catalogue's
+	ChosenSearch.Reset();
 	lb_Chosen.List.bNotify = false;
 	lb_Chosen.List.Clear();
 	if (bOrdered)
@@ -448,6 +478,7 @@ function Rebuild()
 	lb_Chosen.List.bNotify = true;
 
 	Search.Refresh();
+	ChosenSearch.Refresh();
 
 	ShowCount();
 	bRebuilding = false;
@@ -478,7 +509,10 @@ function UpdateButtons()
 {
 	local int i;
 
-	i = lb_Chosen.List.Index;
+	// Go by its place in the order since the search can hide the rows around it
+	i = -1;
+	if (lb_Chosen.List.IsValid())
+		i = FindChosen(lb_Chosen.List.GetExtra());
 	SetEnabled(b_Add, lb_Spare.List.IsValid() && !Full());
 	SetEnabled(b_Remove, lb_Chosen.List.IsValid());
 	SetEnabled(b_All, !Full());
@@ -495,7 +529,7 @@ function UpdateButtons()
 	}
 	SetEnabled(b_None, Chosen.Length > 0);
 	SetEnabled(b_Up, bOrdered && i > 0);
-	SetEnabled(b_Down, bOrdered && i >= 0 && i < lb_Chosen.List.ItemCount - 1);
+	SetEnabled(b_Down, bOrdered && i >= 0 && i < Chosen.Length - 1);
 }
 
 function SetEnabled(GUIComponent C, bool bEnable)
@@ -688,7 +722,12 @@ function bool ButtonClick(GUIComponent Sender)
 	else if (Sender == b_All)
 		AddAllShown();
 	else if (Sender == b_None)
-		RemoveAll();
+	{
+		if (Confirm == None)
+			Confirm = new class'BC_ClickConfirm';
+		if (Confirm.Check(b_None))
+			RemoveAll();
+	}
 	else if (Sender == b_Up)
 		Move(-1);
 	else if (Sender == b_Down)
@@ -785,7 +824,7 @@ function bool ListDragDrop(GUIComponent Sender)
 			return false;
 		Dropped = lb_Chosen.List.GetPendingElements();
 		if (Dropped.Length > 0)
-			MoveChosenTo(Dropped[0].ExtraStrData, lb_Chosen.List.DropIndex);
+			MoveChosenTo(Dropped[0].ExtraStrData, ChosenSearch.FullIndex(lb_Chosen.List.DropIndex));
 		return true;
 	}
 
@@ -824,6 +863,7 @@ defaultproperties
 	AddedText="+%n added"
 	MatchesText="nothing to add"
 	FullText="full"
+	MissingText="%s (missing)"
 	PropagateVisibility=True
 
 	Begin Object Class=GUIImage Name=SpareBox
@@ -954,7 +994,7 @@ defaultproperties
 
 	Begin Object Class=GUIButton Name=NoneButton
 		Caption="< EMPTY"
-		Hint="Empty the chosen list: every weapon goes back to the spare list."
+		Hint="Empty the chosen list: every weapon goes back to the spare list. Takes two clicks."
 		bBoundToParent=True
 		bScaleToParent=True
 		WinTop=0.470000
