@@ -147,9 +147,11 @@ final simulated function Rotator GetViewPivot()
 }
 
 //Firemodes use this to convert the portion of ChaosAimSpread not used for movement-related shenanigans
+// (Chaos is that portion already: speed / ChaosSpeedThreshold. It was scaled by 360/ChaosSpeedThreshold, two ints, so
+// 0 for a threshold over 360 and 1 under it: running never narrowed those guns' cone)
 final simulated function float CalcConeInaccuracy()
 {
-	return AimSpread.Max * (1 - ((360/ChaosSpeedThreshold) * Chaos)) * FireChaos;
+	return AimSpread.Max * (1 - Chaos) * FireChaos;
 }
 
 final simulated function Rotator CalcFutureAim(float ExtraTime, bool bIgnoreViewAim)
@@ -810,7 +812,7 @@ final simulated function float GetCrosshairChaos()
     else
         ShownChaos = NewChaos;
 
-    return FClamp(ShownChaos * GetSightsUnboundAim() + ((1 - (360/Params.ChaosSpeedThreshold) * NewChaos) * FireChaos), 0, 1);
+    return FClamp(ShownChaos * GetSightsUnboundAim() + ((1 - NewChaos) * FireChaos), 0, 1);
 }
 
 // How much of the aim's wander still moves the shot away from where the player looks, from 1 at the hip down to

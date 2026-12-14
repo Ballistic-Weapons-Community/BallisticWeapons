@@ -150,10 +150,11 @@ static function Actor CleanTrace (Actor TraceOwner, Vector End, Vector Start, ou
 		HitLocation = End;
 		return None;
 	}
-	if (T.DrawType == DT_StaticMesh)
-		HitLocation -= HitNormal*3;
+	// the normal first: on a back face it points along the trace, and the 3 units would go back toward Start
 	if (HitNormal Dot Normal(End - Start) > 0.0)
 		HitNormal *= -1;
+	if (T.DrawType == DT_StaticMesh)
+		HitLocation -= HitNormal*3;
 	return T;
 }
 
@@ -446,8 +447,14 @@ static final function float UndoHorizPlus(float WantedFOV, float Aspect, float S
 	return (Lo + Hi) * 0.5;
 }
 
+// 0 up to AttenStartDist, 1 from AttenStartDist + AttenDist on: AttenDist is how long the fall is, not where it ends
+// (for a DecayRange, pass Min and Max - Min)
 static final function float CalculateDistanceAtten(float Distance, float AttenStartDist, float AttenDist)
 {
+	// no fall: a fire mode whose layout shoots something else never gets a DecayRange (MRS138 gas shells: 0 to 0),
+	// and 0 / 0 made the bot's rating NaN
+	if (AttenDist <= 0)
+		return 0;
 	return FClamp((distance - AttenStartDist), 0, AttenDist) / AttenDist;
 }
 
