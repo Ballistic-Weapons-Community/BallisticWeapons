@@ -259,7 +259,7 @@ defaultproperties
 	 Begin Object Class=moCheckBox Name=ch_SprintAimCheck
          ComponentJustification=TXTA_Left
          CaptionWidth=0.900000
-         Caption="Sprint/Jump Gun Offset"
+         Caption="Weapon Sprint/Jump Offsetting"
          OnCreateComponent=ch_SprintAimCheck.InternalOnCreateComponent
          IniOption="@Internal"
          Hint="Causes weapons to offset when jumping or sprinting."
@@ -300,7 +300,7 @@ defaultproperties
          MaxValue=999
          ComponentJustification=TXTA_Left
          CaptionWidth=0.800000
-         Caption="Inventory Capacity"
+         Caption="Player Inventory Capacity"
          OnCreateComponent=int_MaxWepsInt.InternalOnCreateComponent
          IniOption="@Internal"
          Hint="Sets the player's maximum inventory capacity. 0 is infinite."

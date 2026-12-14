@@ -311,7 +311,7 @@ defaultproperties
          MaxValue=1.000000
          Step=0.1
          ComponentWidth=0.175000
-         Caption="Backpedal Multiplier"
+         Caption="Backpedal Speed Multiplier"
          OnCreateComponent=fe_PlayerBackpedalScaleC.InternalOnCreateComponent
          Hint="Scale for backpedal speed. 0.5 - 1."
          WinTop=0.300000
@@ -404,7 +404,7 @@ defaultproperties
          MaxValue=35
          Step=5
          ComponentWidth=0.175000
-         Caption="Stamina Drain %/Sec"
+         Caption="Stamina Drain % Per Second"
          OnCreateComponent=ne_StaminaDrainRateC.InternalOnCreateComponent
          Hint="Percentage of stamina to drain every second when sprinting."
          WinTop=0.250000
@@ -419,7 +419,7 @@ defaultproperties
          MaxValue=35
          Step=5
          ComponentWidth=0.175000
-         Caption="Stamina Regen %/Sec"
+         Caption="Stamina Regen % Per Second"
          OnCreateComponent=ne_StaminaChargeRateC.InternalOnCreateComponent
          Hint="Percentage of stamina to regenerate every second when not sprinting."
          WinTop=0.300000
@@ -463,7 +463,7 @@ defaultproperties
          MaxValue=5.000000
          Step=0.1
          ComponentWidth=0.175000
-         Caption="Stamina Regen Delay"
+         Caption="Stamina Recharge Delay"
          OnCreateComponent=fe_StaminaRechargeDelayC.InternalOnCreateComponent
          Hint="The delay before stamina starts to recharge."
          WinTop=0.450000

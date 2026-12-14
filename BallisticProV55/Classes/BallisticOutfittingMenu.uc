@@ -11,7 +11,6 @@
 class BallisticOutfittingMenu extends UT2K4GUIPage config(BallisticPreferences);
 
 // basic menu
-var BC_TextFit			TextFit;		// keeps the text fitting at every resolution
 var Automated GUIImage          MyBack;
 var automated GUIHeader         MyHeader;
 var automated GUIImage          Box_Melee, Box_SideArm, Box_Primary, Box_Secondary, Box_Grenade;
@@ -59,7 +58,6 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 
     Super.InitComponent(MyController, MyOwner);
 
-	TextFit = class'BC_TextFit'.static.Attach(self);
     if (!bInitialized)
 	{
 		for(i = 0 ; i < 5; i++)
@@ -722,7 +720,7 @@ defaultproperties
      Begin Object Class=GUILoadOutItem Name=PrimaryImage
          NAImage=Texture'BW_Core_WeaponTex.Icons.BigIcon_NA'
          Caption="Primary Weapon"
-         WinTop=0.473
+         WinTop=0.453
          WinLeft=0.250000
          WinWidth=0.200000
          WinHeight=0.133333
@@ -735,7 +733,7 @@ defaultproperties
      Begin Object Class=GUILoadOutItem Name=SecondaryImage
          NAImage=Texture'BW_Core_WeaponTex.Icons.BigIcon_NA'
          Caption="Secondary Weapon"
-         WinTop=0.473
+         WinTop=0.453
          WinLeft=0.550000
          WinWidth=0.200000
          WinHeight=0.133333
@@ -783,7 +781,7 @@ defaultproperties
      Begin Object Class=GUIImage Name=ImageBoxPrimary
          Image=Texture'2K4Menus.NewControls.ScrollGripWatched'
          ImageStyle=ISTY_Stretched
-         WinTop=0.47
+         WinTop=0.45
          WinLeft=0.26
          WinHeight=0.14
          WinWidth=0.18
@@ -794,7 +792,7 @@ defaultproperties
      Begin Object Class=GUIImage Name=ImageBoxSecondary
          Image=Texture'2K4Menus.NewControls.ScrollGripWatched'
          ImageStyle=ISTY_Stretched
-         WinTop=0.47
+         WinTop=0.45
          WinLeft=0.56
          WinHeight=0.14
          WinWidth=0.18
@@ -814,7 +812,6 @@ defaultproperties
      Box_Grenade=GUIImage'BallisticProV55.BallisticOutfittingMenu.ImageBoxGrenade'
 
 	Begin Object Class=GUIComboBox Name=cb_MeleeComBox_LI
-         bReadOnly=True
          MaxVisibleItems=16
          Hint="Gear layouts."
          WinTop=0.390000
@@ -828,7 +825,6 @@ defaultproperties
      cb_Melee_LI=GUIComboBox'BallisticProV55.BallisticOutfittingMenu.cb_MeleeComBox_LI'
 
 	Begin Object Class=GUIComboBox Name=cb_MeleeComBox_CI
-         bReadOnly=True
          MaxVisibleItems=16
          Hint="Gear camos."
          WinTop=0.390000
@@ -842,7 +838,6 @@ defaultproperties
      cb_Melee_CI=GUIComboBox'BallisticProV55.BallisticOutfittingMenu.cb_MeleeComBox_CI'
 	 
      Begin Object Class=GUIComboBox Name=cb_SideArmBox_LI
-         bReadOnly=True
          MaxVisibleItems=16
          Hint="Sidearm layouts."
          WinTop=0.390000
@@ -856,7 +851,6 @@ defaultproperties
      cb_SideArm_LI=GUIComboBox'BallisticProV55.BallisticOutfittingMenu.cb_SideArmBox_LI'
 	 
      Begin Object Class=GUIComboBox Name=cb_SideArmBox_CI
-         bReadOnly=True
          MaxVisibleItems=16
          Hint="Sidearm camos."
          WinTop=0.390000
@@ -870,10 +864,9 @@ defaultproperties
      cb_SideArm_CI=GUIComboBox'BallisticProV55.BallisticOutfittingMenu.cb_SideArmBox_CI'
 
      Begin Object Class=GUIComboBox Name=cb_PrimaryComBox_LI
-         bReadOnly=True
          MaxVisibleItems=16
          Hint="Primary Weapon layouts."
-         WinTop=0.650000
+         WinTop=0.630000
          WinLeft=0.241563
          WinWidth=0.116094
          WinHeight=0.035000
@@ -884,10 +877,9 @@ defaultproperties
      cb_Primary_LI=GUIComboBox'BallisticProV55.BallisticOutfittingMenu.cb_PrimaryComBox_LI'
 
      Begin Object Class=GUIComboBox Name=cb_PrimaryComBox_CI
-         bReadOnly=True
          MaxVisibleItems=16
          Hint="Primary Weapon camos."
-         WinTop=0.650000
+         WinTop=0.630000
          WinLeft=0.361563
          WinWidth=0.116094
          WinHeight=0.035000
@@ -898,10 +890,9 @@ defaultproperties
      cb_Primary_CI=GUIComboBox'BallisticProV55.BallisticOutfittingMenu.cb_PrimaryComBox_CI'
 
      Begin Object Class=GUIComboBox Name=cb_SecondaryComBox_LI
-         bReadOnly=True
          MaxVisibleItems=16
          Hint="Secondary weapon layouts."
-         WinTop=0.650000
+         WinTop=0.630000
          WinLeft=0.540977
          WinWidth=0.116094
          WinHeight=0.035000
@@ -912,10 +903,9 @@ defaultproperties
      cb_Secondary_LI=GUIComboBox'BallisticProV55.BallisticOutfittingMenu.cb_SecondaryComBox_LI'
 
      Begin Object Class=GUIComboBox Name=cb_SecondaryComBox_CI
-         bReadOnly=True
          MaxVisibleItems=16
          Hint="Secondary weapon camos."
-         WinTop=0.650000
+         WinTop=0.630000
          WinLeft=0.660977
          WinWidth=0.116094
          WinHeight=0.035000
@@ -926,7 +916,6 @@ defaultproperties
      cb_Secondary_CI=GUIComboBox'BallisticProV55.BallisticOutfittingMenu.cb_SecondaryComBox_CI'
 
      Begin Object Class=GUIComboBox Name=cb_GrenadeComBox_LI
-         bReadOnly=True
          MaxVisibleItems=16
          Hint="Grenade layouts."
          WinTop=0.390000
@@ -940,7 +929,6 @@ defaultproperties
      cb_Grenade_LI=GUIComboBox'BallisticProV55.BallisticOutfittingMenu.cb_GrenadeComBox_LI'
 
      Begin Object Class=GUIComboBox Name=cb_GrenadeComBox_CI
-         bReadOnly=True
          MaxVisibleItems=16
          Hint="Grenade layouts."
          WinTop=0.390000
@@ -1024,7 +1012,7 @@ defaultproperties
     Begin Object Class=GUIButton Name=BSavePresetButton
          Caption="SAVE"
          Hint="Saves the current configuration as a new preset."
-         WinTop=0.690000
+         WinTop=0.66500
          WinLeft=0.200000
          WinWidth=0.2
          WinHeight=0.04000
@@ -1041,7 +1029,7 @@ defaultproperties
          OnCreateComponent=co_PresetsCB.InternalOnCreateComponent
          IniOption="@Internal"
          Hint="Choose one of the five presets. To change one, pick it, set up the weapons, type a new name here if you like and click 'Save'."
-         WinTop=0.690000
+         WinTop=0.66500
          WinLeft=0.600000
          WinWidth=0.200000
          OnChange=BallisticOutfittingMenu.InternalOnChange
@@ -1050,7 +1038,7 @@ defaultproperties
 
     Begin Object Class=GUIButton Name=DoneButton
          Caption="DONE"
-         WinTop=0.745000
+         WinTop=0.720000
          WinLeft=0.200000
          WinWidth=0.200000
          TabOrder=0
@@ -1061,7 +1049,7 @@ defaultproperties
 
     Begin Object Class=GUIButton Name=CancelButton
          Caption="CANCEL"
-         WinTop=0.745000
+         WinTop=0.720000
          WinLeft=0.600000
          WinWidth=0.200000
          TabOrder=1

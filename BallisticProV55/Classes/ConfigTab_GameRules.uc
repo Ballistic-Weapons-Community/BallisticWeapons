@@ -152,8 +152,7 @@ defaultproperties
 		WinTop=0.300000
 		WinLeft=0.510000
 		WinWidth=0.475000
-		// the box's frame takes 62 px: one row needs this much room at 800x600
-		WinHeight=0.200000
+		WinHeight=0.117904
 	End Object
 	i_Loading=BWMenuSection'BallisticProV55.ConfigTab_GameRules.LoadingSection'
 
@@ -226,7 +225,7 @@ defaultproperties
 	 Begin Object Class=moCheckBox Name=ch_NoRandomCamoCheck
          ComponentJustification=TXTA_Left
          CaptionWidth=0.900000
-         Caption="No Random Camos/Layouts"
+         Caption="Disable Random Camos/Layouts"
          OnCreateComponent=ch_NoRandomCamoCheck.InternalOnCreateComponent
          IniOption="@Internal"
          Hint="Generated guns will come with the basic variant."

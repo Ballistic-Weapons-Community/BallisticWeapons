@@ -1,6 +1,5 @@
 class BallisticOutfittingWeaponSelect extends FloatingWindow;
 
-var BC_TextFit			TextFit;		// keeps the text fitting at every resolution
 var automated GUIListBox	    lb_Weapons;
 var BC_ListSearch			Search;		// the search row over the weapon list
 var automated GUIImage		    Box_WeapList, Box_Inventory, Pic_Weapon, Box_WeapIcon;
@@ -43,7 +42,6 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 
 	Super.InitComponent(MyController, MyOwner);
 
-	TextFit = class'BC_TextFit'.static.Attach(self);
     AlignButtons();
     lb_Weapons.List.OnChange = InternalOnChange;
 	Search = class'BC_ListSearch'.static.Create(self, lb_Weapons, lb_Weapons.List);
