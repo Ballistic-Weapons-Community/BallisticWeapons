@@ -5,7 +5,7 @@
 // Loadout, Evolution Loadout, Pickup Swaps and Arena, as tabs of their own
 // inside it. It opens on the list of the inventory mode the Game tab has set,
 // marked "(in use)". OK saves every list; RESET and DEFAULTS act on the list
-// shown.
+// shown. Guns new to the game join the lists when it is first shown.
 //=============================================================================
 class ConfigTab_WeaponLists extends ConfigTabBase;
 
@@ -75,6 +75,9 @@ function ShowPanel(bool bShow)
 	if (!bOpened)
 	{
 		bOpened = true;
+		// guns new to the game join the lists that take their type, before any list is read
+		if (BaseMenu != None && BaseMenu.GetGameStyle() != None)
+			class'WeaponListJoin'.static.JoinAll(BaseMenu.GetGameStyle().default.StyleName);
 		c_Lists.SetVisibility(true);
 		if (InUse < 0 || InUse >= c_Lists.TabStack.Length)
 			InUse = 0;

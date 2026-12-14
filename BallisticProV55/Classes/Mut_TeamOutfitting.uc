@@ -63,6 +63,23 @@ function BeginPlay()
 	local WeaponList_Killstreak streaks;
 	
 	Super.BeginPlay();
+
+	// guns new to the game join the slots that take their type (WeaponListJoin)
+	if (Level.NetMode != NM_Client)
+	{
+		class'WeaponListJoin'.static.JoinLoadout();
+		class'WeaponListJoin'.static.JoinStreaks(class'BallisticGameStyles'.static.GetReplicatedStyle().default.StyleName);
+		RedLoadoutGroup0 = default.RedLoadoutGroup0;
+		RedLoadoutGroup1 = default.RedLoadoutGroup1;
+		RedLoadoutGroup2 = default.RedLoadoutGroup2;
+		RedLoadoutGroup3 = default.RedLoadoutGroup3;
+		RedLoadoutGroup4 = default.RedLoadoutGroup4;
+		BlueLoadoutGroup0 = default.BlueLoadoutGroup0;
+		BlueLoadoutGroup1 = default.BlueLoadoutGroup1;
+		BlueLoadoutGroup2 = default.BlueLoadoutGroup2;
+		BlueLoadoutGroup3 = default.BlueLoadoutGroup3;
+		BlueLoadoutGroup4 = default.BlueLoadoutGroup4;
+	}
 	
 	for (i=0; i < (NUM_GROUPS/2); i++)
 		for (j=0; j < 2; j++)

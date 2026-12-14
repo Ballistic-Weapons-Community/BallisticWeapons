@@ -50,6 +50,10 @@ function PreBeginPlay()
 	if (bSeparateAssaultList && ASGameInfo(Level.Game) != None)
 		loader_string $= "Assault";
 
+	// guns new to the game join the list when their type fits (WeaponListJoin)
+	if (Level.NetMode != NM_Client)
+		class'WeaponListJoin'.static.JoinConflict(loader_string);
+
 	log("Loading Conflict Loadout weapon list from "$loader_string);
 
 	list = new(None, loader_string) class'WeaponList_ConflictLoadout';

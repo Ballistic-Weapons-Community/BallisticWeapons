@@ -41,6 +41,8 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 // The weapons are listed when the tab is first shown: going through every weapon of the game is too much for opening the menu
 function InitializeConfigTab()
 {
+	Editor.EnableTypes(0.10, 2);
+	Editor.SetTypeMask(class'BC_WeaponTypeRules'.static.Arena());
 	Editor.AddAllGameWeapons(Headings[0], Headings[1], Headings[2]);
 }
 
@@ -123,6 +125,7 @@ function LoadSettings()
 	ch_Random.Checked(class'Mut_BallisticArena'.default.bRandomPickOne);
 	ch_PerSpawn.Checked(class'Mut_BallisticArena'.default.bRandomPerSpawn);
 	Editor.SetChosen(class'Mut_BallisticArena'.default.WeaponClassNames);
+	Editor.SetTypeMask(class'BC_WeaponTypeRules'.static.Arena());
 }
 
 function DefaultSettings()
@@ -133,6 +136,7 @@ function DefaultSettings()
 	ch_PerSpawn.Checked(true);
 	Names[0] = "BallisticProV55.D49Revolver";
 	Editor.SetChosen(Names);
+	Editor.SetTypeMask(class'BC_WeaponTypeRules'.static.StockArena());
 }
 
 function SaveSettings()
@@ -149,6 +153,9 @@ function SaveSettings()
 	class'Mut_BallisticArena'.default.bRandomPickOne = ch_Random.IsChecked();
 	class'Mut_BallisticArena'.default.bRandomPerSpawn = ch_PerSpawn.IsChecked();
 	class'Mut_BallisticArena'.static.StaticSaveConfig();
+	class'BC_WeaponTypeRules'.static.Check();
+	class'BC_WeaponTypeRules'.default.ArenaTypes = Editor.GetTypeMask();
+	class'BC_WeaponTypeRules'.static.StaticSaveConfig();
 	SaveConfig();
 }
 

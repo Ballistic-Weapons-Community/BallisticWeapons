@@ -163,6 +163,7 @@ static function BC_WeaponInfoCache.WeaponInfo AddWeaponInfo(class<BallisticWeapo
 	WI.BigIconMaterial		= BW.default.BigIconMaterial;
 	WI.InventorySize		= BW.static.GetInventorySize();
 	WI.bIsBW				= true;
+	WI.bSuper				= BW.default.bWT_Super;
 
 	i = default.Weapons.length;
 	default.Weapons[default.Weapons.length] = WI;

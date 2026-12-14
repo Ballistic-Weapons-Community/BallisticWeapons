@@ -37,6 +37,7 @@ var LoadoutBox				Boxes[NUM_BOXES_TOTAL]; //DM, and the two teams
 var localized string		BoxNames[NUM_BOXES];
 var int						SelectedBox;		// the slot shown
 var int						SelectedTeam;		// 0 free-for-all, 1 red, 2 blue
+var int						SlotTypes[NUM_BOXES];	// the weapon types each slot takes (BC_WeaponTypeRules.LoadoutTypes)
 var bool					bLoading;
 var() localized string 		Headings[12];
 var() localized string		TeamCaptions[3], ChosenCaptionFormat, ChosenCaptionTeamFormat;
@@ -71,6 +72,9 @@ function InitializeConfigTab()
 
 	Editor.OnChosenChanged = ChosenChanged;
 	Editor.OnWeaponSelected = WeaponSelected;
+	Editor.EnableTypes(0.14, 2);
+	Editor.OnTypesChanged = TypesChanged;
+	LoadSlotTypes();
 
 	LoadList();
 	LoadBoxesFromMutator();
@@ -340,6 +344,7 @@ function ShowBox()
 	else
 		ch_SameTeams.EnableMe();
 	Editor.SetChosen(Boxes[ShownBox()].WeaponNames);
+	Editor.SetTypeMask(SlotTypes[SelectedBox]);
 	bLoading = false;
 
 	for (i = 0; i < NUM_BOXES; i++)
@@ -369,6 +374,21 @@ function ChosenChanged(BC_WeaponListEditor Sender)
 	Editor.GetChosen(Names);
 	Boxes[ShownBox()].WeaponNames = Names;
 	UpdateSlotCaption(SelectedBox);
+}
+
+// The type boxes over the lists: the types the slot shown takes
+function TypesChanged(BC_WeaponListEditor Sender, int Mask)
+{
+	if (!bLoading)
+		SlotTypes[SelectedBox] = Mask;
+}
+
+function LoadSlotTypes()
+{
+	local int i;
+
+	for (i = 0; i < NUM_BOXES; i++)
+		SlotTypes[i] = class'BC_WeaponTypeRules'.static.Loadout(i);
 }
 
 function SlotSwitched(BC_TabRow Sender, int Index)
@@ -465,6 +485,7 @@ function WeaponSelected(BC_WeaponListEditor Sender, string ClassName)
 function LoadSettings()
 {
 	fl_ChangeInterval.SetValue(class'ClientOutfittingInterface'.default.ChangeInterval);
+	LoadSlotTypes();
 	LoadBoxesFromMutator();
 	SetSameTeamsFromBoxes();
 	ShowBox();
@@ -472,6 +493,8 @@ function LoadSettings()
 
 function SaveSettings()
 {
+	local int i;
+
 	if (!bInitialized)
 		return;
 
@@ -484,13 +507,23 @@ function SaveSettings()
 	class'ClientTeamOutfittingInterface'.default.ChangeInterval = fl_ChangeInterval.GetValue();
 	class'ClientTeamOutfittingInterface'.static.StaticSaveConfig();
 	SaveBoxesToMutator();
+	for (i = 0; i < NUM_BOXES; i++)
+		class'BC_WeaponTypeRules'.default.LoadoutTypes[i] = SlotTypes[i];
+	class'BC_WeaponTypeRules'.default.bSet = true;
+	class'BC_WeaponTypeRules'.static.StaticSaveConfig();
 	SaveConfig();
 }
 
-// DEFAULTS: the lists the mod comes with (LoadoutStockLists: ResetConfig would empty these globalconfig lists)
+// DEFAULTS: the lists the mod comes with (LoadoutStockLists: ResetConfig would empty these globalconfig lists),
+// the slot types it comes with, and every other gun of the game in the slots that take its type
 function DefaultSettings()
 {
 	local int i, t, j, k;
+	local array<string> All;
+
+	for (i = 0; i < NUM_BOXES; i++)
+		SlotTypes[i] = class'BC_WeaponTypeRules'.static.StockLoadout(i);
+	class'BC_WeaponTypes'.static.GetAllBallistic(All);
 
 	for (t = 0; t < 3; t++)
 		for (i = 0; i < STREAK_BOX; i++)
@@ -515,6 +548,9 @@ function DefaultSettings()
 		Boxes[STREAK_BOX + i*NUM_BOXES].WeaponNames = class'WeaponList_Killstreak'.default.Streak1s;
 		Boxes[STREAK_BOX + 1 + i*NUM_BOXES].WeaponNames = class'WeaponList_Killstreak'.default.Streak2s;
 	}
+	for (t = 0; t < 3; t++)
+		for (i = 0; i < NUM_BOXES; i++)
+			class'BC_WeaponTypes'.static.Fill(Boxes[i + t * NUM_BOXES].WeaponNames, All, SlotTypes[i]);
 	SetSameTeamsFromBoxes();
 	ShowBox();
 	fl_ChangeInterval.SetValue(60);

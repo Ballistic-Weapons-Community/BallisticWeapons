@@ -25,6 +25,7 @@ var() localized string				DoneText, DoneHint, CancelText, CancelHint;
 function InitComponent(GUIController MyController, GUIComponent MyOwner)
 {
 	local array<string> Names;
+	local array<int> Order;
 
 	Super.InitComponent(MyController, MyOwner);
 
@@ -42,6 +43,10 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 	Editor.AddAllGameWeapons(Heading, "", "");
 	Editor.MaxChosen = class'GunGameConfig'.static.MaxWeapons();
 	Editor.OnChosenChanged = ChosenChanged;
+	// FILL BY TYPE puts each weapon among the levels of its type (BC_WeaponTypeRules.GunGameOrder)
+	Editor.EnableTypes(0.10, 2);
+	Editor.SetTypeMask(class'BC_WeaponTypeRules'.static.GunGame(Order));
+	Editor.TypeOrder = Order;
 
 	// the saved list as written, so a weapon not loaded yet is not lost from it
 	if (class'GunGameConfig'.default.WeaponList.Length > 0)
@@ -103,6 +108,9 @@ function bool Save()
 
 	class'GunGameConfig'.default.WeaponList = List;
 	class'GunGameConfig'.static.StaticSaveConfig();
+	class'BC_WeaponTypeRules'.static.Check();
+	class'BC_WeaponTypeRules'.default.GunGameTypes = Editor.GetTypeMask();
+	class'BC_WeaponTypeRules'.static.StaticSaveConfig();
 	return true;
 }
 
@@ -123,6 +131,7 @@ function bool InternalOnClick(GUIComponent Sender)
 	{
 		ClassNames(class'GunGameConfig'.default.StockWeaponList, Names);
 		Editor.SetChosen(Names);
+		Editor.SetTypeMask(class'BC_WeaponTypeRules'.static.StockGunGame());
 		l_Status.Caption = "";
 	}
 	else if (Sender == b_Cancel)

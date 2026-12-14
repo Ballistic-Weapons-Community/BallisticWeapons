@@ -42,6 +42,7 @@ struct WeaponInfo
 	var() config Material		BigIconMaterial;
 	var() config byte			InventorySize;
 	var() config bool			bIsBW;
+	var() config bool			bSuper;			// bWT_Super: a heavy weapon, the Super type of the weapon lists (BC_WeaponTypes)
 };
 
 var array< class<BC_WeaponInfoCache_GameStyle> >	CacheClasses;

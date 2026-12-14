@@ -24,6 +24,9 @@ function PreBeginPlay()
 
 	game_style = class'BallisticGameStyles'.static.GetReplicatedStyle();
 
+	if (Level.NetMode != NM_Client)
+		class'WeaponListJoin'.static.JoinStreaks(game_style.default.StyleName);
+
 	log("Loading killstreak weapon list from "$game_style.default.StyleName);
 
 	streaks = new(None, game_style.default.StyleName) class'WeaponList_Killstreak';
