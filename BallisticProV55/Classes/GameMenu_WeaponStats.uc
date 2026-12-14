@@ -9,6 +9,7 @@
 //=============================================================================
 class GameMenu_WeaponStats extends UT2K4GUIPage;
 
+var BC_TextFit			TextFit;		// keeps the text fitting at every resolution
 var float BaselineDPS;
 var float BaselineTTK;
 var float BaselineRPS;
@@ -60,6 +61,7 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 {
 	Super.InitComponent(MyController, MyOwner);
 
+	TextFit = class'BC_TextFit'.static.Attach(self);
 	if (bInitialized)
 		return;
 

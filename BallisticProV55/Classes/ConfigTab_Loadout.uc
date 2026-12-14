@@ -69,7 +69,7 @@ function InitializeConfigTab()
 
 	Editor.OnChosenChanged = ChosenChanged;
 	Editor.OnWeaponSelected = WeaponSelected;
-	Editor.EnableTypes(0.14, 2);
+	Editor.EnableTypes(0.17, 2);
 	Editor.OnTypesChanged = TypesChanged;
 	LoadSlotTypes();
 

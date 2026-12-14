@@ -14,6 +14,7 @@
 //=============================================================================
 class GunGameWeaponMenu extends GUICustomPropertyPage;
 
+var BC_TextFit			TextFit;		// keeps the text fitting at every resolution
 var automated BC_WeaponListEditor	Editor;
 var automated GUILabel				l_Status;
 var automated GUIButton				b_Reset;
@@ -29,6 +30,7 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 
 	Super.InitComponent(MyController, MyOwner);
 
+	TextFit = class'BC_TextFit'.static.Attach(self);
 	// the chooser has its own frames
 	sb_Main.SetVisibility(false);
 
@@ -44,7 +46,7 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 	Editor.MaxChosen = class'GunGameConfig'.static.MaxWeapons();
 	Editor.OnChosenChanged = ChosenChanged;
 	// FILL BY TYPE puts each weapon among the levels of its type (BC_WeaponTypeRules.GunGameOrder)
-	Editor.EnableTypes(0.10, 2);
+	Editor.EnableTypes(0.12, 2);
 	Editor.SetTypeMask(class'BC_WeaponTypeRules'.static.GunGame(Order));
 	Editor.TypeOrder = Order;
 

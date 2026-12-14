@@ -140,7 +140,7 @@ defaultproperties
      Begin Object Class=moComboBox Name=co_WeaponDetCombo
          ComponentJustification=TXTA_Left
          CaptionWidth=0.550000
-         Caption="Weapon Texture Detail"
+         Caption="Gun Texture Detail"
          OnCreateComponent=co_WeaponDetCombo.InternalOnCreateComponent
          IniOption="@Internal"
          IniDefault="High"
@@ -166,7 +166,7 @@ defaultproperties
 	 Begin Object Class=moComboBox Name=co_CamRateCombo
          ComponentJustification=TXTA_Left
          CaptionWidth=0.550000
-         Caption="Gun Screen Update Rate"
+         Caption="Gun Screen Rate"
          OnCreateComponent=co_CamRateCombo.InternalOnCreateComponent
          IniOption="@Internal"
          Hint="How fast camera view screens like the M50's LCD should update."

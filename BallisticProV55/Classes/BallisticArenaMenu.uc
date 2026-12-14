@@ -10,6 +10,7 @@
 //=============================================================================
 class BallisticArenaMenu extends UT2K4GUIPage;
 
+var BC_TextFit			TextFit;		// keeps the text fitting at every resolution
 var Automated GUIImage				MyBack;
 var Automated GUIButton				BDone, BCancel, BSave, BDelete, BBWOps;
 var automated GUIHeader				MyHeader;
@@ -34,6 +35,7 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 
 	Super.InitComponent(MyController, MyOwner);
 
+	TextFit = class'BC_TextFit'.static.Attach(self);
 	for (i = 0; i < Presets.length; i++)
 		cb_Presets.AddItem(Presets[i].PresetName,, string(i));
 	cb_Presets.SetText("");

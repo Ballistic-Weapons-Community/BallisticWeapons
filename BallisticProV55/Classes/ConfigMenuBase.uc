@@ -7,6 +7,7 @@
 //=============================================================================
 class ConfigMenuBase extends UT2K4GUIPage;
 
+var BC_TextFit			TextFit;		// keeps the text fitting at every resolution
 var class<BC_GameStyle>		ConfiguredStyle;
 
 var automated GUIImage		MyBack;
@@ -62,6 +63,7 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 
     Super.InitComponent(MyController, MyOwner);
 
+	TextFit = class'BC_TextFit'.static.Attach(self);
 	MyHeader.DockedTabs = c_Tabs;
 
 	LastTab = class'BC_MenuMemory'.static.GetLastTab(string(Class.Name));

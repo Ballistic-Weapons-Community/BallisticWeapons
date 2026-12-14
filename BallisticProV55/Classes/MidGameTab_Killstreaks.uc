@@ -11,6 +11,7 @@
 //=============================================================================
 class MidGameTab_Killstreaks extends MidGamePanel;
 
+var BC_TextFit			TextFit;		// keeps the text fitting at every resolution
 var bool						bInitialized;
 var bool						bLoadInitialized;
 
@@ -34,6 +35,12 @@ var localized string 			ReceivingText[2];
 
 var KillstreakLRI 				KLRI;
 var bool						bLoadingCamos;		// LoadCamos is filling a camo box: its changes are not the player's
+
+function InitComponent(GUIController MyController, GUIComponent MyOwner)
+{
+	Super.InitComponent(MyController, MyOwner);
+	TextFit = class'BC_TextFit'.static.Attach(self);
+}
 
 function InitPanel()
 {

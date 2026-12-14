@@ -41,7 +41,7 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 // The weapons are listed when the tab is first shown: going through every weapon of the game is too much for opening the menu
 function InitializeConfigTab()
 {
-	Editor.EnableTypes(0.10, 2);
+	Editor.EnableTypes(0.13, 2);
 	Editor.SetTypeMask(class'BC_WeaponTypeRules'.static.Arena());
 	Editor.AddAllGameWeapons(Headings[0], Headings[1], Headings[2]);
 }

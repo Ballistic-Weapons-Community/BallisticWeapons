@@ -9,6 +9,7 @@
 class BallisticLoadOutMenu extends UT2K4GUIPage;
 
 // Use GUILoadOutItems to select weapons. This control has some text with an image that cycles when your click on it
+var BC_TextFit			TextFit;		// keeps the text fitting at every resolution
 var automated GUILoadOutItem Item_Melee, Item_SideArm, Item_Primary, Item_Secondary, Item_Grenade;
 var automated GUIComboBox	 cb_Melee, cb_SideArm, cb_Primary, cb_Secondary, cb_Grenade;
 var Automated GUIImage MyBack, Box_Melee, Box_SideArm, Box_Primary, Box_Secondary, Box_Grenade, MeleeBack, SideArmBack, PrimaryBack, SecondaryBack, GrenadeBack;
@@ -33,6 +34,7 @@ var ClientLoadoutInterface COI;	// The ClientLoadoutInterface actor we can use t
 function InitComponent(GUIController MyController, GUIComponent MyOwner)
 {
 	Super.InitComponent(MyController, MyOwner);
+	TextFit = class'BC_TextFit'.static.Attach(self);
 	if (COI == None || !COI.bWeaponsReady)
 	{
 		if (PlayerOwner().level.NetMode == NM_Client)

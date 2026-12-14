@@ -13,6 +13,14 @@
 class GunGameStyleMenu extends GUICustomPropertyPage;
 
 // CustomClicked sets the owner last, after the rest of its setup
+var BC_TextFit			TextFit;		// keeps the text fitting at every resolution
+
+function InitComponent(GUIController MyController, GUIComponent MyOwner)
+{
+	Super.InitComponent(MyController, MyOwner);
+	TextFit = class'BC_TextFit'.static.Attach(self);
+}
+
 function SetOwner(GUIComponent NewOwner)
 {
 	Super.SetOwner(NewOwner);
