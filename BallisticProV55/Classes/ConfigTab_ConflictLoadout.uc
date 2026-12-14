@@ -63,8 +63,6 @@ function InitializeConfigTab()
 			Editor.AddWeapon(CI.default.ItemName, ItemNameList[i]);
 	}
 	Editor.OnChosenChanged = ChosenChanged;
-	Editor.EnableTypes(0.10, 2);
-	Editor.SetTypeMask(class'BC_WeaponTypeRules'.static.Conflict());
 
 	Captions[0] = TeamCaptions[0];
 	Captions[1] = TeamCaptions[1];
@@ -194,7 +192,6 @@ function LoadSettings()
 		return;
 	ConfigList = new(None, game_style.default.StyleName) class'WeaponList_ConflictLoadout';
 	UseList(ConfigList.ConflictWeapons, ConfigList.LoadoutOption);
-	Editor.SetTypeMask(class'BC_WeaponTypeRules'.static.Conflict());
 }
 
 // DEFAULTS: the list the mod came with
@@ -203,7 +200,6 @@ function DefaultSettings()
 	if (BaseMenu.GetGameStyle() == None || TeamRow == None)
 		return;
 	UseList(class'WeaponList_ConflictLoadout'.default.ConflictWeapons, class'WeaponList_ConflictLoadout'.default.LoadoutOption);
-	Editor.SetTypeMask(class'BC_WeaponTypeRules'.static.StockConflict());
 }
 
 function SaveSettings()
@@ -242,9 +238,6 @@ function SaveSettings()
 	}
 
 	ConfigList.SaveConfig();
-	class'BC_WeaponTypeRules'.static.Check();
-	class'BC_WeaponTypeRules'.default.ConflictTypes = Editor.GetTypeMask();
-	class'BC_WeaponTypeRules'.static.StaticSaveConfig();
 	SaveConfig();
 }
 

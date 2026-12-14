@@ -4,5 +4,5 @@ class WeaponInfoCache_Realism extends BC_WeaponInfoCache_GameStyle
 
 defaultproperties
 {
-	Revision=3
+	Revision=2
 }
