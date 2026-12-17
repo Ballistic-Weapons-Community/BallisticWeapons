@@ -6192,7 +6192,6 @@ simulated function NewDrawWeaponInfo(Canvas C, float YPos)
 
 	Super.NewDrawWeaponInfo (C, YPos);
 
-	ApplyStockCrosshair();
 	DrawCrosshairs(C);
 	
 	DrawKeyHints(C);
@@ -6548,6 +6547,9 @@ simulated function DrawCrosshairs(Canvas C)
 	local float X, Y, OldX, OldY;
 	local bool bMoved;
 	local byte OldStyle;
+
+	// Hide the UT2004 crosshair here, the R9A1 and a few others have their own NewDrawWeaponInfo
+	ApplyStockCrosshair();
 
 	// Draw weapon specific Crosshairs
 	if (PlayerController(Instigator.Controller) == None || (Instigator.IsFirstPerson() && bScopeView))
