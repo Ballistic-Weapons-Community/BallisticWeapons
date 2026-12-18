@@ -722,6 +722,18 @@ simulated event Timer()
 	ConsumedLoad=0;
 }
 
+// The weapon is leaving the hand and fire mode timers stop ticking. A one shot timer still waiting (a shot's ammo, the
+// HVC's self zap) would pop on the next bring up, or never on a thrown gun. Looping timers belong to held modes
+simulated function FlushTimer()
+{
+	// Dual wield slaves run their timers off NextTimerPop alone and park it at 9999999 once done
+	if (TimerInterval == 0 || bTimerLoop || NextTimerPop > Level.TimeSeconds + TimerInterval)
+		return;
+	TimerInterval = 0;
+	NextTimerPop = 9999999;
+	Timer();
+}
+
 // ModeDoFire from WeaponFire.uc, but with a few changes
 simulated event ModeDoFire()
 {
