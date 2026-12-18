@@ -41,7 +41,8 @@ simulated event PostNetBeginPlay()
 
 simulated event PostNetReceive()
 {
-	if (Health == 0)
+	// Every bunch after it broke has Health 0 too
+	if (Health == 0 && !bBusted)
 	{
 		bBusted=true;
 		default.HitCount = HitCount;
