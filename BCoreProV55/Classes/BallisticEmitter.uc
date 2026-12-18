@@ -33,6 +33,12 @@ simulated event PostBeginPlay()
 	local bool bLOS;
 
 	super.PostBeginPlay();
+	// Same rule as BallisticProjectile. Burners stay on a player for seconds, one light each
+	if (Level.bDropDetail || Level.DetailMode == DM_Low)
+	{
+		bDynamicLight = false;
+		LightType = LT_None;
+	}
 	if (class'BallisticMod'.default.EffectsDetailMode < 2)
 	{
 		for (i=0;i<Emitters.length;i++)
