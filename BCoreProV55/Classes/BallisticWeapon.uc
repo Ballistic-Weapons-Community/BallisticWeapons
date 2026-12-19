@@ -4245,6 +4245,24 @@ simulated function BringUp(optional Weapon PrevWeapon)
 
 }
 
+// Runs fire mode timers still waiting when the weapon leaves the hand (see BallisticFire.FlushTimer)
+simulated function FlushFireTimers()
+{
+	local int m;
+
+	for (m = 0; m < NUM_FIRE_MODES; m++)
+		if (BFireMode[m] != None)
+			BFireMode[m].FlushTimer();
+}
+
+// Server side this is where a switch or a throw takes the weapon out of the hand. A thrown gun's pickup copies its ammo
+// right after, so the last shot's ammo has to be taken first
+function DetachFromPawn(Pawn P)
+{
+	FlushFireTimers();
+	Super.DetachFromPawn(P);
+}
+
 //Azarael - Anti TCC compatible weapon zoom.
 simulated function bool PutDown()
 {
@@ -5317,6 +5335,7 @@ simulated event Timer()
 		else
 		{
 			ClientState = WS_Hidden;
+			FlushFireTimers();
 			Instigator.ChangedWeapon();
 			for( Mode = 0; Mode < NUM_FIRE_MODES; Mode++ )
 				if (FireMode[Mode] != None)

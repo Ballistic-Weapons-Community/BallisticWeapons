@@ -155,6 +155,8 @@ event NotifyLevelChange()
 {
 	ReleaseScriptedTextures();
 	PC = None;
+	BPRI = None;
+	KLRI = None;
 	Master.RemoveInteraction(self);
 }
 

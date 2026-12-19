@@ -35,8 +35,19 @@ simulated event Destroyed()
 	super.Destroyed();
 }
 
+// Clients get bSleep and bRemove here: the server's states don't come over, and the glows are this machine's own actors
 simulated function PostNetReceive()
 {
+	if (bRemove)
+	{
+		if (GlowA!=None)
+			GlowA.Destroy();
+		if (GlowB!=None)
+			GlowB.Destroy();
+		GlowA = None;
+		GlowB = None;
+		return;
+	}
 	if(bSleep)
 	{
 		if (GlowA!=None)
@@ -63,13 +74,6 @@ simulated function PostNetReceive()
 			else
 				GlowB.bHidden=false;
 		}
-	}
-	if(bRemove)
-	{
-		if (GlowA!=None)
-			GlowA.Destroy();
-		if (GlowB!=None)
-			GlowB.Destroy();
 	}
 }
 
@@ -132,4 +136,5 @@ defaultproperties
      PrePivot=(Z=3.300000)
      CollisionRadius=8.000000
      CollisionHeight=14.200000
+     bNetNotify=True
 }
