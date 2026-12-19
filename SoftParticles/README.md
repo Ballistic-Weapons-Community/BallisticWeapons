@@ -13,7 +13,7 @@ No shader and no engine change. One `SoftParticles.u` (445 KB, stock packages on
 | Old OpenGL, software | stays off | stays off |
 | Direct3D 8 | stays off, nobody has tried it. `bDirect3D8=True` in `SoftParticles.ini` allows it | RC3 switches it to Direct3D 9 |
 
-On an engine that has soft particles of its own (the renderer's `UseSoftParticles=True`) it stays off too.
+On an engine that has soft particles of its own (a `UseSoftParticles` setting in the renderer, on or off) it stays off too.
 
 ## Playing with it
 
@@ -89,8 +89,8 @@ the middle one of those moments, and the worst one:
 | Ballistic Weapons, 8 bots, 3369 | Direct3D 9 | 4.3 ms | 1.0 ms | 2.7 ms |
 | Ballistic Weapons, 8 bots, 3374 RC3 | Direct3D 9 | 1.9 ms | 0.5 ms | 1.3 ms |
 | Ballistic Weapons, 8 bots, 3374 RC3 | Direct3D 11 | 1.5 ms | 0.5 ms | 1.2 ms |
-| KFMod254 with a fire in view, our own engine | Direct3D 9 | 2.1 ms | 0.4 ms | 1.0 ms |
-| KFMod254 with a fire in view, our own engine | Direct3D 11 | 1.9 ms | 0.2 ms | 0.7 ms |
+| KFMod254's grenade, incendiary and ground fire, 3374 RC3 | Direct3D 9 | 1.1 ms | 0.5 ms | 1.2 ms |
+| KFMod254's grenade, incendiary and ground fire, 3374 RC3 | Direct3D 11 | 1.0 ms | 0.2 ms | 0.7 ms |
 
 Switched off it costs nothing.
 

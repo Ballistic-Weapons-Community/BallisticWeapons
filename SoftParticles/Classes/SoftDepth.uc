@@ -141,11 +141,16 @@ simulated function bool DeviceOK()
 			|| InStr(S, "D3D11RENDERDEVICE") >= 0;
 		if (!bDevice)
 			Log("SoftParticles: needs Direct3D 9 or 11, effects stay as they are on" @ S);
-		else if (PC.ConsoleCommand("get ini:Engine.Engine.RenderDevice UseSoftParticles") ~= "True")
+		else
 		{
-			// (some newer builds of the engine do this themselves, and twice is too much)
-			bDevice = false;
-			Log("SoftParticles: the game does this by itself here, so this stays off");
+			// Some newer builds of the engine do this themselves. Their fog goes by the straight distance from the eye
+			// and their Direct3D 11 adds haze to it. Distances come out too long in here then, and the hard edge stays.
+			S = PC.ConsoleCommand("get ini:Engine.Engine.RenderDevice UseSoftParticles");
+			if (S ~= "True" || S ~= "False")
+			{
+				bDevice = false;
+				Log("SoftParticles: the game has its own (UseSoftParticles=" $ S $ "), so this stays off");
+			}
 		}
 	}
 	return bDevice;
