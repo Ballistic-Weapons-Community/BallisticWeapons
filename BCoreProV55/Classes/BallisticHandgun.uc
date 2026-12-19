@@ -778,7 +778,7 @@ event ServerStartFire(byte Mode)
         FireMode[Mode].ServerStartFireTime = Level.TimeSeconds;
         FireMode[Mode].bServerDelayStartFire = false;
     }
-    else if ( FireMode[Mode].AllowFire() )
+    else if ( FireMode[Mode].AllowFire() || OnlyWaitsForAim(Mode) )
     {
         FireMode[Mode].bServerDelayStartFire = true;
 	}
