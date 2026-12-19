@@ -33,6 +33,8 @@ event Initialized()
 	// a new level: nothing is hidden yet, and the old HUD is gone
 	class'BallisticWeapon'.default.bStockCrosshairHidden = false;
 	class'BallisticWeapon'.default.bStockCrosshairApplied = false;
+
+	class'BallisticMod'.static.ApplySoftParticles(PC);
 }
 
 function DrawSplash( canvas C )

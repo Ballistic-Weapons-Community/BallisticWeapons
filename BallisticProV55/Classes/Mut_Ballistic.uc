@@ -125,6 +125,10 @@ simulated function PreBeginPlay()
 		if (Level.Game.PlayerControllerClassName ~= "XGame.xPlayer")
 			Level.Game.PlayerControllerClassName = "BallisticProV55.BallisticPlayer";
 
+		// Sends the package to players who don't have it
+		if (DynamicLoadObject("SoftParticles.SoftStart", class'Class', true) != None)
+			AddToPackageMap("SoftParticles");
+
 		/* 
 		if(TeamGame(Level.Game) != None) //load team bots
 		{
