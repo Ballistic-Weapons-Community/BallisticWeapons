@@ -1466,7 +1466,12 @@ simulated event WeaponTick(float DT)
 
 	// Ensure SprintControl is linked
     if (SprintControl == None)
+	{
         LinkSprintControl();
+		// Online it can show up after the sprint started
+		if (SprintControl != None && SprintControl.bSprinting)
+			PlayerSprint(true);
+	}
 	
 	//FIXME. This shouldn't be necessary at all.
 	if (bPreventReload && !IsFiring())
@@ -4166,7 +4171,8 @@ simulated function BringUp(optional Weapon PrevWeapon)
 	if (PlayerSpeedFactor != default.PlayerSpeedFactor)
 		PlayerSpeedFactor = default.PlayerSpeedFactor;
 
-	//LinkSprintControl();
+	// WeaponTick is too late for this. GunGame and pickup guns didn't know their holder was already sprinting
+	LinkSprintControl();
 
 	AimComponent.OnWeaponSelected();
 

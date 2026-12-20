@@ -352,7 +352,8 @@ final simulated function OnWeaponSelected()
 {
 	OldLookDir = BW.GetPlayerAim();
 
-	bSprintOffset = (BW.SprintControl != None && BW.SprintControl.IsSprintActive() && class'BallisticReplicationInfo'.default.bWeaponJumpOffsetting && ShowsSprintOffset());
+	// IsSprintActive is also true when standing still with the key held. A gun brought up like that stayed turned away
+	bSprintOffset = (BW.SprintControl != None && BW.SprintControl.bSprinting && class'BallisticReplicationInfo'.default.bWeaponJumpOffsetting && ShowsSprintOffset());
 
 	AimOffset = CalcNewAimOffset();
 	NewAimOffset = AimOffset;
