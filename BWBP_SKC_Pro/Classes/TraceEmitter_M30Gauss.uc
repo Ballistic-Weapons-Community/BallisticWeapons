@@ -16,6 +16,7 @@ simulated function Initialize(float Distance, optional float Power)
 	BeamEmitter(Emitters[0]).BeamDistanceRange.Max = FMax(0, Distance-100);
 	BeamEmitter(Emitters[2]).BeamDistanceRange.Min = Distance;
 	BeamEmitter(Emitters[2]).BeamDistanceRange.Max = Distance;
+	BeamEmitter(Emitters[4]).BeamDistanceRange.Min = Distance;
 	BeamEmitter(Emitters[4]).BeamDistanceRange.Max = Distance;
 
 /*	BeamEmitter(Emitters[5]).BeamDistanceRange.Min = FMax(0, Distance-100);
