@@ -279,6 +279,10 @@ del System\BallisticJiffyPack.ucl
 del System\BallisticVehiclesPro.int
 del System\BallisticVehiclesPro.u
 del System\BallisticVehiclesPro.ucl
+del System\SoftParticles.ini
+del System\SoftParticles.int
+del System\SoftParticles.u
+del System\SoftParticles.ucl
 del System\BCoreProV55.int
 del System\BCoreProV55.u
 del System\BCoreProV55.ucl

@@ -33,7 +33,7 @@ $ErrorActionPreference = 'Stop'
 
 # Compile order. A package folder of the checkout that is not listed here is compiled last, with a note.
 $KnownPackages = @(
-    'BCoreProV55', 'BallisticProV55', 'BWBP_SKC_Pro', 'BWBP_OP_Pro', 'BWBP_JCF_Pro', 'BWBP_SWC_Pro',
+    'SoftParticles', 'BCoreProV55', 'BallisticProV55', 'BWBP_SKC_Pro', 'BWBP_OP_Pro', 'BWBP_JCF_Pro', 'BWBP_SWC_Pro',
     'BWBPAirstrikesPro', 'BWBP_APC_Pro', 'BWBP_VPC_Pro', 'BWInteractions3', 'GunGameBW'
 )
 # Packages from outside this repository that a BW package needs compiled before it (their .u comes from the game folder).

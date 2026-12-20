@@ -9,7 +9,7 @@
 //=============================================================================
 class ConfigTab_VisualPrefs extends ConfigTabBase;
 
-var automated moCheckbox	ch_UseBrass, ch_ImpStay, ch_MSmoke, ch_MotionBlur;
+var automated moCheckbox	ch_UseBrass, ch_ImpStay, ch_MSmoke, ch_MotionBlur, ch_SoftParticles;
 var automated moComboBox	co_WeaponDet, co_CamRate, co_EffectDet;
 var automated moFloatEdit	fl_BrassTime;
 var automated BWMenuSection	i_Detail, i_Effects, i_Heavy, i_Menus;	// titled boxes round the rows
@@ -28,6 +28,7 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 	SectionRow(i_Heavy, fl_BrassTime);
 	SectionRow(i_Heavy, ch_ImpStay);
 	SectionRow(i_Heavy, ch_MotionBlur);
+	SectionRow(i_Heavy, ch_SoftParticles);
 }
 
 function LoadSettings()
@@ -37,6 +38,7 @@ function LoadSettings()
 	ch_UseBrass.Checked(class'BallisticMod'.default.bEjectBrass);
 	ch_ImpStay.Checked(class'AD_ImpactDecal'.default.bPermanentImpacts);
 	ch_MSmoke.Checked(class'BallisticMod'.default.bMuzzleSmoke);
+	ch_SoftParticles.Checked(class'BallisticMod'.default.bSoftParticles);
 	fl_BrassTime.SetValue(class'BallisticBrass'.default.LifeTimeScale);
 	UpdateRows();
 	ch_MotionBlur.Checked(class'BallisticMod'.default.bUseMotionBlur);
@@ -74,6 +76,7 @@ function SaveSettings()
 	class'BallisticMod'.default.bEjectBrass 			= ch_useBrass.IsChecked();
 	class'AD_ImpactDecal'.default.bPermanentImpacts		= ch_ImpStay.IsChecked();
 	class'BallisticMod'.default.bMuzzleSmoke 			= ch_MSmoke.IsChecked();
+	class'BallisticMod'.default.bSoftParticles 			= ch_SoftParticles.IsChecked();
 	class'BallisticBrass'.default.LifeTimeScale			= fl_BrassTime.GetValue();
 	class'BallisticMod'.default.bUseMotionBlur 			= ch_MotionBlur.IsChecked();
 	
@@ -81,6 +84,7 @@ function SaveSettings()
 	class'BallisticMod'.static.StaticSaveConfig();
 	class'AD_ImpactDecal'.static.StaticSaveConfig();
 	class'BallisticBrass'.static.StaticSaveConfig();
+	class'BallisticMod'.static.ApplySoftParticles(PlayerOwner());
 
 	if (co_WeaponDet.GetIndex() != OldWeaponDet)
 	{
@@ -104,6 +108,7 @@ function DefaultSettings()
 	UpdateRows();
 	ch_ImpStay.Checked(false);
 	ch_MSmoke.Checked(true);
+	ch_SoftParticles.Checked(false);
 	ch_MotionBlur.Checked(false);
 }
 
@@ -132,7 +137,7 @@ defaultproperties
 		WinTop=0.300000
 		WinLeft=0.510000
 		WinWidth=0.475000
-		WinHeight=0.304000
+		WinHeight=0.367000
 	End Object
 	i_Heavy=BWMenuSection'BallisticProV55.ConfigTab_VisualPrefs.HeavySection'
 
@@ -242,5 +247,18 @@ defaultproperties
          WinHeight=0.040000
      End Object
      ch_MotionBlur=moCheckBox'ch_MotionBlurCheck'
+
+	 Begin Object Class=moCheckBox Name=ch_SoftParticlesCheck
+         ComponentJustification=TXTA_Left
+         CaptionWidth=0.900000
+         Caption="Soft Explosions and Fire"
+         OnCreateComponent=ch_SoftParticlesCheck.InternalOnCreateComponent
+         IniOption="@Internal"
+         Hint="Explosions and fire fade out where they meet a wall or the floor instead of stopping at a straight line. Costs frame rate while one is in view. Direct3D 9 and 11 only."
+         WinTop=0.670000
+         WinLeft=0.250000
+         WinHeight=0.040000
+     End Object
+     ch_SoftParticles=moCheckBox'ch_SoftParticlesCheck'
 	 
 }
