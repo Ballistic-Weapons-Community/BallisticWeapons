@@ -7,10 +7,7 @@
 //
 // by Casey "Xavious" Johnson
 //==============================================================================
-class N3XPlaz extends BallisticMeleeWeapon
-	transient
-	HideDropDown
-	CacheExempt;
+class N3XPlaz extends BallisticMeleeWeapon;
 
 var bool					bOverheat;
 var() Sound					OverHeatSound;		//For vents

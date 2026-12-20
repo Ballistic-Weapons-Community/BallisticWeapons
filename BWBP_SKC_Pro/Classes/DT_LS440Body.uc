@@ -21,7 +21,7 @@ defaultproperties
      MotionBlurDamageRange=20.000000
      MotionBlurFactor=2.000000
      DamageDescription=",Laser,"
-     WeaponClass=Class'BWBP_SKC_Pro.LS14Carbine'
+     WeaponClass=Class'BWBP_SKC_Pro.LS440Instagib'
      DeathString="Red pulses from %k's LS440 reduced %o to ash."
      FemaleSuicide="%o cannot use a carbine effectively."
      MaleSuicide="%o stinks at using laser carbines."
