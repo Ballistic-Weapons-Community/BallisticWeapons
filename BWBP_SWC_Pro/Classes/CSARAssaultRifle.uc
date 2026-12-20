@@ -17,6 +17,7 @@ class CSARAssaultRifle extends SARAssaultRifle;
 // SPECIAL VIEW STUFF 
 var() ScriptedTexture CamTex;	
 var() float		CamUpdateRate;
+var   GunScreenView	ScreenView;		// Draws the view on renderers that need help with it
 var() Material	LCDCamOnTex;	
 
 var() BUtil.FullSound	ThermalOnSound;	// Sound when activating thermal mode
@@ -255,7 +256,8 @@ simulated function BringUp(optional Weapon PrevWeapon)
 
 	if (Instigator.IsLocallyControlled())
 	{
-
+		if (ScreenView == None)
+			ScreenView = class'GunScreenView'.static.GetFor(self);
 		CamTex.Client = self;
 		CamTex.Revision++;
 	}
@@ -300,6 +302,8 @@ simulated function Destroyed ()
 		Laser.Destroy();
 	if (LaserDot != None)
 		LaserDot.Destroy();
+	if (ScreenView != None)
+		ScreenView.Destroy();
 
 	if (ColorMod != None)
 	{
@@ -359,6 +363,8 @@ simulated function DrawLaserSight ( Canvas Canvas )
 
 simulated event RenderOverlays( Canvas Canvas )
 {
+	if (ScreenView != None)
+		ScreenView.PreDraw(Canvas);
 	super.RenderOverlays(Canvas);
 	if (bScopeView && bThermal)
 	{
@@ -375,7 +381,7 @@ simulated event RenderTexture(ScriptedTexture Tex)
 	if(Owner != None)
 	{
 		Owner.bOwnerNoSee=true;
-		Tex.DrawPortal(0, 0, Tex.USize, Tex.VSize, Owner, Instigator.Location + Instigator.EyePosition(), Instigator.GetViewRotation(), 45);
+		class'GunScreenView'.static.DrawView(ScreenView, Tex, Owner, Instigator.Location + Instigator.EyePosition(), Instigator.GetViewRotation(), 45);
 	}
 }
 
