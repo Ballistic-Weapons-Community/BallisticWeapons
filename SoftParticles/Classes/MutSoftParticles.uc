@@ -17,7 +17,7 @@ defaultproperties
      bAddToServerPackages=True
      GroupName="SoftParticles"
      FriendlyName="Soft Particles"
-     Description="Explosions, smoke and sparks fade out where they meet a wall or a floor instead of being cut off in a straight line. Needs Direct3D 9 or 11. Type soft in the console for the settings."
+     Description="Explosions, smoke and sparks fade out where they meet a wall or a floor instead of being cut off in a straight line. Needs Direct3D 9, 11 or AntiDrv. Type soft in the console for the settings."
      bAlwaysRelevant=True
      RemoteRole=ROLE_SimulatedProxy
 }

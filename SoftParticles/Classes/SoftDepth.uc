@@ -73,6 +73,10 @@ var float					FogFrom, FogTo;
 var array<PhysicsVolume>	FogVolumes;
 var bool					bVolumesFound;
 var bool					bDeviceSought, bDevice;
+var bool					bAnti;		// 3374's AntiDrv. Pictures have to be as tall as the screen there (it measures from the
+										// bottom of the screen in them too), and views into one come out upside down.
+var ScriptedTexture			KeyPic;		// (only there: see TakeView)
+var FinalBlend				Key;
 var float					SheetsDue;
 var int						SoftCount;	// how many were soft in the last frame
 
@@ -128,7 +132,7 @@ simulated event Destroyed()
 	Super.Destroyed();
 }
 
-// 3374's OpenGL driver (AntiDrv) draws no views into a picture, and the stock one draws no pictures at all
+// The stock OpenGL driver draws no pictures at all
 simulated function bool DeviceOK()
 {
 	local string S;
@@ -137,10 +141,11 @@ simulated function bool DeviceOK()
 	{
 		bDeviceSought = true;
 		S = Caps(PC.ConsoleCommand("get ini:Engine.Engine.RenderDevice Class"));
+		bAnti = InStr(S, "ANTIRENDERDEVICE") >= 0;
 		bDevice = (bDirect3D8 && InStr(S, "D3DRENDERDEVICE") >= 0) || InStr(S, "D3D9RENDERDEVICE") >= 0
-			|| InStr(S, "D3D11RENDERDEVICE") >= 0;
+			|| InStr(S, "D3D11RENDERDEVICE") >= 0 || bAnti;
 		if (!bDevice)
-			Log("SoftParticles: needs Direct3D 9 or 11, effects stay as they are on" @ S);
+			Log("SoftParticles: needs Direct3D 9, 11 or AntiDrv, effects stay as they are on" @ S);
 		else
 		{
 			// Some newer builds of the engine do this themselves. Their fog goes by the straight distance from the eye
@@ -167,6 +172,13 @@ simulated function Build(int ScreenX, int ScreenY)
 	ForShrink = Shrink;
 	W = Max(int(float(ScreenX) / FClamp(Shrink, 1.0, 8.0)), 16);
 	H = Max(int(float(ScreenY) / FClamp(Shrink, 1.0, 8.0)), 16);
+	if (bAnti)
+	{
+		W = ScreenX;
+		H = ScreenY;
+		KeyPic = class'SoftParts'.static.Sheet(Made, Level, None, 8, 8);
+		Key = class'SoftParts'.static.Paint(Made, Level, KeyPic, true);
+	}
 
 	InWhite = class'SoftParts'.static.Sheet(Made, Level, self, W, H);
 	InBlack = class'SoftParts'.static.Sheet(Made, Level, self, W, H);
@@ -237,6 +249,8 @@ simulated function Drop()
 			for (j = 0; j < 4; j++)
 				Masks[i].Draw[j] = None;
 		}
+	KeyPic = None;
+	Key = None;
 	InWhite = None;
 	InBlack = None;
 	Depth = None;
@@ -324,7 +338,10 @@ simulated function int LookOf(xEmitter E)
 	if (bCut)
 	{
 		// the texture over black, as solid as its alpha says
-		Sheet = class'SoftParts'.static.Sheet(Made, Level, self, Min(T.USize, 512), Min(T.VSize, 512));
+		if (bAnti)
+			Sheet = class'SoftParts'.static.Sheet(Made, Level, self, Min(T.USize, 512), ForY);
+		else
+			Sheet = class'SoftParts'.static.Sheet(Made, Level, self, Min(T.USize, 512), Min(T.VSize, 512));
 		Cut = class'SoftParts'.static.Mix(Made, Level, Texture'Engine.BlackTexture', T);
 		Cut.CombineOperation = CO_AlphaBlend_With_Mask;
 		Cut.AlphaOperation = AO_Use_Mask;
@@ -828,6 +845,8 @@ simulated event RenderTexture(ScriptedTexture Tex)
 	C.B = 255;
 	if (Tex == InWhite)
 		TakeView(Tex, C);
+	else if (Tex == Depth && bAnti)
+		Tex.DrawTile(0, 0, W, H, 0, H, W, -H, DepthDraw, C);
 	else if (Tex == Depth)
 		Tex.DrawTile(0, 0, W, H, 0, 0, W, H, DepthDraw, C);
 	else
@@ -892,6 +911,12 @@ simulated function TakeView(ScriptedTexture Tex, color Fog)
 	WasMap = PC.RendMap;
 	PC.RendMap = 6;		// plain textures, no lighting
 
+	if (bAnti)
+	{
+		// Nothing checks what is in front in a picture there, until another picture was drawn in the middle of it
+		KeyPic.Revision++;
+		Tex.DrawTile(0, 0, 1, 1, 0, 0, 1, 1, Key, Fog);
+	}
 	Tex.DrawPortal(0, 0, W, H, CamActor, Location, CamRot, CamFOV, true);
 
 	PC.RendMap = WasMap;

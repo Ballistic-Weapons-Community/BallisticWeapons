@@ -9,7 +9,7 @@ No shader and no engine change. One `SoftParticles.u` (445 KB, stock packages on
 |---|---|---|
 | Direct3D 9 | works | works |
 | Direct3D 11 | not in this version | works |
-| AntiDrv (OpenGL) | not in this version | stays off, it draws no view into a picture |
+| AntiDrv (OpenGL) | not in this version | works |
 | Old OpenGL, software | stays off | stays off |
 | Direct3D 8 | stays off, nobody has tried it. `bDirect3D8=True` in `SoftParticles.ini` allows it | RC3 switches it to Direct3D 9 |
 
