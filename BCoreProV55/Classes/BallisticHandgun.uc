@@ -622,6 +622,21 @@ simulated function FirePressed(float F)
 		Othergun.FirePressed(F);
 }
 
+// The sprint control only knows about the main gun, so it passes sprints on to the other one
+simulated function PlayerSprint(bool bSprinting)
+{
+	Super.PlayerSprint(bSprinting);
+	if (IsMaster())
+		OtherGun.PlayerSprint(bSprinting);
+}
+
+simulated function SprintStarted()
+{
+	Super.SprintStarted();
+	if (IsMaster())
+		OtherGun.SprintStarted();
+}
+
 // See if firing modes will let us fire another round or not
 simulated function bool CheckWeaponMode (int Mode)
 {
