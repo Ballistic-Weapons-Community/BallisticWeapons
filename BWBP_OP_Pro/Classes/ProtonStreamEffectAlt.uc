@@ -29,8 +29,6 @@ simulated function UpdateEndpoint()
 	if (Instigator != None && Instigator.Weapon != None && Instigator.Weapon.ThirdPersonActor != None)	
 		Attachment = ProtonStreamAttachment(Instigator.Weapon.ThirdPersonActor);
 		
-	SetRotation(rot(0,0,0));
-	
 	if (Instigator != None && Instigator.IsLocallyControlled())
 	{
 		if (!Instigator.IsFirstPerson())
@@ -51,6 +49,8 @@ simulated function UpdateEndpoint()
 	else
 		OffsetVector = EndPoint - Location;
 	
+	OffsetVector = TurnAlong(OffsetVector);
+
 	BeamEmitter(Emitters[0]).BeamEndPoints[0].Offset = VtoRV(OffsetVector, OffsetVector);
 }
 

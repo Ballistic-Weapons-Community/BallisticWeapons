@@ -70,8 +70,6 @@ simulated function UpdateEndpoint()
 	if (Instigator != None && Instigator.Weapon != None && Instigator.Weapon.ThirdPersonActor != None)	
 		Attachment = ProtonStreamAttachment(Instigator.Weapon.ThirdPersonActor);
 	
-	SetRotation(rot(0,0,0));
-	
 	if (Instigator != None && Instigator.IsLocallyControlled())
 	{
 		if (!Instigator.IsFirstPerson())
@@ -92,8 +90,34 @@ simulated function UpdateEndpoint()
 	else
 		OffsetVector = EndPoint - Location;
 	
+	OffsetVector = TurnAlong(OffsetVector);
+
 	for (i=0; i<3; i++)
 		BeamEmitter(Emitters[i]).BeamEndPoints[0].Offset = VtoRV(OffsetVector, OffsetVector);
+}
+
+// Turns the effect down the beam. The sparks only spawn along its X axis.
+// Returns the beam offset for the new rotation.
+simulated function vector TurnAlong(vector Beam)
+{
+	local int i;
+	local float Length;
+
+	SetRotation(rotator(Beam));
+	Length = VSize(Beam);
+
+	for (i=0; i<Emitters.Length; i++)
+	{
+		if (SpriteEmitter(Emitters[i]) != None)
+		{
+			// Don't spawn sparks past the end of a short beam
+			Emitters[i].StartLocationRange.X.Max = FMin(500, Length);
+			// Keeps the sparks falling down when you aim up or down
+			Emitters[i].Acceleration = vect(0,0,-100) << Rotation;
+		}
+	}
+
+	return Length * vect(1,0,0);
 }
 
 simulated function Tick(float dt)
