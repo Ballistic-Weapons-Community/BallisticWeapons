@@ -615,6 +615,24 @@ simulated event RenderOverlays( Canvas C )
 	Super.RenderOverlays(C);
 }
 
+// 3374's OpenGL and AntiDrv swap red and blue in text on a texture, the ammo number came out blue
+simulated function PostNetBeginPlay()
+{
+	local string Device;
+
+	Super.PostNetBeginPlay();
+
+	if (Level.NetMode == NM_DedicatedServer)
+		return;
+
+	Device = Caps(ConsoleCommand("get ini:Engine.Engine.RenderDevice Class"));
+	if (InStr(Device, "ANTIDRV") >= 0 || InStr(Device, "OPENGLDRV") >= 0)
+	{
+		MyFontColor.R = default.MyFontColor.B;
+		MyFontColor.B = default.MyFontColor.R;
+	}
+}
+
 simulated function RenderTexture (ScriptedTexture Tex)
 {
   local int W;
