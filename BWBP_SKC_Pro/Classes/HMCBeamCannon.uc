@@ -333,7 +333,7 @@ simulated function DrawLaserSight ( Canvas Canvas )
 		Laser.SetRotation(Rotator(HitLocation - Loc));
 	else
 	{
-		AimDir = GetBoneRotation('muzzle');
+		AimDir = GetBoneRotation('tip');
 		Laser.SetRotation(AimDir);
 	}
 

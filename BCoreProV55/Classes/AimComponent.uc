@@ -721,10 +721,15 @@ private final simulated function TickLongGun (float DT)
 //=============================================================
 // Weapon Displacement
 //=============================================================
-final simulated function DisplaceAim(float Duration)
+final function DisplaceAim(float Duration)
 {
-    Duration = FMin(2.0f, Duration * DisplaceDurationMult);
+    StartDisplacement(FMin(2.0f, Duration * DisplaceDurationMult));
+}
 
+// The owner gets the finished duration from the server. Going through DisplaceAim there applied the gun's multiplier a
+// second time, and a gun with one under 1 was back on line too early and fired blanks.
+final simulated function StartDisplacement(float Duration)
+{
     if (Level.TimeSeconds + Duration <= DisplaceEndTime)
         return;
 
@@ -734,6 +739,11 @@ final simulated function DisplaceAim(float Duration)
 
     if (BW.Role == ROLE_Authority)
         BW.ClientDisplaceAim(Duration);
+}
+
+final function bool DisplacementEndsWithin(float Seconds)
+{
+    return IsDisplaced() && DisplaceEndTime <= Level.TimeSeconds + Seconds;
 }
 
 private final simulated function TickDisplacement(float DT)

@@ -1532,12 +1532,27 @@ event ServerStartFire(byte Mode)
 		FireMode[Mode].ServerStartFireTime = Level.TimeSeconds;
 		FireMode[Mode].bServerDelayStartFire = false;
 	}
-	else if ( FireMode[Mode].AllowFire() )
+	else if ( FireMode[Mode].AllowFire() || OnlyWaitsForAim(Mode) )
 	{
 		FireMode[Mode].bServerDelayStartFire = true;
 	}
 	else
 		ClientForceAmmoUpdate(Mode, AmmoAmount(Mode));
+}
+
+// With a low ping the owner can press fire again just before the tick that ends the aim displacement here. The shot waits
+// for that tick, because the owner only asks once and would keep firing blanks until they let go.
+final function bool OnlyWaitsForAim(byte Mode)
+{
+	local bool bCanFire;
+
+	if (!bServerReloading || ReloadState != RS_None || !AimComponent.DisplacementEndsWithin(0.1))
+		return false;
+
+	bServerReloading = false;
+	bCanFire = FireMode[Mode].AllowFire();
+	bServerReloading = true;
+	return bCanFire;
 }
 
 final function RewindCollisions()
@@ -5868,7 +5883,7 @@ final simulated final function ClientDisplaceAim(float Duration)
 	if (Level.NetMode != NM_Client)
 		return;
 	bServerScopeChange = true;
-	AimComponent.DisplaceAim(Duration);
+	AimComponent.StartDisplacement(Duration);
 	bServerScopeChange = false;
 }
 
@@ -5890,6 +5905,9 @@ simulated function OnWeaponDisplaced()
 	{
 		if (FireMode[m].bIsFiring)
 			StopFire(m);
+		// a shot still waiting to start would go off on its own after the stagger
+		FireMode[m].bServerDelayStartFire = false;
+		FireMode[m].bServerDelayStopFire = false;
 	}
 
 	if (BallisticAttachment(ThirdPersonActor) != None && BallisticAttachment(ThirdPersonActor).StaggerAnim != '')
