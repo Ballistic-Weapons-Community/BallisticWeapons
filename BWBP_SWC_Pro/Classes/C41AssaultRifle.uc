@@ -35,6 +35,7 @@ var Color MyFontColor;
 var Color MyFontColor2;
 var int OldValue;
 var string MyMessage;
+var FinalBlend TintBlend;		// Tints the white ammo number with MyFontColor
 
 var() array<Material> CamoMaterials;
 var(C41AssaultRifle)	int				C41CamoIndex;
@@ -615,31 +616,30 @@ simulated event RenderOverlays( Canvas C )
 	Super.RenderOverlays(C);
 }
 
-// 3374's OpenGL and AntiDrv swap red and blue in text on a texture, the ammo number came out blue
-simulated function PostNetBeginPlay()
-{
-	local string Device;
-
-	Super.PostNetBeginPlay();
-
-	if (Level.NetMode == NM_DedicatedServer)
-		return;
-
-	Device = Caps(ConsoleCommand("get ini:Engine.Engine.RenderDevice Class"));
-	if (InStr(Device, "ANTIDRV") >= 0 || InStr(Device, "OPENGLDRV") >= 0)
-	{
-		MyFontColor.R = default.MyFontColor.B;
-		MyFontColor.B = default.MyFontColor.R;
-	}
-}
-
+// OpenGL renderers swap red and blue in text drawn on a texture. Tiles come out right on every renderer.
+// The number is drawn white and a tile in MyFontColor tints it.
 simulated function RenderTexture (ScriptedTexture Tex)
 {
   local int W;
   local int H;
+  local Color White;
+
+  if (TintBlend == None)
+  {
+    TintBlend = FinalBlend(Level.ObjectPool.AllocateObject(class'FinalBlend'));
+    TintBlend.Material = Texture'Engine.WhiteSquareTexture';
+    TintBlend.FrameBufferBlending = FB_Modulate;
+    TintBlend.ZWrite = false;
+    TintBlend.ZTest = false;
+  }
+  White.R = 255;
+  White.G = 255;
+  White.B = 255;
+  White.A = 255;
 
   Tex.TextSize(MyMessage,MyFont2,W,H);
-  Tex.DrawText(int(Tex.USize / 2 - W / 2.25),int(Tex.VSize / 2 - H / 2.0),MyMessage,MyFont,MyFontColor);
+  Tex.DrawText(int(Tex.USize / 2 - W / 2.25),int(Tex.VSize / 2 - H / 2.0),MyMessage,MyFont,White);
+  Tex.DrawTile(0,0,Tex.USize,Tex.VSize,0,0,1,1,TintBlend,MyFontColor);
 }
 
 
@@ -750,7 +750,15 @@ simulated function bool PutDown()
 
 simulated event Destroyed()
 {
-
+	if (TintBlend != None)
+	{
+		TintBlend.Material = None;
+		TintBlend.FrameBufferBlending = FB_Overwrite;
+		TintBlend.ZWrite = true;
+		TintBlend.ZTest = true;
+		Level.ObjectPool.FreeObject(TintBlend);
+		TintBlend = None;
+	}
 	Super.Destroyed();
 }
 
