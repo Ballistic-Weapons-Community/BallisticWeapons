@@ -51,7 +51,10 @@ var	globalconfig	array<String>   ModelWhitelist;
 var Actor					        OldBase;
 var float					        LastMoverLeaveTime, MoverLeaveGrace;
 var bool					        bSpawnFinished;		// PostBeginPlay has run: no damage before that (see PostBeginPlay)
-var float					        ServerEyeZ;			// Dedicated server: the height the eye height was last worked out at (see UpdateEyeHeight)
+var vector					        ServerEyeLoc;		// Dedicated server: where the eye height was last worked out (see UpdateEyeHeight)
+var Actor					        ServerEyeBase;		// and what we stood on there, with its place, to leave lifts out of the climb
+var vector					        ServerEyeBaseLoc;
+var rotator					        ServerEyeBaseRot;
 
 // Netcode ------------------------
 var RewindCollisionManager          RwColMgr;
@@ -349,7 +352,7 @@ replication
 simulated function PostBeginPlay()
 {
 	bSpawnFinished = true;
-	ServerEyeZ = Location.Z;
+	ServerEyeLoc = Location;
 	Super.PostBeginPlay();
 }
 
@@ -3171,7 +3174,7 @@ event StartCrouch(float HeightAdjust)
 {
 	EyeHeight += HeightAdjust;
 	OldZ -= HeightAdjust;
-	ServerEyeZ -= HeightAdjust;
+	ServerEyeLoc.Z -= HeightAdjust;
 	BaseEyeheight = CrouchEyeHeight;
 }
 
@@ -3179,7 +3182,7 @@ event EndCrouch(float HeightAdjust)
 {
 	EyeHeight -= HeightAdjust;
 	OldZ += HeightAdjust;
-	ServerEyeZ += HeightAdjust;
+	ServerEyeLoc.Z += HeightAdjust;
 	BaseEyeHeight = Default.BaseEyeHeight;
 	JumpCrouchEnd = MoveTime() + JumpCrouchTime;
 }
@@ -3196,7 +3199,7 @@ event UpdateEyeHeight(float DeltaTime)
 {
 	local float K, Decay, MaxEyeHeight, Climb, Rate;
 	local Actor HitActor;
-	local vector HitLocation, HitNormal;
+	local vector HitLocation, HitNormal, Spot;
 
 	if (Level.NetMode != NM_DedicatedServer || PlayerController(Controller) == None || bTearOff)
 	{
@@ -3204,8 +3207,25 @@ event UpdateEyeHeight(float DeltaTime)
 		return;
 	}
 
-	Climb = Location.Z - ServerEyeZ;
-	ServerEyeZ = Location.Z;
+	// Where we'd be if we'd stood still since the last tick. Lifts move that spot along with them, and the client's
+	// view doesn't trail on a lift.
+	Spot = ServerEyeLoc;
+	if (Base != None && Base == ServerEyeBase)
+	{
+		Spot -= ServerEyeBaseLoc;
+		if (Base.Rotation != ServerEyeBaseRot)
+			Spot = (Spot << ServerEyeBaseRot) >> Base.Rotation;
+		Spot += Base.Location;
+	}
+	Climb = Location.Z - Spot.Z;
+
+	ServerEyeLoc = Location;
+	ServerEyeBase = Base;
+	if (Base != None)
+	{
+		ServerEyeBaseLoc = Base.Location;
+		ServerEyeBaseRot = Base.Rotation;
+	}
 	// a teleport
 	if (Abs(Climb) > 200)
 		Climb = 0;
