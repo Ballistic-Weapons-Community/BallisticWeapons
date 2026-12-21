@@ -760,11 +760,7 @@ function Killed( Controller Killer, Controller Killed, Pawn KilledPawn, class<Da
      //If bNoUpgrade is true right here, then a self kill happened, downgrade and skip the rest of the GunGame code
      if ( bNoUpgrade )
      {
-         // Check for bullshit
-         // if dead Pawn's PRI records more suicides than the current gun level, they're probably doing stupid shit.
-         // stop that
-         if (KilledPRI.Suicides < KilledPRI.GunLevel)
-            KilledPRI.AdjustLevel( -KilledPRI.SuicideLevels() );
+          KilledPRI.AdjustLevel( -KilledPRI.SuicideLevels() );
      }
      else if ( KillerPRI != None )
      {
