@@ -311,11 +311,16 @@ final function UpdateRecoil(float dt)
 			CurrentPivot.Yaw = Lerp(AdjustmentPhase, StartPivot.Yaw, TargetPivot.Yaw);
 		}
 
-		else 
+		else
 		{
 			Current = Target;
 
 			CurrentPivot = TargetPivot;
+
+			// Without view decline the last step of the decline has to stay off the view too.
+			// It used to drop the view a little after each shot.
+			if (MoveState == ERecoilState.Declining && !bViewDecline)
+				LastPivot = CurrentPivot;
 
 			MoveState = ERecoilState.Holding;
 		}
