@@ -14,6 +14,8 @@ var byte KillAmount;            //The same as in GunGame
 var byte ValidKills;            //Counts up to KillAmount -> player is able level up
 var float DelayedLevellingTime; //Time for delayed level up/down
 var bool bInDelayedProcess;     //Player is currently involved in a massive kill process -> don't level up instantly wait until the killstreaks end
+var int KillLevels;             //Levels this player's kills gave at KillLevelTime
+var float KillLevelTime;
 
 replication
 {
@@ -99,6 +101,24 @@ function AdjustLevel( int value )
      }
      NetUpdateTime = Level.TimeSeconds - 1;
      ValidKills = 0;
+}
+
+//Remember what a kill gave, in case the same shot kills the player too
+function AddKillLevels( int Levels )
+{
+     if ( KillLevelTime != Level.TimeSeconds )
+          KillLevels = 0;
+     KillLevels += Levels;
+     KillLevelTime = Level.TimeSeconds;
+}
+
+//How many levels a suicide costs. A rocket at your own feet can level you up with its kill right before it kills you.
+//Taking off one level would only put you back on the gun you had, so that level goes too.
+function int SuicideLevels()
+{
+     if ( KillLevelTime == Level.TimeSeconds && !Level.Game.bGameEnded )
+          return 1 + KillLevels;
+     return 1;
 }
 
 //True -> Player is able to level up

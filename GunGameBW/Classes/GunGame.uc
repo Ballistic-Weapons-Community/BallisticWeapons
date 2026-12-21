@@ -688,6 +688,7 @@ function Killed( Controller Killer, Controller Killed, Pawn KilledPawn, class<Da
      local class<WeaponDamageType> WDT;
      local bool bNoUpgrade;
      local float Overflow;
+     local int OldLevel;
 
     // handle spree of dead pawn
      if ( KilledPawn != None && KilledPawn.GetSpree() > 4 )
@@ -763,10 +764,12 @@ function Killed( Controller Killer, Controller Killed, Pawn KilledPawn, class<Da
          // if dead Pawn's PRI records more suicides than the current gun level, they're probably doing stupid shit.
          // stop that
          if (KilledPRI.Suicides < KilledPRI.GunLevel)
-            KilledPRI.AdjustLevel( -1 );
+            KilledPRI.AdjustLevel( -KilledPRI.SuicideLevels() );
      }
      else if ( KillerPRI != None )
      {
+          OldLevel = KillerPRI.GunLevel;
+
           //Here I get the very last weapondamage actively done to Killed. So I know when Killed has been pushed out, which weapon caused that
           if ( class<WeaponDamageType>(damageType) != None )
                WDT = class<WeaponDamageType>(damageType);
@@ -932,6 +935,9 @@ function Killed( Controller Killer, Controller Killed, Pawn KilledPawn, class<Da
 						SetEquipment(KillerPRI, Killer.Pawn);
 				}
           }
+
+          if ( KillerPRI.GunLevel > OldLevel )
+               KillerPRI.AddKillLevels( KillerPRI.GunLevel - OldLevel );
      }
      //End
 
