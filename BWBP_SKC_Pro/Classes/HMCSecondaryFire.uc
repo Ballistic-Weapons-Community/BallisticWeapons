@@ -189,9 +189,11 @@ simulated function DestroyEffects()
 	Super(WeaponFire).DestroyEffects();
 }
 
+// Only a held main fire blocks the beam. bIsCharging stays true on the server for the tick main fire is let go.
+// An alt fire arriving in that tick was refused there but still ran on the owner's machine. That gave heat and no beam.
 simulated function bool AllowFire()
 {
-	if ((HMCBeamCannon(Weapon).Heat >= 1.0) || HMCBeamCannon(Weapon).bIsCharging || !super.AllowFire())
+	if ((HMCBeamCannon(Weapon).Heat >= 1.0) || BW.BFireMode[0].bIsFiring || !super.AllowFire())
 	{
 		if (bLaserFiring)
 			PlayFireEnd();
