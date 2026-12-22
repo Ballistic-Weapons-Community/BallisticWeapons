@@ -1127,6 +1127,7 @@ function Killed( Controller Killer, Controller Killed, Pawn KilledPawn, class<Da
      local bool bNoUpgrade;
      local bool bEnemyKill;
      local float Overflow;
+     local int OldLevel;
 	 
      bEnemyKill = ( !bTeamGame || ((Killer != None) && (Killer != Killed) && (Killed != None) && (Killer.PlayerReplicationInfo != None) && (Killed.PlayerReplicationInfo != None) && (Killer.PlayerReplicationInfo.Team != Killed.PlayerReplicationInfo.Team)) );
 
@@ -1208,13 +1209,16 @@ function Killed( Controller Killer, Controller Killed, Pawn KilledPawn, class<Da
      //If bNoUpgrade is true right here, then a self kill happened, downgrade and skip the rest of the GunGame code
      if ( bNoUpgrade )
 	 {
-		  AdjustLevelWholeTeam(false, -1, KillerPRI, KilledPRI, Killer, Killed);	 
+		  AdjustLevelWholeTeam(false, -KilledPRI.SuicideLevels(), KillerPRI, KilledPRI, Killer, Killed);	 
 		  SetEquipmentWholeTeam(false, KillerPRI, KilledPRI, Killer, Killed);
 		  //KilledPRI.AdjustLevel( -1 );
 	 }
           
      else
      {
+          if ( KillerPRI != None )
+               OldLevel = KillerPRI.GunLevel;
+
           if ( bEnemyKill && KillerPRI != None )  //Skip if it was a teamkill, as we don't need to check the validity of the kill here
           {
                //Here I get the very last weapondamage actively done to Killed. So I know when Killed has been pushed out, which weapon caused that
@@ -1399,6 +1403,9 @@ function Killed( Controller Killer, Controller Killed, Pawn KilledPawn, class<Da
 					}
                }
           }
+
+          if ( KillerPRI != None && KillerPRI.GunLevel > OldLevel )
+               KillerPRI.AddKillLevels( KillerPRI.GunLevel - OldLevel );
      }
      //End
 
