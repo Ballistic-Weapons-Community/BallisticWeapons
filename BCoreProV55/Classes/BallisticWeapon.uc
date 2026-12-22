@@ -320,6 +320,16 @@ struct WeaponSkin
 };
 
 var() array<WeaponSkin>		TeamSkins;					// A list of which skins change to show team colors
+
+struct ShinySkin
+{
+	var() int		Index;									// The Skins slot
+	var() Material	Skin;									// What the mesh has there, a script can't look that up
+	var() Material	Shine;									// How much each part reflects, in the alpha
+};
+
+var() array<ShinySkin>		ShinySkins;					// Skins that reflect the room with Live Gun Reflections on
+var   GunReflections		Reflections;
 var() Material				BigIconMaterial;			// A big icon for this weapon. Used in outfitting screens
 var() IntBox				BigIconCoords;				// Coords for drawing the BigIcon in the weapon bar (HUDFix)
 var	bool					bSkipDrawWeaponInfo;		// Skips the Ballistic versions of NewDrawWeaponInfo
@@ -2786,6 +2796,7 @@ simulated function DrawFPWeapon( Canvas Canvas )
 	local rotator CenteredRotation;
 	local name AnimSeq;
 	local float frame,rate;
+	local bool bDressed;
 
     if (Instigator == None)
         return;
@@ -2912,7 +2923,15 @@ simulated function DrawFPWeapon( Canvas Canvas )
     bDrawingFirstPerson = true;
 	if (RenderedHand < 0)
 		MirrorGunAugments();
+	if (class'BallisticMod'.default.bLiveReflections)
+	{
+		if (Reflections == None)
+			Reflections = class'GunReflections'.static.GetFor(self);
+		bDressed = Reflections != None && Reflections.Dress(self, Canvas);
+	}
     Canvas.DrawActor(self, false, false, DisplayFOV);
+	if (bDressed)
+		Reflections.Undress(self);
     bDrawingFirstPerson = false;
 	DrawGunBrass(Canvas);
 	if ( Hand == 0 )
