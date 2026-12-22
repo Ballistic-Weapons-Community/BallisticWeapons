@@ -10,6 +10,9 @@
 //=============================================================================
 class X82Rifle extends BallisticWeapon;
 
+#exec TEXTURE IMPORT NAME=X83MainShine FILE=Textures\X83MainShine.dds GROUP=X82 MIPS=ON ALPHA=1 DXT=5 LODSET=2
+#exec TEXTURE IMPORT NAME=X83MiscShine FILE=Textures\X83MiscShine.dds GROUP=X82 MIPS=ON ALPHA=1 DXT=5 LODSET=2
+
 var   bool			bMeatVision;
 var   Pawn			Target;
 var   float			TargetTime;
@@ -370,6 +373,8 @@ defaultproperties
 	LightBrightness=150.000000
 	LightRadius=5.000000
 	Mesh=SkeletalMesh'BWBP_SKC_Anim.X83_FPm'
+	ShinySkins(0)=(Index=1,Skin=Texture'BWBP_SKC_Tex.X82.X83-Main',Shine=Texture'X83MainShine')
+	ShinySkins(1)=(Index=2,Skin=Texture'BWBP_SKC_Tex.X82.X83-Misc',Shine=Texture'X83MiscShine')
 	DrawScale=0.30000
 	//Skins(0)=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny'
 	//Skins(1)=Shader'BWBP_SKC_Tex.X82.X82SkinShine'

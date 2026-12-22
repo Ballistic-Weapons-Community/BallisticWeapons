@@ -22,6 +22,7 @@ var() globalconfig bool				bEjectBrass;
 var() globalconfig bool				bMuzzleSmoke;
 var() globalconfig bool				bBulletFlybys;
 var() globalconfig bool				bUseMotionBlur;
+var() globalconfig bool				bLiveReflections;
 
 var   BallisticMod					BallisticMod;
 
