@@ -11,8 +11,9 @@
 // Attach(Page) once, from the page's InitComponent. After each draw the page
 // checks whether the screen size or any caption changed; if so, every label,
 // button, list and drop-down under it gets the font size it was made with,
-// smaller where its text doesn't fit its box, or one size bigger on screens
-// 1300 px high or more where the bigger size still fits. Controls side by side
+// smaller where its text doesn't fit its box, or a bit bigger on screens
+// 1300 px high or more where that still fits. Medium text gets MediumFont
+// there, the Large font looked way too big. Controls side by side
 // in a row (same kind, style and size) all take the row's smallest size, and
 // option captions share one size across the page, so columns match.
 // A list whose longest row doesn't fit even at the small size draws that
@@ -66,14 +67,22 @@ struct ListEntry
 	var bool			bSmaller;				// the copies are in use
 };
 var array<ListEntry>	Lists;
+
+// Copies of the styles medium labels and buttons use, with BigFont in the large slots
+struct BigEntry
+{
+	var GUIStyles	Style, Big;
+};
+var array<BigEntry>		Bigs;
 var BC_SmallerFont		SmallerFont;
 var int					LastX, LastY, LastSig, Frame;
 var bool				bFitting;
 
 var string				LabelFonts[3];
+var string				BigFont;	// what medium text gets on big screens
 var float				Pad;		// share of a box's width left free beside the text
 var float				TallLimit;	// a font's cell may be this many times its box's height
-var int					BigScreenY;	// from this screen height, one size up where it fits
+var int					BigScreenY;	// from this screen height, a bit bigger where it fits
 
 static function BC_TextFit Attach(GUIComponent Page)
 {
@@ -325,10 +334,39 @@ function string RowKey(GUIComponent X)
 	return K $ "|" $ MadeSize(X) $ "|" $ int(X.ActualTop() / 3) $ "|" $ int(X.ActualHeight() / 3);
 }
 
+// The font a label without a style draws in at this size
+function string LabelFont(GUIComponent X, int S)
+{
+	if (S == 2 && MadeSize(X) == 1)
+		return BigFont;
+	return LabelFonts[S];
+}
+
+// Gives a medium label or button the copy of its style that has BigFont as the large font
+function UseBig(GUIComponent X)
+{
+	local int i;
+
+	for (i = 0; i < Bigs.Length; i++)
+	{
+		if (X.Style == Bigs[i].Big)
+			return;
+		if (X.Style == Bigs[i].Style)
+			break;
+	}
+	if (i == Bigs.Length)
+	{
+		Bigs.Length = i + 1;
+		Bigs[i].Style = X.Style;
+		Bigs[i].Big = FontCopy(X.Style, None, X.Controller.GetMenuFont(BigFont), 10);
+	}
+	X.Style = Bigs[i].Big;
+}
+
 function SetSize(GUIComponent X, int S)
 {
 	if (GUILabel(X) != None && X.Style == None)
-		GUILabel(X).TextFont = LabelFonts[S];
+		GUILabel(X).TextFont = LabelFont(X, S);
 	else
 		X.FontScale = ScaleOf(S);
 	if (GUIEditBox(X) != None)
@@ -412,13 +450,15 @@ function int FitLabel(Canvas C, GUILabel L)
 	Size = MadeSize(L);
 	if (Size < 0)
 		return -1;
+	if (Size == 1 && L.Style != None && C.SizeY >= BigScreenY)
+		UseBig(L);
 	for (S = FirstSize(C, Size); S > 0; S--)
 	{
 		if (L.Style != None)
 			L.Style.TextSize(C, L.MenuState, L.Caption, XL, YL, ScaleOf(S));
 		else
 		{
-			GF = L.Controller.GetMenuFont(LabelFonts[S]);
+			GF = L.Controller.GetMenuFont(LabelFont(L, S));
 			if (GF == None)
 				continue;
 			F = GF.GetFont(C.SizeX);
@@ -443,6 +483,8 @@ function int FitButton(Canvas C, GUIButton B)
 	Size = MadeSize(B);
 	if (Size < 0)
 		return -1;
+	if (Size == 1 && C.SizeY >= BigScreenY)
+		UseBig(B);
 	for (S = FirstSize(C, Size); S > 0; S--)
 	{
 		B.Style.TextSize(C, B.MenuState, B.Caption, XL, YL, ScaleOf(S));
@@ -583,6 +625,12 @@ function UseSmaller(int E, bool bOn)
 // A copy of a style (into Into when there is one) with BC_SmallerFont in its five small slots
 function GUIStyles SmallerCopy(GUIStyles Src, GUIStyles Into)
 {
+	return FontCopy(Src, Into, SmallerFont, 0);
+}
+
+// The same with any font. First is the first of its five slots: 0 small, 5 medium, 10 large
+function GUIStyles FontCopy(GUIStyles Src, GUIStyles Into, GUIFont F, int First)
+{
 	local int i;
 
 	if (Src == None)
@@ -594,7 +642,7 @@ function GUIStyles SmallerCopy(GUIStyles Src, GUIStyles Into)
 		Into.Fonts[i] = Src.Fonts[i];
 	for (i = 0; i < 5; i++)
 	{
-		Into.Fonts[i] = SmallerFont;
+		Into.Fonts[First + i] = F;
 		Into.FontColors[i] = Src.FontColors[i];
 		Into.FontBKColors[i] = Src.FontBKColors[i];
 		Into.ImgColors[i] = Src.ImgColors[i];
@@ -616,6 +664,7 @@ defaultproperties
 	LabelFonts(0)="UT2SmallFont"
 	LabelFonts(1)="UT2MenuFont"
 	LabelFonts(2)="UT2LargeFont"
+	BigFont="MediumFont"
 	Pad=0.04
 	TallLimit=1.45
 	BigScreenY=1300
