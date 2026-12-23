@@ -6018,16 +6018,13 @@ simulated function float GetFireChaos()
 // shot was fired with (see ServerShotView)
 simulated final function PredictRecoil(float Recoil)
 {
-	local int Count;
 	local Rotator V;
 
 	if (Role == ROLE_Authority || RcComponent == None || Instigator == None || !Instigator.IsLocallyControlled() || Instigator.Controller == None)
 		return;
 
-	Count = RcComponent.GetShotCount();
 	V = Instigator.Controller.Rotation;
-	RcComponent.PredictRecoil(Recoil);
-	if (RcComponent.GetShotCount() != Count)
+	if (RcComponent.PredictRecoil(Recoil))
 		ServerShotView(RcComponent.GetShotCount(), ((V.Yaw & 65535) << 16) + (V.Pitch & 65535));
 }
 
@@ -6090,6 +6087,19 @@ final function Rotator ShotViewAim(Rotator Aim)
 final function bool ModePredictsRecoil(byte Mode)
 {
 	return Mode < NUM_FIRE_MODES && BFireMode[Mode] != None && BFireMode[Mode].bPredictRecoil;
+}
+
+// Owner's machine: the trigger of a fire mode that predicts its recoil is down here
+simulated final function bool OwnShotDue()
+{
+	local int m;
+
+	for (m = 0; m < NUM_FIRE_MODES; m++)
+	{
+		if (BFireMode[m] != None && BFireMode[m].bPredictRecoil && BFireMode[m].bIsFiring)
+			return true;
+	}
+	return false;
 }
 
 simulated function AddFireChaos(float chaos)
