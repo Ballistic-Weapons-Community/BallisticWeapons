@@ -216,22 +216,41 @@ function bool HasRoomFor(Pawn P)
 {
 	local class<BallisticWeapon> BW;
 	local Inventory Inv;
-	local int TotalSize, Count;
+	local int TotalSize, Count, Copies;
 
 	BW = class<BallisticWeapon>(InventoryType);
 	if (BW == None || BW.default.bWT_Super || class'BallisticReplicationInfo'.default.MaxInventoryCapacity <= 0)
 		return true;
-	if (P.FindInventoryType(InventoryType) != None)
-		return true;
 
+	for (Inv = P.Inventory; Inv != None && Count < 1000; Inv = Inv.Inventory)
+	{
+		Count++;
+		if (Inv.Class == InventoryType)
+			Copies++;
+	}
+
+	// Go through the guns in the same order as the pickup query. It says yes at the gun the pawn already has, but only if
+	// the guns before it leave enough room.
+	Count = 0;
 	TotalSize = BW.static.GetInventorySize();
 	for (Inv = P.Inventory; Inv != None && Count < 1000; Inv = Inv.Inventory)
 	{
 		Count++;
+		if (Inv.Class == InventoryType)
+		{
+			// a single handgun lets a second one through if the rest has room
+			if (Copies < 2 && BallisticHandgun(Inv) != None && !BallisticHandgun(Inv).bDualBlocked)
+				continue;
+			return true;
+		}
 		if (BallisticWeapon(Inv) != None && !BallisticWeapon(Inv).bWT_Super)
+		{
 			TotalSize += BallisticWeapon(Inv).ParamsClasses[BallisticWeapon(Inv).GameStyleIndex].default.Layouts[0].InventorySize;
+			if (TotalSize >= class'BallisticReplicationInfo'.default.MaxInventoryCapacity)
+				return false;
+		}
 	}
-	return TotalSize < class'BallisticReplicationInfo'.default.MaxInventoryCapacity;
+	return true;
 }
 
 //Returns true if the particular weapon slot is full at the moment.
