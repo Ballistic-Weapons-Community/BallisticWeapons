@@ -182,7 +182,7 @@ defaultproperties
 	End Object
 
 	Begin Object Class=AimParams Name=ArenaAimParams_Gatling
-		SprintOffSet=(Pitch=-6000,Yaw=-8000)
+		SprintOffSet=(Pitch=-500,Yaw=-6000)
 		JumpOffSet=(Pitch=-6000,Yaw=2000)
 		AimAdjustTime=0.5
 		AimSpread=(Min=256,Max=1536)
