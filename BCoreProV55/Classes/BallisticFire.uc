@@ -934,7 +934,9 @@ simulated function bool AllowFire()
 	else if (BW.bNeedCock)
 		return false;		// Is gun cocked
 
-	if (BW.bNeedCock)		// Need this again outside the chain above 
+	// Need this again outside the chain above, for when reloading is off. Amps, silencers, lasers and grenade launchers
+	// don't use the magazine and still work when the gun needs cocking, like after its last round
+	if (BW.bNeedCock && (bUseWeaponMag || bCockAfterFire))
 		return false;
 
     return true;
