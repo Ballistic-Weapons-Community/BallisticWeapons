@@ -96,6 +96,7 @@ var int                                 BurstCount;			// Number of shots fired i
 var int                                 MaxBurst;			// Max shots per burst, set by Weapon
 var bool                                bBurstMode;			// Weapon fires bursts
 var float	                            BurstFireRateFactor;// Multiplies down fire rate in burst mode
+const                                   BotBurstDelay = 0.2;	// Seconds a bot waits before it pulls the trigger for another burst
 //-----------------------------------------------------------------------------
 // Dispersion
 //-----------------------------------------------------------------------------
@@ -880,7 +881,16 @@ simulated function WeaponReloaded()
 simulated function bool CheckWeaponMode()
 {
 	if (Instigator != None && AIController(Instigator.Controller) != None)
+	{
+		// Bots never let go of fire, which turned a two round burst into full auto. Make them wait a bit after each burst
+		if (ThisModeNum == 0 && bBurstMode && BW.FireCount >= MaxBurst && BW.WeaponModes[BW.CurrentWeaponMode].ModeID ~= "WM_BigBurst")
+		{
+			if (Level.TimeSeconds < BW.LastFireTime + BotBurstDelay)
+				return false;
+			BW.FireCount = 0;
+		}
 		return true;
+	}
 	return BW.CheckWeaponMode(ThisModeNum);
 }
 
