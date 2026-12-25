@@ -105,7 +105,10 @@ function Timer()
                     {
                          User.Pawn.CreateInventory( string(NewWeaponClass) );
                          if ( User.Pawn.FindInventoryType(NewWeaponClass) != None )
+                         {
+                              SetGrenades( Weapon(User.Pawn.FindInventoryType(NewWeaponClass)) );
                               NoAmmoSwitch = NewWeaponClass;
+                         }
                     }
 
                     if ( !bUpdateAmmo )
@@ -117,6 +120,15 @@ function Timer()
                                    //If a weapon has gone out of ammo, rather unlikely but possible (Redeemer), then auto-switch back to it after maxing out ammo
                                    if ( !Weapon(Inv).HasAmmo() )
                                         NoAmmoSwitch = Weapon(Inv).Class;
+
+                                   //A used up hand grenade stays in the inventory until its throw is over. Maxing it out here gave up to three
+                                   //grenades, and a moment later the player would have got one
+                                   if ( BallisticHandGrenade(Inv) != None )
+                                   {
+                                        if ( !Weapon(Inv).HasAmmo() )
+                                             SetGrenades( Weapon(Inv) );
+                                        continue;
+                                   }
 
                                    for ( FireMode=0; FireMode<Weapon(Inv).NUM_FIRE_MODES; FireMode++  )
                                    {
@@ -209,6 +221,23 @@ function Timer()
           bUpdateAmmo = false;
 
      bBlocked = false;  //Unblock AmmoCheck, set by (Team)GunGameInfo
+}
+
+//Every spawn, level up and resupply gives a hand grenade the starting amount of its ammo class, whatever was left over
+function SetGrenades(Weapon W)
+{
+     local Ammunition A;
+
+     if ( BallisticHandGrenade(W) == None || W.Instigator == None )
+          return;
+
+     A = Ammunition( W.Instigator.FindInventoryType(W.GetAmmoClass(0)) );
+
+     if ( A != None )
+     {
+          A.AmmoAmount = A.InitialAmount;
+          A.NetUpdateTime = Level.TimeSeconds - 1;
+     }
 }
 
 //This function decides whether to downgrade player's GunLevel by checking if there are any projectiles alive fired by this player.
@@ -361,7 +390,7 @@ function TimerPop(VolumeTimer T)
           if ( VT.TimerFrequency != 0.1 )  //Reset timer frequency
                VT.TimerFrequency = 0.1;
 
-          if ( User.Pawn.Weapon.Class != NewWeaponTPop )
+          if ( User.Pawn.Weapon == None || User.Pawn.Weapon.Class != NewWeaponTPop )
           {
                if ( OldWeapons[OldWeaponsLengthTPop-1] != None )
                     OldWeapons[OldWeaponsLengthTPop-1].HolderDied();  //Release last shot

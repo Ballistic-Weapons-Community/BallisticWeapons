@@ -924,6 +924,13 @@ function AddDefaultInventory( Pawn PlayerPawn )
      }
 
      SetPlayerDefaults(PlayerPawn);
+
+     //Ballistic's mutator has just added the starting ammo a second time
+     if ( GunGamePRI(PlayerPawn.PlayerReplicationInfo) != None )
+     {
+          Registry[GunGamePRI(PlayerPawn.PlayerReplicationInfo).RegistryID].SetGrenades( FindCorrespondingWeapon(PlayerPawn, 0) );
+          Registry[GunGamePRI(PlayerPawn.PlayerReplicationInfo).RegistryID].SetGrenades(W);
+     }
 }
 
 function Weapon FindCorrespondingWeapon(Pawn P, byte GunLevel)
@@ -1602,6 +1609,8 @@ function SetEquipment(GunGamePRI KillerPRI, Pawn KillerPawn)
 
                if ( W != None )
                     W.bCanThrow = false;
+
+               Registry[KillerPRI.RegistryID].SetGrenades(W);
           }
           else  //Player does already have this weapon, so neither add it again nor delete it
           {
@@ -1621,7 +1630,9 @@ function SetEquipment(GunGamePRI KillerPRI, Pawn KillerPawn)
 
      W = FindCorrespondingWeapon(KillerPawn, KillerPRI.OldGunLevel);
 
-     if ( W != None )  //Initialize removal of old weapon
+     //Initialize removal of old weapon. A hand grenade that was used up is gone already, but the registry still has to hear about the
+     //new weapon, or it hands out the old grenade again
+     if ( W != None || FindCorrespondingWeapon(KillerPawn, KillerPRI.GunLevel) != None )
           Registry[KillerPRI.RegistryID].DisposeOfWeapon(W, WeaponList[KillerPRI.GunLevel]);
 		  
      //Purge the sandbags
