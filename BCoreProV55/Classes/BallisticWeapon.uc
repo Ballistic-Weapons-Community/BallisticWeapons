@@ -1507,6 +1507,10 @@ simulated final function bool CheckFireAnim()
 
 simulated function TickFireCounter (float DT)
 {
+	// Bots sometimes let go and pull again right away. Keep counting so that doesn't skip the wait after a burst
+	if (BFireMode[0] != None && BFireMode[0].BotBurstPause())
+		return;
+
 	if (((!FireMode[1].bModeExclusive && !FireMode[0].bIsFiring) || !IsFiring()) && FireCount > 0) //afaik no alts use burst, this fixes hold to zoom scopes + semi weapons
 		FireCount = 0;
 }

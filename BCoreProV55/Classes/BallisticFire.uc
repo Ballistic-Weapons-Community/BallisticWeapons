@@ -876,6 +876,12 @@ simulated function WeaponReloaded()
 	bPlayedDryFire=false;
 }
 
+// True for a bot with a burst gun until BotBurstDelay after its last shot
+simulated function bool BotBurstPause()
+{
+	return bBurstMode && AIController(Instigator.Controller) != None && Level.TimeSeconds < BW.LastFireTime + BotBurstDelay;
+}
+
 // Checks if gun has fired too much for weapon mode. (e.g. more than one shot for single fire
 // or more than the amount allowed in a burst) Returns false if it has
 simulated function bool CheckWeaponMode()
@@ -885,9 +891,11 @@ simulated function bool CheckWeaponMode()
 		// Bots never let go of fire, which turned a two round burst into full auto. Make them wait a bit after each burst
 		if (ThisModeNum == 0 && bBurstMode && BW.FireCount >= MaxBurst && BW.WeaponModes[BW.CurrentWeaponMode].ModeID ~= "WM_BigBurst")
 		{
-			if (Level.TimeSeconds < BW.LastFireTime + BotBurstDelay)
+			if (BotBurstPause())
 				return false;
 			BW.FireCount = 0;
+			// Still at the time of the last burst, which let the first two rounds out almost together
+			NextFireTime = FMax(NextFireTime, Level.TimeSeconds);
 		}
 		return true;
 	}
