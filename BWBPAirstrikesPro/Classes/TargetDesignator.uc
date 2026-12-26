@@ -393,6 +393,8 @@ defaultproperties
     bAimDisabled=True
     ParamsClasses(0)=Class'TargetDesignatorWeaponParams'
 	ParamsClasses(1)=Class'TargetDesignatorWeaponParamsClassic'
+    ParamsClasses(2)=Class'TargetDesignatorWeaponParamsRealistic'
+	ParamsClasses(3)=Class'TargetDesignatorWeaponParamsTactical'	
     FireModeClass(0)=Class'BWBPAirstrikesPro.TargetDesignatorFire'
     FireModeClass(1)=Class'BWBPAirstrikesPro.TargetDesignatorScopeFire'
     SelectAnimRate=3.100000
