@@ -117,12 +117,16 @@ function Timer()
                          {
                               if ( Weapon(Inv) != None && ( Inv.Class == NewWeaponClass || Inv.Class == StandardWeapon ) )  //Supply new weapon and stad weapon only
                               {
+                                   //A used up hand grenade stays in the inventory until its throw is over. Filling it up here put a second
+                                   //grenade in the same hand, so leave it alone, it gets handed out again once it's gone
+                                   if ( BallisticHandGrenade(Inv) != None && !Weapon(Inv).HasAmmo()
+                                        && Level.TimeSeconds < BallisticHandGrenade(Inv).LastFireTime + 2.0 )
+                                        continue;
+
                                    //If a weapon has gone out of ammo, rather unlikely but possible (Redeemer), then auto-switch back to it after maxing out ammo
                                    if ( !Weapon(Inv).HasAmmo() )
                                         NoAmmoSwitch = Weapon(Inv).Class;
 
-                                   //A used up hand grenade stays in the inventory until its throw is over. Maxing it out here gave up to three
-                                   //grenades, and a moment later the player would have got one
                                    if ( BallisticHandGrenade(Inv) != None )
                                    {
                                         if ( !Weapon(Inv).HasAmmo() )
