@@ -2,7 +2,6 @@
 // Mut_ShieldRegeneration.
 //
 // Periodically restores shield to players.
-// Also adds a rules class that awards a health bonus for killing players.
 //=============================================================================
 class Mut_ShieldRegeneration extends Mutator
 	transient
@@ -53,12 +52,7 @@ event PostBeginPlay()
 	Super.PostBeginPlay();
 
 	if (bUseShieldRegen)
-	{
 		SetTimer(RegenRate, true);
-
-		if(!bDeleteMe)
-			Level.Game.AddGameModifier(Spawn(class'Rules_Regen'));
-	}
 }
 
 defaultproperties
