@@ -26,7 +26,7 @@ defaultproperties
 
 	// Pawn
 	bBrightPlayers=True
-
+	bHealthRegeneration=True
     StartingHealth=100
     PlayerHealthMax=100
     PlayerSuperHealthMax=200
