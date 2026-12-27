@@ -13,6 +13,7 @@ class Mut_BallisticMelee extends Mut_Ballistic
 
 simulated event PreBeginPlay()
 {
+	// Drops the rest of Mut_Ballistic's list. Rows have to set OldItemName, or they keep the one from there
 	Replacements.Length = 23;
 	super.PreBeginPlay();
 }
@@ -66,26 +67,29 @@ function bool CheckReplacement(Actor Other, out byte bSuperRelevant)
 
 defaultproperties
 {
-     Replacements(0)=(OldItem=Class'XWeapons.ShieldGun',NewItemNames=("BallisticProV55.X3Pickup"))
-     Replacements(1)=(OldItem=Class'XWeapons.AssaultRifle',NewItemNames=("BallisticProV55.X3Pickup"))
-     Replacements(2)=(OldItem=Class'XWeapons.ShockRiflePickup',NewItemNames=("BWBP_OP_Pro.DefibFistsPickup"))
-     Replacements(3)=(OldItem=Class'XWeapons.MinigunPickup',NewItemNames=("BallisticProV55.A909Pickup"))
-     Replacements(4)=(OldItem=Class'XWeapons.FlakCannonPickup',NewItemNames=("BallisticProV55.EKS43Pickup"))
-     Replacements(5)=(OldItem=Class'XWeapons.RocketLauncherPickup',NewItemNames=("BWBP_OP_Pro.BallisticShieldPickup"))
-     Replacements(6)=(OldItem=Class'XWeapons.SniperRiflePickup',NewItemNames=("BWBP_SKC_Pro.BlackOpsWristBladePickup"))
-     Replacements(7)=(OldItem=Class'XWeapons.PainterPickup',NewItemNames=("BWBP_OP_Pro.FlameSwordPickup"))
-     Replacements(8)=(OldItem=Class'XWeapons.RedeemerPickup',NewItemNames=("BWBP_SKC_Pro.DragonsToothPickup"))
-     Replacements(9)=(OldItem=Class'UTClassic.ClassicSniperRiflePickup',NewItemNames=("BWBP_SKC_Pro.X8Pickup"))
-     Replacements(10)=(OldItem=Class'Onslaught.ONSAVRiLPickup',NewItemNames=("BallisticProV55.EKS43Pickup"))
-     Replacements(11)=(OldItem=Class'Onslaught.ONSGrenadePickup',NewItemNames=("BWBP_SKC_Pro.ChaffPickup"))
-     Replacements(12)=(OldItem=Class'OnslaughtFull.ONSPainterPickup',NewItemNames=("BWBP_OP_Pro.MAG78Pickup"))
-     Replacements(13)=(OldItem=Class'XPickups.HealthPack',NewItemNames=("BallisticProV55.IP_HealthKit"))
-     Replacements(14)=(OldItem=Class'XPickups.MiniHealthPack',NewItemNames=("BallisticProV55.IP_Bandage"))
-     Replacements(15)=(OldItem=Class'XPickups.AdrenalinePickup',NewItemNames=("BallisticProV55.IP_Adrenaline"))
-     Replacements(16)=(OldItem=Class'XPickups.UDamagePack',NewItemNames=("BallisticProV55.IP_UDamage"))
-     Replacements(17)=(OldItem=Class'XPickups.SuperHealthPack',NewItemNames=("BallisticProV55.IP_SuperHealthKit"))
-     Replacements(18)=(OldItem=Class'XPickups.SuperShieldPack',NewItemNames=("BallisticProV55.IP_BigArmor"))
-     Replacements(19)=(OldItem=Class'XPickups.ShieldPack',NewItemNames=("BallisticProV55.IP_SmallArmor"))
+     Replacements(0)=(OldItemName="XWeapons.ShieldGun",NewItemNames=("BallisticProV55.X3Pickup"))
+     Replacements(1)=(OldItemName="XWeapons.AssaultRifle",NewItemNames=("BallisticProV55.X3Pickup"))
+     Replacements(2)=(OldItemName="XWeapons.ShockRiflePickup",NewItemNames=("BWBP_OP_Pro.DefibFistsPickup"))
+     Replacements(3)=(OldItemName="XWeapons.MinigunPickup",NewItemNames=("BallisticProV55.A909Pickup"))
+     Replacements(4)=(OldItemName="XWeapons.FlakCannonPickup",NewItemNames=("BallisticProV55.EKS43Pickup"))
+     Replacements(5)=(OldItemName="XWeapons.RocketLauncherPickup",NewItemNames=("BWBP_OP_Pro.BallisticShieldPickup"))
+     Replacements(6)=(OldItemName="XWeapons.SniperRiflePickup",NewItemNames=("BWBP_SKC_Pro.BlackOpsWristBladePickup"))
+     Replacements(7)=(OldItemName="XWeapons.PainterPickup",bSuper=True,NewItemNames=("BWBP_OP_Pro.FlameSwordPickup"))
+     Replacements(8)=(OldItemName="XWeapons.RedeemerPickup",bSuper=True,NewItemNames=("BWBP_SKC_Pro.DragonsToothPickup"))
+     Replacements(9)=(OldItemName="UTClassic.ClassicSniperRiflePickup",bSuper=False,NewItemNames=("BWBP_SKC_Pro.X8Pickup"))
+     Replacements(10)=(OldItemName="Onslaught.ONSAVRiLPickup",bSuper=False,NewItemNames=("BallisticProV55.EKS43Pickup"))
+     Replacements(11)=(OldItemName="Onslaught.ONSGrenadePickup",NewItemNames=("BWBP_SKC_Pro.ChaffPickup"))
+     Replacements(12)=(OldItemName="OnslaughtFull.ONSPainterPickup",bSuper=True,NewItemNames=("BWBP_OP_Pro.MAG78Pickup"))
+     Replacements(13)=(OldItemName="XPickups.HealthPack",NewItemNames=("BallisticProV55.IP_HealthKit"))
+     Replacements(14)=(OldItemName="XPickups.MiniHealthPack",NewItemNames=("BallisticProV55.IP_Bandage"))
+     Replacements(15)=(OldItemName="XPickups.AdrenalinePickup",bSuper=False,NewItemNames=("BallisticProV55.IP_Adrenaline"))
+     Replacements(16)=(OldItemName="XPickups.UDamagePack",NewItemNames=("BallisticProV55.IP_UDamage"))
+     Replacements(17)=(OldItemName="XPickups.SuperHealthPack",NewItemNames=("BallisticProV55.IP_SuperHealthKit"))
+     Replacements(18)=(OldItemName="XPickups.SuperShieldPack",NewItemNames=("BallisticProV55.IP_BigArmor"))
+     Replacements(19)=(OldItemName="XPickups.ShieldPack",NewItemNames=("BallisticProV55.IP_SmallArmor"))
+     Replacements(20)=(OldItemName="XWeapons.BioRiflePickup",NewItemNames=("BWBP_OP_Pro.DefibFistsPickup"))
+     Replacements(21)=(OldItemName="XWeapons.LinkGunPickup",NewItemNames=("BallisticProV55.EKS43Pickup"))
+     Replacements(22)=(OldItemName="Onslaught.ONSMineLayerPickup",NewItemNames=("BWBP_SKC_Pro.ChaffPickup"))
      DefaultWeaponName="BallisticProV55.X3knife"
      FriendlyName="BallisticPro: Melee Only"
      Description="Play with Ballistic Weapons mutator using only the melee weapons.||http://www.runestorm.com"
