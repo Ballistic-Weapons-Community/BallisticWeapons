@@ -20,39 +20,15 @@ simulated event PreBeginPlay()
 // Modify players and bots a bit
 function ModifyPlayer(Pawn Other)
 {
-	local class<Weapon> FW;
-	local int i;
-
-/*	// Make players a bit crap
-	Other.GroundSpeed=350;
-	Other.WaterSpeed=220;
-	Other.AirSpeed=440;
-	Other.JumpZ=340;
-	Other.WalkingPct=0.5;
-	Other.CrouchedPct=0.4;
-*/
 	// Different UDamage sound
 	if (xPawn(Other) != none)
 		xPawn(Other).UDamageSound=UDamageSnd;
 
-	// Change things that we can't get to from the server
-//	Other.Spawn(class'ClientModifier', Other);
-
-	// No lights please
-	xPlayerReplicationInfo(Other.PlayerReplicationInfo).bForceNoPlayerLights = true;
-
-	// Change favorite weapons for bots
-	if (Other.Controller != None && Bot(Other.Controller) != None && Bot(Other.Controller).FavoriteWeapon != None)
-	{
-		FW = Bot(Other.Controller).FavoriteWeapon;
-		for (i=0;i<Replacements.Length;i++)
-		{
-			if (GetInventoryFor(Replacements[i].OldItem) == FW)
-				Bot(Other.Controller).FavoriteWeapon = class<Weapon>(GetInventoryFor(GetNewItem(i, true)));
-		}
-	}
-	Super(Mutator).ModifyPlayer(Other);
+	Super.ModifyPlayer(Other);
 }
+
+// CheckReplacement removes all ammo here, there's nothing to hand out
+function AddStartingAmmo(Pawn Other);
 
 // Check for item replacement.
 function bool CheckReplacement(Actor Other, out byte bSuperRelevant)
