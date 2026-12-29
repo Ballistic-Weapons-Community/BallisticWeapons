@@ -19,7 +19,7 @@ var LinkMuzFlashBeam3rd MuzFlash, OldMuzFlash;
 replication
 {
     unreliable if (Role == ROLE_Authority)
-        Links, LinkColor, LinkedPawn, bLockedOn, bHitSomething;
+        Links, LinkColor, LinkedPawn, bLockedOn, bHitSomething, bAltColor;
 
     unreliable if ( (Role == ROLE_Authority) && (!bNetOwner || bDemoRecording || bRepClientDemo)  )
         StartEffect;
