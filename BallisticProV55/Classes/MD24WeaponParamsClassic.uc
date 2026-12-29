@@ -1,4 +1,4 @@
-class MD24WeaponParamsClassic extends BallisticWeaponParams;
+class MD24WeaponParamsClassic extends MD24WeaponParams;
 
 defaultproperties
 {
@@ -8,7 +8,7 @@ defaultproperties
     //=================================================================	
 	
 	//10mm Super
-	Begin Object Class=InstantEffectParams Name=ClassicPrimaryEffectParams
+	Begin Object Class=MD24Params_PrimaryEffect Name=ClassicPrimaryEffectParams
 		TraceRange=(Max=6000.000000)
 		WaterTraceRange=3600.0
 		DecayRange=(Min=0.0,Max=0.0)
@@ -16,22 +16,15 @@ defaultproperties
 		Damage=42.0
 		HeadMult=2.5
 		LimbMult=0.6
-		DamageType=Class'BallisticProV55.DTMD24Pistol'
-		DamageTypeHead=Class'BallisticProV55.DTMD24PistolHead'
-		DamageTypeArm=Class'BallisticProV55.DTMD24Pistol'
 		PenetrationEnergy=24.000000
-		PenetrateForce=150
-		bPenetrate=True
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
 		SpreadMode=FSM_Rectangle
 		MuzzleFlashClass=Class'BallisticProV55.XK2FlashEmitter_C'
-		FlashScaleFactor=0.750000
 		FireSound=(Sound=Sound'BW_Core_WeaponSound.MD24.MD24_FireHeavy',Volume=4.000000)
 		Recoil=3600.000000
 		Chaos=-1.0
 		Inaccuracy=(X=4,Y=4)
-		BotRefireRate=0.900000
 		WarnTargetPct=0.100000
 	End Object
 
@@ -43,7 +36,7 @@ defaultproperties
 	End Object
 	
 	//9mm
-	Begin Object Class=InstantEffectParams Name=ClassicPrimaryEffectParams_9mm
+	Begin Object Class=MD24Params_PrimaryEffect Name=ClassicPrimaryEffectParams_9mm
 		TraceRange=(Max=6000.000000)
 		WaterTraceRange=3600.0
 		DecayRange=(Min=0.0,Max=0.0)
@@ -51,12 +44,7 @@ defaultproperties
 		Damage=25.0 //
 		HeadMult=2.4
 		LimbMult=0.3
-		DamageType=Class'BallisticProV55.DTMD24Pistol'
-		DamageTypeHead=Class'BallisticProV55.DTMD24PistolHead'
-		DamageTypeArm=Class'BallisticProV55.DTMD24Pistol'
-		PenetrationEnergy=16.000000
 		PenetrateForce=100
-		bPenetrate=True
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
 		SpreadMode=FSM_Rectangle
@@ -66,7 +54,6 @@ defaultproperties
 		Recoil=1400.000000 //
 		Chaos=-1.0
 		Inaccuracy=(X=4,Y=4)
-		BotRefireRate=0.900000
 		WarnTargetPct=0.100000
 	End Object
 
@@ -78,7 +65,7 @@ defaultproperties
 	End Object
 	
 	//Supp
-	Begin Object Class=InstantEffectParams Name=ClassicPrimaryEffectParams_Supp
+	Begin Object Class=MD24Params_PrimaryEffect Name=ClassicPrimaryEffectParams_Supp
 		TraceRange=(Max=6000.000000)
 		WaterTraceRange=3600.0
 		DecayRange=(Min=0.0,Max=0.0)
@@ -86,12 +73,7 @@ defaultproperties
 		Damage=25.0
 		HeadMult=2.4
 		LimbMult=0.3
-		DamageType=Class'BallisticProV55.DTMD24Pistol'
-		DamageTypeHead=Class'BallisticProV55.DTMD24PistolHead'
-		DamageTypeArm=Class'BallisticProV55.DTMD24Pistol'
-		PenetrationEnergy=16.000000
 		PenetrateForce=100
-		bPenetrate=True
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
 		SpreadMode=FSM_Rectangle
@@ -101,7 +83,6 @@ defaultproperties
 		Recoil=1300.000000 //
 		Chaos=-1.0
 		Inaccuracy=(X=4,Y=4)
-		BotRefireRate=0.900000
 		WarnTargetPct=0.100000
 	End Object
 
@@ -113,7 +94,7 @@ defaultproperties
 	End Object
 	
 	//9mm Tac Knife
-	Begin Object Class=InstantEffectParams Name=ClassicPrimaryEffectParams_TacKnife
+	Begin Object Class=MD24Params_PrimaryEffect Name=ClassicPrimaryEffectParams_TacKnife
 		TraceRange=(Max=6000.000000)
 		WaterTraceRange=3600.0
 		DecayRange=(Min=0.0,Max=0.0)
@@ -121,12 +102,7 @@ defaultproperties
 		Damage=25.0
 		HeadMult=2.4
 		LimbMult=0.3
-		DamageType=Class'BallisticProV55.DTMD24Pistol'
-		DamageTypeHead=Class'BallisticProV55.DTMD24PistolHead'
-		DamageTypeArm=Class'BallisticProV55.DTMD24Pistol'
-		PenetrationEnergy=16.000000
 		PenetrateForce=100
-		bPenetrate=True
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
 		SpreadMode=FSM_Rectangle
@@ -136,7 +112,6 @@ defaultproperties
 		Recoil=2800.000000 //x2
 		Chaos=1.0
 		Inaccuracy=(X=256,Y=256) //
-		BotRefireRate=0.900000
 		WarnTargetPct=0.100000
 	End Object
 
@@ -164,25 +139,8 @@ defaultproperties
 	End Object	
 	
 	//Stab
-	Begin Object Class=MeleeEffectParams Name=ClassicSecondaryEffectParams_TacKnife
-		TraceRange=(Min=96.000000,Max=96.000000)
-		WaterTraceRange=5000.0
+	Begin Object Class=MD24Params_SecondaryEffect_melee Name=ClassicSecondaryEffectParams_TacKnife
 		Damage=35.0
-		HeadMult=2.5
-		LimbMult=0.6
-		DamageType=Class'BallisticProV55.DTMD24Stab'
-		DamageTypeHead=Class'BallisticProV55.DTMD24Stab'
-		DamageTypeArm=Class'BallisticProV55.DTMD24Stab'
-		ChargeDamageBonusFactor=1
-		PenetrationEnergy=0.000000
-		HookStopFactor=1.700000
-		HookPullForce=100.000000
-		SpreadMode=FSM_Rectangle
-		FireSound=(Sound=SoundGroup'BW_Core_WeaponSound.X4.X4_Melee',Radius=32.000000,batten=false)
-		Recoil=0.0
-		Chaos=-1.0
-		BotRefireRate=0.800000
-		WarnTargetPct=0.100000
 	End Object
 	
 	Begin Object Class=FireParams Name=ClassicSecondaryFireParams_TacKnife
@@ -251,7 +209,7 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=ClassicParams
+	Begin Object Class=MD24Params_Layout Name=ClassicParams
 		//Layout core
 		LayoutName="10mm Super"
 		Weight=30
@@ -277,7 +235,7 @@ defaultproperties
 		AltFireParams(0)=FireParams'ClassicSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=ClassicParams_RDS
+	Begin Object Class=MD24Params_Layout Name=ClassicParams_RDS
 		//Layout core
 		LayoutName="9mm RDS"
 		Weight=5
@@ -301,7 +259,7 @@ defaultproperties
 		AltFireParams(0)=FireParams'ClassicSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=ClassicParams_Supp
+	Begin Object Class=MD24Params_Layout Name=ClassicParams_Supp
 		//Layout core
 		LayoutName="9mm Suppressed"
 		Weight=5
@@ -324,7 +282,7 @@ defaultproperties
 		AltFireParams(0)=FireParams'ClassicSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=ClassicParams_TacKnife
+	Begin Object Class=MD24Params_Layout Name=ClassicParams_TacKnife
 		//Layout core
 		LayoutName="9mm Tac Knife"
 		AltFireHint="Stab"
@@ -356,57 +314,4 @@ defaultproperties
 	Layouts(3)=WeaponParams'ClassicParams_TacKnife'
 	
 	//Camos ==========================================
-	Begin Object Class=WeaponCamo Name=MD24_Green
-		Index=0
-		CamoName="Green"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=MD24_Black
-		Index=1
-		CamoName="Black"
-		Weight=10
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,PIndex=-1,AIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.MD24Camos.MD24BlackShine",Index=1,PIndex=0,AIndex=0)
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=MD24_Desert
-		Index=2
-		CamoName="Desert"
-		Weight=10
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,PIndex=-1,AIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.MD24Camos.MD24DesertShine",Index=1,PIndex=0,AIndex=0)
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=MD24_Blue
-		Index=3
-		CamoName="Blue"
-		Weight=3
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,PIndex=-1,AIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.MD24Camos.MD24BlueShine",Index=1,PIndex=0,AIndex=0)
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=MD24_Red
-		Index=4
-		CamoName="Red"
-		Weight=3
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,PIndex=-1,AIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.MD24Camos.MD24RedShine",Index=1,PIndex=0,AIndex=0)
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=MD24_Gold
-		Index=5
-		CamoName="Gold"
-		Weight=1
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,PIndex=-1,AIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.MD24Camos.MD24Gold-Main-Shine",Index=1,PIndex=0,AIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.MD24Camos.MD24Gold-Clip-Shine",Index=2,PIndex=-1,AIndex=-1)
-	End Object
-	
-	Camos(0)=WeaponCamo'MD24_Green'
-    Camos(1)=WeaponCamo'MD24_Black'
-    Camos(2)=WeaponCamo'MD24_Desert'
-    Camos(3)=WeaponCamo'MD24_Blue'
-    Camos(4)=WeaponCamo'MD24_Red'
-    Camos(5)=WeaponCamo'MD24_Gold'
 }

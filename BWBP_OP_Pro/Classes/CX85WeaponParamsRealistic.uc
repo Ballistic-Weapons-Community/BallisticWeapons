@@ -7,21 +7,9 @@ defaultproperties
     //=================================================================	
 	
 	//15mm Cryon Seeker Spikes
-	Begin Object Class=ProjectileEffectParams Name=RealisticPrimaryEffectParams
-		ProjectileClass=Class'BWBP_OP_Pro.CX85Flechette'
-		SpawnOffset=(X=20.000000,Y=9.000000,Z=-9.000000)
-		Speed=10000.000000
-		MaxSpeed=10000.000000
-		AccelSpeed=1000.000000
+	Begin Object Class=CX85Params_PrimaryEffect_projectile Name=RealisticPrimaryEffectParams
 		Damage=50
-		DamageRadius=8.000000
-		MomentumTransfer=20000.000000
-		MuzzleFlashClass=Class'BWBP_SKC_Pro.VSKSilencedFlash'
-		FlashScaleFactor=1.350000
 		Recoil=376.000000
-		Chaos=0.20000
-		WarnTargetPct=0.200000
-		FireSound=(Sound=SoundGroup'BWBP_OP_Sounds.CX85.CX85-Fire',Volume=1.500000,Slot=SLOT_Interact,bNoOverride=False)
 	End Object
 
 	Begin Object Class=FireParams Name=RealisticPrimaryFireParams
@@ -34,25 +22,19 @@ defaultproperties
 	End Object
 		
 	//5.56mm mod
-	Begin Object Class=InstantEffectParams Name=RealisticPrimaryEffectParams_556
+	Begin Object Class=CX85Params_PrimaryEffect_instant Name=RealisticPrimaryEffectParams_556
 		TraceRange=(Min=12000.000000,Max=15000.000000)
         DecayRange=(Min=1575,Max=4725) // 30-90m
 		RangeAtten=0.5
 		Damage=34 // 5.56mm
         HeadMult=3.25
         LimbMult=0.75
-		DamageType=Class'BWBP_OP_Pro.DTCX85Bullet'
-		DamageTypeHead=Class'BWBP_OP_Pro.DTCX85BulletHead'
-		DamageTypeArm=Class'BWBP_OP_Pro.DTCX85Bullet'
-        PenetrationEnergy=32
 		PenetrateForce=180
-		bPenetrate=True
 		Inaccuracy=(X=48,Y=48)
 		MuzzleFlashClass=Class'BallisticProV55.XK2FlashEmitter'
 		FlashScaleFactor=1.6
 		Recoil=180
 		Chaos=0.03
-		WarnTargetPct=0.200000
 		FireSound=(Sound=Sound'BWBP_OP_Sounds.CX61.CX61-Fire',Slot=SLOT_Interact,bNoOverride=False)
 	End Object
 
@@ -67,34 +49,21 @@ defaultproperties
     // SECONDARY FIRE
     //=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=RealisticSecondaryEffectParams
-		TraceRange=(Min=30000.000000,Max=30000.000000)
+	Begin Object Class=CX85Params_SecondaryEffect Name=RealisticSecondaryEffectParams
 		RangeAtten=0.350000
-		Damage=5
-		DamageType=Class'DTCX85Dart'
-		DamageTypeHead=Class'DTCX85Dart'
-		DamageTypeArm=Class'DTCX85Dart'
 		PenetrateForce=0
 		bPenetrate=False
-		BotRefireRate=0.300000
-		WarnTargetPct=0.300000	
 		FireSound=(Sound=Sound'AssaultSounds.PD97.TargetCycle01',Volume=1.250000)
 	End Object
 
-	Begin Object Class=FireParams Name=RealisticSecondaryFireParams
+	Begin Object Class=CX85Params_SecondaryFire Name=RealisticSecondaryFireParams
 		FireInterval=0.300000
-		AmmoPerFire=0
-		PreFireAnim=
-		FireAnim="FireAlt"
 		FireEffectParams(0)=InstantEffectParams'RealisticSecondaryEffectParams'
 	End Object
 
 	//Smart linked darts
-	Begin Object Class=FireParams Name=RealisticSecondaryFireParams_Smart
+	Begin Object Class=CX85Params_SecondaryFire Name=RealisticSecondaryFireParams_Smart
 		FireInterval=0.750000
-		AmmoPerFire=0
-		PreFireAnim=
-		FireAnim="FireAlt"
 		FireEffectParams(0)=InstantEffectParams'RealisticSecondaryEffectParams'
 	End Object
 

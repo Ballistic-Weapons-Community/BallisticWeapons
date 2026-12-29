@@ -1,4 +1,4 @@
-class RGPXWeaponParamsArena extends BallisticWeaponParams;
+class RGPXWeaponParamsArena extends RGPXWeaponParams;
 
 defaultproperties
 {    
@@ -6,22 +6,10 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 	
-	Begin Object Class=ProjectileEffectParams Name=ArenaPrimaryEffectParams
-		ProjectileClass=Class'BWBP_JCF_Pro.RGPXRocket'
-		SpawnOffset=(X=10.000000,Y=10.000000,Z=-3.000000)
-		Speed=5000.000000
-		MaxSpeed=17500.000000
-		AccelSpeed=18000.000000
+	Begin Object Class=RGPXParams_PrimaryEffect Name=ArenaPrimaryEffectParams
 		Damage=80
 		DamageRadius=356.000000
-		MomentumTransfer=100000.000000
-		MuzzleFlashClass=Class'BWBP_JCF_Pro.RGPXFlashEmitter'
 		FlashScaleFactor=0.750000
-		FireSound=(Sound=Sound'BWBP_JCF_Sounds.RGX.RGX_Fire',Volume=1.500000)
-		Recoil=256.000000
-		RecommendSplashDamage=True
-		BotRefireRate=0.500000
-		WarnTargetPct=0.300000	
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaPrimaryFireParams
@@ -35,22 +23,9 @@ defaultproperties
     // SECONDARY FIRE
     //=================================================================	
 	
-	Begin Object Class=ProjectileEffectParams Name=ArenaSecondaryEffectParams
-		ProjectileClass=Class'BWBP_JCF_Pro.RGPXFlakGrenade'
-		SpawnOffset=(X=10.000000,Y=10.000000,Z=-3.000000)
-		Speed=1800.000000
-		MaxSpeed=3000.000000
-		AccelSpeed=18000.000000
-		Damage=40
+	Begin Object Class=RGPXParams_SecondaryEffect Name=ArenaSecondaryEffectParams
 		DamageRadius=520.000000
-		MomentumTransfer=100000.000000
-		MuzzleFlashClass=Class'BWBP_JCF_Pro.RGPXFlashEmitter'
 		FlashScaleFactor=0.750000
-		FireSound=(Sound=Sound'BWBP_JCF_Sounds.RGX.RGX_FireFlak',Volume=1.800000)
-		Recoil=256.000000
-		RecommendSplashDamage=True
-		BotRefireRate=0.500000
-		WarnTargetPct=0.300000	
 	End Object
 	
 	Begin Object Class=FireParams Name=ArenaSecondaryFireParams
@@ -93,20 +68,11 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 
-    Begin Object Class=WeaponParams Name=ArenaParams
-	    PlayerJumpFactor=0.9
+    Begin Object Class=RGPXParams_Layout Name=ArenaParams
 		InventorySize=6
 		SightMoveSpeedFactor=0.85
-		SightingTime=0.4		
-		DisplaceDurationMult=1
 		PlayerSpeedFactor=0.850000
-		MagAmmo=6
-		WeaponBoneScales(0)=(BoneName="Irons",Slot=18,Scale=1f)
-		WeaponBoneScales(1)=(BoneName="Scope",Slot=19,Scale=0f)
-		WeaponBoneScales(2)=(BoneName="RocketMain",Slot=20,Scale=1f)
-		WeaponBoneScales(3)=(BoneName="RocketBig",Slot=21,Scale=0f)
 		ViewOffset=(X=10.000000,Y=20.000000,Z=-22.000000)
-		SightOffset=(X=-5.000000,Y=-26.250000,Z=24.400000)
         RecoilParams(0)=RecoilParams'ArenaRecoilParams'
         AimParams(0)=AimParams'ArenaAimParams'
 		FireParams(0)=FireParams'ArenaPrimaryFireParams'
@@ -115,29 +81,4 @@ defaultproperties
     Layouts(0)=WeaponParams'ArenaParams'
 	
 	//Camos ==========================================
-	Begin Object Class=WeaponCamo Name=RPG_Orange
-		Index=0
-		CamoName="Orange"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=RPG_Green
-		Index=1
-		CamoName="Green"
-		Weight=10
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.RGPCamos.RGP_Launcher_S2",Index=1,AIndex=0,PIndex=0)
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=RPG_Wood
-		Index=2
-		CamoName="Wood"
-		Weight=10
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.RGPCamos.RGX_Black_Diff",Index=1,AIndex=0,PIndex=0)
-	End Object
-	
-	Camos(0)=WeaponCamo'RPG_Orange'
-	Camos(1)=WeaponCamo'RPG_Green'
-	Camos(2)=WeaponCamo'RPG_Wood'
 }

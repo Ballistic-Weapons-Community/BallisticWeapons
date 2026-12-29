@@ -1,4 +1,4 @@
-class Fifty9WeaponParamsTactical extends BallisticWeaponParams;
+class Fifty9WeaponParamsTactical extends Fifty9WeaponParams;
 
 static simulated function SetAttachmentParams(BallisticAttachment BWA)
 {
@@ -173,18 +173,16 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 
-    Begin Object Class=WeaponParams Name=TacticalParams
+    Begin Object Class=Fifty9Params_Layout Name=TacticalParams
 		//Layout core
 		Weight=30
 		LayoutName="Bladed"
 		//ADS
         SightingTime=0.19
         SightMoveSpeedFactor=0.6
-		SightPivot=(Pitch=128)
 		//Stats
 		DisplaceDurationMult=0.5
         MagAmmo=25        
-		InventorySize=3
 		bDualBlocked=True
 		RecoilParams(0)=RecoilParams'TacticalBurstRecoilParams'
         FireParams(0)=FireParams'BurstFireParams'
@@ -193,9 +191,8 @@ defaultproperties
         AimParams(0)=AimParams'TacticalBurstAimParams'
     End Object 
 
-    Begin Object Class=WeaponParams Name=TacticalParams_Burst
+    Begin Object Class=Fifty9Params_Layout Name=TacticalParams_Burst
 		//Layout core
-		Weight=10
 		LayoutName="Burst"
 		SpecialHint="Laser sight on/off"
 		LayoutTags="laser,lock,open"
@@ -208,11 +205,9 @@ defaultproperties
 		//ADS
         SightingTime=0.19
         SightMoveSpeedFactor=0.6
-		SightPivot=(Pitch=128)
 		//Stats
 		DisplaceDurationMult=0.5
         MagAmmo=25        
-		InventorySize=3
 		bDualBlocked=True
 		WeaponModes(0)=(ModeName="Burst",ModeID="WM_Burst",Value=5.000000)
 		WeaponModes(1)=(ModeName="Auto",ModeID="WM_FullAuto",bUnavailable=True)
@@ -224,9 +219,8 @@ defaultproperties
         AimParams(0)=AimParams'TacticalBurstAimParams'
     End Object 
 
-    Begin Object Class=WeaponParams Name=TacticalParams_Supp
+    Begin Object Class=Fifty9Params_Layout Name=TacticalParams_Supp
 		//Layout core
-		Weight=10
 		LayoutName="Suppressed"
 		SpecialHint="-"
 		LayoutTags="lock"
@@ -236,11 +230,9 @@ defaultproperties
 		//ADS
         SightingTime=0.19
         SightMoveSpeedFactor=0.6
-		SightPivot=(Pitch=128)
 		//Stats
 		DisplaceDurationMult=0.5
         MagAmmo=25        
-		InventorySize=3
 		bDualBlocked=True
 		RecoilParams(0)=RecoilParams'TacticalBurstRecoilParams'
         FireParams(0)=FireParams'SuppFireParams'
@@ -253,29 +245,4 @@ defaultproperties
     Layouts(2)=WeaponParams'TacticalParams_Supp'
 	
 	//Camos =====================================
-	Begin Object Class=WeaponCamo Name=Fifty_Blue
-		Index=0
-		CamoName="Blue"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=Fifty_Red
-		Index=1
-		CamoName="Red"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.Fifty9Camos.Fifty7Skin",Index=1,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=Fifty_Orange
-		Index=2
-		CamoName="Orange"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.Fifty9Camos.TigerUziSkin",Index=1,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Camos(0)=WeaponCamo'Fifty_Blue'
-	Camos(1)=WeaponCamo'Fifty_Red'
-	Camos(2)=WeaponCamo'Fifty_Orange'
 }

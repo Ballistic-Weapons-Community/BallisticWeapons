@@ -1,4 +1,4 @@
-class TyphonPDWWeaponParamsRealistic extends BallisticWeaponParams;
+class TyphonPDWWeaponParamsRealistic extends TyphonPDWWeaponParams;
 
 defaultproperties
 {
@@ -7,27 +7,18 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=RealisticPrimaryEffectParams
+	Begin Object Class=TyphonPDWParams_PrimaryEffect Name=RealisticPrimaryEffectParams
 		DecayRange=(Min=1800,Max=3600)
-		TraceRange=(Max=6000.000000)
 		RangeAtten=0.30000
 		Damage=50.000000
 		HeadMult=2.2
 		LimbMult=0.6
-		DamageType=Class'BWBP_SKC_Pro.DT_TyphonPDW'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_TyphonPDWHead'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_TyphonPDW'
-		Inaccuracy=(X=32,Y=32)
 		PenetrationEnergy=16.000000
-		PenetrateForce=150
-		bPenetrate=True
 		MuzzleFlashClass=Class'BWBP_SKC_Pro.LS14FlashEmitter'
 		FlashScaleFactor=0.100000
 		Recoil=40.000000
 		Chaos=-1.000000
 		FireSound=(Sound=Sound'BWBP_SKC_Sounds.Typhon.Typhon-HFire',Volume=2.500000,Slot=SLOT_Interact,bNoOverride=False)
-		BotRefireRate=0.900000
-		WarnTargetPct=0.100000
 	End Object
 
 	
@@ -39,24 +30,13 @@ defaultproperties
 	End Object
 	
 	//Charged	
-	Begin Object Class=InstantEffectParams Name=RealisticPrimaryEffectParamsCharged
-		DamageType=Class'BWBP_SKC_Pro.DT_TyphonPDW'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_TyphonPDWHead'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_TyphonPDW'
+	Begin Object Class=TyphonPDWParams_PrimaryEffectCharged Name=RealisticPrimaryEffectParamsCharged
 		DecayRange=(Min=1800,Max=3600)
-		TraceRange=(Max=6000.000000)
 		Damage=100.000000
 		RangeAtten=0.30000
-		Inaccuracy=(X=32,Y=32)
-		PenetrateForce=150
-		bPenetrate=True
-		MuzzleFlashClass=Class'BWBP_SKC_Pro.LS14FlashEmitter'
 		FlashScaleFactor=0.050000
 		Recoil=140.000000
-		Chaos=0.150000
 		FireSound=(Sound=Sound'BWBP_SKC_Sounds.Typhon.Typhon-Blast',Volume=7.800000)
-		BotRefireRate=0.900000
-		WarnTargetPct=0.100000
 	End Object
 
 	Begin Object Class=FireParams Name=RealisticPrimaryFireParamsCharged
@@ -125,47 +105,4 @@ defaultproperties
 	Layouts(0)=WeaponParams'RealisticParams'
 	
 	//Camos =====================================
-	Begin Object Class=WeaponCamo Name=TY_Black
-		Index=0
-		CamoName="Black"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=TY_Urban
-		Index=1
-		CamoName="Urban"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.UMPCamos.PUMA-ShineUrban",Index=1,AIndex=5,PIndex=0)
-		Weight=15
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=TY_Jungle
-		Index=2
-		CamoName="Jungle"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.UMPCamos.PUMA-ShineGreen",Index=1,AIndex=5,PIndex=0)
-		Weight=15
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=TY_UTC
-		Index=3
-		CamoName="UTC"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.UMPCamos.UMPMainShine",Index=1,AIndex=5,PIndex=0)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=TY_Blue
-		Index=4
-		CamoName="Nebula"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.UMPCamos.PUMA-ShineBlue",Index=1,AIndex=5,PIndex=0)
-		Weight=3
-	End Object
-	
-	Camos(0)=WeaponCamo'TY_Black'
-	Camos(1)=WeaponCamo'TY_Urban'
-	Camos(2)=WeaponCamo'TY_Jungle'
-	Camos(3)=WeaponCamo'TY_UTC'
-	Camos(4)=WeaponCamo'TY_Blue'
 }

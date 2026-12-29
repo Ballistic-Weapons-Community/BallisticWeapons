@@ -1,4 +1,4 @@
-class BRINKAssaultRifleWeaponParamsTactical extends BallisticWeaponParams;
+class BRINKAssaultRifleWeaponParamsTactical extends BRINKAssaultRifleWeaponParams;
 
 static simulated function SetAttachmentParams(BallisticAttachment BWA)
 {
@@ -13,25 +13,15 @@ defaultproperties
 	// PRIMARY FIRE
 	//=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=TacticalPrimaryEffectParams
-		TraceRange=(Min=15000.000000,Max=15000.000000)
+	Begin Object Class=BRINKAssaultRifleParams_PrimaryEffect Name=TacticalPrimaryEffectParams
 		DecayRange=(Min=1838,Max=5250) // 35-100m
 		RangeAtten=0.67
 		Damage=34  // 5.56mm
         HeadMult=3.25
         LimbMult=0.75
-		DamageType=Class'BWBP_SWC_Pro.DTBRINKAssault'
-		DamageTypeHead=Class'BWBP_SWC_Pro.DTBRINKAssaultHead'
-		DamageTypeArm=Class'BWBP_SWC_Pro.DTBRINKAssault'
         PenetrationEnergy=32
-		PenetrateForce=150
 		bPenetrate=True
-		MuzzleFlashClass=Class'BWBP_SWC_Pro.BRINKFlashEmitter'
-		FlashScaleFactor=0.500000
-		FireSound=(Sound=Sound'BWBP_SWC_Sounds.BR1NK.BR1NK-Fire',Volume=1.000000,Slot=SLOT_Interact,bNoOverride=False)
 		Recoil=128.000000
-		Chaos=0.02000
-		WarnTargetPct=0.200000
 	End Object
 
 	Begin Object Class=FireParams Name=TacticalPrimaryFireParams
@@ -47,22 +37,9 @@ defaultproperties
 	// SECONDARY FIRE
 	//=================================================================	
 	
-	Begin Object Class=ProjectileEffectParams Name=TacticalSecondaryEffectParams
-		ProjectileClass=Class'BWBP_SWC_Pro.BRINKRocket'
-		SpawnOffset=(X=15.000000,Y=10.000000,Z=-9.000000)
-		Speed=600.000000
-		MaxSpeed=14000.000000
+	Begin Object Class=BRINKAssaultRifleParams_SecondaryEffect Name=TacticalSecondaryEffectParams
 		Damage=50
 		DamageRadius=512.000000
-		MomentumTransfer=20000.000000
-		MuzzleFlashClass=Class'BallisticProV55.M50M900FlashEmitter'
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.LAW.LAW-Fire',Volume=1.200000,Slot=SLOT_Interact,bNoOverride=False)
-		Recoil=1024.000000
-		Chaos=0.500000
-		SplashDamage=True
-		RecommendSplashDamage=True
-		BotRefireRate=0.300000
-		WarnTargetPct=0.600000	
 	End Object
 
 	Begin Object Class=FireParams Name=TacticalSecondaryFireParams
@@ -130,31 +107,4 @@ defaultproperties
 	Layouts(0)=WeaponParams'TacticalParams'
 	
 	//Camos ====================================
-	Begin Object Class=WeaponCamo Name=BRINK_Blue
-		Index=0
-		CamoName="Blue"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=BRINK_Jungle
-		Index=1
-		CamoName="Jungle"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.BRINKCamos.BrinkMat1Shine",Index=1,AIndex=0,PIndex=1)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.BRINKCamos.BrinkMat2Shine",Index=2,AIndex=1,PIndex=2)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=BRINK_Winter
-		Index=2
-		CamoName="Winter"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.BRINKCamos.SnowBrinkMat1Shine",Index=1,AIndex=0,PIndex=1)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.BRINKCamos.SnowBrinkMat2Shine",Index=2,AIndex=1,PIndex=2)
-		Weight=10
-	End Object
-	
-	Camos(0)=WeaponCamo'BRINK_Blue'
-	Camos(1)=WeaponCamo'BRINK_Jungle'
-	Camos(2)=WeaponCamo'BRINK_Winter'
 }

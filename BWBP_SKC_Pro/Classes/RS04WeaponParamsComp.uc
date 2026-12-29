@@ -1,4 +1,4 @@
-class RS04WeaponParamsComp extends BallisticWeaponParams;
+class RS04WeaponParamsComp extends RS04WeaponParams;
 
 defaultproperties
 {
@@ -7,21 +7,12 @@ defaultproperties
 	// PRIMARY FIRE
 	//=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=ArenaPrimaryEffectParams
+	Begin Object Class=RS04Params_PrimaryEffect Name=ArenaPrimaryEffectParams
 		TraceRange=(Max=5500.000000)
 		RangeAtten=0.900000
 		Damage=25
-		DamageType=Class'BWBP_SKC_Pro.DTRS04Pistol'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DTRS04PistolHead'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DTRS04Pistol'
-		PenetrateForce=150
-		bPenetrate=True
-		MuzzleFlashClass=Class'BallisticProV55.XK2FlashEmitter'
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.M1911.M1911-Fire',Volume=1.200000)
 		Recoil=300.000000
 		Chaos=0.200000
-		BotRefireRate=0.300000
-		WarnTargetPct=0.100000
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaPrimaryFireParams
@@ -105,16 +96,7 @@ defaultproperties
 	End Object
 	
 	//Sensor
-	Begin Object Class=ProjectileEffectParams Name=ArenaSecondaryEffectParams_Sensor
-		ProjectileClass=Class'BWBP_SKC_Pro.RS04Projectile_Sensor'
-		SpawnOffset=(X=15.000000,Y=10.000000,Z=-9.000000)
-		AccelSpeed=8000.000000
-		Speed=2240.000000
-		MaxSpeed=10000.000000
-		Damage=35
-		BotRefireRate=0.300000
-		WarnTargetPct=0.300000	
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.Tazer.BloodhoundTazerFire',Volume=2.250000)
+	Begin Object Class=RS04Params_SecondaryEffect_projectile Name=ArenaSecondaryEffectParams_Sensor
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaSecondaryFireParams_Sensor
@@ -127,25 +109,7 @@ defaultproperties
 	End Object
 	
 	//Stab
-	Begin Object Class=MeleeEffectParams Name=ArenaSecondaryEffectParams_TacKnife
-		TraceRange=(Min=96.000000,Max=96.000000)
-		WaterTraceRange=5000.0
-		Damage=35.0
-		HeadMult=2.5
-		LimbMult=0.6
-		DamageType=Class'BWBP_SKC_Pro.DTRS04Stab'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DTRS04Stab'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DTRS04Stab'
-		ChargeDamageBonusFactor=1
-		PenetrationEnergy=0.000000
-		HookStopFactor=1.700000
-		HookPullForce=100.000000
-		SpreadMode=FSM_Rectangle
-		FireSound=(Sound=SoundGroup'BW_Core_WeaponSound.X4.X4_Melee',Radius=32.000000,batten=false)
-		Recoil=0.0
-		Chaos=-1.0
-		BotRefireRate=0.800000
-		WarnTargetPct=0.100000
+	Begin Object Class=RS04Params_SecondaryEffect_melee Name=ArenaSecondaryEffectParams_TacKnife
 	End Object
 	
 	Begin Object Class=FireParams Name=ArenaSecondaryFireParams_TacKnife
@@ -195,19 +159,17 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=ArenaParams
+	Begin Object Class=RS04Params_Layout Name=ArenaParams
 		//Layout core
 		Weight=30
 		LayoutName="Tac Light"
 		LayoutTags="flash,light"
 		//ADS
 		SightOffset=(X=-3.50,Y=0.2,Z=1.07)
-		SightPivot=(Roll=-256)
 		SightingTime=0.200000
 		//Function
 		ViewOffset=(X=0.00,Y=6.00,Z=-6.00)
 		PlayerSpeedFactor=1
-		MagAmmo=10
         InventorySize=3
 		ReloadAnimRate=1.25
 		CockAnimRate=1.25
@@ -218,9 +180,8 @@ defaultproperties
 		AltFireParams(0)=FireParams'ArenaSecondaryFireParams_Blind'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=ArenaParams_Sensor
+	Begin Object Class=RS04Params_Layout Name=ArenaParams_Sensor
 		//Layout core
-		Weight=10
 		LayoutName="Sensor"
 		SpecialHint="Sensor ping"
 		LayoutTags="sensor"
@@ -229,12 +190,10 @@ defaultproperties
 		GunAugments(0)=(GunAugmentClass=class'BallisticProV55.Augment_Tazer',BoneName="Muzzle",Scale=0.03,AugmentOffset=(x=-2.5,y=1.5,z=0),AugmentRot=(Pitch=0,Roll=-16384,Yaw=0))
 		//ADS
 		SightOffset=(X=-3.50,Y=0.2,Z=1.07)
-		SightPivot=(Roll=-256)
 		SightingTime=0.200000
 		//Function
 		ViewOffset=(X=0.00,Y=6.00,Z=-6.00)
 		PlayerSpeedFactor=1
-		MagAmmo=10
         InventorySize=3
 		ReloadAnimRate=1.25
 		CockAnimRate=1.25
@@ -245,21 +204,18 @@ defaultproperties
 		AltFireParams(0)=FireParams'ArenaSecondaryFireParams_Sensor'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=ArenaParams_RDS
+	Begin Object Class=RS04Params_Layout Name=ArenaParams_RDS
 		//Layout core
 		LayoutName="RDS"
 		LayoutTags="light"
-		Weight=10
 		//Attachments
 		GunAugments(0)=(GunAugmentClass=class'BallisticProV55.Augment_RMR',BoneName="Slide",AugmentOffset=(x=1.4,y=-1,z=0),Scale=0.075,AugmentRot=(Pitch=32768,Roll=-16384,Yaw=0))
 		//ADS
 		SightOffset=(X=-3.50,Y=0.2,Z=1.9)
-		SightPivot=(Roll=-256)
 		SightingTime=0.200000
 		//Stats
 		ViewOffset=(X=0.00,Y=6.00,Z=-6.00)
 		PlayerSpeedFactor=1
-		MagAmmo=10
         InventorySize=3
 		ReloadAnimRate=1.25
 		CockAnimRate=1.25
@@ -270,7 +226,7 @@ defaultproperties
 		AltFireParams(0)=FireParams'ArenaSecondaryFireParams_Scope'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=ArenaParams_TacKnife
+	Begin Object Class=RS04Params_Layout Name=ArenaParams_TacKnife
 		//Layout core
 		Weight=30
 		LayoutName="Tac Knife"
@@ -285,7 +241,6 @@ defaultproperties
 		bDualBlocked=true
 		ViewOffset=(X=0.00,Y=6.00,Z=-6.00)
 		PlayerSpeedFactor=1
-		MagAmmo=10
         InventorySize=3
 		ReloadAnimRate=1.25
 		CockAnimRate=1.25
@@ -302,66 +257,5 @@ defaultproperties
 	Layouts(3)=WeaponParams'ArenaParams_Sensor'
 	
 	//Camos =====================================
-	Begin Object Class=WeaponCamo Name=RS04_Tan
-		Index=0
-		CamoName="Tan"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=RS04_Black
-		Index=1
-		CamoName="Black"
-		WeaponMaterialSwaps(0)=(MaterialName="BW_Core_WeaponTex.Hands.Hands-Shiny",Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.RS04Camos.RS04-MainShineX1",Index=1,AIndex=0,PIndex=0)
-		Weight=20
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=RS04_TwoTone
-		Index=2
-		CamoName="Two-Tone"
-		WeaponMaterialSwaps(0)=(MaterialName="BW_Core_WeaponTex.Hands.Hands-Shiny",Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.RS04Camos.RS04-MainShineX2",Index=1,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=RS04_Jungle
-		Index=3
-		CamoName="Jungle"
-		WeaponMaterialSwaps(0)=(MaterialName="BW_Core_WeaponTex.Hands.Hands-Shiny",Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.RS04Camos.RS04-UC-CamoJungle",Index=1,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=RS04_Hunter
-		Index=4
-		CamoName="Hunter"
-		WeaponMaterialSwaps(0)=(MaterialName="BW_Core_WeaponTex.Hands.Hands-Shiny",Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.RS04Camos.RS04-R-CamoHunter",Index=1,AIndex=0,PIndex=0)
-		Weight=5
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=RS04_Autumn
-		Index=5
-		CamoName="Autumn"
-		WeaponMaterialSwaps(0)=(MaterialName="BW_Core_WeaponTex.Hands.Hands-Shiny",Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.RS04Camos.RS04-R-CamoAutumn",Index=1,AIndex=0,PIndex=0)
-		Weight=5
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=RS04_RedTiger
-		Index=6
-		CamoName="Red Tiger"
-		WeaponMaterialSwaps(0)=(MaterialName="BW_Core_WeaponTex.Hands.Hands-Shiny",Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.RS04Camos.RS04-X-CamoTiger",Index=1,AIndex=0,PIndex=0)
-		Weight=1
-	End Object
-	
-	Camos(0)=WeaponCamo'RS04_Tan'
-	Camos(1)=WeaponCamo'RS04_Black'
-	Camos(2)=WeaponCamo'RS04_TwoTone'
-	Camos(3)=WeaponCamo'RS04_Jungle'
-	Camos(4)=WeaponCamo'RS04_Hunter'
-	Camos(5)=WeaponCamo'RS04_Autumn'
-	Camos(6)=WeaponCamo'RS04_RedTiger'
 	//Camos(7)=WeaponCamo'RS04_Gold'
 }

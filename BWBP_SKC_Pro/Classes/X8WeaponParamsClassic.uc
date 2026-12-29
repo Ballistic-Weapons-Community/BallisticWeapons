@@ -7,24 +7,13 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 	
-		Begin Object Class=MeleeEffectParams Name=ClassicPrimaryEffectParams
-			TraceRange=(Min=96.000000,Max=96.000000)
-			WaterTraceRange=5000.0
+		Begin Object Class=X8Params_PrimaryEffect Name=ClassicPrimaryEffectParams
 			Damage=30
 			HeadMult=2.666666
 			LimbMult=0.5
-			DamageType=Class'BWBP_SKC_Pro.DTX8Knife'
-			DamageTypeHead=Class'BWBP_SKC_Pro.DTX8Knife'
-			DamageTypeArm=Class'BWBP_SKC_Pro.DTX8Knife'
-			ChargeDamageBonusFactor=1
-			PenetrationEnergy=0.000000
-			HookStopFactor=1.300000
-			HookPullForce=100.000000
 			FireSound=(Sound=SoundGroup'BW_Core_WeaponSound.X4.X4_Melee',Radius=32.000000,batten=false)
 			Recoil=0.0
 			Chaos=-1.0
-			BotRefireRate=0.800000
-			WarnTargetPct=0.100000
 		End Object
 		
 		Begin Object Class=FireParams Name=ClassicPrimaryFireParams

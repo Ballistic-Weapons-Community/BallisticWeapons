@@ -1,4 +1,4 @@
-class LK05WeaponParamsClassic extends BallisticWeaponParams;
+class LK05WeaponParamsClassic extends LK05WeaponParams;
 
 defaultproperties
 {
@@ -8,7 +8,7 @@ defaultproperties
     //=================================================================	
 	
 	//5.56mm
-	Begin Object Class=InstantEffectParams Name=ClassicPrimaryEffectParams
+	Begin Object Class=LK05Params_PrimaryEffect Name=ClassicPrimaryEffectParams
 		TraceRange=(Min=10000.000000,Max=12000.000000)
 		WaterTraceRange=9600.0
 		DecayRange=(Min=0.0,Max=0.0)
@@ -16,9 +16,6 @@ defaultproperties
 		Damage=24
 		HeadMult=3.2
 		LimbMult=0.55
-		DamageType=Class'BWBP_SKC_Pro.DT_LK05Assault'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_LK05AssaultHead'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_LK05Assault'
 		PenetrationEnergy=32.000000
 		PenetrateForce=75
 		PDamageFactor=0.6
@@ -31,7 +28,6 @@ defaultproperties
 		Recoil=128.000000
 		Chaos=-1.0
 		Inaccuracy=(X=96,Y=96)
-		WarnTargetPct=0.200000
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicPrimaryFireParams
@@ -42,7 +38,7 @@ defaultproperties
 	End Object
 	
 	//6.8mm
-	Begin Object Class=InstantEffectParams Name=ClassicPrimaryEffectParams_68mm
+	Begin Object Class=LK05Params_PrimaryEffect Name=ClassicPrimaryEffectParams_68mm
 		TraceRange=(Min=10000.000000,Max=12000.000000)
 		WaterTraceRange=9600.0
 		DecayRange=(Min=0.0,Max=0.0)
@@ -50,20 +46,15 @@ defaultproperties
 		Damage=30
 		HeadMult=3.2
 		LimbMult=0.55
-		DamageType=Class'BWBP_SKC_Pro.DT_LK05Assault'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_LK05AssaultHead'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_LK05Assault'
 		PenetrationEnergy=32.000000
 		PenetrateForce=75
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
 		MuzzleFlashClass=Class'BallisticProV55.M50FlashEmitter_C'
-		FlashScaleFactor=1.000000
 		FireSound=(Sound=SoundGroup'BWBP_SKC_Sounds.LK05.LK05-HeavyFire',Volume=1.500000)
 		Recoil=256.000000
 		Chaos=-1.0
 		Inaccuracy=(X=96,Y=96)
-		WarnTargetPct=0.200000
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicPrimaryFireParams_68mm
@@ -131,7 +122,7 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=ClassicParams_Holo
+	Begin Object Class=LK05Params_Layout Name=ClassicParams_Holo
 		//Layout core
 		Weight=30
 		LayoutName="Holosight"
@@ -139,15 +130,11 @@ defaultproperties
 		WeaponMaterialSwaps(0)=(Material=Shader'BWBP_SKC_Tex.LK05.LK05-EOTechGlow2',Index=8,AIndex=8)
 		WeaponMaterialSwaps(1)=(Material=Shader'BWBP_SKC_Tex.LK05.LK05-EOTechGlow2',Index=9,AIndex=2)
 		WeaponMaterialSwaps(2)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0)
-		WeaponBoneScales(0)=(BoneName="IronsRear",Slot=55,Scale=0f)
 		WeaponBoneScales(1)=(BoneName="IronsFront",Slot=56,Scale=0f)
 		WeaponBoneScales(2)=(BoneName="Irons",Slot=57,Scale=-2f)
 		//ADS
-		SightMoveSpeedFactor=0.500000
 		SightingTime=0.300000
-		SightOffset=(X=1.5,Y=0,Z=2.16)
 		//Function
-		InventorySize=6
 		bNeedCock=True
 		MagAmmo=30
 		ViewOffset=(X=5.00,Y=5.00,Z=-2.00)
@@ -161,13 +148,11 @@ defaultproperties
 		AltFireParams(0)=FireParams'ClassicSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=ClassicParams_4XScope
+	Begin Object Class=LK05Params_Layout Name=ClassicParams_4XScope
 		//Layout core
-		Weight=10
 		LayoutName="4X Scope"
 		//Attachments
 		GunAugments(0)=(GunAugmentClass=class'BallisticProV55.Augment_3XScope',BoneName="tip",Scale=0.05,AugmentOffset=(x=-20,y=-2.3,z=0),AugmentRot=(Pitch=32768,Roll=-16384,Yaw=0))
-		WeaponBoneScales(0)=(BoneName="IronsRear",Slot=55,Scale=0f)
 		WeaponBoneScales(1)=(BoneName="IronsFront",Slot=56,Scale=-2f)
 		WeaponBoneScales(2)=(BoneName="Irons",Slot=57,Scale=-2f)
 		WeaponBoneScales(3)=(BoneName="EOTech",Slot=54,Scale=0f)
@@ -176,11 +161,8 @@ defaultproperties
         ZoomType=ZT_Fixed
 		MaxZoom=4
 		//ADS
-		SightMoveSpeedFactor=0.500000
 		SightingTime=0.350000
-		SightOffset=(X=1.5,Y=0,Z=2.16)
 		//Function
-		InventorySize=6
 		bNeedCock=True
 		MagAmmo=30
 		ViewOffset=(X=5.00,Y=5.00,Z=-2.00)
@@ -194,7 +176,7 @@ defaultproperties
 		AltFireParams(0)=FireParams'ClassicSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=ClassicParams_Irons
+	Begin Object Class=LK05Params_Layout Name=ClassicParams_Irons
 		//Layout core
 		Weight=5
 		LayoutName="Iron Sights"
@@ -204,10 +186,8 @@ defaultproperties
 		WeaponMaterialSwaps(2)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0)
 		WeaponBoneScales(0)=(BoneName="EOTech",Slot=54,Scale=0f)
 		//ADS
-		SightMoveSpeedFactor=0.500000
 		SightingTime=0.250000
 		//Function
-		InventorySize=6
 		bNeedCock=True
 		MagAmmo=30
 		ViewOffset=(X=5.00,Y=5.00,Z=-2.00)
@@ -221,23 +201,18 @@ defaultproperties
 		AltFireParams(0)=FireParams'ClassicSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=ClassicParams_68mm
+	Begin Object Class=LK05Params_Layout Name=ClassicParams_68mm
 		//Layout core
-		Weight=10
 		LayoutName="6.8mm LK10"
 		//Attachments
 		WeaponMaterialSwaps(0)=(Material=Shader'BWBP_SKC_Tex.LK05.LK05-EOTechGlow2',Index=8,AIndex=8)
 		WeaponMaterialSwaps(1)=(Material=Shader'BWBP_SKC_Tex.LK05.LK05-EOTechGlow2',Index=9,AIndex=2)
 		WeaponMaterialSwaps(2)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0)
-		WeaponBoneScales(0)=(BoneName="IronsRear",Slot=55,Scale=0f)
 		WeaponBoneScales(1)=(BoneName="IronsFront",Slot=56,Scale=0f)
 		WeaponBoneScales(2)=(BoneName="Irons",Slot=57,Scale=-2f)
 		//ADS
-		SightMoveSpeedFactor=0.500000
 		SightingTime=0.300000
-		SightOffset=(X=1.5,Y=0,Z=2.16)
 		//Function
-		InventorySize=6
 		bNeedCock=True
 		MagAmmo=25
 		ViewOffset=(X=5.00,Y=5.00,Z=-2.00)
@@ -257,50 +232,6 @@ defaultproperties
 	Layouts(3)=WeaponParams'ClassicParams_Irons'
 	
 	//Camos =====================================
-	Begin Object Class=WeaponCamo Name=LK05_Tan
-		Index=0
-		CamoName="Tan"
-		Weight=20
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=LK05_Gray
-		Index=1
-		CamoName="Gray"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(Material=Shader'BWBP_SKC_Tex.LK05.LK05-RecShine',Index=3,AIndex=4,PIndex=3)
-		Weight=20
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=LK05_Black
-		Index=2
-		CamoName="Black"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.LK05Camos.LK05-HandleBlack",Index=1,AIndex=5,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.LK05Camos.LK05-ButtBlack",Index=2,AIndex=7,PIndex=5)
-		WeaponMaterialSwaps(3)=(MaterialName="BWBP_Camos_Tex.LK05Camos.LK05-MainBlack",Index=3,AIndex=4,PIndex=3)
-		Weight=20
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=LK05_Jungle
-		Index=3
-		CamoName="Jungle"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.LK05Camos.LK05-HandleBlack",Index=1,AIndex=5,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.LK05Camos.LK05-ButtBlack",Index=2,AIndex=7,PIndex=5)
-		WeaponMaterialSwaps(3)=(MaterialName="BWBP_Camos_Tex.LK05Camos.LK05-RecJungle",Index=3,AIndex=4,PIndex=3)
-		Weight=20
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=LK05_Winter
-		Index=4
-		CamoName="Winter"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.LK05Camos.LK05-HandleBlack",Index=1,AIndex=5,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.LK05Camos.LK05-ButtBlack",Index=2,AIndex=7,PIndex=5)
-		WeaponMaterialSwaps(3)=(MaterialName="BWBP_Camos_Tex.LK05Camos.LK05-RecWinter",Index=3,AIndex=4,PIndex=3)
-		Weight=20
-	End Object
-	
 	/*Begin Object Class=WeaponCamo Name=LK05_BlueTiger //Credit TVoid
 		Index=5
 		CamoName="Blue Tiger"
@@ -311,40 +242,4 @@ defaultproperties
 		Weight=3
 	End Object*/
 	
-	Begin Object Class=WeaponCamo Name=LK05_RedTiger
-		Index=5
-		CamoName="Red Tiger"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.LK05Camos.LK05-RecRedCamo",Index=3,AIndex=4,PIndex=3)
-		Weight=3
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=LK05_Meat
-		Index=6
-		CamoName="Meat"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.LK05Camos.LK05-HandleBlack",Index=1,AIndex=5,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.LK05Camos.LK05-ButtBlack",Index=2,AIndex=7,PIndex=5)
-		WeaponMaterialSwaps(3)=(MaterialName="BWBP_Camos_Tex.LK05Camos.LK05-RecMeat",Index=3,AIndex=4,PIndex=3)
-		Weight=3
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=LK05_Gold
-		Index=7
-		CamoName="Gold"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.LK05Camos.LK05-HandleBlack",Index=1,AIndex=5,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.LK05Camos.LK05-ButtBlack",Index=2,AIndex=7,PIndex=5)
-		WeaponMaterialSwaps(3)=(MaterialName="BWBP_Camos_Tex.LK05Camos.LK05-RecGold",Index=3,AIndex=4,PIndex=3)
-		Weight=1
-	End Object
-	
-	Camos(0)=WeaponCamo'LK05_Tan'
-	Camos(1)=WeaponCamo'LK05_Gray'
-	Camos(2)=WeaponCamo'LK05_Black'
-	Camos(3)=WeaponCamo'LK05_Jungle'
-	Camos(4)=WeaponCamo'LK05_Winter'
-	Camos(5)=WeaponCamo'LK05_RedTiger'
-	Camos(6)=WeaponCamo'LK05_Meat'
-	Camos(7)=WeaponCamo'LK05_Gold'
 }

@@ -1,4 +1,4 @@
-class M75WeaponParamsRealistic extends BallisticWeaponParams;
+class M75WeaponParamsRealistic extends M75WeaponParams;
 
 defaultproperties
 {
@@ -97,21 +97,16 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=RealisticParams
+	Begin Object Class=M75Params_Layout Name=RealisticParams
 		//Layout core
-		LayoutName="X-Ray Scope"
-		Weight=70
 		//Visual
-		AllowedCamos(0)=0
 		AllowedCamos(1)=1
 		//ADS
-		ZoomType=ZT_Logarithmic
 		SightMoveSpeedFactor=0.500000
 		SightingTime=1.000000
 		//Stats
 		PlayerSpeedFactor=0.750000
 		PlayerJumpFactor=0.750000
-		InventorySize=10
 		MagAmmo=3
 		bMagPlusOne=True
 		//ReloadAnimRate=1.100000
@@ -124,7 +119,7 @@ defaultproperties
 		AltFireParams(0)=FireParams'RealisticSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=RealisticParams_Proto
+	Begin Object Class=M75Params_Layout Name=RealisticParams_Proto
 		//Layout core
 		LayoutName="X75 Prototype"
 		SpecialHint="-"
@@ -138,7 +133,6 @@ defaultproperties
 		//Stats
 		PlayerSpeedFactor=0.770000
 		PlayerJumpFactor=0.770000
-		InventorySize=10
 		SightMoveSpeedFactor=0.500000
 		SightingTime=0.250000 //
 		MagAmmo=3
@@ -156,33 +150,4 @@ defaultproperties
 	Layouts(1)=WeaponParams'RealisticParams_Proto'
 	
 	//Camos =====================================
-	Begin Object Class=WeaponCamo Name=M75_Standard
-		Index=0
-		CamoName="Gray"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=M75_Winter
-		Index=1
-		CamoName="Arctic"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,PIndex=-1,AIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.M75Camos.M75-Main-S1",Index=3,AIndex=1,PIndex=2)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.M75Camos.M75-Main2-S1",Index=4,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(3)=(MaterialName="BWBP_Camos_Tex.M75Camos.M75-Clip-D1",Index=2,AIndex=2,PIndex=3)
-		WeaponMaterialSwaps(4)=(MaterialName="BWBP_Camos_Tex.M75Camos.M75-Scope-S1",Index=1,AIndex=3,PIndex=1)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=M75_Prototype
-		Index=2
-		CamoName="Prototype"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,PIndex=-1,AIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BW_Core_WeaponTex.M75.M75_SKPart1_Shine",Index=3,AIndex=1,PIndex=2)
-		WeaponMaterialSwaps(2)=(MaterialName="BW_Core_WeaponTex.M75.M75_SKPart2_Shine",Index=4,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Camos(0)=WeaponCamo'M75_Standard'
-	Camos(1)=WeaponCamo'M75_Winter'
-	Camos(2)=WeaponCamo'M75_Prototype'
 }

@@ -1,4 +1,4 @@
-class M763WeaponParamsTactical extends BallisticWeaponParams;
+class M763WeaponParamsTactical extends M763WeaponParams;
 
 defaultproperties
 {
@@ -7,7 +7,7 @@ defaultproperties
     //=================================================================	
 	
 	//12ga Shot
-	Begin Object Class=ShotgunEffectParams Name=TacticalPrimaryEffectParams
+	Begin Object Class=M763Params_PrimaryEffect Name=TacticalPrimaryEffectParams
 		TraceRange=(Min=3072.000000,Max=3072.000000)
         DecayRange=(Min=1050,Max=3150) // 20-60m
 		RangeAtten=0.15
@@ -17,10 +17,6 @@ defaultproperties
 		Damage=17
         HeadMult=1.75
         LimbMult=0.85
-		DamageType=Class'BallisticProV55.DTM763Shotgun'
-		DamageTypeHead=Class'BallisticProV55.DTM763ShotgunHead'
-		DamageTypeArm=Class'BallisticProV55.DTM763Shotgun'
-		MuzzleFlashClass=Class'BallisticProV55.M763FlashEmitter'
 		FlashScaleFactor=1.000000
 		Recoil=2048.000000
 		Chaos=0.30000
@@ -41,7 +37,7 @@ defaultproperties
 	End Object
 	
 	//12ga Slug
-	Begin Object Class=ShotgunEffectParams Name=TacticalPrimaryEffectParams_Slug
+	Begin Object Class=M763Params_PrimaryEffect Name=TacticalPrimaryEffectParams_Slug
 		TraceRange=(Min=9000.000000,Max=9000.000000) //
         DecayRange=(Min=500,Max=2150) // 10-40m
 		RangeAtten=0.2
@@ -52,10 +48,6 @@ defaultproperties
         HeadMult=2.5
         LimbMult=0.75
 		PushbackForce=250.000000
-		DamageType=Class'BallisticProV55.DTM763Shotgun'
-		DamageTypeHead=Class'BallisticProV55.DTM763ShotgunHead'
-		DamageTypeArm=Class'BallisticProV55.DTM763Shotgun'
-		MuzzleFlashClass=Class'BallisticProV55.M763FlashEmitter'
 		FlashScaleFactor=1.000000
 		Recoil=3192.000000 //x1.5
 		Chaos=0.40000 //+.1
@@ -79,30 +71,10 @@ defaultproperties
     // SECONDARY FIRE
     //=================================================================	
 
-	Begin Object Class=InstantEffectParams Name=TacticalSecondaryEffectParams
-		TraceRange=(Min=768.000000,Max=768.000000)
-		RangeAtten=0.25
-		Damage=35
-		DamageType=Class'BallisticProV55.DTM763Shotgun'
-		DamageTypeHead=Class'BallisticProV55.DTM763ShotgunHead'
-		DamageTypeArm=Class'BallisticProV55.DTM763Shotgun'
-		PenetrateForce=100
-		bPenetrate=True
-		FlashScaleFactor=2.000000
-		Recoil=1280.000000
-		Chaos=0.5
-		BotRefireRate=0.3
-		WarnTargetPct=0.75
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.M763.M763Fire1',Volume=1.300000)
+	Begin Object Class=M763Params_SecondaryEffect_instant Name=TacticalSecondaryEffectParams
 	End Object
 
-	Begin Object Class=FireParams Name=TacticalSecondaryFireParams
-		TargetState="GasSpray"
-		FireInterval=0.750000
-		FireAnim="FireCombined"
-		FireEndAnim=
-		AimedFireAnim="FireCombinedSight"
-		FireAnimRate=1.100000	
+	Begin Object Class=M763Params_SecondaryFire Name=TacticalSecondaryFireParams
 		FireEffectParams(0)=InstantEffectParams'TacticalSecondaryEffectParams'
 	End Object
 		
@@ -185,41 +157,4 @@ defaultproperties
     Layouts(1)=WeaponParams'TacticalParams_Slug'
 	
 	//Camos =====================================
-	Begin Object Class=WeaponCamo Name=M763_Gray
-		Index=0
-		CamoName="Gray"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=M763_OD
-		Index=1
-		CamoName="Olive Drab"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.M763Camos.M763-KShotgunShiney",Index=1,AIndex=1,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.M763Camos.M763-KSmallShiney",Index=2,AIndex=0,PIndex=1)
-		Weight=15
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=M763_Wood
-		Index=2
-		CamoName="Wood"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.M763Camos.M781_LargeShine",Index=1,AIndex=1,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.M763Camos.M781_SmallShine",Index=2,AIndex=0,PIndex=1)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=M763_Trusty
-		Index=3
-		CamoName="Ol' Trusty"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.M763Camos.M781-OldTrusty",Index=1,AIndex=1,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.M763Camos.M781Small",Index=2,AIndex=0,PIndex=1)
-		Weight=3
-	End Object
-	
-	Camos(0)=WeaponCamo'M763_Gray'
-	Camos(1)=WeaponCamo'M763_OD'
-	Camos(2)=WeaponCamo'M763_Wood'
-	Camos(3)=WeaponCamo'M763_Trusty'
 }

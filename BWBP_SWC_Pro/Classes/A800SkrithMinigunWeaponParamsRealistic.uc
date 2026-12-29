@@ -7,19 +7,10 @@ defaultproperties
 	// PRIMARY FIRE
 	//=================================================================	
 	
-	Begin Object Class=ProjectileEffectParams Name=RealisticPrimaryEffectParams
-		ProjectileClass=Class'BWBP_SWC_Pro.A73NewProjectile'
-		SpawnOffset=(X=1.000000,Y=5.000000,Z=-5.000000)
-		Speed=5500.000000
-		MaxSpeed=14000.000000
-		AccelSpeed=100000.000000
+	Begin Object Class=A800SkrithMinigunParams_PrimaryEffect_projectile Name=RealisticPrimaryEffectParams
 		Damage=60
-		MuzzleFlashClass=Class'BallisticProV55.A73FlashEmitter'
 		FlashScaleFactor=0.500000
-		FireSound=(Sound=SoundGroup'BWBP_SWC_Sounds.A800.A800-Fire',Slot=SLOT_Interact,bNoOverride=False)
 		Recoil=120.000000
-		Chaos=0.100000
-		WarnTargetPct=0.200000	
 	End Object
 
 	Begin Object Class=FireParams Name=RealisticPrimaryFireParams
@@ -34,21 +25,9 @@ defaultproperties
 	// SECONDARY FIRE
 	//=================================================================	
 	
-	Begin Object Class=ProjectileEffectParams Name=RealisticSecondaryEffectParams
-		ProjectileClass=Class'BWBP_SWC_Pro.A800StickyBombProjectile'
-		SpawnOffset=(X=400.000000,Y=7.000000,Z=-9.000000)
-		Speed=1000.000000
-		MaxSpeed=2000.000000
-		AccelSpeed=8000.000000
+	Begin Object Class=A800SkrithMinigunParams_SecondaryEffect Name=RealisticSecondaryEffectParams
 		Damage=150
-		DamageRadius=384.000000
-		MomentumTransfer=50000.000000
-		MuzzleFlashClass=Class'BallisticProV55.A73FlashEmitter'
 		FlashScaleFactor=2.000000
-		FireSound=(Sound=Sound'BWBP_SWC_Sounds.A800.A800-AltFire2',Slot=SLOT_Interact,bNoOverride=False)
-		Recoil=650.000000
-		Chaos=0.500000
-		WarnTargetPct=0.200000	
 	End Object
 
 	Begin Object Class=FireParams Name=RealisticSecondaryFireParams
@@ -99,49 +78,31 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=RealisticParams
+	Begin Object Class=A800SkrithMinigunParams_Layout Name=RealisticParams
 		//Layout core
 		LayoutName="Replacable Cells"
-		Weight=30
 		//ADS
 		SightMoveSpeedFactor=0.500000
 		SightingTime=1.000000
-		ZoomType=ZT_Logarithmic
 		//Stats
-		PlayerSpeedFactor=0.750000
-		PlayerJumpFactor=0.750000
         MagAmmo=80
         InventorySize=9
-		SightOffset=(X=-30.000000,Y=-25.000000,Z=6.500000)
-		SightPivot=(Roll=-1900)
-		ViewOffset=(X=20.000000,Y=20.000000,Z=-15.000000)
-		ViewPivot=(Roll=-256)
-		ReloadAnimRate=1.300000
 		RecoilParams(0)=RecoilParams'RealisticRecoilParams'
 		AimParams(0)=AimParams'RealisticAimParams'
 		FireParams(0)=FireParams'RealisticPrimaryFireParams'
 		AltFireParams(0)=FireParams'RealisticSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=RealisticParams_BigBattery
+	Begin Object Class=A800SkrithMinigunParams_Layout Name=RealisticParams_BigBattery
 		//Layout core
 		LayoutName="Integrated Cells"
 		LayoutTags="no_reload"
-		Weight=30
 		//ADS
 		SightMoveSpeedFactor=0.500000
 		SightingTime=1.000000
-		ZoomType=ZT_Logarithmic
 		//Stats
-		PlayerSpeedFactor=0.750000
-		PlayerJumpFactor=0.750000
         MagAmmo=200
         InventorySize=9
-		SightOffset=(X=-30.000000,Y=-25.000000,Z=6.500000)
-		SightPivot=(Roll=-1900)
-		ViewOffset=(X=20.000000,Y=20.000000,Z=-15.000000)
-		ViewPivot=(Roll=-256)
-		ReloadAnimRate=1.300000
 		RecoilParams(0)=RecoilParams'RealisticRecoilParams'
 		AimParams(0)=AimParams'RealisticAimParams'
 		FireParams(0)=FireParams'RealisticPrimaryFireParams'

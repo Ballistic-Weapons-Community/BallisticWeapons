@@ -7,16 +7,9 @@ defaultproperties
 	// PRIMARY FIRE
 	//=================================================================	
 	
-	Begin Object Class=MeleeEffectParams Name=ArenaPrimaryEffectParams
-		TraceRange=(Min=100.000000,Max=100.000000)
+	Begin Object Class=BlackOpsWristBladeParams_PrimaryEffect Name=ArenaPrimaryEffectParams
 		Damage=60
 		Fatigue=0.060000
-		DamageType=Class'BWBP_SKC_Pro.DTBOBTorso'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DTBOBHead'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DTBOBLimb'
-		FireSound=(Sound=SoundGroup'BW_Core_WeaponSound.UZI.Melee',Volume=2.100000,Radius=32.000000,batten=false)
-		BotRefireRate=0.800000
-		WarnTargetPct=0.100000
 	End Object
 		
 	Begin Object Class=FireParams Name=ArenaPrimaryFireParams
@@ -31,17 +24,9 @@ defaultproperties
 	// SECONDARY FIRE
 	//=================================================================	
 	
-	Begin Object Class=MeleeEffectParams Name=ArenaSecondaryEffectParams
+	Begin Object Class=BlackOpsWristBladeParams_SecondaryEffect Name=ArenaSecondaryEffectParams
 		Damage=75
 		Fatigue=0.250000
-		DamageType=Class'BWBP_SKC_Pro.DTBOBTorsoLunge'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DTBOBHeadLunge'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DTBOBTorsoLunge'
-		HookStopFactor=1.700000
-		HookPullForce=100.000000
-		FireSound=(Sound=SoundGroup'BW_Core_WeaponSound.UZI.Melee',Volume=2.500000,Radius=32.000000,batten=false)
-		BotRefireRate=0.800000
-		WarnTargetPct=0.050000
 	End Object
 		
 	Begin Object Class=FireParams Name=ArenaSecondaryFireParams

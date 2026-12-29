@@ -1,4 +1,4 @@
-class XK2WeaponParamsTactical extends BallisticWeaponParams;
+class XK2WeaponParamsTactical extends XK2WeaponParams;
 
 static simulated function SetAttachmentParams(BallisticAttachment BWA)
 {
@@ -38,24 +38,14 @@ defaultproperties
 	End Object
 
 	//Ice
-	Begin Object Class=InstantEffectParams Name=TacticalPrimaryIceEffectParams
-		TraceRange=(Min=4096.000000,Max=4096.000000)
+	Begin Object Class=XK2Params_PrimaryIceEffect Name=TacticalPrimaryIceEffectParams
         DecayRange=(Min=788,Max=2363) // 15-45m
 		Inaccuracy=(X=72,Y=72)
 		RangeAtten=0.5
 		Damage=30
         HeadMult=2.75
         LimbMult=0.75
-		DamageType=Class'BallisticProV55.DTXK2Freeze'
-		DamageTypeHead=Class'BallisticProV55.DTXK2Freeze'
-		DamageTypeArm=Class'BallisticProV55.DTXK2Freeze'
-		PenetrateForce=150
-		bPenetrate=True
-		MuzzleFlashClass=Class'BallisticProV55.XK2FlashEmitter'
-		FlashScaleFactor=0.250000
 		Recoil=128.000000
-		Chaos=0.050000
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.A42.A42-Impact',Volume=0.700000,Radius=384.000000,Pitch=1.400000)
 	End Object
 
 	Begin Object Class=FireParams Name=TacticalPrimaryIceFireParams
@@ -186,52 +176,6 @@ defaultproperties
     Layouts(1)=WeaponParams'TacticalParams_RDS'
 	
 	//Camos =====================================
-	Begin Object Class=WeaponCamo Name=XK2_Black
-		Index=0
-		CamoName="Black"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=XK2_Jungle
-		Index=1
-		CamoName="Jungle"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.XK2Camos.XK2-MainJungle",Index=1,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=XK2_Desert
-		Index=2
-		CamoName="Desert"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.XK2Camos.XK2-MainDesert",Index=1,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=XK2_Winter
-		Index=3
-		CamoName="Winter"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.XK2Camos.XK2-MainWinter",Index=1,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=XK2_Silver
-		Index=4
-		CamoName="Silver"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.XK2Camos.XK3-NickelShine",Index=1,AIndex=0,PIndex=0)
-		Weight=5
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=XK2_Pink
-		Index=5
-		CamoName="Fabulous"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.XK2Camos.XK2-MainPink",Index=1,AIndex=0,PIndex=0)
-		Weight=3
-	End Object
-	
 	Begin Object Class=WeaponCamo Name=XK2_Gold //reduce shine
 		Index=6
 		CamoName="Gold"
@@ -240,11 +184,5 @@ defaultproperties
 		Weight=1
 	End Object
 	
-	Camos(0)=WeaponCamo'XK2_Black'
-	Camos(1)=WeaponCamo'XK2_Jungle'
-	Camos(2)=WeaponCamo'XK2_Desert'
-	Camos(3)=WeaponCamo'XK2_Winter'
-	Camos(4)=WeaponCamo'XK2_Silver'
-	Camos(5)=WeaponCamo'XK2_Pink'
 	Camos(6)=WeaponCamo'XK2_Gold'
 }

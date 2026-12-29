@@ -7,24 +7,13 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=RealisticPrimaryEffectParams
+	Begin Object Class=GASCPistolParams_PrimaryEffect Name=RealisticPrimaryEffectParams
 		TraceRange=(Min=900.000000,Max=4000.000000) //10mm Inc
 		WaterTraceRange=4000.0
 		DecayRange=(Min=0.0,Max=0.0)
-		Damage=35.0
 		HeadMult=2.2
 		LimbMult=0.6
-		DamageType=Class'BWBP_APC_Pro.DTGASCPistol'
-		DamageTypeHead=Class'BWBP_APC_Pro.DTGASCPistolHead'
-		DamageTypeArm=Class'BWBP_APC_Pro.DTGASCPistol'
 		PenetrationEnergy=11.000000
-		PenetrateForce=150
-		bPenetrate=True
-		MuzzleFlashClass=Class'BWBP_APC_Pro.GASCFlashEmitter'
-		FlashScaleFactor=0.10000
-		BotRefireRate=0.900000
-		WarnTargetPct=0.300000
-		FireSound=(Sound=SoundGroup'BWBP_APC_Sounds.GASC.Gaucho-Fire',Volume=1.200000)
 		Recoil=700.000000
 		Chaos=0.060000
 		Inaccuracy=(X=16,Y=16)
@@ -39,27 +28,7 @@ defaultproperties
 	End Object
 	
 	//Burst
-	Begin Object Class=InstantEffectParams Name=RealisticPrimaryBurstEffectParams
-		TraceRange=(Min=900.000000,Max=4000.000000) //10mm Inc
-		WaterTraceRange=4000.0
-		DecayRange=(Min=0.0,Max=0.0)
-		Damage=35.0
-		HeadMult=2.2
-		LimbMult=0.6
-		DamageType=Class'BWBP_APC_Pro.DTGASCPistol'
-		DamageTypeHead=Class'BWBP_APC_Pro.DTGASCPistolHead'
-		DamageTypeArm=Class'BWBP_APC_Pro.DTGASCPistol'
-		PenetrationEnergy=11.000000
-		PenetrateForce=150
-		bPenetrate=True
-		MuzzleFlashClass=Class'BWBP_APC_Pro.GASCFlashEmitter'
-		FlashScaleFactor=0.10000
-		BotRefireRate=0.900000
-		WarnTargetPct=0.300000
-		FireSound=(Sound=SoundGroup'BWBP_APC_Sounds.GASC.Gaucho-Fire',Volume=1.200000)
-		Recoil=725.000000
-		Chaos=0.120000
-		Inaccuracy=(X=16,Y=16)
+	Begin Object Class=GASCPistolParams_PrimaryBurstEffect Name=RealisticPrimaryBurstEffectParams
 	End Object
 
 	Begin Object Class=FireParams Name=RealisticPrimaryFireParamsBurst
@@ -108,14 +77,7 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=RealisticParams
-		PlayerSpeedFactor=1
-		PlayerJumpFactor=1
-		InventorySize=3
-		SightMoveSpeedFactor=0.9
-		SightingTime=0.150000
-		DisplaceDurationMult=1
-		MagAmmo=16
+	Begin Object Class=GASCPistolParams_Layout Name=RealisticParams
 		bMagPlusOne=True
 		WeaponModes(0)=(ModeName="Semi-Auto",ModeID="WM_SemiAuto",Value=1.000000)
 		WeaponModes(1)=(ModeName="Burst of Four",ModeID="WM_BigBurst",Value=4.000000)
@@ -123,7 +85,6 @@ defaultproperties
 		WeaponModes(3)=(ModeName="Full Auto",ModeID="WM_FullAuto",bUnavailable=True)
 		InitialWeaponMode=1
 		ViewOffset=(X=4.000000,Y=10.000000,Z=-7.000000)
-		SightOffset=(X=-5.000000,Y=-6.323000,Z=9.710000)
 		WeaponName="GP-X22 10mm Incendiary Pistol"
 		RecoilParams(0)=RecoilParams'RealisticRecoilParams'
 		AimParams(0)=AimParams'RealisticAimParams'

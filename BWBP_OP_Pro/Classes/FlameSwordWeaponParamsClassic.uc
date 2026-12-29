@@ -6,16 +6,8 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 	
-    Begin Object Class=MeleeEffectParams Name=ClassicPrimaryEffectParams
-        TraceRange=(Min=165.000000,Max=165.000000)
+    Begin Object Class=FlameSwordParams_PrimaryEffect Name=ClassicPrimaryEffectParams
         Damage=90
-		Fatigue=0.150000
-        DamageType=Class'BWBP_OP_Pro.DT_FlameSwordChest'
-        DamageTypeHead=Class'BWBP_OP_Pro.DT_FlameSwordHead'
-        DamageTypeArm=Class'BWBP_OP_Pro.DT_FlameSwordChest'
-        BotRefireRate=0.800000
-        WarnTargetPct=0.800000
-        FireSound=(Sound=Sound'BWBP_OP_Sounds.FlameSword.FlameSword-Swing',Volume=1.000000,Radius=48.000000,batten=false)
     End Object
     
     Begin Object Class=FireParams Name=ClassicPrimaryFireParams

@@ -6,19 +6,12 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 	
-	Begin Object Class=ProjectileEffectParams Name=ClassicPrimaryEffectParams
-		ProjectileClass=Class'BWBP_OP_Pro.KF8XToxicBolt'
-		SpawnOffset=(X=15.000000,Y=10.000000,Z=-9.000000)
+	Begin Object Class=KF8XParams_PrimaryEffect Name=ClassicPrimaryEffectParams
 		Speed=9000.000000
 		Damage=20.000000
 		HeadMult=1.5f
-		LimbMult=0.85f
 		SpreadMode=FSM_Rectangle
 		FireSound=(Sound=Sound'BWBP_OP_Sounds.XBow.XBow-Fire',Volume=1.000000,Radius=64.000000)
-		Recoil=0.0
-		Chaos=0.15
-		BotRefireRate=0.500000
-		WarnTargetPct=0.150000	
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicPrimaryFireParams

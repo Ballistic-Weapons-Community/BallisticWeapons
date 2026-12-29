@@ -6,21 +6,10 @@ defaultproperties
     // PRIMARY STANDARD FIRE
     //=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=RealisticPrimarySTDEffectParams
-		TraceRange=(Min=30000.000000,Max=30000.000000)
+	Begin Object Class=R9000EParams_PrimarySTDEffect Name=RealisticPrimarySTDEffectParams
 		Damage=140
 		HeadMult=1.5f
 		LimbMult=0.9f
-		DamageType=Class'BWBP_APC_Pro.DTR9000ERifle'
-		DamageTypeHead=Class'BWBP_APC_Pro.DTR9000ERifleHead'
-		DamageTypeArm=Class'BWBP_APC_Pro.DTR9000ERifle'
-		PDamageFactor=0.800000
-		MuzzleFlashClass=Class'BWBP_APC_Pro.R9000EFlashEmitter'
-		Recoil=378.000000
-		Chaos=0.500000
-		BotRefireRate=0.4
-		WarnTargetPct=0.5
-		FireSound=(Sound=Sound'BWBP_APC_Sounds.R9000E.R9000E-Fire1',Volume=2.000000,Radius=1024.000000)
 	End Object
 
 	Begin Object Class=FireParams Name=RealisticPrimarySTDFireParams
@@ -34,21 +23,8 @@ defaultproperties
     // PRIMARY INCENDIARY FIRE
     //=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=RealisticPrimaryINCEffectParams
-		TraceRange=(Min=30000.000000,Max=30000.000000)
+	Begin Object Class=R9000EParams_PrimaryINCEffect Name=RealisticPrimaryINCEffectParams
 		Damage=125
-		HeadMult=1.5f
-		LimbMult=0.9f
-		DamageType=Class'BWBP_APC_Pro.DTR9000ERifleInc'
-		DamageTypeHead=Class'BWBP_APC_Pro.DTR9000ERifleIncHead'
-		DamageTypeArm=Class'BWBP_APC_Pro.DTR9000ERifleInc'
-		PDamageFactor=0.800000
-		MuzzleFlashClass=Class'BWBP_APC_Pro.R9000EFlashEmitter'
-		Recoil=378.000000
-		Chaos=0.500000
-		BotRefireRate=0.4
-		WarnTargetPct=0.5
-		FireSound=(Sound=Sound'BWBP_APC_Sounds.R9000E.R9000E-Fire2',Volume=2.000000,Radius=1024.000000)
 	End Object
 
 	Begin Object Class=FireParams Name=RealisticPrimaryINCFireParams
@@ -62,21 +38,8 @@ defaultproperties
     // PRIMARY RADIATION FIRE
     //=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=RealisticPrimaryRADEffectParams
-		TraceRange=(Min=30000.000000,Max=30000.000000)
+	Begin Object Class=R9000EParams_PrimaryRADEffect Name=RealisticPrimaryRADEffectParams
 		Damage=120
-		HeadMult=1.5f
-		LimbMult=0.9f
-		DamageType=Class'BWBP_APC_Pro.DTR9000ERifleRad'
-		DamageTypeHead=Class'BWBP_APC_Pro.DTR9000ERifleRadHead'
-		DamageTypeArm=Class'BWBP_APC_Pro.DTR9000ERifleRad'
-		PDamageFactor=0.800000
-		MuzzleFlashClass=Class'BWBP_APC_Pro.R9000EFlashEmitterRad'
-		Recoil=378.000000
-		Chaos=0.500000
-		BotRefireRate=0.4
-		WarnTargetPct=0.5
-		FireSound=(Sound=Sound'BWBP_APC_Sounds.R9000E.R9000E-Fire4',Volume=2.000000,Radius=1024.000000)
 	End Object
 
 	Begin Object Class=FireParams Name=RealisticPrimaryRADFireParams
@@ -90,14 +53,7 @@ defaultproperties
 	// RECOIL
 	//=================================================================
 
-	Begin Object Class=RecoilParams Name=RealisticRecoilParams
-		ViewBindFactor=0.2
-		CrouchMultiplier=0.600000
-		XCurve=(Points=(,(InVal=0.1,OutVal=0.12),(InVal=0.2,OutVal=0.16),(InVal=0.40000,OutVal=0.250000),(InVal=0.50000,OutVal=0.30000),(InVal=0.600000,OutVal=0.370000),(InVal=0.700000,OutVal=0.4),(InVal=0.800000,OutVal=0.50000),(InVal=1.000000,OutVal=0.55)))
-		XRandFactor=0.10000
-		YRandFactor=0.10000
-		DeclineDelay=1.25
-		DeclineTime=1.000000
+	Begin Object Class=R9000EParams_Recoil Name=RealisticRecoilParams
 	End Object
 
 	//=================================================================

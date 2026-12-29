@@ -1,4 +1,4 @@
-class HVPCMk5WeaponParamsTactical extends BallisticWeaponParams;
+class HVPCMk5WeaponParamsTactical extends HVPCMk5WeaponParams;
 
 defaultproperties
 {
@@ -8,64 +8,45 @@ defaultproperties
 	//=================================================================	
 	
 	//Single
-	Begin Object Class=ProjectileEffectParams Name=TacticalPrimaryEffectParams
+	Begin Object Class=HVPCMk5Params_PrimaryEffect Name=TacticalPrimaryEffectParams
 		ProjectileClass=Class'BWBP_SKC_Pro.HVPCMk5Projectile'
 		SpawnOffset=(X=25.000000,Y=3.000000,Z=-6.000000)
 		Speed=3000.000000
 		MaxSpeed=9000.000000
-		AccelSpeed=90000.000000
 		Damage=100
 		HeadMult=1.75
 		LimbMult=0.85
 		DamageRadius=256.000000
-		MomentumTransfer=65000.000000
-		MuzzleFlashClass=Class'BallisticProV55.HVCMk9RedMuzzleFlash'
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.XavPlas.Xav-Fire',Volume=2.500000,Slot=SLOT_Interact,bNoOverride=False)
 		Recoil=700.000000
 		Chaos=0.400000
-		WarnTargetPct=0.200000	
 		Inaccuracy=(X=6,Y=6)
 		Heat=1.5
 	End Object
 
-	Begin Object Class=FireParams Name=TacticalPrimaryFireParams
+	Begin Object Class=HVPCMk5Params_PrimaryFire Name=TacticalPrimaryFireParams
 		TargetState="SingleShot"
 		FireInterval=0.700000
-		AmmoPerFire=5
-		FireAnim="FireAlt"
-		AimedFireAnim="SightFire"
-		FireEndAnim=	
 	FireEffectParams(0)=ProjectileEffectParams'TacticalPrimaryEffectParams'
 	End Object
 	
 	//Triple
-	Begin Object Class=ProjectileEffectParams Name=TacticalPrimaryEffectParams_Triple
+	Begin Object Class=HVPCMk5Params_PrimaryEffect Name=TacticalPrimaryEffectParams_Triple
 		ProjectileClass=Class'BWBP_SKC_Pro.HVPCMk5ProjectileTriple'
 		SpawnOffset=(X=25.000000,Y=3.000000,Z=-6.000000)
 		Speed=3000.000000
 		MaxSpeed=9000.000000
-		AccelSpeed=90000.000000
 		Damage=70
 		HeadMult=1.75
 		LimbMult=0.85
 		DamageRadius=200.000000
-		MomentumTransfer=65000.000000
-		MuzzleFlashClass=Class'BallisticProV55.HVCMk9RedMuzzleFlash'
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.XavPlas.Xav-Fire',Volume=2.500000,Slot=SLOT_Interact,bNoOverride=False)
 		Recoil=700.000000
 		Chaos=0.400000
-		WarnTargetPct=0.200000	
 		Inaccuracy=(X=256,Y=256)
 		Heat=3.0
 	End Object
 
-	Begin Object Class=FireParams Name=TacticalPrimaryFireParams_Triple
-		TargetState="SpreadShot"
+	Begin Object Class=HVPCMk5Params_PrimaryFire Name=TacticalPrimaryFireParams_Triple
 		FireInterval=0.700000
-		AmmoPerFire=5
-		FireAnim="FireAlt"
-		AimedFireAnim="SightFire"
-		FireEndAnim=	
 	FireEffectParams(0)=ProjectileEffectParams'TacticalPrimaryEffectParams_Triple'
 	End Object
 		
@@ -74,60 +55,40 @@ defaultproperties
 	//=================================================================	
 	
 	//Red
-	Begin Object Class=ProjectileEffectParams Name=TacticalSecondaryEffectParams
+	Begin Object Class=HVPCMk5Params_SecondaryEffect Name=TacticalSecondaryEffectParams
 		ProjectileClass=Class'BWBP_SKC_Pro.HVPCMk5ProjectileSmall'
 		SpawnOffset=(X=25.000000,Y=3.000000,Z=-6.000000)
 		Speed=6500.000000
 		MaxSpeed=20000.000000
-		AccelSpeed=150000.000000
 		Damage=50
 		HeadMult=3.25
 		LimbMult=0.75
-		DamageRadius=122.000000
-		MomentumTransfer=12500.000000
 		FlashScaleFactor=0.400000
-		MuzzleFlashClass=Class'BWBP_SKC_Pro.A48FlashEmitter'
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.XavPlas.Xav-FireAlt',Volume=2.000000,Slot=SLOT_Interact,bNoOverride=False)
 		Recoil=200.000000
 		Chaos=0.025000
-		WarnTargetPct=0.200000	
-		Heat=0.3
 	End Object
 
-	Begin Object Class=FireParams Name=TacticalSecondaryFireParams
+	Begin Object Class=HVPCMk5Params_SecondaryFire Name=TacticalSecondaryFireParams
 		FireInterval=0.15000
-		FireAnim="Fire"
-		AimedFireAnim="SightFire"
-		FireEndAnim=	
 	FireEffectParams(0)=ProjectileEffectParams'TacticalSecondaryEffectParams'
 	End Object
 	
 	//Green
-	Begin Object Class=ProjectileEffectParams Name=TacticalSecondaryEffectParams_Green
+	Begin Object Class=HVPCMk5Params_SecondaryEffect Name=TacticalSecondaryEffectParams_Green
 		ProjectileClass=Class'BWBP_SKC_Pro.HVPCMk5ProjectileSmall_Green'
 		SpawnOffset=(X=25.000000,Y=3.000000,Z=-6.000000)
 		Speed=6500.000000
 		MaxSpeed=20000.000000
-		AccelSpeed=150000.000000
 		Damage=50
 		HeadMult=3.25
 		LimbMult=0.75
-		DamageRadius=122.000000
-		MomentumTransfer=12500.000000
 		FlashScaleFactor=0.400000
-		MuzzleFlashClass=Class'BWBP_SKC_Pro.A48FlashEmitter'
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.XavPlas.Xav-FireAlt',Volume=2.000000,Slot=SLOT_Interact,bNoOverride=False)
 		Recoil=200.000000
 		Chaos=0.025000
-		WarnTargetPct=0.200000	
-		Heat=0.3
 	End Object
 
-	Begin Object Class=FireParams Name=TacticalSecondaryFireParams_Green
+	Begin Object Class=HVPCMk5Params_SecondaryFire Name=TacticalSecondaryFireParams_Green
 		FireInterval=0.18000
-		FireAnim="Fire"
-		AimedFireAnim="SightFire"
-		FireEndAnim=	
 	FireEffectParams(0)=ProjectileEffectParams'TacticalSecondaryEffectParams_Green'
 	End Object
 		
@@ -170,16 +131,14 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=TacticalParams_Triple
+	Begin Object Class=HVPCMk5Params_Layout Name=TacticalParams_Triple
 		//Layout Core
 		LayoutName="MK3 Tripleshot"
-		Weight=30
 		AllowedCamos(0)=1
 		//Stats
 		InventorySize=6
 		SightMoveSpeedFactor=0.45
 		SightingTime=0.55
-		SightPivot=(Pitch=256)
 		DisplaceDurationMult=1
 		MagAmmo=200
 		PlayerSpeedFactor=0.90000
@@ -189,16 +148,14 @@ defaultproperties
 		FireParams(0)=FireParams'TacticalPrimaryFireParams_Triple'
 		AltFireParams(0)=FireParams'TacticalSecondaryFireParams_Green'
 	End Object
-	Begin Object Class=WeaponParams Name=TacticalParams
+	Begin Object Class=HVPCMk5Params_Layout Name=TacticalParams
 		//Layout Core
 		LayoutName="MK5 Supershot"
-		Weight=30
 		AllowedCamos(0)=2
 		//Stats
 		InventorySize=6
 		SightMoveSpeedFactor=0.45
 		SightingTime=0.55
-		SightPivot=(Pitch=256)
 		DisplaceDurationMult=1
 		MagAmmo=200
 		PlayerSpeedFactor=0.90000
@@ -209,7 +166,7 @@ defaultproperties
 		AltFireParams(0)=FireParams'TacticalSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=TacticalParams_Military
+	Begin Object Class=HVPCMk5Params_Layout Name=TacticalParams_Military
 		LayoutName="E55 Plasma Cannon"
 		AltFireHint="Rapid plasma"
 		LayoutTags="milspec"
@@ -219,7 +176,6 @@ defaultproperties
 		InventorySize=6
 		SightMoveSpeedFactor=0.45
 		SightingTime=0.50 //
-		SightPivot=(Pitch=256)
 		DisplaceDurationMult=1
 		MagAmmo=25 //
 		PlayerSpeedFactor=0.95000 //
@@ -235,50 +191,4 @@ defaultproperties
 	Layouts(2)=WeaponParams'TacticalParams_Military'
 	
 	//Camos =====================================
-	Begin Object Class=WeaponCamo Name=HVPC_Proto
-		Index=0
-		CamoName="Prototype"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_SKC_Tex.HVPC.HVPC-MainProto",Index=1,AIndex=0,PIndex=1)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_SKC_Tex.HVPC.HVPC-MiscProto",Index=2,AIndex=1,PIndex=2)
-		WeaponMaterialSwaps(3)=(Material=Texture'BW_Core_WeaponTex.Misc.Invisible',Index=3,AIndex=2,PIndex=3)
-		WeaponMaterialSwaps(4)=(Material=Texture'BWBP_SKC_Tex.Stim.Stim-Glass',Index=4,AIndex=3,PIndex=4)
-		WeaponMaterialSwaps(5)=(Material=TexPanner'BWBP_SKC_Tex.X82.X82MeatPan',Index=5,AIndex=-1,PIndex=5)
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=HVPC_DeusEx
-		Index=1
-		CamoName="Green Core"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_SKC_Tex.HVPC.HVPCCamos.HVPC-Main",Index=1,AIndex=0,PIndex=1)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_SKC_Tex.HVPC.HVPCCamos.HVPC-Misc",Index=2,AIndex=1,PIndex=2)
-		WeaponMaterialSwaps(3)=(Material=Shader'BWBP_SKC_Tex.Eagle.Eagle-SightDot',Index=3,AIndex=2,PIndex=3)
-		WeaponMaterialSwaps(4)=(Material=Texture'BWBP_SKC_Tex.Stim.Stim-Glass',Index=4,AIndex=3,PIndex=4)
-		WeaponMaterialSwaps(5)=(Material=TexPanner'BWBP_SKC_Tex.X82.X82MeatPan',Index=5,AIndex=-1,PIndex=5)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=HVPC_Standard
-		Index=2
-		CamoName="Red Core"
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=HVPC_Black
-		Index=3
-		CamoName="Mil-Spec"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_SKC_Tex.HVPC.HVPC-MainBlack",Index=1,AIndex=0,PIndex=1)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_SKC_Tex.HVPC.HVPC-MiscBlack",Index=2,AIndex=1,PIndex=2)
-		WeaponMaterialSwaps(3)=(Material=Shader'BWBP_SKC_Tex.Eagle.Eagle-SightDot',Index=3,AIndex=2,PIndex=3)
-		WeaponMaterialSwaps(4)=(Material=Texture'BWBP_SKC_Tex.Stim.Stim-Glass',Index=4,AIndex=3,PIndex=4)
-		WeaponMaterialSwaps(5)=(Material=TexPanner'BWBP_SKC_Tex.X82.X82MeatPan',Index=5,AIndex=-1,PIndex=5)
-		Weight=3
-	End Object
-	
-	Camos(0)=WeaponCamo'HVPC_Proto'
-	Camos(1)=WeaponCamo'HVPC_DeusEx'
-	Camos(2)=WeaponCamo'HVPC_Standard'
-	Camos(3)=WeaponCamo'HVPC_Black'
 }

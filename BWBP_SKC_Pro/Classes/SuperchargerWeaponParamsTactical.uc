@@ -1,4 +1,4 @@
-class SuperchargerWeaponParamsTactical extends BallisticWeaponParams;
+class SuperchargerWeaponParamsTactical extends SuperchargerWeaponParams;
 
 defaultproperties
 {
@@ -31,22 +31,10 @@ defaultproperties
 	FireEffectParams(0)=InstantEffectParams'TacticalPrimaryEffectParams'
 	End Object*/
 	
-	Begin Object Class=InstantEffectParams Name=TacticalPrimaryEffectParams
-		TraceRange=(Min=12000.000000,Max=13000.000000)
-		RangeAtten=0.950000
+	Begin Object Class=SuperchargerParams_PrimaryEffect Name=TacticalPrimaryEffectParams
 		Damage=12
-		DamageType=Class'BWBP_SKC_Pro.DT_SuperchargeZapped'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_SuperchargeZapped'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_SuperchargeZapped'
-		PenetrateForce=180
-		bPenetrate=True
-		MuzzleFlashClass=Class'BWBP_SKC_Pro.PlasmaFlashEmitter'
-		FlashScaleFactor=0.400000
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.Supercharger.SC-FireSingle',Volume=1.200000,Slot=SLOT_Interact,bNoOverride=False)
 		Recoil=20
-		Chaos=0.01
 		Inaccuracy=(X=64,Y=64)
-		WarnTargetPct=0.200000
 	End Object
 
 	Begin Object Class=FireParams Name=TacticalPrimaryFireParams
@@ -57,22 +45,8 @@ defaultproperties
 	FireEffectParams(0)=InstantEffectParams'TacticalPrimaryEffectParams'
 	End Object
 
-	Begin Object Class=InstantEffectParams Name=TacticalPrimarySpreadEffectParams
-		TraceRange=(Min=12000.000000,Max=13000.000000)
-		RangeAtten=0.950000
+	Begin Object Class=SuperchargerParams_PrimarySpreadEffect Name=TacticalPrimarySpreadEffectParams
 		Damage=12
-		DamageType=Class'BWBP_SKC_Pro.DT_SuperchargeZapped'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_SuperchargeZapped'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_SuperchargeZapped'
-		PenetrateForce=180
-		bPenetrate=True
-		MuzzleFlashClass=Class'BWBP_SKC_Pro.PlasmaFlashEmitter'
-		FlashScaleFactor=0.400000
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.Supercharger.SC-FireSingle',Volume=1.200000,Slot=SLOT_Interact,bNoOverride=False)
-		Recoil=100
-		Chaos=0.01
-		Inaccuracy=(X=512,Y=512)
-		WarnTargetPct=0.200000
 	End Object
 
 	Begin Object Class=FireParams Name=TacticalPrimarySpreadFireParams
@@ -86,18 +60,8 @@ defaultproperties
 	// SECONDARY FIRE
 	//=================================================================	
 	
-    Begin Object Class=MeleeEffectParams Name=TacticalSecondaryEffectParams
-        TraceRange=(Min=160.000000,Max=160.000000)
+    Begin Object Class=SuperchargerParams_SecondaryEffect Name=TacticalSecondaryEffectParams
         Damage=35
-		DamageType=Class'BWBP_SKC_Pro.DT_SuperchargeChomped'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_SuperchargeChomped'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_SuperchargeChomped'
-		MuzzleFlashClass=Class'BWBP_SKC_Pro.PlasmaFlashEmitter'
-        HookStopFactor=1.500000
-        HookPullForce=150.000000
-        WarnTargetPct=0.05
-		FlashScaleFactor=0.5
-        FireSound=(Sound=Sound'BWBP_SKC_Sounds.Supercharger.SC-ChompStart',Volume=0.750000,Radius=256.000000)
     End Object
     
     Begin Object Class=FireParams Name=TacticalSecondaryFireParams
@@ -161,28 +125,6 @@ defaultproperties
 	Layouts(0)=WeaponParams'TacticalParams'
 	
 	//Camos ====================================
-	Begin Object Class=WeaponCamo Name=Super_Industrial
-		Index=0
-		CamoName="Industrial"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=Super_Green
-		Index=1
-		CamoName="OD Green"
-		WeaponMaterialSwaps(0)=(MaterialName="BW_Core_WeaponTex.Hands.Hands-Shiny",Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.SuperchargerCamos.Supercharger-MainGreen",Index=3,AIndex=4,PIndex=4)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=Super_Black
-		Index=2
-		CamoName="Black"
-		WeaponMaterialSwaps(0)=(MaterialName="BW_Core_WeaponTex.Hands.Hands-Shiny",Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.SuperchargerCamos.Supercharger-MainBlack",Index=3,AIndex=4,PIndex=4)
-		Weight=10
-	End Object
-	
 	Begin Object Class=WeaponCamo Name=Super_Quantum
 		Index=3
 		CamoName="Quantum"
@@ -199,9 +141,6 @@ defaultproperties
 		Weight=1
 	End Object
 	
-	Camos(0)=WeaponCamo'Super_Industrial'
-	Camos(1)=WeaponCamo'Super_Green'
-	Camos(2)=WeaponCamo'Super_Black'
 	//Camos(3)=WeaponCamo'Super_Quantum'
 	//Camos(4)=WeaponCamo'Super_Gold'
 }

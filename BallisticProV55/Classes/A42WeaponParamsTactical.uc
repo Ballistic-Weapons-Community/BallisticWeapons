@@ -1,7 +1,7 @@
 //=============================================================================
 // A42WeaponParams
 //=============================================================================
-class A42WeaponParamsTactical extends BallisticWeaponParams;
+class A42WeaponParamsTactical extends A42WeaponParams;
 
 defaultproperties
 {
@@ -9,25 +9,16 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 
-    Begin Object Class=ProjectileEffectParams Name=TacticalProjEffectParams
+    Begin Object Class=A42Params_ProjEffect Name=TacticalProjEffectParams
     	ProjectileClass=Class'BallisticProV55.A42Projectile'
-        SpawnOffset=(X=10.000000,Y=10.000000,Z=-7.000000)
         Speed=4000.000000
         MaxSpeed=10000.000000
-        AccelSpeed=60000.000000
         Damage=45.000000
         HeadMult=2.5
         LimbMult=0.75
-        DamageRadius=48.000000
-        MaxDamageGainFactor=0.35
-        DamageGainStartTime=0.05
-        DamageGainEndTime=0.25
 	    MuzzleFlashClass=Class'BallisticProV55.A42FlashEmitter'
 	    Recoil=96.000000
-	    Chaos=0.130000
 	    FireSound=(Sound=Sound'BW_Core_WeaponSound.A42.A42-Fire',Volume=0.700000)
-	    Inaccuracy=(X=32,Y=32)
-        WarnTargetPct=0.200000
     End Object
 
     Begin Object Class=FireParams Name=TacticalProjFireParams
@@ -38,25 +29,16 @@ defaultproperties
     End Object
 
 	//Triple Shot
-    Begin Object Class=ProjectileEffectParams Name=TacticalProjEffectParams_Tri
+    Begin Object Class=A42Params_ProjEffect Name=TacticalProjEffectParams_Tri
     	ProjectileClass=Class'BallisticProV55.A42ProjectileBal'
-        SpawnOffset=(X=10.000000,Y=10.000000,Z=-7.000000)
-        Speed=3000.000000
         MaxSpeed=10000.000000
-        AccelSpeed=60000.000000
         Damage=30.000000
         HeadMult=2.5
         LimbMult=0.75
-        DamageRadius=48.000000
         MaxDamageGainFactor=0.15
-        DamageGainStartTime=0.05
-        DamageGainEndTime=0.25
 	    MuzzleFlashClass=Class'BallisticProV55.A42FlashEmitterBal'
 	    Recoil=280.000000
-	    Chaos=0.130000
 		FireSound=(Sound=Sound'BW_Core_WeaponSound.A42.A42-Fire',Volume=0.750000,Pitch=1.10000)
-	    Inaccuracy=(X=32,Y=32)
-        WarnTargetPct=0.200000
     End Object
 
     Begin Object Class=FireParams Name=TacticalProjFireParams_Tri
@@ -71,24 +53,10 @@ defaultproperties
     // SECONDARY FIRE
     //=================================================================	
 
-    Begin Object Class=InstantEffectParams Name=TacticalBeamEffectParams
+    Begin Object Class=A42Params_BeamEffect Name=TacticalBeamEffectParams
     	MuzzleFlashClass=Class'BallisticProV55.A42FlashEmitter'
-    	TraceRange=(Min=8000.000000,Max=8000.000000)
-        PenetrateForce=150
-        Damage=65.000000
         HeadMult=2
         LimbMult=0.75
-        DamageType=Class'BallisticProV55.DTA42SkrithBeam'
-        DamageTypeHead=Class'BallisticProV55.DTA42SkrithBeam'
-        DamageTypeArm=Class'BallisticProV55.DTA42SkrithBeam'
-        FireSound=(Sound=Sound'BW_Core_WeaponSound.A42.A42-SecFire',Volume=0.800000)
-        Recoil=512.000000
-	    Inaccuracy=(X=128,Y=128)
-        MomentumTransfer=80000
-        SplashDamage=False
-        RecommendSplashDamage=False
-        WarnTargetPct=0.5
-        BotRefireRate=0.7
     End Object
 
     Begin Object Class=FireParams Name=TacticalBeamFireParams
@@ -99,24 +67,10 @@ defaultproperties
     End Object
 
 	//Red beam for the Elite layout
-    Begin Object Class=InstantEffectParams Name=TacticalBeamEffectParams_Tri
+    Begin Object Class=A42Params_BeamEffect Name=TacticalBeamEffectParams_Tri
     	MuzzleFlashClass=Class'BallisticProV55.A42FlashEmitterBal'
-    	TraceRange=(Min=8000.000000,Max=8000.000000)
-        PenetrateForce=150
-        Damage=65.000000
         HeadMult=2
         LimbMult=0.75
-        DamageType=Class'BallisticProV55.DTA42SkrithBeam'
-        DamageTypeHead=Class'BallisticProV55.DTA42SkrithBeam'
-        DamageTypeArm=Class'BallisticProV55.DTA42SkrithBeam'
-        FireSound=(Sound=Sound'BW_Core_WeaponSound.A42.A42-SecFire',Volume=0.800000)
-        Recoil=512.000000
-	    Inaccuracy=(X=128,Y=128)
-        MomentumTransfer=80000
-        SplashDamage=False
-        RecommendSplashDamage=False
-        WarnTargetPct=0.5
-        BotRefireRate=0.7
     End Object
 
     Begin Object Class=FireParams Name=TacticalBeamFireParams_Tri
@@ -162,28 +116,20 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 
-    Begin Object Class=WeaponParams Name=TacticalParams
+    Begin Object Class=A42Params_Layout Name=TacticalParams
 		//Layout
-		LayoutName="Standard"
-		Weight=30
 		//Visual
-		AllowedCamos(0)=0
 		//Stats
-        MagAmmo=40
-        InventorySize=2
 		bDualBlocked=True
-        SightingTime=0.20
         SightMoveSpeedFactor=0.6
         DisplaceDurationMult=0.5
-	    SightOffset=(X=-80.000000,Y=-6.000000,Z=18.250000)
-	    SightPivot=(Pitch=1024)
         RecoilParams(0)=RecoilParams'TacticalRecoilParams'
         AimParams(0)=AimParams'TacticalAimParams'
         FireParams(0)=FireParams'TacticalProjFireParams'
         AltFireParams(0)=FireParams'TacticalBeamFireParams'
     End Object 
 
-    Begin Object Class=WeaponParams Name=TacticalParams_Tri
+    Begin Object Class=A42Params_Layout Name=TacticalParams_Tri
 		//Layout core
 		LayoutName="Elite"
 		LayoutTags="elite"
@@ -191,14 +137,9 @@ defaultproperties
 		//Visual
 		AllowedCamos(0)=1
 		//Stats
-        MagAmmo=40
-        InventorySize=2
 		bDualBlocked=True
-        SightingTime=0.20
         SightMoveSpeedFactor=0.6
         DisplaceDurationMult=0.5
-	    SightOffset=(X=-80.000000,Y=-6.000000,Z=18.250000)
-	    SightPivot=(Pitch=1024)
         RecoilParams(0)=RecoilParams'TacticalRecoilParams'
         AimParams(0)=AimParams'TacticalAimParams'
         FireParams(0)=FireParams'TacticalProjFireParams_Tri'
@@ -208,20 +149,6 @@ defaultproperties
     Layouts(1)=WeaponParams'TacticalParams_Tri'
 	
 	//Camos =========================================
-	Begin Object Class=WeaponCamo Name=A42_Blue
-		Index=0
-		CamoName="Blue"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=A42_Red
-		Index=1
-		CamoName="Red"
-		Weight=30
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(Material=Shader'BW_Core_WeaponTex.A42Layouts.A48Skin_SD',Index=1,AIndex=0,PIndex=0)
-	End Object
-	
 	Begin Object Class=WeaponCamo Name=A42_Green
 		Index=2
 		CamoName="Green"
@@ -230,7 +157,5 @@ defaultproperties
 		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.A42Camos.A512_ExpShine",Index=1,AIndex=0,PIndex=0)
 	End Object
 	
-	Camos(0)=WeaponCamo'A42_Blue'
-	Camos(1)=WeaponCamo'A42_Red'
 	//Camos(2)=WeaponCamo'A42_Green'
 }

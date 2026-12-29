@@ -42,24 +42,12 @@ defaultproperties
 	FireEffectParams(0)=InstantEffectParams'RealisticPrimaryEffectParams'
 	End Object
 	
-	Begin Object Class=InstantEffectParams Name=RealisticFreezeEffectParams
-		TraceRange=(Min=30000.000000,Max=30000.000000)
+	Begin Object Class=R9A1Params_FreezeEffect Name=RealisticFreezeEffectParams
 		RangeAtten=0.5
 		Damage=35
 		HeadMult=1.5
 		LimbMult=0.85
-		DamageType=Class'BWBP_OP_Pro.DTR9A1Rifle_Freeze'
-		DamageTypeHead=Class'BWBP_OP_Pro.DTR9A1RifleHead_Freeze'
-		DamageTypeArm=Class'BWBP_OP_Pro.DTR9A1Rifle_Freeze'
-		PenetrateForce=150
-		bPenetrate=True
-		MuzzleFlashClass=Class'BallisticProV55.R9FlashEmitter'
-		FlashScaleFactor=1.400000
 		Recoil=192.000000
-		Chaos=0.450000
-		BotRefireRate=0.6
-		WarnTargetPct=0.35
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.USSR.USSR-Fire',Volume=0.800000)
 	End Object
 
 	Begin Object Class=FireParams Name=RealisticFreezeFireParams
@@ -69,25 +57,12 @@ defaultproperties
 		FireEffectParams(0)=InstantEffectParams'RealisticFreezeEffectParams'
 	End Object
 
-	Begin Object Class=InstantEffectParams Name=RealisticHeatEffectParams
-		TraceRange=(Min=30000.000000,Max=30000.000000)
-		WaterTraceRange=5000
+	Begin Object Class=R9A1Params_HeatEffect Name=RealisticHeatEffectParams
 		RangeAtten=0.5
 		Damage=20
 		HeadMult=1.5
 		LimbMult=0.85
-		DamageType=Class'BWBP_OP_Pro.DTR9A1Rifle_Laser'
-		DamageTypeHead=Class'BWBP_OP_Pro.DTR9A1RifleHead_Laser'
-		DamageTypeArm=Class'BWBP_OP_Pro.DTR9A1Rifle_Laser'
-		PenetrateForce=150
-		bPenetrate=True
-		MuzzleFlashClass=Class'BallisticProV55.R9FlashEmitter'
-		FlashScaleFactor=1.400000
 		Recoil=192.000000
-		Chaos=0.450000
-		BotRefireRate=0.6
-		WarnTargetPct=0.35
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.USSR.USSR-Fire',Volume=0.800000)
 	End Object
 
 	Begin Object Class=FireParams Name=RealisticHeatFireParams

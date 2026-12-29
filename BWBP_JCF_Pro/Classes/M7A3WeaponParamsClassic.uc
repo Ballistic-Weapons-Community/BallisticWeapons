@@ -8,7 +8,7 @@ defaultproperties
 	//=================================================================	
 	
 	//7.62mm
-	Begin Object Class=InstantEffectParams Name=ClassicPrimaryEffectParams
+	Begin Object Class=M7A3Params_PrimaryEffect Name=ClassicPrimaryEffectParams
 		TraceRange=(Min=10000.000000,Max=12000.000000)
 		WaterTraceRange=9600.0
 		DecayRange=(Min=0.0,Max=0.0)
@@ -16,12 +16,8 @@ defaultproperties
 		Damage=35.0
 		HeadMult=3.0
 		LimbMult=0.5
-		DamageType=Class'BWBP_JCF_Pro.DTM7A3Rifle'
-		DamageTypeHead=Class'BWBP_JCF_Pro.DTM7A3RifleHead'
-		DamageTypeArm=Class'BWBP_JCF_Pro.DTM7A3Rifle'
 		PenetrationEnergy=60.000000
 		PenetrateForce=450
-		bPenetrate=True
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
 		SpreadMode=FSM_Rectangle
@@ -31,19 +27,16 @@ defaultproperties
 		Recoil=200.000000
 		Chaos=0.040000
 		Inaccuracy=(X=16,Y=16)
-		WarnTargetPct=0.200000
 	End Object
 
-	Begin Object Class=FireParams Name=ClassicPrimaryFireParams
+	Begin Object Class=M7A3Params_PrimaryFire Name=ClassicPrimaryFireParams
 		FireInterval=0.150000
 		BurstFireRateFactor=1.00
-		FireEndAnim=	
-		AimedFireAnim="SightFire"	
 	FireEffectParams(0)=InstantEffectParams'ClassicPrimaryEffectParams'
 	End Object
 	
 	//5.7mm
-	Begin Object Class=InstantEffectParams Name=ClassicPrimaryEffectParams_57mm
+	Begin Object Class=M7A3Params_PrimaryEffect Name=ClassicPrimaryEffectParams_57mm
 		TraceRange=(Min=10000.000000,Max=12000.000000)
 		WaterTraceRange=9600.0
 		DecayRange=(Min=0.0,Max=0.0)
@@ -51,12 +44,8 @@ defaultproperties
 		Damage=21.0
 		HeadMult=3.0
 		LimbMult=0.5
-		DamageType=Class'BWBP_JCF_Pro.DTM7A3Rifle'
-		DamageTypeHead=Class'BWBP_JCF_Pro.DTM7A3RifleHead'
-		DamageTypeArm=Class'BWBP_JCF_Pro.DTM7A3Rifle'
 		PenetrationEnergy=60.000000
 		PenetrateForce=450
-		bPenetrate=True
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
 		SpreadMode=FSM_Rectangle
@@ -66,19 +55,16 @@ defaultproperties
 		Recoil=80.000000
 		Chaos=0.040000
 		Inaccuracy=(X=128,Y=128)
-		WarnTargetPct=0.200000
 	End Object
 
-	Begin Object Class=FireParams Name=ClassicPrimaryFireParams_57mm
+	Begin Object Class=M7A3Params_PrimaryFire Name=ClassicPrimaryFireParams_57mm
 		FireInterval=0.080000
 		BurstFireRateFactor=1.00
-		FireEndAnim=	
-		AimedFireAnim="SightFire"	
 	FireEffectParams(0)=InstantEffectParams'ClassicPrimaryEffectParams_57mm'
 	End Object
 	
 	//5.7mm Suppressed
-	Begin Object Class=InstantEffectParams Name=ClassicPrimaryEffectParams_57mmSupp
+	Begin Object Class=M7A3Params_PrimaryEffect Name=ClassicPrimaryEffectParams_57mmSupp
 		TraceRange=(Min=10000.000000,Max=12000.000000)
 		WaterTraceRange=9600.0
 		DecayRange=(Min=0.0,Max=0.0)
@@ -86,12 +72,8 @@ defaultproperties
 		Damage=21.0
 		HeadMult=3.0
 		LimbMult=0.5
-		DamageType=Class'BWBP_JCF_Pro.DTM7A3Rifle'
-		DamageTypeHead=Class'BWBP_JCF_Pro.DTM7A3RifleHead'
-		DamageTypeArm=Class'BWBP_JCF_Pro.DTM7A3Rifle'
 		PenetrationEnergy=60.000000
 		PenetrateForce=450
-		bPenetrate=True
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
 		SpreadMode=FSM_Rectangle
@@ -101,14 +83,11 @@ defaultproperties
 		Recoil=70.000000 //
 		Chaos=0.080000 //
 		Inaccuracy=(X=128,Y=128)
-		WarnTargetPct=0.200000
 	End Object
 
-	Begin Object Class=FireParams Name=ClassicPrimaryFireParams_57mmSupp
+	Begin Object Class=M7A3Params_PrimaryFire Name=ClassicPrimaryFireParams_57mmSupp
 		FireInterval=0.090000 //lil slower
 		BurstFireRateFactor=1.00
-		FireEndAnim=	
-		AimedFireAnim="SightFire"	
 	FireEffectParams(0)=InstantEffectParams'ClassicPrimaryEffectParams_57mmSupp'
 	End Object
 		
@@ -116,14 +95,7 @@ defaultproperties
     // SECONDARY FIRE
     //=================================================================	
 	
-	Begin Object Class=ProjectileEffectParams Name=ClassicSecondaryEffectParams
-		ProjectileClass=Class'BWBP_JCF_Pro.M7A3TazerProj'
-		SpawnOffset=(X=15.000000,Y=10.000000,Z=-9.000000)
-		Speed=10240.000000
-		Damage=5
-		BotRefireRate=0.300000
-		WarnTargetPct=0.300000	
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.Tazer.BloodhoundTazerFire',Volume=2.250000)
+	Begin Object Class=M7A3Params_SecondaryEffect Name=ClassicSecondaryEffectParams
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicSecondaryFireParams
@@ -187,18 +159,12 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=ClassicParams
+	Begin Object Class=M7A3Params_Layout Name=ClassicParams
 		//Layout Core
 		LayoutName="Holosight"
-		Weight=30
 		//Attachments
-		WeaponBoneScales(0)=(BoneName="RDS",Slot=14,Scale=1f)
-		WeaponBoneScales(1)=(BoneName="Scope",Slot=16,Scale=0f)
 		//ADS
-		SightOffset=(X=-3.000000,Y=-0.440000,Z=10.70000)
 		SightMoveSpeedFactor=0.500000
-		SightingTime=0.25
-		ZoomType=ZT_Irons
 		//Function
 		InventorySize=6
 		bNeedCock=True
@@ -210,7 +176,7 @@ defaultproperties
 		AltFireParams(0)=FireParams'ClassicSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=ClassicParams_Scope
+	Begin Object Class=M7A3Params_Layout Name=ClassicParams_Scope
 		//Layout Core
 		LayoutName="Short Scope"
 		Weight=10
@@ -221,7 +187,6 @@ defaultproperties
 		//ADS
 		SightOffset=(X=0.000000,Y=-0.45000,Z=11.300000)
 		SightMoveSpeedFactor=0.500000
-		SightingTime=0.25
 		MaxZoom=3
 		ZoomType=ZT_Fixed
 		//Function
@@ -235,18 +200,13 @@ defaultproperties
 		AltFireParams(0)=FireParams'ClassicSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=ClassicParams_57mm
+	Begin Object Class=M7A3Params_Layout Name=ClassicParams_57mm
 		//Layout Core
 		LayoutName="5.7mm M7B2"
 		Weight=10
 		//Attachments
-		WeaponBoneScales(0)=(BoneName="RDS",Slot=14,Scale=1f)
-		WeaponBoneScales(1)=(BoneName="Scope",Slot=16,Scale=0f)
 		//ADS
-		SightOffset=(X=-3.000000,Y=-0.440000,Z=10.70000)
 		SightMoveSpeedFactor=0.500000
-		SightingTime=0.25
-		ZoomType=ZT_Irons
 		//Function
 		InventorySize=6
 		bNeedCock=True
@@ -258,19 +218,14 @@ defaultproperties
 		AltFireParams(0)=FireParams'ClassicSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=ClassicParams_57mmSupp
+	Begin Object Class=M7A3Params_Layout Name=ClassicParams_57mmSupp
 		//Layout Core
 		LayoutName="5.7mm M7B2 Supp"
 		Weight=10
 		//Attachments
-		WeaponBoneScales(0)=(BoneName="RDS",Slot=14,Scale=1f)
-		WeaponBoneScales(1)=(BoneName="Scope",Slot=16,Scale=0f)
 		GunAugments(0)=(GunAugmentClass=class'BallisticProV55.Augment_Suppressor',BoneName="tip",AugmentOffset=(x=-5,y=0,z=0),Scale=0.075,AugmentRot=(Pitch=32768,Roll=-16384,Yaw=0))
 		//ADS
-		SightOffset=(X=-3.000000,Y=-0.440000,Z=10.70000)
 		SightMoveSpeedFactor=0.500000
-		SightingTime=0.25
-		ZoomType=ZT_Irons
 		//Function
 		InventorySize=6
 		bNeedCock=True

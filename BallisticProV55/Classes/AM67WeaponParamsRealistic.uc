@@ -1,4 +1,4 @@
-class AM67WeaponParamsRealistic extends BallisticWeaponParams;
+class AM67WeaponParamsRealistic extends AM67WeaponParams;
 
 defaultproperties
 {
@@ -54,49 +54,21 @@ defaultproperties
         EffectString="Blinding flash"
     End Object
 
-    Begin Object Class=FireParams Name=RealisticSecondaryFireParams_Flash
+    Begin Object Class=AM67Params_SecondaryFire Name=RealisticSecondaryFireParams_Flash
 		TargetState="Flash"
         MaxHoldTime=0.500000
-        FireAnim="Idle"
         FireEndAnim=
-        FireInterval=10.000000
-        AmmoPerFire=0
         FireEffectParams(0)=FireEffectParams'RealisticSecondaryEffectParams_Flash'
     End Object
 	
 	//Combat Laser
-	Begin Object Class=InstantEffectParams Name=RealisticSecondaryEffectParams_CombatLaser
-		TraceRange=(Min=1500.000000,Max=6000.000000)
-		WaterTraceRange=4200.0
-		DecayRange=(Min=0.0,Max=0.0)
-		RangeAtten=0.10000
-		Damage=8.0
-		HeadMult=2.5
-		LimbMult=0.375
-		DamageType=Class'BallisticProV55.DTAM67Laser'
-		DamageTypeHead=Class'BallisticProV55.DTAM67LaserHead'
-		DamageTypeArm=Class'BallisticProV55.DTAM67Laser'
-		PenetrateForce=10
-		bPenetrate=True
-		PDamageFactor=0.6
-		WallPDamageFactor=0.4
-		MuzzleFlashClass=Class'BallisticProV55.GRS9LaserFlashEmitter'
-		FlashScaleFactor=0.700000
-		SpreadMode=FSM_Rectangle
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.Glock.Glk-LaserFire')
-		Recoil=0.0
-		Chaos=0.000000
-		Inaccuracy=(X=2,Y=2)
-		BotRefireRate=0.999000
-		WarnTargetPct=0.010000
+	Begin Object Class=AM67Params_SecondaryEffect_instant Name=RealisticSecondaryEffectParams_CombatLaser
 	End Object
 
-	Begin Object Class=FireParams Name=RealisticSecondaryFireParams_CombatLaser
+	Begin Object Class=AM67Params_SecondaryFire Name=RealisticSecondaryFireParams_CombatLaser
 		TargetState="CombatLaser"
 		FireInterval=0.050000
-		AmmoPerFire=0
 		BurstFireRateFactor=1.00
-		FireAnim="Idle"	
 	FireEffectParams(0)=InstantEffectParams'RealisticSecondaryEffectParams_CombatLaser'
 	End Object
 	
@@ -105,10 +77,8 @@ defaultproperties
 		BotRefireRate=0.300000
 	End Object
 	
-	Begin Object Class=FireParams Name=RealisticSecondaryFireParams_LaserSight
+	Begin Object Class=AM67Params_SecondaryFire Name=RealisticSecondaryFireParams_LaserSight
 		TargetState="LaserSight"
-		FireInterval=10.000000
-		AmmoPerFire=0
 		MaxHoldTime=0.500000
 		FireAnim=
 		FireEndAnim=
@@ -160,20 +130,16 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=RealisticParams
+	Begin Object Class=AM67Params_Layout Name=RealisticParams
 		//Layout core
 		LayoutName="Flash Bulb"
 		Weight=7
 		//Attachments
-		WeaponBoneScales(0)=(BoneName="Sight",Slot=12,Scale=0f)
 		//ADS
 		SightMoveSpeedFactor=0.500000
 		SightingTime=0.18
-		SightOffset=(X=-24,Y=0.06,Z=2.5)
 		//Function
 		PlayerSpeedFactor=1.100000
-        InventorySize=4
-		MagAmmo=9
 		bMagPlusOne=True
 		//ViewOffset=(X=9.000000,Y=7.000000,Z=-7.000000)
 		//SightOffset=(X=-12.000000,Y=-1.1750000,Z=14.150000)
@@ -193,11 +159,10 @@ defaultproperties
 		AltFireParams(0)=FireParams'RealisticSecondaryFireParams_Flash'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=RealisticParams_RDS
+	Begin Object Class=AM67Params_Layout Name=RealisticParams_RDS
 		//Layout core
 		LayoutName="RDS + Lasersight"
 		AltFireHint="Laser sight on/off"
-		Weight=2
 		//Attachments
 		WeaponBoneScales(0)=(BoneName="Sight",Slot=12,Scale=1f)
 		//ADS
@@ -206,8 +171,6 @@ defaultproperties
 		SightOffset=(X=-24,Y=0.06,Z=4.43)
 		//Function
 		PlayerSpeedFactor=1.100000
-        InventorySize=4
-		MagAmmo=9
 		bMagPlusOne=True
 		bDualBlocked=True
 		InitialWeaponMode=0
@@ -222,22 +185,17 @@ defaultproperties
 		AltFireParams(0)=FireParams'RealisticSecondaryFireParams_LaserSight'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=RealisticParams_CombatLaser
+	Begin Object Class=AM67Params_Layout Name=RealisticParams_CombatLaser
 		//Layout core
 		LayoutName="Combat Laser"
 		AltFireHint="Combat laser (hold)"
 		LayoutTags="combat_laser"
-		Weight=2
 		//Attachments
-		WeaponBoneScales(0)=(BoneName="Sight",Slot=12,Scale=0f)
 		// ADS handling
 		SightMoveSpeedFactor=0.5
 		SightingTime=0.18
-		SightOffset=(X=-24,Y=0.06,Z=2.5)
 		//Stats
 		PlayerSpeedFactor=1.100000
-        InventorySize=4
-		MagAmmo=9
 		bMagPlusOne=True
 		bDualBlocked=True
 		InitialWeaponMode=0
@@ -256,29 +214,4 @@ defaultproperties
 	Layouts(2)=WeaponParams'RealisticParams_CombatLaser'
 	
 	//Camos =====================================
-	Begin Object Class=WeaponCamo Name=AM67_Green
-		Index=0
-		CamoName="Green"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=AM67_Gray
-		Index=1
-		CamoName="Pounder"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.AM67Camos.AM67.AH104-MainMk2",Index=1,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=AM67_Silver
-		Index=2
-		CamoName="Special Edition"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.AM67Camos.AH999-Main",Index=1,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Camos(0)=WeaponCamo'AM67_Green'
-	Camos(1)=WeaponCamo'AM67_Gray'
-	Camos(2)=WeaponCamo'AM67_Silver'
 }

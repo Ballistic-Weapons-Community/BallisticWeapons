@@ -1,4 +1,4 @@
-class LS14WeaponParamsClassic extends BallisticWeaponParams;
+class LS14WeaponParamsClassic extends LS14WeaponParams;
 
 defaultproperties
 {
@@ -8,28 +8,18 @@ defaultproperties
     //=================================================================	
 	
 	//Long Barrel
-	Begin Object Class=InstantEffectParams Name=ClassicPrimaryEffectParams
-		TraceRange=(Min=1500000.000000,Max=1500000.000000)
+	Begin Object Class=LS14Params_PrimaryEffect Name=ClassicPrimaryEffectParams
 		WaterTraceRange=5000.0
 		DecayRange=(Min=0.0,Max=0.0)
 		Damage=35
 		HeadMult=2.75
 		LimbMult=0.65
-		DamageType=Class'BWBP_SKC_Pro.DTLS14Body'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DTLS14Head'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DTLS14Limb'
 		PenetrationEnergy=64.000000
-		PenetrateForce=400
-		bPenetrate=True
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
-		MuzzleFlashClass=Class'BWBP_SKC_Pro.LS14FlashEmitter'
-		FlashScaleFactor=0.400000
 		FireSound=(Sound=SoundGroup'BWBP_SKC_Sounds.LS14.Gauss-Fire',Volume=0.900000)
 		Recoil=100.000000
 		Chaos=-1.0
-		BotRefireRate=1.050000
-		WarnTargetPct=0.050000
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicPrimaryFireParams
@@ -41,28 +31,18 @@ defaultproperties
 	End Object
 	
 	//Long Barrel - Double
-	Begin Object Class=InstantEffectParams Name=ClassicPrimaryEffectParams_Dbl
-		TraceRange=(Min=1500000.000000,Max=1500000.000000)
+	Begin Object Class=LS14Params_PrimaryEffect Name=ClassicPrimaryEffectParams_Dbl
 		WaterTraceRange=5000.0
 		DecayRange=(Min=0.0,Max=0.0)
 		Damage=70
 		HeadMult=2.75
 		LimbMult=0.65
-		DamageType=Class'BWBP_SKC_Pro.DTLS14Body'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DTLS14Head'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DTLS14Limb'
 		PenetrationEnergy=64.000000
-		PenetrateForce=400
-		bPenetrate=True
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
-		MuzzleFlashClass=Class'BWBP_SKC_Pro.LS14FlashEmitter'
-		FlashScaleFactor=0.400000
 		FireSound=(Sound=Sound'BWBP_SKC_Sounds.LS14.Gauss-FireDouble',Volume=0.900000)
 		Recoil=2000.000000
 		Chaos=1.5
-		BotRefireRate=1.050000
-		WarnTargetPct=0.050000
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicPrimaryFireParams_Dbl
@@ -75,29 +55,19 @@ defaultproperties
 	End Object
 
 	//Auto
-	Begin Object Class=InstantEffectParams Name=ClassicPrimaryEffectParams_Auto
-		TraceRange=(Min=1500000.000000,Max=1500000.000000)
+	Begin Object Class=LS14Params_PrimaryEffect Name=ClassicPrimaryEffectParams_Auto
 		WaterTraceRange=5000.0
 		DecayRange=(Min=0.0,Max=0.0)
 		Damage=30
 		HeadMult=1.75
 		LimbMult=0.75
-		DamageType=Class'BWBP_SKC_Pro.DTLS14Body'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DTLS14Head'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DTLS14Limb'
 		PenetrationEnergy=64.000000
-		PenetrateForce=400
-		bPenetrate=True
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
-		MuzzleFlashClass=Class'BWBP_SKC_Pro.LS14FlashEmitter'
-		FlashScaleFactor=0.400000
 		//FireSound=(Sound=None)
 		Recoil=75.000000
 		Chaos=-0.1
 		//FireSound=(Sound=SoundGroup'BWBP_SKC_Sounds.LS440.AQ-Fire',Volume=0.900000)
-		BotRefireRate=1.050000
-		WarnTargetPct=0.050000
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicPrimaryFireParams_Auto
@@ -109,29 +79,19 @@ defaultproperties
 	End Object
 
 	//Gatling
-	Begin Object Class=InstantEffectParams Name=ClassicPrimaryEffectParams_Gatling
-		TraceRange=(Min=1500000.000000,Max=1500000.000000)
+	Begin Object Class=LS14Params_PrimaryEffect Name=ClassicPrimaryEffectParams_Gatling
 		WaterTraceRange=5000.0
 		DecayRange=(Min=0.0,Max=0.0)
 		Damage=30
 		HeadMult=1.75
 		LimbMult=0.65
-		DamageType=Class'BWBP_SKC_Pro.DTLS14Body'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DTLS14Head'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DTLS14Limb'
 		PenetrationEnergy=64.000000
-		PenetrateForce=400
-		bPenetrate=True
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
-		MuzzleFlashClass=Class'BWBP_SKC_Pro.LS14FlashEmitter'
-		FlashScaleFactor=0.400000
 		FireSound=(Sound=None)
 		Inaccuracy=(X=256,Y=256)
 		Recoil=25.000000
 		Chaos=-0.1
-		BotRefireRate=1.050000
-		WarnTargetPct=0.050000
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicPrimaryFireParams_Gatling
@@ -271,14 +231,13 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=ClassicParams
+	Begin Object Class=LS14Params_Layout Name=ClassicParams
 		//Layout core
 		LayoutName="Marksman"
 		LayoutDescription="Scope, Rockets, Double Barrel"
 		Weight=30
 		
 		//Visual
-		WeaponBoneScales(0)=(BoneName="Scope",Slot=91,Scale=1f)
 		WeaponBoneScales(1)=(BoneName="RDS",Slot=92,Scale=0f)
 		WeaponBoneScales(2)=(BoneName="LongBarrel",Slot=93,Scale=1f)
 		WeaponBoneScales(3)=(BoneName="ShortBarrel",Slot=94,Scale=0f)
@@ -287,7 +246,6 @@ defaultproperties
 		//ADS
 		ZoomType=ZT_Logarithmic
 		SightPivot=(Pitch=600,Roll=-1024)
-		SightMoveSpeedFactor=0.500000
 		
 		//Function
 		PlayerSpeedFactor=1.000000
@@ -304,11 +262,10 @@ defaultproperties
 		AltFireParams(0)=FireParams'ClassicSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=ClassicParams_Carbine
+	Begin Object Class=LS14Params_Layout Name=ClassicParams_Carbine
 		//Layout core
 		LayoutName="Carbine"
 		LayoutDescription="Reflex Sight, Rockets, Double Barrel, Light"
-		Weight=10
 		
 		//Visual
 		WeaponBoneScales(0)=(BoneName="Scope",Slot=91,Scale=0f)
@@ -320,7 +277,6 @@ defaultproperties
 		
 		//ADS
 		ZoomType=ZT_Irons
-		SightMoveSpeedFactor=0.500000
 		
 		//Function
 		PlayerSpeedFactor=1.100000
@@ -339,19 +295,17 @@ defaultproperties
 		AltFireParams(0)=FireParams'ClassicSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=ClassicParams_Auto
+	Begin Object Class=LS14Params_Layout Name=ClassicParams_Auto
 		//Layout core
 		LayoutName="Laser Repeater"
 		LayoutDescription="Automatic Barrel, Big Battery"
 		LayoutTags="gatling"
-		Weight=10
 		
 		//Visual
 		LayoutMesh=SkeletalMesh'BWBP_SKC_Anim.LS440_FPm'
 		AttachmentMesh=SkeletalMesh'BWBP_SKC_Anim.LS440_TPm'
 		PickupMesh=StaticMesh'BWBP_SKC_Static.LS440.LS440PickupLo'
 		PickupDrawScale=0.1
-		WeaponBoneScales(0)=(BoneName="Scope",Slot=91,Scale=1f)
 		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
 		WeaponMaterialSwaps(1)=(Material=Texture'BWBP_SKC_Tex.LS440.LS440-Blue',Index=1,AIndex=-1,PIndex=-1)
 		ViewOffset=(X=5.000000,Y=10.000000,Z=-3.000000)
@@ -361,7 +315,6 @@ defaultproperties
 		//ADS
 		SightOffset=(X=5.000000,Y=0.00000,Z=2.750000)
 		ZoomType=ZT_Fixed
-		SightMoveSpeedFactor=0.500000
 		
 		//Function
 		PlayerSpeedFactor=0.900000
@@ -381,12 +334,11 @@ defaultproperties
 		AltFireParams(0)=FireParams'ClassicSecondaryFireParams_Scope'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=ClassicParams_Gatling
+	Begin Object Class=LS14Params_Layout Name=ClassicParams_Gatling
 		//Layout core
 		LayoutName="Laser Gatling"
 		LayoutDescription="Gatling Barrel, Backpack Battery"
 		LayoutTags="gatling,rapid,backpack"
-		Weight=10
 		
 		//Visual
 		LayoutMesh=SkeletalMesh'BWBP_SKC_Anim.LS440_FPm'
@@ -402,7 +354,6 @@ defaultproperties
 		//ADS
 		SightOffset=(X=11.000000,Y=-0.00000,Z=4.700000)
 		ZoomType=ZT_Irons
-		SightMoveSpeedFactor=0.500000
 		
 		//Function
 		PlayerSpeedFactor=0.800000
@@ -427,27 +378,4 @@ defaultproperties
 	Layouts(3)=WeaponParams'ClassicParams_Gatling'
 	
 	//Camos =====================================
-	Begin Object Class=WeaponCamo Name=LS14_Black
-		Index=0
-		CamoName="Black"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=LS440_Black
-		Index=1
-		CamoName="Black"
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=LS440_Green
-		Index=2
-		CamoName="OD Green"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.LS440Camos.LS440-Green",Index=1,AIndex=0,PIndex=-1)
-		Weight=5
-	End Object
-	
-	Camos(0)=WeaponCamo'LS14_Black'
-	Camos(1)=WeaponCamo'LS440_Black'
-	Camos(2)=WeaponCamo'LS440_Green'
 }

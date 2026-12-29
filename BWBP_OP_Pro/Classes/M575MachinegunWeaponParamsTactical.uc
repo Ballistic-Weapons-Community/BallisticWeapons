@@ -7,23 +7,13 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=TacticalPrimaryEffectParams
-		TraceRange=(Min=15000.000000,Max=15000.000000)
+	Begin Object Class=M575MachinegunParams_PrimaryEffect Name=TacticalPrimaryEffectParams
 		DecayRange=(Min=2625,Max=6300) // 50-120m
 		RangeAtten=0.75
 		Damage=55 // 7.62 NATO
         HeadMult=3.25
         LimbMult=0.75
-		DamageType=Class'BWBP_OP_Pro.DTM575MG'
-		DamageTypeHead=Class'BWBP_OP_Pro.DTM575MGHead'
-		DamageTypeArm=Class'BWBP_OP_Pro.DTM575MG'
-		PenetrationEnergy=32
-		PenetrateForce=150
-		bPenetrate=True
-		MuzzleFlashClass=Class'BallisticProV55.Fifty9FlashEmitter'
-		FlashScaleFactor=0.700000
 		Recoil=250.000000
-		WarnTargetPct=0.200000
 		FireSound=(Sound=SoundGroup'BWBP_OP_Sounds.M575.M575-FireHeavy',Volume=2.300000,Slot=SLOT_Interact,bNoOverride=False)
 	End Object
 

@@ -28,24 +28,17 @@ defaultproperties
     //=================================================================	
 	
 	
-		Begin Object Class=InstantEffectParams Name=ClassicSecondaryEffectParams
+		Begin Object Class=HVCMk9Params_SecondaryEffect Name=ClassicSecondaryEffectParams
 			TraceRange=(Min=1600.000000,Max=1600.000000)
 			WaterTraceRange=5000.0
 			DecayRange=(Min=0.0,Max=0.0)
 			Damage=285.0
 			HeadMult=1.315789
 			LimbMult=0.754385
-			DamageType=Class'BallisticProV55.DT_HVCRedLightning'
-			DamageTypeHead=Class'BallisticProV55.DT_HVCRedLightning'
-			DamageTypeArm=Class'BallisticProV55.DT_HVCRedLightning'
 			PDamageFactor=0.6
 			WallPDamageFactor=0.4
 			SpreadMode=FSM_Rectangle
-			MuzzleFlashClass=Class'BallisticProV55.HVCMk9RedMuzzleFlash'
-			FireSound=(Sound=Sound'BW_Core_WeaponSound.LightningGun.LG-SecFire',Volume=0.900000)
-			Recoil=96.000000
 			Chaos=-1.0
-			PushbackForce=1600.000000
 			Inaccuracy=(X=2,Y=2)
 			BotRefireRate=1.000000
 			WarnTargetPct=0.200000

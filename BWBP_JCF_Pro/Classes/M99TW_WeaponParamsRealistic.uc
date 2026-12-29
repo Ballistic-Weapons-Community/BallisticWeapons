@@ -70,17 +70,7 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=RealisticParams
-		InventorySize=12
-		SightMoveSpeedFactor=0.8
-		SightingTime=0.010000		
-		DisplaceDurationMult=1.25
-		MagAmmo=1
-		PlayerSpeedFactor=0.850000
-		PlayerJumpFactor=0.880000
-		SightOffset=(X=-10.000000,Y=-2.000000,Z=12.000000)
-		SightPivot=(Roll=-1024)
-		ZoomType=ZT_Logarithmic
+	Begin Object Class=M99TW_Params_Layout Name=RealisticParams
 		RecoilParams(0)=RecoilParams'RealisticRecoilParams'
 		AimParams(0)=AimParams'RealisticAimParams'
 		FireParams(0)=FireParams'RealisticPrimaryFireParams'

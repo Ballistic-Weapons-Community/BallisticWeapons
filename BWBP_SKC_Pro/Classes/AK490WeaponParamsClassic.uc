@@ -1,4 +1,4 @@
-class AK490WeaponParamsClassic extends BallisticWeaponParams;
+class AK490WeaponParamsClassic extends AK490WeaponParams;
 
 defaultproperties
 {
@@ -7,29 +7,21 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=ClassicPrimaryEffectParams
-		TraceRange=(Min=12000.000000,Max=13000.000000)
+	Begin Object Class=AK490Params_PrimaryEffect Name=ClassicPrimaryEffectParams
 		WaterTraceRange=10400.0
 		DecayRange=(Min=0.0,Max=0.0)
 		RangeAtten=0.800000
 		Damage=35
 		HeadMult=2.85
 		LimbMult=0.5
-		DamageType=Class'BWBP_SKC_Pro.DT_AK490Bullet'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_AK490BulletHead'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_AK490Bullet'
 		PenetrationEnergy=70.000000
-		PenetrateForce=180
-		bPenetrate=True
 		PDamageFactor=0.600000
 		WallPDamageFactor=0.600000
 		MuzzleFlashClass=Class'BallisticProV55.XK2FlashEmitter_C'
-		FlashScaleFactor=0.800000
 		FireSound=(Sound=SoundGroup'BWBP_SKC_Sounds.AK47.AK47-Fire',Volume=1.500000,Slot=SLOT_Interact,bNoOverride=False)
 		Recoil=286.000000
 		Chaos=-1.0
 		Inaccuracy=(X=12,Y=12)
-		WarnTargetPct=0.200000
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicPrimaryFireParams
@@ -40,29 +32,21 @@ defaultproperties
 	End Object
 	
 	//Long Barrel
-	Begin Object Class=InstantEffectParams Name=ClassicPrimaryEffectParams_HeavyBarrel
-		TraceRange=(Min=12000.000000,Max=13000.000000)
+	Begin Object Class=AK490Params_PrimaryEffect Name=ClassicPrimaryEffectParams_HeavyBarrel
 		WaterTraceRange=10400.0
 		DecayRange=(Min=0.0,Max=0.0)
 		RangeAtten=0.800000
 		Damage=35
 		HeadMult=2.85
 		LimbMult=0.5
-		DamageType=Class'BWBP_SKC_Pro.DT_AK490Bullet'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_AK490BulletHead'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_AK490Bullet'
 		PenetrationEnergy=70.000000
-		PenetrateForce=180
-		bPenetrate=True
 		PDamageFactor=0.600000
 		WallPDamageFactor=0.600000
 		MuzzleFlashClass=Class'BallisticProV55.M50FlashEmitter_C' //
-		FlashScaleFactor=0.800000
 		FireSound=(Sound=SoundGroup'BWBP_SKC_Sounds.AK47.AK490-Fire',Volume=1.500000,Slot=SLOT_Interact,bNoOverride=False) //
 		Recoil=256.000000 //
 		Chaos=0.05
 		Inaccuracy=(X=6,Y=6)
-		WarnTargetPct=0.200000
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicPrimaryFireParams_HeavyBarrel
@@ -73,29 +57,21 @@ defaultproperties
 	End Object
 	
 	//Suppressed
-	Begin Object Class=InstantEffectParams Name=ClassicPrimaryEffectParams_Suppressed
-		TraceRange=(Min=12000.000000,Max=13000.000000)
+	Begin Object Class=AK490Params_PrimaryEffect Name=ClassicPrimaryEffectParams_Suppressed
 		WaterTraceRange=10400.0
 		DecayRange=(Min=0.0,Max=0.0)
 		RangeAtten=0.800000
 		Damage=35
 		HeadMult=2.85
 		LimbMult=0.5
-		DamageType=Class'BWBP_SKC_Pro.DT_AK490Bullet'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_AK490BulletHead'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_AK490Bullet'
 		PenetrationEnergy=70.000000
-		PenetrateForce=180
-		bPenetrate=True
 		PDamageFactor=0.600000
 		WallPDamageFactor=0.600000
 		MuzzleFlashClass=Class'BallisticProV55.XK2SilencedFlash' //
-		FlashScaleFactor=0.800000
 		FireSound=(Sound=SoundGroup'BWBP_SKC_Sounds.AK47.AK490-SilFire',Volume=1.500000,Radius=768.000000,batten=false) //
 		Recoil=226.000000 //
 		Chaos=0.05
 		Inaccuracy=(X=4,Y=4)
-		WarnTargetPct=0.200000
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicPrimaryFireParams_Suppressed
@@ -109,14 +85,7 @@ defaultproperties
     // SECONDARY FIRE
     //=================================================================	
 	
-	Begin Object Class=ProjectileEffectParams Name=ClassicSecondaryEffectParams
-		ProjectileClass=Class'BWBP_SKC_Pro.AK490Knife'
-		SpawnOffset=(X=12.000000,Y=10.000000,Z=-15.000000)
-		Speed=8500.000000
-		MaxSpeed=8500.000000
-		Damage=90
-		BotRefireRate=0.300000
-		WarnTargetPct=0.300000
+	Begin Object Class=AK490Params_SecondaryEffect_projectile Name=ClassicSecondaryEffectParams
 		FireSound=(Sound=Sound'BWBP_SKC_Sounds.AK47.AK47-KnifeFire',Volume=1.350000)
 	End Object
 
@@ -265,71 +234,4 @@ defaultproperties
     Layouts(2)=WeaponParams'ClassicParams_Scope'
 	
 	//Camos =====================================
-	Begin Object Class=WeaponCamo Name=AK_Black
-		Index=0
-		CamoName="Black"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=AK_Desert
-		Index=1
-		CamoName="Desert"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.AK490Camos.AK490-C-CamoDesert",Index=1,AIndex=1,PIndex=1)
-		WeaponMaterialSwaps(2)=(Material=Texture'BWBP_SKC_Tex.AK490.AK490-Misc',Index=-1,AIndex=0,PIndex=-1)
-		Weight=20
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=AK_Flecktarn
-		Index=2
-		CamoName="Jungle"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.AK490Camos.AK490-UC-CamoGerman",Index=1,AIndex=1,PIndex=1)
-		WeaponMaterialSwaps(2)=(Material=Texture'BWBP_SKC_Tex.AK490.AK490-Misc',Index=-1,AIndex=0,PIndex=-1)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=AK_Blood
-		Index=3
-		CamoName="Bloodied"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.AK490Camos.AK490-UC-CamoBlood",Index=1,AIndex=1,PIndex=1)
-		WeaponMaterialSwaps(2)=(Material=Texture'BWBP_SKC_Tex.AK490.AK490-Misc',Index=-1,AIndex=0,PIndex=-1)
-		Weight=3
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=AK_Blue
-		Index=4
-		CamoName="Blue"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.AK490Camos.AK490-R-CamoBlue",Index=1,AIndex=1,PIndex=1)
-		WeaponMaterialSwaps(2)=(Material=Texture'BWBP_SKC_Tex.AK490.AK490-Misc',Index=-1,AIndex=0,PIndex=-1)
-		Weight=3
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=AK_Red
-		Index=5
-		CamoName="Red"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.AK490Camos.AK490-R-CamoRed",Index=1,AIndex=1,PIndex=1)
-		WeaponMaterialSwaps(2)=(Material=Texture'BWBP_SKC_Tex.AK490.AK490-Misc',Index=-1,AIndex=0,PIndex=-1)
-		Weight=3
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=AK_AU
-		Index=6
-		CamoName="Gold"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.AK490Camos.GoldAK-Shine",Index=1,AIndex=1,PIndex=1)
-		WeaponMaterialSwaps(2)=(Material=Texture'BWBP_SKC_Tex.AK490.AK490-Misc',Index=-1,AIndex=0,PIndex=-1)
-		Weight=1
-	End Object
-	
-	Camos(0)=WeaponCamo'AK_Black' //Black
-	Camos(1)=WeaponCamo'AK_Desert'
-	Camos(2)=WeaponCamo'AK_Flecktarn'
-	Camos(3)=WeaponCamo'AK_Blood'
-	Camos(4)=WeaponCamo'AK_Blue'
-	Camos(5)=WeaponCamo'AK_Red'
-	Camos(6)=WeaponCamo'AK_AU'
 }

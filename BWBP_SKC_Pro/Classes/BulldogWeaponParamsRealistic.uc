@@ -1,4 +1,4 @@
-class BulldogWeaponParamsRealistic extends BallisticWeaponParams;
+class BulldogWeaponParamsRealistic extends BulldogWeaponParams;
 
 defaultproperties
 {
@@ -7,23 +7,16 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=RealisticPrimaryEffectParams
+	Begin Object Class=BulldogParams_PrimaryEffect Name=RealisticPrimaryEffectParams
 		TraceRange=(Min=5500.000000,Max=7000.000000) //.75 HE shell
 		WaterTraceRange=2100.0
 		DecayRange=(Min=0.0,Max=0.0)
 		RangeAtten=0.100000
 		Damage=195
-		HeadMult=1.5
 		LimbMult=0.7
-		DamageType=Class'BWBP_SKC_Pro.DTBulldog'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DTBulldogHead'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DTBulldog'
 		PenetrationEnergy=4.000000
-		PenetrateForce=250
-		bPenetrate=True
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
-		MuzzleFlashClass=Class'BallisticProV55.M925FlashEmitter'
 		FlashScaleFactor=2.100000
 		FireSound=(Sound=Sound'BWBP_SKC_Sounds.Bulldog.Bulldog-HFire',Volume=7.500000)
 		Recoil=3096.000000
@@ -138,22 +131,4 @@ defaultproperties
 	Layouts(0)=WeaponParams'RealisticParams'
 	
 	//Camos =====================================
-	Begin Object Class=WeaponCamo Name=Bull_Red
-		Index=0
-		CamoName="Red"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=Bull_Wood
-		Index=1
-		CamoName="Wood"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.BulldogCamos.PugDog-Shine",Index=1,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(2)=(Material=Texture'BWBP_SKC_Tex.Bulldog.Bulldog-Scope',Index=2,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(3)=(Material=Shader'BWBP_OP_Tex.M575.M575_RDS_SH1',Index=3,AIndex=-1,PIndex=-1)
-		Weight=20
-	End Object
-	
-	Camos(0)=WeaponCamo'Bull_Red'
-	Camos(1)=WeaponCamo'Bull_Wood'
 }

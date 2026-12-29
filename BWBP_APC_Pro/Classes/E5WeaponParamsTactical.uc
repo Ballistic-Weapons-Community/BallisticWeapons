@@ -28,40 +28,15 @@ defaultproperties
         BotRefireRate=0.99	
     End Object
 
-    Begin Object Class=ProjectileEffectParams Name=TacticalMultiEffectParams
-        ProjectileClass=Class'BWBP_APC_Pro.E5Projectile_SG'
-        SpawnOffset=(X=20.000000,Y=9.000000,Z=-9.000000)
-        MuzzleFlashClass=Class'BWBP_APC_Pro.E5FlashEmitter'
+    Begin Object Class=E5Params_MultiEffect Name=TacticalMultiEffectParams
         Speed=5500.000000
         MaxSpeed=5500.000000
-        AccelSpeed=60000.000000
         Damage=42.000000
-        DamageRadius=64.000000
         MaxDamageGainFactor=0.25
         DamageGainEndTime=0.3
-        FlashScaleFactor=0.750000
-        FireSound=(Sound=Sound'BWBP_SKC_Sounds.MVPR.MVPR-Fire',Volume=1.200000,Slot=SLOT_Interact,bNoOverride=False)
-        Chaos=0.5
-        Recoil=768
-        WarnTargetPct=0.2
-        BotRefireRate=0.99	
     End Object
 
-    Begin Object Class=ProjectileEffectParams Name=TacticalSniperEffectParams
-        ProjectileClass=Class'BWBP_APC_Pro.E5Projectile_Snpr'
-        SpawnOffset=(X=20.000000,Y=9.000000,Z=-9.000000)
-        MuzzleFlashClass=Class'BWBP_APC_Pro.E5FlashEmitter'
-        Speed=5500.000000
-        MaxSpeed=50000.000000
-        AccelSpeed=100000.000000
-        Damage=50.000000
-        DamageRadius=64.000000
-        FlashScaleFactor=0.750000
-        Chaos=0.350000
-        FireSound=(Sound=Sound'BW_Core_WeaponSound.VPR.VPR-Fire',Volume=1.200000,Slot=SLOT_Interact,bNoOverride=False)
-        Recoil=768.000000
-        WarnTargetPct=0.1
-        BotRefireRate=0.99	
+    Begin Object Class=E5Params_SniperEffect Name=TacticalSniperEffectParams
     End Object
 
     Begin Object Class=FireParams Name=TacticalSeriesFireParams
@@ -97,23 +72,10 @@ defaultproperties
     // SECONDARY FIRE
     //=================================================================	
 
-    Begin Object Class=InstantEffectParams Name=TacticalLaserEffectParams
-        TraceRange=(Min=10000.000000,Max=10000.000000)
-        WaterTraceRange=5000
+    Begin Object Class=E5Params_LaserEffect Name=TacticalLaserEffectParams
         Damage=14.000000
         HeadMult=2.5
         LimbMult=0.75
-        DamageType=Class'BWBP_APC_Pro.DTE5Laser'
-        DamageTypeHead=Class'BWBP_APC_Pro.DTE5LaserHead'
-        DamageTypeArm=Class'BWBP_APC_Pro.DTE5Laser'
-        PenetrateForce=200
-        bPenetrate=True
-        MuzzleFlashClass=Class'BWBP_APC_Pro.E5FlashEmitter'
-        FlashScaleFactor=0.750000
-        Chaos=0.000000
-	    Recoil=0
-        FireSound=(Sound=Sound'BW_Core_WeaponSound.VPR.VPR-Fire',Volume=1.200000,Slot=SLOT_Interact,bNoOverride=False)
-        WarnTargetPct=0.2
     End Object
 
     Begin Object Class=FireParams Name=TacticalLaserFireParams

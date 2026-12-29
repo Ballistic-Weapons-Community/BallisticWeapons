@@ -1,4 +1,4 @@
-class AR23WeaponParamsTactical extends BallisticWeaponParams;
+class AR23WeaponParamsTactical extends AR23WeaponParams;
 
 static simulated function SetAttachmentParams(BallisticAttachment BWA)
 {
@@ -13,68 +13,40 @@ defaultproperties
     //=================================================================	
 	
 	//Muzzle Brake
-	Begin Object Class=InstantEffectParams Name=TacticalPrimaryEffectParams
-		TraceRange=(Min=12000.000000,Max=15000.000000)
-		WaterTraceRange=12000.0
+	Begin Object Class=AR23Params_PrimaryEffect Name=TacticalPrimaryEffectParams
 		Damage=80 // .50
         HeadMult=3
         LimbMult=0.75
-		DamageType=Class'BWBP_SKC_Pro.DT_AR23HR'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_AR23HRHead'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_AR23HR'
 		PenetrationEnergy=96
 		PenetrateForce=100.000000
-		bPenetrate=True
 		PDamageFactor=0.8
-		PushbackForce=250.000000
 		WallPDamageFactor=0.75
-		SpreadMode=FSM_Rectangle
 		MuzzleFlashClass=Class'BallisticProV55.M925FlashEmitter'
-		FlashScaleFactor=0.5
 		FireSound=(Sound=SoundGroup'BWBP_SKC_Sounds.AR23.AR23-HFire',Volume=1.750000,Slot=SLOT_Interact,bNoOverride=False)
-		Recoil=1024.000000
 		Chaos=0.080000
-		WarnTargetPct=0.200000
 	End Object
 
-	Begin Object Class=FireParams Name=TacticalPrimaryFireParams
-		AimedFireAnim="SightFire"
+	Begin Object Class=AR23Params_PrimaryFire Name=TacticalPrimaryFireParams
 		FireInterval=0.170000
-		BurstFireRateFactor=1
-		FireEndAnim=	
 		FireEffectParams(0)=InstantEffectParams'TacticalPrimaryEffectParams'
 	End Object
 	
 	//Suppressed
-	Begin Object Class=InstantEffectParams Name=TacticalPrimaryEffectParams_Supp
-		TraceRange=(Min=12000.000000,Max=15000.000000)
-		WaterTraceRange=12000.0
+	Begin Object Class=AR23Params_PrimaryEffect Name=TacticalPrimaryEffectParams_Supp
 		Damage=80 // .50
         HeadMult=3
         LimbMult=0.75
-		DamageType=Class'BWBP_SKC_Pro.DT_AR23HR'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_AR23HRHead'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_AR23HR'
 		PenetrationEnergy=96
 		PenetrateForce=100.000000
-		bPenetrate=True
 		PDamageFactor=0.8
-		PushbackForce=250.000000
 		WallPDamageFactor=0.75
-		SpreadMode=FSM_Rectangle
 		MuzzleFlashClass=Class'BallisticProV55.XK2SilencedFlash'
-		FlashScaleFactor=0.500000
 		FireSound=(Sound=SoundGroup'BWBP_SKC_Sounds.AR23.AR23-Sil',Volume=1.550000,Slot=SLOT_Interact,bNoOverride=False,batten=false)
-		Recoil=1024.000000
 		Chaos=0.080000
-		WarnTargetPct=0.200000
 	End Object
 
-	Begin Object Class=FireParams Name=TacticalPrimaryFireParams_Supp
-		AimedFireAnim="SightFire"
+	Begin Object Class=AR23Params_PrimaryFire Name=TacticalPrimaryFireParams_Supp
 		FireInterval=0.185000
-		BurstFireRateFactor=1
-		FireEndAnim=	
 		FireEffectParams(0)=InstantEffectParams'TacticalPrimaryEffectParams_Supp'
 	End Object
 		
@@ -82,20 +54,14 @@ defaultproperties
     // SECONDARY FIRE
     //=================================================================	
 	
-	Begin Object Class=ShotgunEffectParams Name=TacticalSecondaryEffectParams
+	Begin Object Class=AR23Params_SecondaryEffect Name=TacticalSecondaryEffectParams
 		TraceRange=(Min=2560.000000,Max=2560.000000)
-		WaterTraceRange=5000.0
 		TraceCount=10
 		TracerClass=Class'BallisticProV55.TraceEmitter_MRTsix'
-		ImpactManager=Class'BallisticProV55.IM_Shell'
 		Damage=13
 		HeadMult=1.75
         LimbMult=0.85
-		DamageType=Class'BWBP_SKC_Pro.DT_AR23Flak'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_AR23Flak'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_AR23Flak'
 		PenetrateForce=100
-		bPenetrate=True
 		PushbackForce=1850.000000
 		MomentumTransfer=50.000000
 		MuzzleFlashClass=Class'BallisticProV55.MRT6FlashEmitter'
@@ -103,9 +69,6 @@ defaultproperties
 		Recoil=1536.000000
 		Chaos=0.25
 		Inaccuracy=(X=256,Y=256)
-		BotRefireRate=0.300000
-		WarnTargetPct=0.300000	
-		FireSound=(Sound=SoundGroup'BWBP_SKC_Sounds.Misc.FLAK-Fire',Volume=1.800000)
 	End Object
 
 	Begin Object Class=FireParams Name=TacticalSecondaryFireParams
@@ -199,13 +162,10 @@ defaultproperties
 	End Object
 	
 	//ACOG
-	Begin Object Class=WeaponParams Name=TacticalParams_3X
+	Begin Object Class=AR23Params_Layout Name=TacticalParams_3X
 		//Layout core
-		Weight=10
 		LayoutName="3X Scope"
 		//Attachments
-		WeaponBoneScales(0)=(BoneName="IronsFront",Slot=50,Scale=0f)
-		WeaponBoneScales(1)=(BoneName="IronsRear",Slot=51,Scale=0f)
 		WeaponBoneScales(2)=(BoneName="GLIrons",Slot=52,Scale=0f)
 		WeaponBoneScales(3)=(BoneName="Holo",Slot=53,Scale=0f)
 		WeaponBoneScales(4)=(BoneName="MuzzleAttachment",Slot=54,Scale=1f)
@@ -216,11 +176,9 @@ defaultproperties
 		//Function
 		PlayerSpeedFactor=0.9
         PlayerJumpFactor=0.9
-		InventorySize=7
         SightMoveSpeedFactor=0.45
 		SightingTime=0.58 //+0.3
 		DisplaceDurationMult=1.2
-		MagAmmo=10
 		//SightOffset=(X=5,Y=0.000000,Z=16.700000)
 		WeaponModes(0)=(ModeName="Semi",ModeID="WM_SemiAuto",Value=1.000000)
 		WeaponModes(1)=(ModeName="Burst",ModeID="WM_BigBurst",Value=3.000000)
@@ -233,13 +191,10 @@ defaultproperties
 	End Object
 	
 	//Sniper
-	Begin Object Class=WeaponParams Name=TacticalParams_8X
+	Begin Object Class=AR23Params_Layout Name=TacticalParams_8X
 		//Layout core
-		Weight=10
 		LayoutName="8X Scope"
 		//Attachments
-		WeaponBoneScales(0)=(BoneName="IronsFront",Slot=50,Scale=0f)
-		WeaponBoneScales(1)=(BoneName="IronsRear",Slot=51,Scale=0f)
 		WeaponBoneScales(2)=(BoneName="GLIrons",Slot=52,Scale=0f)
 		WeaponBoneScales(3)=(BoneName="Holo",Slot=53,Scale=0f)
 		WeaponBoneScales(4)=(BoneName="MuzzleAttachment",Slot=54,Scale=1f)
@@ -252,11 +207,9 @@ defaultproperties
 		//Function
 		PlayerSpeedFactor=0.9
         PlayerJumpFactor=0.9
-		InventorySize=7
         SightMoveSpeedFactor=0.45
 		SightingTime=0.61 //+0.6
 		DisplaceDurationMult=1.2
-		MagAmmo=10
 		//SightOffset=(X=5,Y=0.000000,Z=16.700000)
 		WeaponModes(0)=(ModeName="Semi",ModeID="WM_SemiAuto",Value=1.000000)
 		WeaponModes(1)=(ModeName="Burst",ModeID="WM_BigBurst",Value=3.000000,bUnavailable=true)
@@ -298,7 +251,7 @@ defaultproperties
 		AltFireParams(0)=FireParams'TacticalSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=TacticalParams_Irons
+	Begin Object Class=AR23Params_Layout Name=TacticalParams_Irons
 		//Layout core
 		Weight=3
 		LayoutName="Iron Sights"
@@ -311,11 +264,9 @@ defaultproperties
 		//Function
 		PlayerSpeedFactor=0.9
         PlayerJumpFactor=0.9
-		InventorySize=7
         SightMoveSpeedFactor=0.45
 		SightingTime=0.45 //-1
 		DisplaceDurationMult=1.2
-		MagAmmo=10
 		WeaponModes(0)=(ModeName="Semi",ModeID="WM_SemiAuto",Value=1.000000)
 		WeaponModes(1)=(ModeName="Burst",ModeID="WM_BigBurst",Value=3.000000)
 		WeaponModes(2)=(ModeName="Auto",ModeID="WM_FullAuto",bUnavailable=true)
@@ -333,50 +284,4 @@ defaultproperties
 	Layouts(3)=WeaponParams'TacticalParams_Irons'
 	
 	//Camos ====================================
-	Begin Object Class=WeaponCamo Name=AR23_Tan
-		Index=0
-		CamoName="Tan"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=AR23_Digital
-		Index=1
-		CamoName="Digital"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.AR23Camos.AR23-MainDigital",Index=1,AIndex=0,PIndex=5)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=AR23_Winter
-		Index=2
-		CamoName="Winter"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.AR23Camos.AR23-MainWinterShine",Index=1,AIndex=0,PIndex=5)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.AR23Camos.AR23-MiscWinterShine",Index=2,AIndex=1,PIndex=6)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=AR23_Meat
-		Index=3
-		CamoName="Meat"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.AR23Camos.AR23-MainMeat",Index=1,AIndex=0,PIndex=5)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.AR23Camos.AR23-MiscMeat",Index=2,AIndex=1,PIndex=6)
-		Weight=3
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=AR23_Gold
-		Index=4
-		CamoName="Gold"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.AR23Camos.AR23-MainGold",Index=1,AIndex=0,PIndex=5)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.AR23Camos.AR23-MiscGold",Index=2,AIndex=1,PIndex=6)
-		Weight=1
-	End Object
-	
-	Camos(0)=WeaponCamo'AR23_Tan'
-	Camos(1)=WeaponCamo'AR23_Digital'
-	Camos(2)=WeaponCamo'AR23_Winter'
-	Camos(3)=WeaponCamo'AR23_Meat'
-	Camos(4)=WeaponCamo'AR23_Gold'
 }

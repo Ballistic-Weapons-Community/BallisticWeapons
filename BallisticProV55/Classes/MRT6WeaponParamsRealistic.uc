@@ -7,26 +7,18 @@ defaultproperties
 	// PRIMARY FIRE
 	//=================================================================	
 	
-	Begin Object Class=ShotgunEffectParams Name=RealisticPrimaryEffectParams
+	Begin Object Class=MRT6Params_PrimaryEffect Name=RealisticPrimaryEffectParams
 		TraceRange=(Min=500.000000,Max=2500.000000)
 		WaterTraceRange=5000.0
 		TraceCount=20
-		TracerClass=Class'BallisticProV55.TraceEmitter_MRTsix'
-		ImpactManager=Class'BallisticProV55.IM_Shell'
 		Damage=20.0
 		HeadMult=2.15
 		LimbMult=0.6
-		DamageType=Class'BallisticProV55.DTMRT6Shotgun'
-		DamageTypeHead=Class'BallisticProV55.DTMRT6ShotgunHead'
-		DamageTypeArm=Class'BallisticProV55.DTMRT6Shotgun'
 		PenetrationEnergy=16.000000
 		PenetrateForce=10
 		bPenetrate=True
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
-		MuzzleFlashClass=Class'BallisticProV55.MRT6FlashEmitter'
-		FlashScaleFactor=1.200000
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.MRT6.MRT6Fire')
 		Recoil=4096.000000
 		Chaos=0.800000
 		Inaccuracy=(X=1600,Y=1200)
@@ -47,26 +39,17 @@ defaultproperties
 	// SECONDARY FIRE
 	//=================================================================	
 	
-	Begin Object Class=ShotgunEffectParams Name=RealisticSecondaryEffectParams
+	Begin Object Class=MRT6Params_SecondaryEffect Name=RealisticSecondaryEffectParams
 		TraceRange=(Min=500.000000,Max=2500.000000)
 		WaterTraceRange=5000.0
 		TraceCount=10
-		TracerClass=Class'BallisticProV55.TraceEmitter_MRTsix'
-		ImpactManager=Class'BallisticProV55.IM_Shell'
 		Damage=20.0
 		HeadMult=2.15
 		LimbMult=0.6
-		DamageType=Class'BallisticProV55.DTMRT6Shotgun'
-		DamageTypeHead=Class'BallisticProV55.DTMRT6ShotgunHead'
-		DamageTypeArm=Class'BallisticProV55.DTMRT6Shotgun'
 		PenetrationEnergy=16.000000
 		PenetrateForce=10
-		bPenetrate=True
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
-		MuzzleFlashClass=Class'BallisticProV55.MRT6FlashEmitter'
-		FlashScaleFactor=1.200000
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.MRT6.MRT6SingleFire')
 		Recoil=2048.000000
 		Chaos=0.500000
 		Inaccuracy=(X=1200,Y=1200)

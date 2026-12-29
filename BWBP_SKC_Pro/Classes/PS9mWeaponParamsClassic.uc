@@ -1,4 +1,4 @@
-class PS9mWeaponParamsClassic extends BallisticWeaponParams;
+class PS9mWeaponParamsClassic extends PS9mWeaponParams;
 
 defaultproperties
 {
@@ -7,27 +7,20 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 	
-		Begin Object Class=InstantEffectParams Name=ClassicPrimaryEffectParams
+		Begin Object Class=PS9mParams_PrimaryEffect Name=ClassicPrimaryEffectParams
 			TraceRange=(Min=3000.000000,Max=5000.000000)
 			WaterTraceRange=5000.0
 			DecayRange=(Min=0.0,Max=0.0)
 			Damage=15
-			HeadMult=4.0
 			LimbMult=0.8
-			DamageType=Class'BWBP_SKC_Pro.DT_PS9MDart'
-			DamageTypeHead=Class'BWBP_SKC_Pro.DT_PS9MDartHead'
-			DamageTypeArm=Class'BWBP_SKC_Pro.DT_PS9MDart'
 			PenetrationEnergy=1.000000
-			PenetrateForce=150
 			PDamageFactor=0.6
 			WallPDamageFactor=0.4
-			MuzzleFlashClass=Class'BWBP_SKC_Pro.VSKSilencedFlash'
 			FlashScaleFactor=0.800000
 			FireSound=(Sound=Sound'BWBP_SKC_Sounds.Stealth.Stealth-Fire',Volume=1.100000,Radius=16,Slot=SLOT_Interact,bNoOverride=False)
 			Recoil=172.000000
 			Chaos=-1.0
 			Inaccuracy=(X=24,Y=24)
-			WarnTargetPct=0.200000
 		End Object
 
 		Begin Object Class=FireParams Name=ClassicPrimaryFireParams
@@ -38,27 +31,20 @@ defaultproperties
 		End Object
 	
 		//Neurotoxin
-		Begin Object Class=InstantEffectParams Name=ClassicPrimaryEffectParams_Tox
+		Begin Object Class=PS9mParams_PrimaryEffect Name=ClassicPrimaryEffectParams_Tox
 			TraceRange=(Min=3000.000000,Max=5000.000000)
 			WaterTraceRange=5000.0
 			DecayRange=(Min=0.0,Max=0.0)
 			Damage=15
-			HeadMult=4.0
 			LimbMult=0.8
-			DamageType=Class'BWBP_SKC_Pro.DT_PS9MDart'
-			DamageTypeHead=Class'BWBP_SKC_Pro.DT_PS9MDartHead'
-			DamageTypeArm=Class'BWBP_SKC_Pro.DT_PS9MDart'
 			PenetrationEnergy=1.000000
-			PenetrateForce=150
 			PDamageFactor=0.6
 			WallPDamageFactor=0.4
-			MuzzleFlashClass=Class'BWBP_SKC_Pro.VSKSilencedFlash'
 			FlashScaleFactor=0.800000
 			FireSound=(Sound=Sound'BWBP_SKC_Sounds.Stealth.Stealth-FireAlt',Volume=1.400000,Radius=16,Slot=SLOT_Interact,bNoOverride=False)
 			Recoil=172.000000
 			Chaos=-1.0
 			Inaccuracy=(X=24,Y=24)
-			WarnTargetPct=0.200000
 		End Object
 
 		Begin Object Class=FireParams Name=ClassicPrimaryFireParams_Tox
@@ -73,21 +59,14 @@ defaultproperties
     //=================================================================	
 	
 	
-		Begin Object Class=ProjectileEffectParams Name=ClassicSecondaryEffectParams
-			ProjectileClass=Class'BWBP_SKC_Pro.PS9mMedDart'
-			SpawnOffset=(X=15.000000,Y=10.000000,Z=-9.000000)
-			Speed=6500.000000
+		Begin Object Class=PS9mParams_SecondaryEffect Name=ClassicSecondaryEffectParams
 			Damage=30.000000
 			HeadMult=1.0
 			LimbMult=1.0
-			MuzzleFlashClass=Class'BallisticProV55.M50M900FlashEmitter'
-			FireSound=(Sound=Sound'BWBP_SKC_Sounds.Stealth.Stealth-DartFire',Volume=1.350000)
 			Recoil=0.0
 			Chaos=-1.0
 			SplashDamage=True
 			RecommendSplashDamage=True
-			BotRefireRate=0.300000
-			WarnTargetPct=0.300000	
 		End Object
 
 		Begin Object Class=FireParams Name=ClassicSecondaryFireParams
@@ -179,38 +158,4 @@ defaultproperties
 	Layouts(1)=WeaponParams'ClassicParams_Tox'
 	
 	//Camos =====================================
-	Begin Object Class=WeaponCamo Name=PS_Gray
-		Index=0
-		CamoName="Gray"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=PS_Black
-		Index=1
-		CamoName="Black"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.StealthCamos.Stealth-Black",Index=1,AIndex=0,PIndex=0)
-		Weight=15
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=PS_Jungle
-		Index=2
-		CamoName="Jungle"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.StealthCamos.Stealth-TigerGreen",Index=1,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=PS_RedTiger
-		Index=3
-		CamoName="Ember"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.StealthCamos.Stealth-Tiger",Index=1,AIndex=0,PIndex=0)
-		Weight=3
-	End Object
-	
-	Camos(0)=WeaponCamo'PS_Gray' //Black
-	Camos(1)=WeaponCamo'PS_Black'
-	Camos(2)=WeaponCamo'PS_Jungle'
-	Camos(3)=WeaponCamo'PS_RedTiger'
 }

@@ -6,25 +6,20 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 	
-	Begin Object Class=ShotgunEffectParams Name=TacticalPrimaryEffectParams_Flame
+	Begin Object Class=FM13Params_PrimaryEffect Name=TacticalPrimaryEffectParams_Flame
 		TraceRange=(Min=2572.000000,Max=2572.000000)
 		RangeAtten=0.150000
 		TraceCount=7
 		TracerClass=Class'BWBP_OP_Pro.TraceEmitter_ShotgunFlame'
 		ImpactManager=Class'BWBP_SKC_Pro.IM_ShellHE'
 		Damage=10
-		DamageType=Class'BWBP_OP_Pro.DT_FM13Shotgun'
-		DamageTypeHead=Class'BWBP_OP_Pro.DT_FM13ShotgunHead'
-		DamageTypeArm=Class'BWBP_OP_Pro.DT_FM13Shotgun'
 		MuzzleFlashClass=Class'BWBP_OP_Pro.FM13FlashEmitter'
 		FlashScaleFactor=1.500000
 		FireSound=(Sound=Sound'BWBP_OP_Sounds.FM13.FM13-Fire',Volume=1.300000)
 		Recoil=1792.000000
-		Chaos=1.000000
 		SpreadMode=FSM_Rectangle
 		Inaccuracy=(X=450,Y=450)
 		BotRefireRate=0.60000
-		WarnTargetPct=0.500000	
 	End Object
 
 	Begin Object Class=FireParams Name=TacticalPrimaryFireParams_Flame
@@ -38,7 +33,7 @@ defaultproperties
 	End Object	
 	
 	//8ga shot
-	Begin Object Class=ShotgunEffectParams Name=TacticalPrimaryEffectParams
+	Begin Object Class=FM13Params_PrimaryEffect Name=TacticalPrimaryEffectParams
 		TraceRange=(Min=4000.000000,Max=4000.000000)
         DecayRange=(Min=1500,Max=3750) // 30-75m
 		RangeAtten=0.2
@@ -48,16 +43,12 @@ defaultproperties
 		Damage=15
         HeadMult=1.75
         LimbMult=0.85
-		DamageType=Class'BWBP_OP_Pro.DT_FM13Shotgun'
-		DamageTypeHead=Class'BWBP_OP_Pro.DT_FM13ShotgunHead'
-		DamageTypeArm=Class'BWBP_OP_Pro.DT_FM13Shotgun'
 		MuzzleFlashClass=Class'BallisticProV55.MRS138FlashEmitter_C'
 		SpreadMode=FSM_Scatter
 		Recoil=1836.000000
 		PushbackForce=1200.000000
 		Chaos=0.400000
 		BotRefireRate=0.7
-		WarnTargetPct=0.5
 		Inaccuracy=(X=512,Y=512)
 		FireSound=(Sound=Sound'BWBP_OP_Sounds.FM13.FM13-FireStrong',Volume=3.300000)
 	End Object
@@ -78,46 +69,20 @@ defaultproperties
     //=================================================================	
 	
 	//Fuel
-	Begin Object Class=ProjectileEffectParams Name=TacticalSecondaryEffectParams
+	Begin Object Class=FM13Params_SecondaryEffect Name=TacticalSecondaryEffectParams
 		ProjectileClass=Class'BWBP_OP_Pro.FM13Grenade'
-		Speed=3500.000000
-		Damage=30
-		DamageRadius=64.000000
-		FlashScaleFactor=2.000000
-		Recoil=1280.000000
-		Chaos=0.500000
-		BotRefireRate=0.3
-		WarnTargetPct=0.75
-		FireSound=(Sound=Sound'BWBP_OP_Sounds.FM13.FM13-Fire',Volume=1.300000)
 	End Object
 
-	Begin Object Class=FireParams Name=TacticalSecondaryFireParams
-		FireInterval=0.750000
-		FireEndAnim=
-		AimedFireAnim="SightFire"
-		FireAnimRate=1.100000	
+	Begin Object Class=FM13Params_SecondaryFire Name=TacticalSecondaryFireParams
 	FireEffectParams(0)=ProjectileEffectParams'TacticalSecondaryEffectParams'
 	End Object
 	
 	//Cluster
-	Begin Object Class=ProjectileEffectParams Name=TacticalSecondaryEffectParams_Cluster
+	Begin Object Class=FM13Params_SecondaryEffect Name=TacticalSecondaryEffectParams_Cluster
 		ProjectileClass=Class'BWBP_OP_Pro.FM13FlakGrenade'
-		Speed=3500.000000
-		Damage=30
-		DamageRadius=64.000000
-		FlashScaleFactor=2.000000
-		Recoil=1280.000000
-		Chaos=0.500000
-		BotRefireRate=0.3
-		WarnTargetPct=0.75
-		FireSound=(Sound=Sound'BWBP_OP_Sounds.FM13.FM13-Fire',Volume=1.300000)
 	End Object
 
-	Begin Object Class=FireParams Name=TacticalSecondaryFireParams_Cluster
-		FireInterval=0.750000
-		FireEndAnim=
-		AimedFireAnim="SightFire"
-		FireAnimRate=1.100000	
+	Begin Object Class=FM13Params_SecondaryFire Name=TacticalSecondaryFireParams_Cluster
 	FireEffectParams(0)=ProjectileEffectParams'TacticalSecondaryEffectParams_Cluster'
 	End Object
 		
@@ -161,17 +126,11 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=TacticalParams_Flame
+	Begin Object Class=FM13Params_Layout Name=TacticalParams_Flame
 		//Layout core
 		LayoutName="Dragon's Breath"
-		Weight=30
 		//ADS
-		SightMoveSpeedFactor=0.6
-        SightingTime=0.350000
 		//Stats
-		ViewOffset=(X=0.000000,Y=13.000000,Z=-23.000000)
-		SightOffset=(X=-5.000000,Y=-0.100000,Z=27.000000)
-		SightPivot=(Pitch=128)
 		MagAmmo=5
         InventorySize=6
 		WeaponName="FM-13 Dragon's Breath Shotgun"
@@ -181,22 +140,16 @@ defaultproperties
 		AltFireParams(0)=FireParams'TacticalSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=TacticalParams
+	Begin Object Class=FM13Params_Layout Name=TacticalParams
 		//Layout core
 		LayoutName="8 Gauge Shot"
 		AltFireHint="Load/fire flak shell"
 		LayoutTags="8Gauge"
-		Weight=30
 		//Model
 		WeaponMaterialSwaps(0)=(Material=Texture'BWBP_OP_Tex.FM13.FM13-ShellHeavy',Index=3,AIndex=-1)
 		WeaponMaterialSwaps(1)=(Material=Texture'BWBP_OP_Tex.FM13.FM13-ShellFlak',Index=4,AIndex=-1)
 		//ADS
-		SightMoveSpeedFactor=0.6
-        SightingTime=0.350000
 		//Stats
-		ViewOffset=(X=0.000000,Y=13.000000,Z=-23.000000)
-		SightOffset=(X=-5.000000,Y=-0.100000,Z=27.000000)
-		SightPivot=(Pitch=128)
 		MagAmmo=4
         InventorySize=6
 		WeaponName="FM-13 Heavy Shotgun"

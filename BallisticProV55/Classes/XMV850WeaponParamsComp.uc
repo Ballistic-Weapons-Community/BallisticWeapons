@@ -1,4 +1,4 @@
-class XMV850WeaponParamsComp extends BallisticWeaponParams;
+class XMV850WeaponParamsComp extends XMV850WeaponParams;
 
 defaultproperties
 {    
@@ -6,23 +6,14 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=ArenaPrimaryEffectParams
-		TraceRange=(Min=12000.000000,Max=12000.000000)
+	Begin Object Class=XMV850Params_PrimaryEffect Name=ArenaPrimaryEffectParams
         DecayRange=(Min=1575,Max=3675)
 		RangeAtten=0.67
 		Damage=23
-		DamageType=Class'BallisticProV55.DTXMV850MG'
-		DamageTypeHead=Class'BallisticProV55.DTXMV850MGHead'
-		DamageTypeArm=Class'BallisticProV55.DTXMV850MG'
-		PenetrateForce=150
 		PushbackForce=150.000000
-		bPenetrate=True
-		MuzzleFlashClass=Class'BallisticProV55.XMV850FlashEmitter'
 		FlashScaleFactor=0.650000
 		Recoil=72.000000
 		Chaos=0.120000
-		WarnTargetPct=0.200000
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.XMV-850.XMV-Fire-1',Slot=SLOT_Interact,bNoOverride=False)
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaPrimaryFireParams
@@ -103,31 +94,4 @@ defaultproperties
     Layouts(0)=WeaponParams'ArenaParams'
 	
 	//Camos ==========================================
-	Begin Object Class=WeaponCamo Name=XMV_Teal
-		Index=0
-		CamoName="Teal"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=XMV_Green
-		Index=1
-		CamoName="Green"
-		Weight=10
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.XMVCamos.XMV858_Main",Index=1,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.XMVCamos.XMV858_Barrels_SD",Index=2,AIndex=2,PIndex=1)
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=XMV_Black
-		Index=2
-		CamoName="Black"
-		Weight=10
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.XMVCamos.XMV500_Main",Index=1,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.XMVCamos.XMV500_Barrels_SD",Index=2,AIndex=2,PIndex=1)
-	End Object
-	
-	Camos(0)=WeaponCamo'XMV_Teal'
-    Camos(1)=WeaponCamo'XMV_Green'
-    Camos(2)=WeaponCamo'XMV_Black'
 }

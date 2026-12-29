@@ -7,15 +7,9 @@ defaultproperties
 	// PRIMARY FIRE
 	//=================================================================	
 	
-	Begin Object Class=ProjectileEffectParams Name=RealisticPrimaryEffectParams
-		ProjectileClass=Class'BallisticProV55.T10Thrown'
-		SpawnOffset=(X=25.000000,Y=10.000000,Z=2.000000)
+	Begin Object Class=T10Params_PrimaryEffect Name=RealisticPrimaryEffectParams
 		Speed=1200.000000
-		Damage=20.000000
-		DamageRadius=200.000000
 		MomentumTransfer=75000
-		HeadMult=1.0
-		LimbMult=1.0
 		SpreadMode=FSM_Rectangle
 		FireSound=(Sound=Sound'BW_Core_WeaponSound.NRP57.NRP57-Throw',Radius=32.000000,batten=false)
 		Recoil=0.0
@@ -34,20 +28,13 @@ defaultproperties
 	// SECONDARY FIRE
 	//=================================================================	
 	
-	Begin Object Class=ProjectileEffectParams Name=RealisticSecondaryEffectParams
-		ProjectileClass=Class'BallisticProV55.T10Rolled'
+	Begin Object Class=T10Params_SecondaryEffect Name=RealisticSecondaryEffectParams
 		SpawnOffset=(X=25.000000,Y=10.000000,Z=2.000000)
 		Speed=1200.000000
-		Damage=20.000000
-		DamageRadius=200.000000
 		MomentumTransfer=75000
-		HeadMult=1.0
-		LimbMult=1.0
-		SpreadMode=FSM_Rectangle
 		FireSound=(Sound=Sound'BW_Core_WeaponSound.NRP57.NRP57-Throw',Radius=32.000000,batten=false)
 		Recoil=0.0
 		Chaos=-1.0
-		WarnTargetPct=0.500000	
 	End Object
 		
 	Begin Object Class=FireParams Name=RealisticSecondaryFireParams

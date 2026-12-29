@@ -1,4 +1,4 @@
-class X82WeaponParamsTactical extends BallisticWeaponParams;
+class X82WeaponParamsTactical extends X82WeaponParams;
 
 static simulated function SetAttachmentParams(BallisticAttachment BWA)
 {
@@ -88,7 +88,7 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 
-	Begin Object Class=WeaponParams Name=TacticalParams
+	Begin Object Class=X82Params_Layout Name=TacticalParams
 		//Layout core
 		Weight=30
 		LayoutName="NV Scope"
@@ -97,7 +97,6 @@ defaultproperties
 		SightMoveSpeedFactor=0.35
 		SightingTime=0.7
 		ScopeScale=0.8	
-		SightPivot=(Roll=-1024)
 		// sniper 5-10x
         ZoomType=ZT_Logarithmic
 		MinZoom=4
@@ -105,18 +104,16 @@ defaultproperties
 		ZoomStages=1
 		//Stats
 		ViewOffset=(X=1,Y=3,Z=-5)
-		PlayerSpeedFactor=0.9
 		PlayerJumpFactor=0.9
         DisplaceDurationMult=1.4
 		InventorySize=8
-		MagAmmo=5
 		RecoilParams(0)=RecoilParams'TacticalRecoilParams'
         AimParams(0)=AimParams'TacticalAimParams'
 		FireParams(0)=FireParams'TacticalPrimaryFireParams'
 		AltFireParams(0)=FireParams'TacticalSecondaryFireParams'
     End Object 
 
-	Begin Object Class=WeaponParams Name=TacticalParams_ACOG
+	Begin Object Class=X82Params_Layout Name=TacticalParams_ACOG
 		//Layout core
 		Weight=10
 		LayoutName="4X Scope"
@@ -128,23 +125,20 @@ defaultproperties
         ZoomType=ZT_Fixed
 		MaxZoom=4
 		SightOffset=(X=5.00,Y=-0.50,Z=4.25)
-		SightPivot=(Roll=-1024)
 		SightMoveSpeedFactor=0.6
 		SightingTime=0.6	
 		//Stats
 		ViewOffset=(X=1,Y=3,Z=-5)
-		PlayerSpeedFactor=0.9
 		PlayerJumpFactor=0.9
         DisplaceDurationMult=1.4
 		InventorySize=8
-		MagAmmo=5
 		RecoilParams(0)=RecoilParams'TacticalRecoilParams'
         AimParams(0)=AimParams'TacticalAimParams'
 		FireParams(0)=FireParams'TacticalPrimaryFireParams'
 		AltFireParams(0)=FireParams'TacticalSecondaryFireParams'
     End Object 
 
-	Begin Object Class=WeaponParams Name=TacticalParams_Irons
+	Begin Object Class=X82Params_Layout Name=TacticalParams_Irons
 		//Layout core
 		LayoutName="Irons"
 		SpecialHint="-"
@@ -156,7 +150,6 @@ defaultproperties
         ZoomType=ZT_Irons
 		SightOffset=(X=3,Y=0,Z=4.43)
 		SightPivot=(Roll=0)
-		SightMoveSpeedFactor=0.500000
 		SightingTime=0.5
 		//Function
 		ViewOffset=(X=1,Y=3,Z=-5)
@@ -164,7 +157,6 @@ defaultproperties
 		PlayerJumpFactor=0.95
         DisplaceDurationMult=1.4
 		InventorySize=8
-		MagAmmo=5
 		RecoilParams(0)=RecoilParams'TacticalRecoilParams'
         AimParams(0)=AimParams'TacticalAimParams'
 		FireParams(0)=FireParams'TacticalPrimaryFireParams'
@@ -176,65 +168,4 @@ defaultproperties
     Layouts(2)=WeaponParams'TacticalParams_Irons'
 
 	//Camos ===================================
-	Begin Object Class=WeaponCamo Name=X83_Silver
-		Index=0
-		CamoName="Gray"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=X83_Desert
-		Index=1
-		CamoName="Desert"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.X83Camos.X83-MainDesert",Index=1,AIndex=0,PIndex=-1)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=X83_HexGreen
-		Index=2
-		CamoName="Green Hex"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.X83Camos.X83-MainHexGreen",Index=1,AIndex=0,PIndex=-1)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=X83_Winter
-		Index=3
-		CamoName="Winter"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.X83Camos.X83-MainWinter",Index=1,AIndex=0,PIndex=-1)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=X83_Superfly
-		Index=4
-		CamoName="Superfly"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.X83Camos.X83-MainFleur",Index=1,AIndex=0,PIndex=-1)
-		Weight=5
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=X83_Quantum
-		Index=5
-		CamoName="Quantum"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.X83Camos.X83-MainQuantumShine",Index=1,AIndex=0,PIndex=-1)
-		Weight=3
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=X83_Gold
-		Index=6
-		CamoName="Gold"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.X83Camos.X83-MainGoldShine",Index=1,AIndex=0,PIndex=-1)
-		Weight=1
-	End Object
-	
-	Camos(0)=WeaponCamo'X83_Silver'
-	Camos(1)=WeaponCamo'X83_Desert'
-	Camos(2)=WeaponCamo'X83_HexGreen'
-	Camos(3)=WeaponCamo'X83_Winter'
-	Camos(4)=WeaponCamo'X83_Superfly'
-	Camos(5)=WeaponCamo'X83_Quantum'
-	Camos(6)=WeaponCamo'X83_Gold'
 }

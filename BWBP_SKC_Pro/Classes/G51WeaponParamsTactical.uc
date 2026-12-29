@@ -1,4 +1,4 @@
-class G51WeaponParamsTactical extends BallisticWeaponParams;
+class G51WeaponParamsTactical extends G51WeaponParams;
 
 static simulated function SetAttachmentParams(BallisticAttachment BWA)
 {
@@ -13,26 +13,18 @@ defaultproperties
 	// PRIMARY FIRE
 	//=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=TacticalPrimaryEffectParams
+	Begin Object Class=G51Params_PrimaryEffect Name=TacticalPrimaryEffectParams
 		TraceRange=(Min=15000.000000,Max=15000.000000)
         DecayRange=(Min=1838,Max=5250) // 35-100m
 		RangeAtten=0.67
 		Damage=34 // 5.56mm
 		HeadMult=3.25
         LimbMult=0.75
-		DamageType=Class'BWBP_SKC_Pro.DT_G51Assault'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_G51AssaultHead'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_G51AssaultLimb'
-		PenetrationEnergy=32
-		PenetrateForce=150
-		bPenetrate=True
 		Inaccuracy=(X=16,Y=16)
-		MuzzleFlashClass=Class'BWBP_SKC_Pro.G51FlashEmitter'
 		FlashScaleFactor=0.500000
 		FireSound=(Sound=Sound'BWBP_SKC_Sounds.MJ51.SCAR-Fire',Volume=2.600000)
 		Recoil=180.000000
 		Chaos=0.040000
-		WarnTargetPct=0.200000
 	End Object
 
 	Begin Object Class=FireParams Name=TacticalPrimaryFireParams
@@ -44,26 +36,19 @@ defaultproperties
 	End Object
 		
 	//Suppressed
-	Begin Object Class=InstantEffectParams Name=TacticalPrimarySuppressedEffectParams
+	Begin Object Class=G51Params_PrimarySuppressedEffect Name=TacticalPrimarySuppressedEffectParams
 		TraceRange=(Min=15000.000000,Max=15000.000000)
         DecayRange=(Min=1838,Max=4250) // 35-100m
 		RangeAtten=0.76
 		Damage=34 // 5.56mm
 		HeadMult=3.25
         LimbMult=0.75
-		DamageType=Class'BWBP_SKC_Pro.DT_G51Assault'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_G51AssaultHead'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_G51AssaultLimb'
-		PenetrationEnergy=32
-		PenetrateForce=150
-		bPenetrate=True
 		Inaccuracy=(X=16,Y=16)
 		MuzzleFlashClass=Class'BallisticProV55.XK2SilencedFlash'
 		FlashScaleFactor=0.100000
 		FireSound=(Sound=Sound'BWBP_SKC_Sounds.MJ51.MJ51-Silenced',Volume=1.500000,Radius=232.000000,batten=false)
 		Recoil=160.000000
 		Chaos=0.306942
-		WarnTargetPct=0.200000
 	End Object
 
 	Begin Object Class=FireParams Name=TacticalPrimarySuppressedFireParams
@@ -79,20 +64,13 @@ defaultproperties
 	//=================================================================	
 	
 	//Chaff
-	Begin Object Class=GrenadeEffectParams Name=TacticalSecondaryEffectParams_Chaff
+	Begin Object Class=G51Params_SecondaryEffect_grenade Name=TacticalSecondaryEffectParams_Chaff
 		ProjectileClass=Class'BWBP_SKC_Pro.G51Grenade_Chaff'
-		SpawnOffset=(X=15.000000,Y=10.000000,Z=-9.000000)
 		Speed=3500.000000
 		MaxSpeed=3500.000000
 		Damage=65
 		DamageRadius=192.000000
-        ImpactDamage=100
 		MuzzleFlashClass=Class'BWBP_SKC_Pro.G51AltFlashEmitter'
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.MJ51.MJ51Carbine-GrenLaunch',Volume=2.200000)
-		SplashDamage=True
-		RecommendSplashDamage=True
-		BotRefireRate=0.300000
-		WarnTargetPct=0.300000	
 	End Object
 
 	Begin Object Class=FireParams Name=TacticalSecondaryFireParams_Chaff
@@ -102,20 +80,13 @@ defaultproperties
 	End Object
 	
 	//Radar
-	Begin Object Class=GrenadeEffectParams Name=TacticalSecondaryEffectParams_Sensor
+	Begin Object Class=G51Params_SecondaryEffect_grenade Name=TacticalSecondaryEffectParams_Sensor
 		ProjectileClass=Class'BWBP_SKC_Pro.G51Grenade_Sensor'
-		SpawnOffset=(X=15.000000,Y=10.000000,Z=-9.000000)
 		Speed=3500.000000
 		MaxSpeed=3500.000000
 		Damage=15
 		DamageRadius=10.000000
-        ImpactDamage=100
 		MuzzleFlashClass=Class'BWBP_SKC_Pro.G51AltFlashEmitter'
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.MJ51.MJ51Carbine-GrenLaunch',Volume=2.200000)
-		SplashDamage=True
-		RecommendSplashDamage=True
-		BotRefireRate=0.300000
-		WarnTargetPct=0.300000	
 	End Object
 
 	Begin Object Class=FireParams Name=TacticalSecondaryFireParams_Sensor
@@ -125,15 +96,13 @@ defaultproperties
 	End Object
 	
 	//High Explosive
-	Begin Object Class=GrenadeEffectParams Name=TacticalSecondaryEffectParams_HE
+	Begin Object Class=G51Params_SecondaryEffect_grenade Name=TacticalSecondaryEffectParams_HE
 		ProjectileClass=Class'BWBP_SKC_Pro.G51Grenade_HE'
-		SpawnOffset=(X=15.000000,Y=10.000000,Z=-9.000000)
 
 		Speed=3500.000000
 		MaxSpeed=3500.000000
 
 		Damage=100
-        ImpactDamage=100
 		DamageRadius=768.000000
 
 		bOverrideArming=True
@@ -145,11 +114,6 @@ defaultproperties
 		DetonateDelay=2
 
 		MuzzleFlashClass=Class'BWBP_SKC_Pro.G51AltFlashEmitter'
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.MJ51.MJ51Carbine-GrenLaunch',Volume=2.200000)
-		SplashDamage=True
-		RecommendSplashDamage=True
-		BotRefireRate=0.300000
-		WarnTargetPct=0.300000	
 	End Object
 
 	Begin Object Class=FireParams Name=TacticalSecondaryFireParams_HE
@@ -234,7 +198,7 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=TacticalParams_Chaff
+	Begin Object Class=G51Params_Layout Name=TacticalParams_Chaff
 		//Layout core
 		Weight=30
 		LayoutName="Adv Holo + Chaff"
@@ -248,7 +212,6 @@ defaultproperties
 		SightMoveSpeedFactor=0.6
 		//Function
 		MagAmmo=30
-        InventorySize=6
 		WeaponModes(0)=(ModeName="Semi",ModeID="WM_SemiAuto",Value=1.000000)
 		WeaponModes(1)=(ModeName="Burst",ModeID="WM_BigBurst",Value=3.000000)
 		WeaponModes(2)=(ModeName="Auto",ModeID="WM_FullAuto",bUnavailable=True)
@@ -259,15 +222,13 @@ defaultproperties
 		AltFireParams(0)=FireParams'TacticalSecondaryFireParams_Chaff'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=TacticalParams_Sensor
+	Begin Object Class=G51Params_Layout Name=TacticalParams_Sensor
 		//Layout core
 		Weight=3
 		LayoutName="Adv Holo + Sensor"
 		AltFireHint="Load/fire sensor grenade"
 		//Attachments
-		WeaponBoneScales(0)=(BoneName="IronsLower",Slot=53,Scale=0f)
 		WeaponBoneScales(1)=(BoneName="CarryHandle",Slot=54,Scale=-1)
-		WeaponBoneScales(2)=(BoneName="HoloSightUpper",Slot=55,Scale=0f)
 		WeaponBoneScales(3)=(BoneName="HoloSightLower",Slot=56,Scale=1f)
 		SightOffset=(X=-0.50,Y=0.00,Z=-0.12)
 		// ADS handling
@@ -275,7 +236,6 @@ defaultproperties
 		SightMoveSpeedFactor=0.6
 		//Function
 		MagAmmo=30
-        InventorySize=6
 		WeaponModes(0)=(ModeName="Semi",ModeID="WM_SemiAuto",Value=1.000000)
 		WeaponModes(1)=(ModeName="Burst",ModeID="WM_BigBurst",Value=3.000000)
 		WeaponModes(2)=(ModeName="Auto",ModeID="WM_FullAuto",bUnavailable=True)
@@ -286,15 +246,13 @@ defaultproperties
 		AltFireParams(0)=FireParams'TacticalSecondaryFireParams_Sensor'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=TacticalParams_HE
+	Begin Object Class=G51Params_Layout Name=TacticalParams_HE
 		//Layout core
 		Weight=10
 		LayoutName="Iron Sights + HE"
 		AltFireHint="Load/fire HE grenade"
 		//Attachments
-		WeaponBoneScales(0)=(BoneName="IronsLower",Slot=53,Scale=0f)
 		WeaponBoneScales(1)=(BoneName="CarryHandle",Slot=54,Scale=1f)
-		WeaponBoneScales(2)=(BoneName="HoloSightUpper",Slot=55,Scale=0f)
 		WeaponBoneScales(3)=(BoneName="HoloSightLower",Slot=56,Scale=0f)
 		SightOffset=(X=-0.500000,Y=0.00000,Z=0.90)
 		// ADS handling
@@ -302,7 +260,6 @@ defaultproperties
 		SightMoveSpeedFactor=0.6
 		//Function
 		MagAmmo=30
-        InventorySize=6
 		WeaponModes(0)=(ModeName="Semi",ModeID="WM_SemiAuto",Value=1.000000)
 		WeaponModes(1)=(ModeName="Burst",ModeID="WM_BigBurst",Value=3.000000)
 		WeaponModes(2)=(ModeName="Auto",ModeID="WM_FullAuto",bUnavailable=True)
@@ -313,7 +270,7 @@ defaultproperties
 		AltFireParams(0)=FireParams'TacticalSecondaryFireParams_HE'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=TacticalParams_3X
+	Begin Object Class=G51Params_Layout Name=TacticalParams_3X
 		//Layout core
 		Weight=5
 		LayoutName="3X Scope"
@@ -332,7 +289,6 @@ defaultproperties
 		SightMoveSpeedFactor=0.35
 		//Function
 		MagAmmo=30
-        InventorySize=6
 		WeaponModes(0)=(ModeName="Semi",ModeID="WM_SemiAuto",Value=1.000000)
 		WeaponModes(1)=(ModeName="Burst",ModeID="WM_BigBurst",Value=3.000000)
 		WeaponModes(2)=(ModeName="Auto",ModeID="WM_FullAuto",bUnavailable=True)
@@ -344,16 +300,14 @@ defaultproperties
 		bNoaltfire=True
 	End Object
 	
-	Begin Object Class=WeaponParams Name=TacticalParams_IR
+	Begin Object Class=G51Params_Layout Name=TacticalParams_IR
 		//Layout core
 		Weight=5
 		LayoutName="IR Scope"
 		SpecialHint="Thermal scope on/off"
 		LayoutTags="IR"
 		//Attachments
-		WeaponBoneScales(0)=(BoneName="IronsLower",Slot=53,Scale=0f)
 		WeaponBoneScales(1)=(BoneName="CarryHandle",Slot=54,Scale=-1)
-		WeaponBoneScales(2)=(BoneName="HoloSightUpper",Slot=55,Scale=0f)
 		WeaponBoneScales(3)=(BoneName="HoloSightLower",Slot=56,Scale=0f)
 		SightOffset=(X=3.000000,Y=-0.01000,Z=0.500000)
 		GunAugments(0)=(GunAugmentClass=class'BallisticProV55.Augment_IRScope',BoneName="tip",Scale=0.05,AugmentOffset=(x=-27,y=-2.6,z=0),AugmentRot=(Pitch=0,Yaw=0,Roll=-16384))
@@ -366,7 +320,6 @@ defaultproperties
 		SightMoveSpeedFactor=0.35
 		//Function
 		MagAmmo=30
-        InventorySize=6
 		WeaponModes(0)=(ModeName="Semi",ModeID="WM_SemiAuto",Value=1.000000)
 		WeaponModes(1)=(ModeName="Burst",ModeID="WM_BigBurst",Value=3.000000)
 		WeaponModes(2)=(ModeName="Auto",ModeID="WM_FullAuto",bUnavailable=True)
@@ -377,15 +330,13 @@ defaultproperties
 		AltFireParams(0)=FireParams'TacticalSecondaryFireParams_Scope'
 	End Object
 
-	Begin Object Class=WeaponParams Name=TacticalParams_Suppressed
+	Begin Object Class=G51Params_Layout Name=TacticalParams_Suppressed
 		//Layout core
 		Weight=5
 		LayoutName="Suppressed"
 		LayoutTags="no_grenade"
 		//Attachments
-		WeaponBoneScales(0)=(BoneName="IronsLower",Slot=53,Scale=0f)
 		WeaponBoneScales(1)=(BoneName="CarryHandle",Slot=54,Scale=1f)
-		WeaponBoneScales(2)=(BoneName="HoloSightUpper",Slot=55,Scale=0f)
 		WeaponBoneScales(3)=(BoneName="HoloSightLower",Slot=56,Scale=0f)
 		SightOffset=(X=-0.500000,Y=0.00000,Z=0.90)
 		GunAugments(0)=(GunAugmentClass=class'BallisticProV55.Augment_Suppressor',BoneName="tip",Scale=0.15,AugmentOffset=(X=0,Y=0,Z=0),AugmentRot=(Pitch=32768,Yaw=0,Roll=-16384))
@@ -394,7 +345,6 @@ defaultproperties
 		SightMoveSpeedFactor=0.6
 		//Function
 		MagAmmo=30
-        InventorySize=6
 		WeaponModes(0)=(ModeName="Semi",ModeID="WM_SemiAuto",Value=1.000000)
 		WeaponModes(1)=(ModeName="Burst",ModeID="WM_BigBurst",Value=3.000000)
 		WeaponModes(2)=(ModeName="Auto",ModeID="WM_FullAuto",bUnavailable=True)
@@ -414,12 +364,6 @@ defaultproperties
 	
 
 	//Camos =====================================
-	Begin Object Class=WeaponCamo Name=G51_Black
-		Index=0
-		CamoName="Black"
-		Weight=30
-	End Object
-	
 	Begin Object Class=WeaponCamo Name=G51_Green
 		Index=1
 		CamoName="Green"
@@ -469,7 +413,6 @@ defaultproperties
 		Weight=1
 	End Object
 	
-	Camos(0)=WeaponCamo'G51_Black'
 	Camos(1)=WeaponCamo'G51_Green'
 	Camos(2)=WeaponCamo'G51_GreenHex'
 	Camos(3)=WeaponCamo'G51_BlueHex'

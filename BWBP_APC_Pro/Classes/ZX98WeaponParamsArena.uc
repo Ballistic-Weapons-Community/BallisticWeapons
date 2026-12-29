@@ -8,23 +8,15 @@ defaultproperties
     //=================================================================	
 	
 	
-		Begin Object Class=InstantEffectParams Name=ArenaPrimaryEffectParams
+		Begin Object Class=ZX98Params_PrimaryEffect Name=ArenaPrimaryEffectParams
 			TraceRange=(Min=8000.000000,Max=12000.000000)
 			RangeAtten=0.350000
 			Damage=22
 			HeadMult=2.5f
 			LimbMult=0.75f
-			DamageType=Class'BWBP_APC_Pro.DTZX98Rifle'
-			DamageTypeHead=Class'BWBP_APC_Pro.DTZX98RifleHead'
-			DamageTypeArm=Class'BWBP_APC_Pro.DTZX98Rifle'
 			PenetrateForce=180
-			bPenetrate=True
-			MuzzleFlashClass=Class'BWBP_APC_Pro.ZX98FlashEmitter'
 			FlashScaleFactor=1.250000
 			Recoil=180.000000
-			Chaos=0.032000
-			WarnTargetPct=0.200000
-			FireSound=(Sound=Sound'BWBP_APC_Sounds.ZX98.ZX98-Fire',Volume=1.600000,Slot=SLOT_Interact,bNoOverride=False)
 		End Object
 
 		Begin Object Class=FireParams Name=ArenaPrimaryFireParams
@@ -39,21 +31,11 @@ defaultproperties
     //=================================================================	
 	
 	
-		Begin Object Class=InstantEffectParams Name=ArenaSecondaryEffectParams
-			TraceRange=(Min=15000.000000,Max=20000.000000)
-			RangeAtten=0.350000
+		Begin Object Class=ZX98Params_SecondaryEffect Name=ArenaSecondaryEffectParams
 			Damage=80
-			DamageType=Class'BWBP_APC_Pro.DTZX98Gauss'
-			DamageTypeHead=Class'BWBP_APC_Pro.DTZX98GaussHead'
-			DamageTypeArm=Class'BWBP_APC_Pro.DTZX98Gauss'
 			PenetrateForce=512
-			bPenetrate=True
-			MuzzleFlashClass=Class'BWBP_APC_Pro.ZX98SFlashEmitter'
 			FlashScaleFactor=0.500000
 			Recoil=180.000000
-			Chaos=0.032000
-			WarnTargetPct=0.200000
-			FireSound=(Sound=Sound'BWBP_SKC_Sounds.AH104.AH104-QFire',Volume=1.500000)
 		End Object
 
 		Begin Object Class=FireParams Name=ArenaSecondaryFireParams
@@ -95,18 +77,10 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=ArenaParams
+	Begin Object Class=ZX98Params_Layout Name=ArenaParams
 		CockAnimRate=1.400000
-		ZoomType=ZT_Fixed
-		SightOffset=(X=-10.000000,Y=-0.430000,Z=12.375000)
 		ViewOffset=(X=7.000000,Y=5.000000,Z=-10.500000)
-		SightPivot=(Pitch=64)
-		PlayerSpeedFactor=0.95
-		PlayerJumpFactor=0.95
 		InventorySize=5
-		SightMoveSpeedFactor=0.9
-		SightingTime=0.450000		
-		DisplaceDurationMult=1
 		MagAmmo=40
 		RecoilParams(0)=RecoilParams'ArenaRecoilParams'
 		AimParams(0)=AimParams'ArenaAimParams'

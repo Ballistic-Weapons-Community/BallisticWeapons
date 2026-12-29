@@ -6,12 +6,7 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 	
-	Begin Object Class=ProjectileEffectParams Name=ClassicPrimaryEffectParams
-		ProjectileClass=Class'BWBP_APC_Pro.HydraRocket'
-		SpawnOffset=(X=10.000000,Y=10.000000,Z=-3.000000)
-		Speed=2000.000000
-		MaxSpeed=25000.000000
-		AccelSpeed=5000.000000
+	Begin Object Class=HydraParams_PrimaryEffect Name=ClassicPrimaryEffectParams
 		Damage=140.000000
 		DamageRadius=400.000000
 		MomentumTransfer=90000.000000
@@ -20,12 +15,6 @@ defaultproperties
 		LimbMult=1.0
 		SpreadMode=FSM_Rectangle
 		RadiusFallOffType=RFO_Linear
-		MuzzleFlashClass=Class'BWBP_APC_Pro.HydraFlashEmitter'
-		Recoil=64.000000
-		Chaos=0.500000
-		BotRefireRate=0.5
-		WarnTargetPct=0.8	
-		FireSound=(Sound=SoundGroup'BWBP_APC_Sounds.Launcher.Launcher-Fire',Volume=1.700000)
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicPrimaryFireParams
@@ -34,12 +23,7 @@ defaultproperties
 		FireEffectParams(0)=ProjectileEffectParams'ClassicPrimaryEffectParams'
 	End Object
 	
-	Begin Object Class=ProjectileEffectParams Name=ClassicPrimarySEffectParams
-		ProjectileClass=Class'BWBP_APC_Pro.HydraSeekerRocket'
-		SpawnOffset=(X=10.000000,Y=10.000000,Z=-3.000000)
-		Speed=2000.000000
-		MaxSpeed=25000.000000
-		AccelSpeed=5000.000000
+	Begin Object Class=HydraParams_PrimarySEffect Name=ClassicPrimarySEffectParams
 		Damage=140.000000
 		DamageRadius=400.000000
 		MomentumTransfer=90000.000000
@@ -48,12 +32,6 @@ defaultproperties
 		LimbMult=1.0
 		SpreadMode=FSM_Rectangle
 		RadiusFallOffType=RFO_Linear
-		MuzzleFlashClass=Class'BWBP_APC_Pro.HydraFlashEmitter'
-		Recoil=64.000000
-		Chaos=0.500000
-		BotRefireRate=0.5
-		WarnTargetPct=0.8	
-		FireSound=(Sound=SoundGroup'BWBP_APC_Sounds.Launcher.Launcher-Fire')
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicPrimarySFireParams
@@ -66,12 +44,7 @@ defaultproperties
     // SECONDARY FIRE
     //=================================================================	
 	
-	Begin Object Class=ProjectileEffectParams Name=ClassicSecondaryEffectParams
-		ProjectileClass=Class'BWBP_APC_Pro.HydraSwoopRocket'
-		SpawnOffset=(X=10.000000,Y=10.000000,Z=-3.000000)
-		Speed=2000.000000
-		MaxSpeed=25000.000000
-		AccelSpeed=5000.000000
+	Begin Object Class=HydraParams_SecondaryEffect Name=ClassicSecondaryEffectParams
 		Damage=140.000000
 		DamageRadius=400.000000
 		MomentumTransfer=90000.000000
@@ -80,12 +53,6 @@ defaultproperties
 		LimbMult=1.0
 		SpreadMode=FSM_Rectangle
 		RadiusFallOffType=RFO_Linear
-		MuzzleFlashClass=Class'BWBP_APC_Pro.HydraFlashEmitter'
-		Recoil=64.000000
-		Chaos=0.500000
-		BotRefireRate=0.5
-		WarnTargetPct=0.8	
-		FireSound=(Sound=SoundGroup'BWBP_APC_Sounds.Launcher.Launcher-Fire')
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicSecondaryFireParams
@@ -94,12 +61,7 @@ defaultproperties
 		FireEffectParams(0)=ProjectileEffectParams'ClassicSecondaryEffectParams'
 	End Object
 	
-	Begin Object Class=ProjectileEffectParams Name=ClassicSecondarySEffectParams
-		ProjectileClass=Class'BWBP_APC_Pro.HydraSeekerRocket'
-		SpawnOffset=(X=10.000000,Y=10.000000,Z=-3.000000)
-		Speed=2000.000000
-		MaxSpeed=25000.000000
-		AccelSpeed=5000.000000
+	Begin Object Class=HydraParams_SecondarySEffect Name=ClassicSecondarySEffectParams
 		Damage=140.000000
 		DamageRadius=400.000000
 		MomentumTransfer=90000.000000
@@ -108,12 +70,6 @@ defaultproperties
 		LimbMult=1.0
 		SpreadMode=FSM_Rectangle
 		RadiusFallOffType=RFO_Linear
-		MuzzleFlashClass=Class'BWBP_APC_Pro.HydraFlashEmitter'
-		Recoil=64.000000
-		Chaos=0.500000
-		BotRefireRate=0.5
-		WarnTargetPct=0.8	
-		FireSound=(Sound=SoundGroup'BWBP_APC_Sounds.Launcher.Launcher-Fire')
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicSecondarySFireParams

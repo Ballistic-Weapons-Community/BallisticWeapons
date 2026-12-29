@@ -6,7 +6,7 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=RealisticPrimaryEffectParams
+	Begin Object Class=MDKParams_PrimaryEffect Name=RealisticPrimaryEffectParams
 		TraceRange=(Min=1200.000000,Max=4800.000000) //9mm
 		WaterTraceRange=5000.0
 		DecayRange=(Min=0.0,Max=0.0)
@@ -14,19 +14,12 @@ defaultproperties
 		Damage=30.0
 		HeadMult=2.6
 		LimbMult=0.65
-		DamageType=Class'BWBP_SWC_Pro.DTMDKSMG'
-		DamageTypeHead=Class'BWBP_SWC_Pro.DTMDKSMGHead'
-		DamageTypeArm=Class'BWBP_SWC_Pro.DTMDKSMG'
 		PenetrationEnergy=11.000000
 		PenetrateForce=15
-		bPenetrate=True
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
 		SpreadMode=FSM_Rectangle
-		MuzzleFlashClass=Class'BWBP_SWC_Pro.MDKFlashEmitter'
 		Recoil=440.000000
-		Chaos=0.025000
-		FireSound=(Sound=SoundGroup'BWBP_SWC_Sounds.MDK.MDK-Fire',Volume=1.000000,Radius=384.000000)
 		Inaccuracy=(X=10,Y=10)
 	End Object
 

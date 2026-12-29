@@ -1,4 +1,4 @@
-class MarlinWeaponParamsClassic extends BallisticWeaponParams;
+class MarlinWeaponParamsClassic extends MarlinWeaponParams;
 
 defaultproperties
 {
@@ -8,47 +8,32 @@ defaultproperties
     //=================================================================	
 	
 	//Standard
-	Begin Object Class=InstantEffectParams Name=ClassicPrimaryEffectParams
+	Begin Object Class=MarlinParams_PrimaryEffect Name=ClassicPrimaryEffectParams
 		TraceRange=(Min=15000.000000,Max=15000.000000)
 		WaterTraceRange=12000.0
 		DecayRange=(Min=0.0,Max=0.0)
 		Damage=77.0
 		HeadMult=1.5
 		LimbMult=0.5
-		DamageType=Class'BallisticProV55.DTMarlinRifle'
-		DamageTypeHead=Class'BallisticProV55.DTMarlinRifleHead'
-		DamageTypeArm=Class'BallisticProV55.DTMarlinRifle'
-		PenetrationEnergy=48.000000
-		PenetrateForce=150
-		bPenetrate=True
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
 		SpreadMode=FSM_Rectangle
-		MuzzleFlashClass=Class'BallisticProV55.R78FlashEmitter'
 		FireSound=(Sound=Sound'BW_Core_WeaponSound.Marlin.Mar-Fire')
 		Recoil=1024.000000
-		Chaos=-1.0
-		BotRefireRate=0.300000
-		WarnTargetPct=0.050000
 	End Object
 
-	Begin Object Class=FireParams Name=ClassicPrimaryFireParams
+	Begin Object Class=MarlinParams_PrimaryFire Name=ClassicPrimaryFireParams
 		FireInterval=0.300000
 		BurstFireRateFactor=1.00
-		bCockAfterFire=True
-		FireEndAnim=
 		AimedFireAnim="SightFire"
 		FireAnimRate=1.50000	
 	FireEffectParams(0)=InstantEffectParams'ClassicPrimaryEffectParams'
 	End Object
 
-	Begin Object Class=FireParams Name=ClassicPrimaryFireParams_Quick
+	Begin Object Class=MarlinParams_PrimaryFire Name=ClassicPrimaryFireParams_Quick
 		FireInterval=1.000000
 		BurstFireRateFactor=1.00
-		bCockAfterFire=True
 		AimedFireAnim="SightFireCock"
-		FireEndAnim=
-		FireAnimRate=1.150000	
 	FireEffectParams(0)=InstantEffectParams'ClassicPrimaryEffectParams'
 	End Object
 	
@@ -89,53 +74,35 @@ defaultproperties
 	End Object
 	
 	//Carbine
-	Begin Object Class=InstantEffectParams Name=ClassicPrimaryEffectParams_Carbine
+	Begin Object Class=MarlinParams_PrimaryEffect Name=ClassicPrimaryEffectParams_Carbine
 		TraceRange=(Min=15000.000000,Max=15000.000000)
 		WaterTraceRange=12000.0
 		DecayRange=(Min=0.0,Max=0.0)
 		Damage=77.0
 		HeadMult=1.5
 		LimbMult=0.5
-		DamageType=Class'BallisticProV55.DTMarlinRifle'
-		DamageTypeHead=Class'BallisticProV55.DTMarlinRifleHead'
-		DamageTypeArm=Class'BallisticProV55.DTMarlinRifle'
-		PenetrationEnergy=48.000000
-		PenetrateForce=150
-		bPenetrate=True
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
 		SpreadMode=FSM_Rectangle
-		MuzzleFlashClass=Class'BallisticProV55.R78FlashEmitter'
 		FireSound=(Sound=SoundGroup'BW_Core_WeaponSound.Marlin.Mar-HFire',Volume=1.600000) //
 		Recoil=1024.000000
-		Chaos=-1.0
-		BotRefireRate=0.300000
-		WarnTargetPct=0.050000
 	End Object
 
-	Begin Object Class=FireParams Name=ClassicPrimaryFireParams_Carbine
+	Begin Object Class=MarlinParams_PrimaryFire Name=ClassicPrimaryFireParams_Carbine
 		FireInterval=0.300000
 		BurstFireRateFactor=1.00
-		bCockAfterFire=True
-		FireEndAnim=
 		FireAnimRate=1.500000	
 	FireEffectParams(0)=InstantEffectParams'ClassicPrimaryEffectParams_Carbine'
 	End Object
 	
 	//Supp
-	Begin Object Class=InstantEffectParams Name=ClassicPrimaryEffectParams_Supp
+	Begin Object Class=MarlinParams_PrimaryEffect Name=ClassicPrimaryEffectParams_Supp
 		TraceRange=(Min=15000.000000,Max=15000.000000)
 		WaterTraceRange=12000.0
 		DecayRange=(Min=0.0,Max=0.0)
 		Damage=75.0
 		HeadMult=1.5
 		LimbMult=0.5
-		DamageType=Class'BallisticProV55.DTMarlinRifle'
-		DamageTypeHead=Class'BallisticProV55.DTMarlinRifleHead'
-		DamageTypeArm=Class'BallisticProV55.DTMarlinRifle'
-		PenetrationEnergy=48.000000
-		PenetrateForce=150
-		bPenetrate=True
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
 		SpreadMode=FSM_Rectangle
@@ -143,17 +110,12 @@ defaultproperties
 		FlashScaleFactor=0.800000
 		FireSound=(Sound=SoundGroup'BW_Core_WeaponSound.Marlin.Mar-SFire',Volume=1.100000,Radius=192.000000,batten=false) //
 		Recoil=768.000000
-		Chaos=-1.0
-		BotRefireRate=0.300000
-		WarnTargetPct=0.050000
 	End Object
 
-	Begin Object Class=FireParams Name=ClassicPrimaryFireParams_Supp
+	Begin Object Class=MarlinParams_PrimaryFire Name=ClassicPrimaryFireParams_Supp
 		FireInterval=1.100000
 		BurstFireRateFactor=1.00
-		bCockAfterFire=True
 		AimedFireAnim="SightFireCock"
-		FireEndAnim=
 		FireAnimRate=0.900000	
 	FireEffectParams(0)=InstantEffectParams'ClassicPrimaryEffectParams_Supp'
 	End Object
@@ -233,7 +195,7 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=ClassicParams
+	Begin Object Class=MarlinParams_Layout Name=ClassicParams
 		//Layout core
 		LayoutName="Quick Lever"
 		SpecialHint="-"
@@ -251,23 +213,18 @@ defaultproperties
 		//Function
 		InventorySize=7
 		bNeedCock=True
-		MagAmmo=8
-		WeaponModes(0)=(ModeName="Lever Action",ModeID="WM_SemiAuto",Value=1.000000)
 		WeaponModes(1)=(bUnavailable=True)
-		WeaponModes(2)=(bUnavailable=True)
-		InitialWeaponMode=0
 		RecoilParams(0)=RecoilParams'ClassicRecoilParams'
 		AimParams(0)=AimParams'ClassicAimParams'
 		FireParams(0)=FireParams'ClassicPrimaryFireParams_Quick'
 		AltFireParams(0)=FireParams'ClassicSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=ClassicParams_Gauss
+	Begin Object Class=MarlinParams_Layout Name=ClassicParams_Gauss
 		//Layout core
 		LayoutName="Gauss Mod"
 		SpecialHint="-"
 		LayoutTags="gauss"
-		Weight=5
 		AllowedCamos(0)=0
 		AllowedCamos(1)=1
 		AllowedCamos(2)=2
@@ -282,11 +239,7 @@ defaultproperties
 		//Function
 		InventorySize=7
 		bNeedCock=True
-		MagAmmo=8
-		WeaponModes(0)=(ModeName="Lever Action",ModeID="WM_SemiAuto",Value=1.000000)
 		WeaponModes(1)=(ModeName="Accelerated Shot",ModeID="WM_SemiAuto",Value=1.000000)
-		WeaponModes(2)=(bUnavailable=True)
-		InitialWeaponMode=0
 		RecoilParams(0)=RecoilParams'ClassicRecoilParams'
 		AimParams(0)=AimParams'ClassicAimParams'
 		FireParams(0)=FireParams'ClassicPrimaryFireParams'
@@ -294,11 +247,10 @@ defaultproperties
 		AltFireParams(0)=FireParams'ClassicSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=ClassicParams_AdvScope
+	Begin Object Class=MarlinParams_Layout Name=ClassicParams_AdvScope
 		//Layout core
 		LayoutName="Tac Scope"
 		LayoutTags="laser"
-		Weight=5
 		AllowedCamos(0)=4
 		AllowedCamos(1)=5
 		AllowedCamos(2)=6
@@ -319,22 +271,17 @@ defaultproperties
 		//Function
 		InventorySize=7
 		bNeedCock=True
-		MagAmmo=8
-		WeaponModes(0)=(ModeName="Lever Action",ModeID="WM_SemiAuto",Value=1.000000)
 		WeaponModes(1)=(bUnavailable=True)
-		WeaponModes(2)=(bUnavailable=True)
-		InitialWeaponMode=0
 		RecoilParams(0)=RecoilParams'ClassicRecoilParams'
 		AimParams(0)=AimParams'ClassicAimParams'
 		FireParams(0)=FireParams'ClassicPrimaryFireParams_Carbine'
 		AltFireParams(0)=FireParams'ClassicSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=ClassicParams_AdvSupp
+	Begin Object Class=MarlinParams_Layout Name=ClassicParams_AdvSupp
 		//Layout core
 		LayoutName="Tac Supp"
 		LayoutTags="laser"
-		Weight=5
 		AllowedCamos(0)=4
 		AllowedCamos(1)=5
 		AllowedCamos(2)=6
@@ -350,11 +297,7 @@ defaultproperties
 		//Function
 		InventorySize=7 //todo 8
 		bNeedCock=True
-		MagAmmo=8
-		WeaponModes(0)=(ModeName="Lever Action",ModeID="WM_SemiAuto",Value=1.000000)
 		WeaponModes(1)=(bUnavailable=True)
-		WeaponModes(2)=(bUnavailable=True)
-		InitialWeaponMode=0
 		RecoilParams(0)=RecoilParams'ClassicRecoilParams'
 		AimParams(0)=AimParams'ClassicAimParams'
 		FireParams(0)=FireParams'ClassicPrimaryFireParams_Supp'
@@ -367,78 +310,4 @@ defaultproperties
 	Layouts(3)=WeaponParams'ClassicParams_AdvScope'
 	
 	//Camos ==========================================
-	Begin Object Class=WeaponCamo Name=Deer_Wood
-		Index=0
-		CamoName="Wood"
-		Weight=30
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=Deer_Redwood
-		Index=1
-		CamoName="Redwood"
-		Weight=10
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.MarlinCamos.MarlinK-Shiny",Index=1,AIndex=0,PIndex=0)
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=Deer_Orange
-		Index=2
-		CamoName="Tiger"
-		Weight=3
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.MarlinCamos.DeermasterOrange-Main-Shine",Index=1,AIndex=0,PIndex=0)
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=Deer_Gold
-		Index=3
-		CamoName="Gold"
-		Weight=1
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.MarlinCamos.MarlinGold-Shine",Index=1,AIndex=0,PIndex=0)
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=Deer_AdvBlack
-		Index=4
-		CamoName="Blued"
-		Weight=30
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(Material=Shader'BW_Core_WeaponTex.Marlin.Ivory_UT2_Black_SH',Index=1,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(2)=(Material=Shader'BW_Core_WeaponTex.Marlin.Ivory_UT2_ammo_SH',Index=2,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(3)=(Material=Shader'BW_Core_WeaponTex.Marlin.Ivory_UT2_glass_SH',Index=3,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(4)=(Material=FinalBlend'BW_Core_WeaponTex.Marlin.Ivory_UT2_beam_FB',Index=4,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(5)=(Material=Shader'BW_Core_WeaponTex.Marlin.Ivory_UT2_RED_SH',Index=5,AIndex=-1,PIndex=-1)
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=Deer_AdvCarbon
-		Index=5
-		CamoName="Carbon"
-		Weight=10
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.MarlinCamos.Ivory_UT2_Carbon_SH",Index=1,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(2)=(Material=Shader'BW_Core_WeaponTex.Marlin.Ivory_UT2_ammo_SH',Index=2,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(3)=(Material=Shader'BW_Core_WeaponTex.Marlin.Ivory_UT2_glass_SH',Index=3,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(4)=(Material=FinalBlend'BW_Core_WeaponTex.Marlin.Ivory_UT2_beam_FB',Index=4,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(5)=(Material=Shader'BW_Core_WeaponTex.Marlin.Ivory_UT2_RED_SH',Index=5,AIndex=-1,PIndex=-1)
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=Deer_AdvGold
-		Index=6
-		CamoName="Gold"
-		Weight=5
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.MarlinCamos.Ivory_UT2_body_SH",Index=1,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(2)=(Material=Shader'BW_Core_WeaponTex.Marlin.Ivory_UT2_ammo_SH',Index=2,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(3)=(Material=Shader'BW_Core_WeaponTex.Marlin.Ivory_UT2_glass_SH',Index=3,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(4)=(Material=FinalBlend'BW_Core_WeaponTex.Marlin.Ivory_UT2_beam_FB',Index=4,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(5)=(Material=Shader'BW_Core_WeaponTex.Marlin.Ivory_UT2_RED_SH',Index=5,AIndex=-1,PIndex=-1)
-	End Object
-	
-	Camos(0)=WeaponCamo'Deer_Wood'
-	Camos(1)=WeaponCamo'Deer_Redwood'
-	Camos(2)=WeaponCamo'Deer_Orange'
-	Camos(3)=WeaponCamo'Deer_Gold'
-	Camos(4)=WeaponCamo'Deer_AdvBlack'
-	Camos(5)=WeaponCamo'Deer_AdvCarbon'
-	Camos(6)=WeaponCamo'Deer_AdvGold'
 }

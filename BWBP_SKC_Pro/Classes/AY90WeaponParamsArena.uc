@@ -38,9 +38,7 @@ defaultproperties
 		End Object
 		
 		//Charged
-		Begin Object Class=ProjectileEffectParams Name=ArenaPrimaryChargedEffectParams
-			ProjectileClass=Class'BWBP_SKC_Pro.AY90BoltProjectileFast'
-			SpawnOffset=(X=10.000000,Y=10.000000,Z=-9.000000)
+		Begin Object Class=AY90Params_PrimaryChargedEffect Name=ArenaPrimaryChargedEffectParams
 			Speed=5500.000000
 			MaxSpeed=14000.000000
 			AccelSpeed=100000.000000
@@ -52,11 +50,8 @@ defaultproperties
 			DamageGainStartTime=0.05
 			DamageGainEndTime=0.25
 			MomentumTransfer=1000.000000
-			MuzzleFlashClass=Class'BallisticProV55.A73FlashEmitter'
 			FireSound=(Sound=SoundGroup'BWBP_SKC_Sounds.SkrithBow.SkrithBow-BoltShot',Volume=1.200000,Slot=SLOT_Interact,bNoOverride=False)
-			Recoil=256.000000
 			Chaos=0.500000
-			WarnTargetPct=0.200000	
 		End Object
 
 		Begin Object Class=FireParams Name=ArenaPrimaryChargedFireParams
@@ -68,9 +63,7 @@ defaultproperties
 		End Object
 		
 		//Max
-		Begin Object Class=ProjectileEffectParams Name=ArenaPrimaryMaxEffectParams
-			ProjectileClass=Class'BWBP_SKC_Pro.AY90BoltProjectileSuper'
-			SpawnOffset=(X=10.000000,Y=10.000000,Z=-9.000000)
+		Begin Object Class=AY90Params_PrimaryMaxEffect Name=ArenaPrimaryMaxEffectParams
 			Speed=5500.000000
 			MaxSpeed=14000.000000
 			AccelSpeed=100000.000000
@@ -82,11 +75,9 @@ defaultproperties
 			DamageGainStartTime=0.05
 			DamageGainEndTime=0.25
 			MomentumTransfer=2000.000000
-			MuzzleFlashClass=Class'BallisticProV55.A73FlashEmitter'
 			FireSound=(Sound=SoundGroup'BWBP_SKC_Sounds.SkrithBow.SkrithBow-BoltShot',Volume=1.200000,Slot=SLOT_Interact,bNoOverride=False)
 			Recoil=512.000000
 			Chaos=0.500000
-			WarnTargetPct=0.200000	
 		End Object
 
 		Begin Object Class=FireParams Name=ArenaPrimaryMaxFireParams
@@ -101,26 +92,18 @@ defaultproperties
     // SECONDARY FIRE
     //=================================================================	
 	
-		Begin Object Class=ProjectileEffectParams Name=ArenaSecondaryEffectParams
-			ProjectileClass=Class'AY90WaveProjectile'
-			SpawnOffset=(X=10.000000,Y=10.000000,Z=-9.000000)
+		Begin Object Class=AY90Params_SecondaryEffect Name=ArenaSecondaryEffectParams
 			Speed=5500.000000
 			MaxSpeed=14000.000000
-			AccelSpeed=70000.000000
 			Damage=50
 			DamageRadius=15.000000
 			MaxDamageGainFactor=1.00
 			DamageGainStartTime=0.05
 			DamageGainEndTime=0.7
-			MomentumTransfer=150.000000
 			HeadMult=1.5f
 			LimbMult=0.9f
-			MuzzleFlashClass=Class'BallisticProV55.A73FlashEmitter'
-			FireSound=(Sound=Sound'BWBP_SKC_Sounds.SkirthBow.SkrithBow-WaveFire',Volume=1.700000)
 			Recoil=130.00000
 			Chaos=0.020000
-			Inaccuracy=(X=200,Y=10)
-			WarnTargetPct=0.500000	
 		End Object
 
 		Begin Object Class=FireParams Name=ArenaSecondaryFireParams
@@ -131,26 +114,18 @@ defaultproperties
 		FireEffectParams(0)=ProjectileEffectParams'ArenaSecondaryEffectParams'
 		End Object
 	
-		Begin Object Class=ProjectileEffectParams Name=ArenaSecondaryEffectParams_NoCharge
-			ProjectileClass=Class'AY90WaveProjectile'
-			SpawnOffset=(X=10.000000,Y=10.000000,Z=-9.000000)
+		Begin Object Class=AY90Params_SecondaryEffect Name=ArenaSecondaryEffectParams_NoCharge
 			Speed=5500.000000
 			MaxSpeed=14000.000000
-			AccelSpeed=70000.000000
 			Damage=25
 			DamageRadius=15.000000
 			MaxDamageGainFactor=1.00
 			DamageGainStartTime=0.05
 			DamageGainEndTime=0.7
-			MomentumTransfer=150.000000
 			HeadMult=1.5f
 			LimbMult=0.9f
-			MuzzleFlashClass=Class'BallisticProV55.A73FlashEmitter'
-			FireSound=(Sound=Sound'BWBP_SKC_Sounds.SkirthBow.SkrithBow-WaveFire',Volume=1.700000)
 			Recoil=130.00000
 			Chaos=0.020000
-			Inaccuracy=(X=200,Y=10)
-			WarnTargetPct=0.500000	
 		End Object
 
 		Begin Object Class=FireParams Name=ArenaSecondaryFireParams_NoCharge
@@ -165,18 +140,8 @@ defaultproperties
 	// RECOIL
 	//=================================================================
 
-	Begin Object Class=RecoilParams Name=ArenaRecoilParams
-		XCurve=(Points=(,(InVal=0.100000,OutVal=0.010000),(InVal=0.150000,OutVal=0.100000),(InVal=0.250000,OutVal=0.200000),(InVal=0.600000,OutVal=-0.200000),(InVal=0.700000,OutVal=-0.250000),(InVal=1.000000,OutVal=0.100000)))
-		YCurve=(Points=(,(InVal=0.100000,OutVal=0.090000),(InVal=0.150000,OutVal=0.150000),(InVal=0.250000,OutVal=0.120000),(InVal=0.600000,OutVal=-0.150000),(InVal=0.700000,OutVal=0.050000),(InVal=500000.000000,OutVal=0.500000)))
-		PitchFactor=0.800000
-		YawFactor=0.800000
-		XRandFactor=0.300000
-		YRandFactor=0.300000
-		MaxRecoil=1024.000000
-		DeclineTime=1.500000
+	Begin Object Class=AY90Params_Recoil Name=ArenaRecoilParams
 		ViewBindFactor=0.450000
-		HipMultiplier=1.000000
-		CrouchMultiplier=0.600000
 		bViewDecline=True
 	End Object
 

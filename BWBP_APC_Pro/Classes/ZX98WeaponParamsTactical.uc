@@ -8,26 +8,17 @@ defaultproperties
     //=================================================================	
 	
 	
-	Begin Object Class=InstantEffectParams Name=TacticalPrimaryEffectParams
+	Begin Object Class=ZX98Params_PrimaryEffect Name=TacticalPrimaryEffectParams
 		TraceRange=(Min=12000.000000,Max=15000.000000)
         DecayRange=(Min=1838,Max=5250) // 35-100m
 		RangeAtten=0.67
 		Damage=34 // 5.56mm
         HeadMult=3.25
         LimbMult=0.75
-		DamageType=Class'BWBP_APC_Pro.DTZX98Rifle'
-		DamageTypeHead=Class'BWBP_APC_Pro.DTZX98RifleHead'
-		DamageTypeArm=Class'BWBP_APC_Pro.DTZX98Rifle'
         PenetrationEnergy=32
 		PenetrateForce=150
-		bPenetrate=True
 		Inaccuracy=(X=32,Y=32)
-		MuzzleFlashClass=Class'BWBP_APC_Pro.ZX98FlashEmitter'
-		FlashScaleFactor=0.500000
 		Recoil=180.000000
-		Chaos=0.032000
-		WarnTargetPct=0.200000
-		FireSound=(Sound=Sound'BWBP_APC_Sounds.ZX98.ZX98-Fire',Volume=1.600000,Slot=SLOT_Interact,bNoOverride=False)
 	End Object
 
 	Begin Object Class=FireParams Name=TacticalPrimaryFireParams
@@ -41,23 +32,13 @@ defaultproperties
     // SECONDARY FIRE
     //=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=TacticalSecondaryEffectParams
-		TraceRange=(Min=15000.000000,Max=20000.000000)
-		RangeAtten=0.350000
+	Begin Object Class=ZX98Params_SecondaryEffect Name=TacticalSecondaryEffectParams
 		Damage=80
         HeadMult=3.25
         LimbMult=0.75
-		DamageType=Class'BWBP_APC_Pro.DTZX98Gauss'
-		DamageTypeHead=Class'BWBP_APC_Pro.DTZX98GaussHead'
-		DamageTypeArm=Class'BWBP_APC_Pro.DTZX98Gauss'
 		PenetrateForce=512
-		bPenetrate=True
-		MuzzleFlashClass=Class'BWBP_APC_Pro.ZX98SFlashEmitter'
 		FlashScaleFactor=0.500000
 		Recoil=180.000000
-		Chaos=0.032000
-		WarnTargetPct=0.200000
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.AH104.AH104-QFire',Volume=1.500000)
 	End Object
 
 	Begin Object Class=FireParams Name=TacticalSecondaryFireParams
@@ -103,18 +84,11 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=TacticalParams
+	Begin Object Class=ZX98Params_Layout Name=TacticalParams
 		CockAnimRate=1.400000
-		ZoomType=ZT_Fixed
 		SightOffset=(X=-10.000000,Y=-0.500000,Z=12.500000)
 		ViewOffset=(X=5.000000,Y=4.000000,Z=-9.000000)
-		SightPivot=(Pitch=64)
-		PlayerSpeedFactor=0.95
-		PlayerJumpFactor=0.95
-		InventorySize=7
 		SightMoveSpeedFactor=0.6
-		SightingTime=0.450000		
-		DisplaceDurationMult=1
 		MagAmmo=40
 		RecoilParams(0)=RecoilParams'TacticalRecoilParams'
 		AimParams(0)=AimParams'TacticalAimParams'

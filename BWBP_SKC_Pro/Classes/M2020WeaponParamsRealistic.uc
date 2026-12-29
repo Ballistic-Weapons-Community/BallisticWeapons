@@ -1,4 +1,4 @@
-class M2020WeaponParamsRealistic extends BallisticWeaponParams;
+class M2020WeaponParamsRealistic extends M2020WeaponParams;
 
 defaultproperties
 {
@@ -7,30 +7,13 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 		
-	Begin Object Class=InstantEffectParams Name=RealisticPrimaryEffectParams
-		TraceRange=(Min=15000.000000,Max=20000.000000) //7.62x51 ACCEL
-		WaterTraceRange=18000.0
-		DecayRange=(Min=0.0,Max=0.0)
-		RangeAtten=0.900000
+	Begin Object Class=M2020Params_PrimaryEffect Name=RealisticPrimaryEffectParams
 		Damage=100
 		HeadMult=2.2
 		LimbMult=0.7
-		DamageType=Class'BWBP_SKC_Pro.DT_M2020Pwr'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_M2020HeadPwr'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_M2020LimbPwr'
 		PenetrationEnergy=150.000000
-		PenetrateForce=600
-		bPenetrate=True
-		PDamageFactor=0.750000
-		WallPDamageFactor=0.750000
-		MuzzleFlashClass=Class'BWBP_SKC_Pro.M2020FlashEmitter'
-		FlashScaleFactor=1.200000
 		FireSound=(Sound=Sound'BWBP_SKC_Sounds.M2020.M2020-FireGaussAlt',Volume=1.750000)
 		Recoil=2048.000000
-		Chaos=-1.0
-		Inaccuracy=(X=1,Y=1)
-		BotRefireRate=0.900000
-		WarnTargetPct=0.100000
 	End Object
 
 	Begin Object Class=FireParams Name=RealisticPrimaryFireParams
@@ -41,30 +24,13 @@ defaultproperties
 	End Object	
 		
 	//Suppressed
-	Begin Object Class=InstantEffectParams Name=RealisticPrimaryEffectParams_Supp
-		TraceRange=(Min=15000.000000,Max=20000.000000) //7.62x51 ACCEL
-		WaterTraceRange=18000.0
-		DecayRange=(Min=0.0,Max=0.0)
-		RangeAtten=0.900000
+	Begin Object Class=M2020Params_PrimaryEffect Name=RealisticPrimaryEffectParams_Supp
 		Damage=100
 		HeadMult=2.2
 		LimbMult=0.7
-		DamageType=Class'BWBP_SKC_Pro.DT_M2020Pwr'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_M2020HeadPwr'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_M2020LimbPwr'
 		PenetrationEnergy=150.000000
-		PenetrateForce=600
-		bPenetrate=True
-		PDamageFactor=0.750000
-		WallPDamageFactor=0.750000
-		MuzzleFlashClass=Class'BWBP_SKC_Pro.M2020FlashEmitter'
-		FlashScaleFactor=1.200000
 		FireSound=(Sound=Sound'BWBP_SKC_Sounds.M2020.M2020-FireGaussAlt',Volume=1.250000)
 		Recoil=2000.000000
-		Chaos=-1.0
-		Inaccuracy=(X=1,Y=1)
-		BotRefireRate=0.900000
-		WarnTargetPct=0.100000
 	End Object
 
 	Begin Object Class=FireParams Name=RealisticPrimaryFireParams_Supp
@@ -75,31 +41,18 @@ defaultproperties
 	End Object	
 	
 	//Gauss Offline
-	Begin Object Class=InstantEffectParams Name=RealisticPrimaryEffectParamsOffline
+	Begin Object Class=M2020Params_PrimaryEffectOffline Name=RealisticPrimaryEffectParamsOffline
 		TraceRange=(Min=1800.000000,Max=9000.000000) //7.62x51mm
 		WaterTraceRange=5000.0
-		DecayRange=(Min=0.0,Max=0.0)
 		RangeAtten=0.1
 		Damage=55.0
-		HeadMult=2.2
 		LimbMult=0.7
-		DamageType=Class'BWBP_SKC_Pro.DT_M2020Off';
-     	DamageTypeHead=Class'BWBP_SKC_Pro.DT_M2020HeadOff';
-     	DamageTypeArm=Class'BWBP_SKC_Pro.DT_M2020Off';
 		PenetrationEnergy=24.000000
 		PenetrateForce=125
-		bPenetrate=True
-		PDamageFactor=0.6
-		WallPDamageFactor=0.4
 		SpreadMode=FSM_Rectangle
 		MuzzleFlashClass=Class'BallisticProV55.M50FlashEmitter'
-		FlashScaleFactor=1.000000
 		FireSound=(Sound=Sound'BWBP_SKC_Sounds.M2020.M2020-FireAlt',Volume=1.800000)
 		Recoil=600.000000
-		Chaos=-1.0
-		Inaccuracy=(X=1,Y=1)
-		BotRefireRate=0.900000
-		WarnTargetPct=0.100000
 	End Object
 
 	Begin Object Class=FireParams Name=RealisticPrimaryFireParamsOffline
@@ -111,31 +64,18 @@ defaultproperties
 	End Object	
 	
 	//Gauss Offline Supp
-	Begin Object Class=InstantEffectParams Name=RealisticPrimaryEffectParamsOffline_Supp
+	Begin Object Class=M2020Params_PrimaryEffectOffline Name=RealisticPrimaryEffectParamsOffline_Supp
 		TraceRange=(Min=1800.000000,Max=9000.000000) //7.62x51mm
 		WaterTraceRange=5000.0
-		DecayRange=(Min=0.0,Max=0.0)
 		RangeAtten=0.1
 		Damage=55.0
-		HeadMult=2.2
 		LimbMult=0.7
-		DamageType=Class'BWBP_SKC_Pro.DT_M2020Off';
-     	DamageTypeHead=Class'BWBP_SKC_Pro.DT_M2020HeadOff';
-     	DamageTypeArm=Class'BWBP_SKC_Pro.DT_M2020Off';
 		PenetrationEnergy=24.000000
 		PenetrateForce=125
-		bPenetrate=True
-		PDamageFactor=0.6
-		WallPDamageFactor=0.4
 		SpreadMode=FSM_Rectangle
 		MuzzleFlashClass=Class'BWBP_SKC_Pro.VSKSilencedFlash'
-		FlashScaleFactor=1.000000
 		FireSound=(Sound=SoundGroup'BWBP_SKC_Sounds.Mk781.Mk781-FireSupp',Volume=0.800000,Radius=192.000000,batten=false)
 		Recoil=570.000000
-		Chaos=-1.0
-		Inaccuracy=(X=1,Y=1)
-		BotRefireRate=0.900000
-		WarnTargetPct=0.100000
 	End Object
 
 	Begin Object Class=FireParams Name=RealisticPrimaryFireParamsOffline_Supp
@@ -204,7 +144,7 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=RealisticParams
+	Begin Object Class=M2020Params_Layout Name=RealisticParams
 		//Layout core
 		Weight=30
 		LayoutName="Scoped"
@@ -215,7 +155,6 @@ defaultproperties
 		SightingTime=0.35
 		ZoomType=ZT_Logarithmic
 		//Function
-		MagAmmo=10
 		bMagPlusOne=True
 		WeaponModes(0)=(ModeName="Gauss: Online",ModeID="WM_SemiAuto",Value=1.000000)
 		WeaponModes(1)=(ModeName="Gauss: Full Charge",ModeID="WM_SemiAuto",Value=1.000000,bUnavailable=True)
@@ -231,9 +170,8 @@ defaultproperties
 		FireParams(3)=FireParams'RealisticPrimaryFireParamsOffline'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=RealisticParams_Holo
+	Begin Object Class=M2020Params_Layout Name=RealisticParams_Holo
 		//Layout core
-		Weight=10
 		LayoutName="Holosight"
 		//Attachments
 		LayoutMesh=SkeletalMesh'BWBP_SKC_Anim.M2020Tac_FPm'
@@ -242,11 +180,9 @@ defaultproperties
 		SightMoveSpeedFactor=0.500000
 		SightingTime=0.35000
 		SightOffset=(X=4.00,Y=-0.10,Z=0.75)
-		ZoomType=ZT_Irons
 		ScopeViewTex=None
 		//Function
 		InventorySize=8
-		MagAmmo=10
 		bMagPlusOne=True
 		WeaponModes(0)=(ModeName="Gauss: Online",ModeID="WM_SemiAuto",Value=1.000000)
 		WeaponModes(1)=(ModeName="Gauss: Full Charge",ModeID="WM_SemiAuto",Value=1.000000,bUnavailable=True)
@@ -262,9 +198,8 @@ defaultproperties
 		FireParams(3)=FireParams'RealisticPrimaryFireParamsOffline'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=RealisticParams_Supp
+	Begin Object Class=M2020Params_Layout Name=RealisticParams_Supp
 		//Layout core
-		Weight=10
 		LayoutName="Suppressor"
 		LayoutTags="supp"
 		//Attachments
@@ -275,11 +210,9 @@ defaultproperties
 		SightMoveSpeedFactor=0.500000
 		SightingTime=0.35000
 		SightOffset=(X=4.00,Y=-0.08,Z=0.55)
-		ZoomType=ZT_Irons
 		ScopeViewTex=None
 		//Function
 		InventorySize=8
-		MagAmmo=10
 		bMagPlusOne=True
 		WeaponModes(0)=(ModeName="Gauss: Online",ModeID="WM_SemiAuto",Value=1.000000)
 		WeaponModes(1)=(ModeName="Gauss: Full Charge",ModeID="WM_SemiAuto",Value=1.000000,bUnavailable=True)
@@ -300,61 +233,4 @@ defaultproperties
 	Layouts(2)=WeaponParams'RealisticParams_Supp'
 	
 	//Camos ==========================================
-	Begin Object Class=WeaponCamo Name=M2020_Black
-		Index=0
-		CamoName="Black"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=M2020_Aliens
-		Index=1
-		CamoName="Corporate"
-		Weight=10
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.M2020Camos.M2020-MiscMetal",Index=1,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.M2020Camos.M2020-MainAlien",Index=2,AIndex=2,PIndex=2)
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=M2020_Desert
-		Index=2
-		CamoName="Desert"
-		Weight=10
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.M2020Camos.M2020-MiscMetal",Index=1,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.M2020Camos.M2020-MainDesert",Index=2,AIndex=2,PIndex=2)
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=M2020_Winter
-		Index=3
-		CamoName="Winter Hex"
-		Weight=5
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.M2020Camos.M2020-MiscMetal",Index=1,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.M2020Camos.M2020-MainWinter",Index=2,AIndex=2,PIndex=2)
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=M2020_Blue
-		Index=4
-		CamoName="Blue Hex"
-		Weight=3
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.M2020Camos.M2020-MiscMetal",Index=1,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.M2020Camos.M2020-MainBlueHex",Index=2,AIndex=2,PIndex=2)
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=M2020_Red
-		Index=5
-		CamoName="Red Tiger"
-		Weight=1
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.M2020Camos.M2020-MiscMetal",Index=1,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.M2020Camos.M2020-MainRedTiger",Index=2,AIndex=2,PIndex=2)
-	End Object
-	
-	Camos(0)=WeaponCamo'M2020_Black'
-	Camos(1)=WeaponCamo'M2020_Aliens'
-	Camos(2)=WeaponCamo'M2020_Desert'
-	Camos(3)=WeaponCamo'M2020_Winter'
-	Camos(4)=WeaponCamo'M2020_Blue'
-	Camos(5)=WeaponCamo'M2020_Red'
 }

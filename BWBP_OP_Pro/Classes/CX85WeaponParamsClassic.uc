@@ -7,21 +7,9 @@ defaultproperties
     //=================================================================	
 	
 	//Seeker Shot
-	Begin Object Class=ProjectileEffectParams Name=ClassicPrimaryEffectParams
-		ProjectileClass=Class'BWBP_OP_Pro.CX85Flechette'
-		SpawnOffset=(X=20.000000,Y=9.000000,Z=-9.000000)
-		Speed=10000.000000
-		MaxSpeed=10000.000000
-		AccelSpeed=1000.000000
+	Begin Object Class=CX85Params_PrimaryEffect_projectile Name=ClassicPrimaryEffectParams
 		Damage=45
-		DamageRadius=8.000000
-		MomentumTransfer=20000.000000
-		MuzzleFlashClass=Class'BWBP_SKC_Pro.VSKSilencedFlash'
-		FlashScaleFactor=1.350000
 		Recoil=256.000000
-		Chaos=0.20000
-		WarnTargetPct=0.200000
-		FireSound=(Sound=SoundGroup'BWBP_OP_Sounds.CX85.CX85-Fire',Volume=1.500000,Slot=SLOT_Interact,bNoOverride=False)
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicPrimaryFireParams
@@ -34,7 +22,7 @@ defaultproperties
 	End Object
 	
 	//556mm ammo
-	Begin Object Class=InstantEffectParams Name=ClassicPrimaryEffectParams_556mm
+	Begin Object Class=CX85Params_PrimaryEffect_instant Name=ClassicPrimaryEffectParams_556mm
 		TraceRange=(Min=10000.000000,Max=13000.000000)
 		WaterTraceRange=10400.0
 		DecayRange=(Min=0.0,Max=0.0)
@@ -42,12 +30,6 @@ defaultproperties
 		Damage=24
 		HeadMult=3.125
 		LimbMult=0.5
-		DamageType=Class'BWBP_OP_Pro.DTCX85Bullet'
-		DamageTypeHead=Class'BWBP_OP_Pro.DTCX85BulletHead'
-		DamageTypeArm=Class'BWBP_OP_Pro.DTCX85Bullet'
-		PenetrationEnergy=32.000000
-		PenetrateForce=150
-		bPenetrate=True
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
 		SpreadMode=FSM_Rectangle
@@ -56,7 +38,6 @@ defaultproperties
 		FireSound=(Sound=Sound'BWBP_OP_Sounds.CX61.CX61-Fire',Slot=SLOT_Interact,bNoOverride=False)
 		Recoil=150
 		Chaos=0.03
-		WarnTargetPct=0.200000
 		Inaccuracy=(X=48,Y=48)
 	End Object
 
@@ -72,33 +53,19 @@ defaultproperties
     // SECONDARY FIRE
     //=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=ClassicSecondaryEffectParams
-		TraceRange=(Min=30000.000000,Max=30000.000000)
+	Begin Object Class=CX85Params_SecondaryEffect Name=ClassicSecondaryEffectParams
 		RangeAtten=0.350000
-		Damage=5
-		DamageType=Class'DTCX85Dart'
-		DamageTypeHead=Class'DTCX85Dart'
-		DamageTypeArm=Class'DTCX85Dart'
 		PenetrateForce=0
 		bPenetrate=False
-		BotRefireRate=0.300000
-		WarnTargetPct=0.300000	
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.OA-SMG.OA-SMG_FireDart',Volume=1.350000)
 	End Object
 
-	Begin Object Class=FireParams Name=ClassicSecondaryFireParams
+	Begin Object Class=CX85Params_SecondaryFire Name=ClassicSecondaryFireParams
 		FireInterval=0.350000
-		AmmoPerFire=0
-		PreFireAnim=
-		FireAnim="FireAlt"
 		FireEffectParams(0)=InstantEffectParams'ClassicSecondaryEffectParams'
 	End Object
 
-	Begin Object Class=FireParams Name=ClassicSecondaryFireParams_Smart
+	Begin Object Class=CX85Params_SecondaryFire Name=ClassicSecondaryFireParams_Smart
 		FireInterval=0.700000
-		AmmoPerFire=0
-		PreFireAnim=
-		FireAnim="FireAlt"
 		FireEffectParams(0)=InstantEffectParams'ClassicSecondaryEffectParams'
 	End Object
 

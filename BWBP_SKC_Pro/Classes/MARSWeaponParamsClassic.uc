@@ -1,4 +1,4 @@
-class MARSWeaponParamsClassic extends BallisticWeaponParams;
+class MARSWeaponParamsClassic extends MARSWeaponParams;
 
 defaultproperties
 {
@@ -8,7 +8,7 @@ defaultproperties
     //=================================================================	
 	
 	//Marksman Barrel
-	Begin Object Class=InstantEffectParams Name=ClassicPrimaryEffectParams_HeavyBarrel
+	Begin Object Class=MARSParams_PrimaryEffect Name=ClassicPrimaryEffectParams_HeavyBarrel
 		TraceRange=(Min=11000.000000,Max=14000.000000)
 		WaterTraceRange=11200.0
 		DecayRange=(Min=0.0,Max=0.0)
@@ -16,11 +16,6 @@ defaultproperties
 		Damage=24
 		HeadMult=3.125
 		LimbMult=0.5
-		DamageType=Class'BWBP_SKC_Pro.DT_MARSAssault'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_MARSAssaultHead'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_MARSAssault'
-		PenetrationEnergy=32.000000
-		PenetrateForce=150
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
 		MuzzleFlashClass=Class'BWBP_SKC_Pro.MARSFlashEmitter_C'
@@ -29,7 +24,6 @@ defaultproperties
 		Recoil=200.000000
 		Chaos=-1.0
 		Inaccuracy=(X=16,Y=16)
-		WarnTargetPct=0.200000
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicPrimaryFireParams_HeavyBarrel
@@ -40,7 +34,7 @@ defaultproperties
 	End Object
 	
 	// Regular Barrel
-	Begin Object Class=InstantEffectParams Name=ClassicPrimaryEffectParams
+	Begin Object Class=MARSParams_PrimaryEffect Name=ClassicPrimaryEffectParams
 		TraceRange=(Min=10500.000000,Max=12500.000000)
 		WaterTraceRange=10000.0
 		DecayRange=(Min=0.0,Max=0.0)
@@ -48,11 +42,6 @@ defaultproperties
 		Damage=22
 		HeadMult=3.5
 		LimbMult=0.5
-		DamageType=Class'BWBP_SKC_Pro.DT_MARSAssault'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_MARSAssaultHead'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_MARSAssault'
-		PenetrationEnergy=32.000000
-		PenetrateForce=150
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
 		MuzzleFlashClass=Class'BWBP_SKC_Pro.MARSFlashEmitter_C'
@@ -61,7 +50,6 @@ defaultproperties
 		Recoil=220.000000
 		Chaos=-1.0
 		Inaccuracy=(X=32,Y=32)
-		WarnTargetPct=0.200000
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicPrimaryFireParams
@@ -78,20 +66,14 @@ defaultproperties
     //=================================================================	
 	
 	//Smoke Grenade
-	Begin Object Class=ProjectileEffectParams Name=ClassicSecondaryEffectParams_Smoke
+	Begin Object Class=MARSParams_SecondaryEffect_projectile Name=ClassicSecondaryEffectParams_Smoke
 		ProjectileClass=Class'BWBP_SKC_Pro.MARSGrenade_Chaff'
-		SpawnOffset=(X=15.000000,Y=10.000000,Z=-9.000000)
 		Speed=7000.000000
 		MaxSpeed=7000.000000
 		Damage=50
 		DamageRadius=256.000000
 		RadiusFallOffType=RFO_Linear
 		MuzzleFlashClass=Class'BallisticProV55.M50M900FlashEmitter'
-		Recoil=1024.000000
-		Chaos=0.500000
-		BotRefireRate=0.3
-		WarnTargetPct=0.5
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.LAW.LAW-Fire',Volume=1.200000,Slot=SLOT_Interact,bNoOverride=False)
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicSecondaryFireParams_Smoke
@@ -103,20 +85,14 @@ defaultproperties
 	End Object
 	
 	//Sensor Grenade
-	Begin Object Class=ProjectileEffectParams Name=ClassicSecondaryEffectParams_Sensor
+	Begin Object Class=MARSParams_SecondaryEffect_projectile Name=ClassicSecondaryEffectParams_Sensor
 		ProjectileClass=Class'BWBP_SKC_Pro.MARSGrenade_Sensor'
-		SpawnOffset=(X=15.000000,Y=10.000000,Z=-9.000000)
 		Speed=7000.000000
 		MaxSpeed=7000.000000
 		Damage=10
 		DamageRadius=10.000000
 		RadiusFallOffType=RFO_Linear
 		MuzzleFlashClass=Class'BallisticProV55.M50M900FlashEmitter'
-		Recoil=1024.000000
-		Chaos=0.500000
-		BotRefireRate=0.3
-		WarnTargetPct=0.5
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.LAW.LAW-Fire',Volume=1.200000,Slot=SLOT_Interact,bNoOverride=False)
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicSecondaryFireParams_Sensor
@@ -128,20 +104,14 @@ defaultproperties
 	End Object
 	
 	//HE Grenade
-	Begin Object Class=ProjectileEffectParams Name=ClassicSecondaryEffectParams_HE
+	Begin Object Class=MARSParams_SecondaryEffect_projectile Name=ClassicSecondaryEffectParams_HE
 		ProjectileClass=Class'BWBP_SKC_Pro.MARSGrenade_HETimed'
-		SpawnOffset=(X=15.000000,Y=10.000000,Z=-9.000000)
 		Speed=7000.000000
 		MaxSpeed=7000.000000
 		Damage=150
 		DamageRadius=256.000000
 		RadiusFallOffType=RFO_Linear
 		MuzzleFlashClass=Class'BallisticProV55.M50M900FlashEmitter'
-		Recoil=1024.000000
-		Chaos=0.500000
-		BotRefireRate=0.3
-		WarnTargetPct=0.5
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.LAW.LAW-Fire',Volume=1.200000,Slot=SLOT_Interact,bNoOverride=False)
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicSecondaryFireParams_HE
@@ -153,20 +123,14 @@ defaultproperties
 	End Object	
 	
 	//Shockwave Grenade
-	Begin Object Class=ProjectileEffectParams Name=ClassicSecondaryEffectParams_Shockwave
+	Begin Object Class=MARSParams_SecondaryEffect_projectile Name=ClassicSecondaryEffectParams_Shockwave
 		ProjectileClass=Class'BWBP_SKC_Pro.MARSGrenade_Shockwave'
-		SpawnOffset=(X=15.000000,Y=10.000000,Z=-9.000000)
 		Speed=7000.000000
 		MaxSpeed=7000.000000
 		Damage=50
 		DamageRadius=256.000000
 		RadiusFallOffType=RFO_Linear
 		MuzzleFlashClass=Class'BallisticProV55.M50M900FlashEmitter'
-		Recoil=1024.000000
-		Chaos=0.500000
-		BotRefireRate=0.3
-		WarnTargetPct=0.5
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.LAW.LAW-Fire',Volume=1.200000,Slot=SLOT_Interact,bNoOverride=False)
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicSecondaryFireParams_Shockwave
@@ -423,66 +387,5 @@ defaultproperties
 	
 	
 	//Camos =========================================
-	Begin Object Class=WeaponCamo Name=MARS_Black
-		Index=0
-		CamoName="Black"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=MARS_Tan
-		Index=1
-		CamoName="Tan"
-		Weight=15
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,PIndex=-1,AIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.MARSCamos.F2000-IronsTan",Index=1,PIndex=1,AIndex=0)
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=MARS_Green
-		Index=2
-		CamoName="Olive Drab"
-		Weight=15
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,PIndex=-1,AIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.MARSCamos.F2000-MainGreen",Index=1,PIndex=1,AIndex=0)
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=MARS_Urban
-		Index=3
-		CamoName="Urban"
-		Weight=10
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,PIndex=-1,AIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.MARSCamos.F2000-MainSplitter",Index=1,PIndex=1,AIndex=0)
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=MARS_Arctic
-		Index=4
-		CamoName="Arctic"
-		Weight=5
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,PIndex=-1,AIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.MARSCamos.F2000-IronArctic",Index=1,PIndex=1,AIndex=0)
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=MARS_Proto
-		Index=5
-		CamoName="Prototype"
-		Weight=3
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,PIndex=-1,AIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.MARSCamos.F2000-IronBlack",Index=1,PIndex=1,AIndex=0)
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=MARS_LE
-		Index=6
-		CamoName="Limited Edition"
-		Weight=3
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,PIndex=-1,AIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.MARSCamos.F2000-IronWhite",Index=1,PIndex=1,AIndex=0)
-	End Object
-	
-	Camos(0)=WeaponCamo'MARS_Black' //Black
-	Camos(1)=WeaponCamo'MARS_Tan'
-	Camos(2)=WeaponCamo'MARS_Green'
-	Camos(3)=WeaponCamo'MARS_Urban'
-	Camos(4)=WeaponCamo'MARS_Arctic'
-	Camos(5)=WeaponCamo'MARS_Proto'
-	Camos(6)=WeaponCamo'MARS_LE'
 	//Camos(7)=WeaponCamos'MARS_Gold'
 }

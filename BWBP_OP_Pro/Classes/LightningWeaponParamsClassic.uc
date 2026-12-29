@@ -6,23 +6,11 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=ClassicPrimaryEffectParams
-		TraceRange=(Min=30000.000000,Max=30000.000000)
+	Begin Object Class=LightningParams_PrimaryEffect Name=ClassicPrimaryEffectParams
 		Damage=85
         HeadMult=1.50
         LimbMult=0.90
-		DamageType=Class'BWBP_OP_Pro.DT_LightningRifle'
-		DamageTypeHead=Class'BWBP_OP_Pro.DT_LightningHead'
-		DamageTypeArm=Class'BWBP_OP_Pro.DT_LightningRifle'
-		FireSound=(Sound=Sound'BWBP_OP_Sounds.Lightning.LightningGunShot',Volume=1.600000,Radius=1024.000000)
-		PDamageFactor=0.800000
-		MuzzleFlashClass=Class'BWBP_OP_Pro.LightningFlashEmitter'
-		FlashScaleFactor=0.600000
-		PushbackForce=256.000000
 		Recoil=128.000000
-		Chaos=0.800000
-		BotRefireRate=0.400000
-		WarnTargetPct=0.500000
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicPrimaryFireParams
@@ -36,21 +24,12 @@ defaultproperties
     // SECONDARY FIRE
     //=================================================================	
 	
-	Begin Object Class=ProjectileEffectParams Name=ClassicSecondaryEffectParams
-		ProjectileClass=Class'BWBP_OP_Pro.LightningProjectile'
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.Misc.LS14-EnergyRocket',Volume=1.000000,Slot=SLOT_Interact,bNoOverride=False)
+	Begin Object Class=LightningParams_SecondaryEffect Name=ClassicSecondaryEffectParams
 		Speed=750.000000
 		MaxSpeed=1500.000000
 		AccelSpeed=1500.000000
 		Damage=80
 		DamageRadius=384.000000
-		PushbackForce=256.000000
-		MuzzleFlashClass=Class'BWBP_OP_Pro.LightningFlashEmitter'
-		FlashScaleFactor=0.600000
-		Recoil=400.000000
-		Chaos=0.800000
-		BotRefireRate=0.400000
-		WarnTargetPct=0.500000	
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicSecondaryFireParams
@@ -63,14 +42,7 @@ defaultproperties
 	// RECOIL
 	//=================================================================
 
-	Begin Object Class=RecoilParams Name=ClassicRecoilParams
-		ViewBindFactor=0.500000
-		YawFactor=0.100000
-		XRandFactor=0.200000
-		YRandFactor=0.300000
-		ClimbTime=0.07
-		DeclineDelay=0.4
-		DeclineTime=0.750000
+	Begin Object Class=LightningParams_Recoil Name=ClassicRecoilParams
 		CrouchMultiplier=0.6
 		bViewDecline=True
 	End Object

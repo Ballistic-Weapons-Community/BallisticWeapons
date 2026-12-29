@@ -6,17 +6,10 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 	
-    Begin Object Class=ProjectileEffectParams Name=ArenaPrimaryEffectParams
-        ProjectileClass=Class'BallisticProV55.T10Thrown'
-        SpawnOffset=(X=25.000000,Y=10.000000,Z=2.000000)
-        Damage=20
-        DamageRadius=200.000000
+    Begin Object Class=T10Params_PrimaryEffect Name=ArenaPrimaryEffectParams
         BotRefireRate=0.3
         WarnTargetPct=0.75
-		Speed=1000.000000
 		MaxSpeed=1500.000000
-		HeadMult=1.0
-		LimbMult=1.0
         FireSound=(Sound=Sound'BW_Core_WeaponSound.NRP57.NRP57-Throw',Volume=0.5,Radius=12.000000,batten=false)
     End Object
 
@@ -30,18 +23,10 @@ defaultproperties
     // SECONDARY FIRE
     //=================================================================	
 	
-    Begin Object Class=ProjectileEffectParams Name=ArenaSecondaryEffectParams
-		ProjectileClass=Class'BallisticProV55.T10Rolled'
-		SpawnOffset=(Z=-14.000000)
-		Damage=20.000000
-		DamageRadius=200.000000
+    Begin Object Class=T10Params_SecondaryEffect Name=ArenaSecondaryEffectParams
 		Speed=350.000000
 		MaxSpeed=350.000000
-		HeadMult=1.0
-		LimbMult=1.0
-		SpreadMode=FSM_Rectangle
 		FireSound=(Sound=Sound'BW_Core_WeaponSound.NRP57.NRP57-Throw',Volume=0.5,Radius=12.000000,batten=false)
-		WarnTargetPct=0.500000
 	End Object
     
     Begin Object Class=FireParams Name=ArenaSecondaryFireParams

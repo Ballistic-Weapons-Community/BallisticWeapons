@@ -1,4 +1,4 @@
-class GRS9WeaponParamsTactical extends BallisticWeaponParams;
+class GRS9WeaponParamsTactical extends GRS9WeaponParams;
 
 static simulated function SetAttachmentParams(BallisticAttachment BWA)
 {
@@ -11,7 +11,7 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 	
-    Begin Object Class=InstantEffectParams Name=TacticalPrimaryEffectParams
+    Begin Object Class=GRS9Params_PrimaryEffect Name=TacticalPrimaryEffectParams
         TraceRange=(Min=4000.000000,Max=4000.000000)
         DecayRange=(Min=788,Max=2363) // 15-45m
 		Inaccuracy=(X=128,Y=128)
@@ -19,19 +19,10 @@ defaultproperties
         Damage=23 // 9mm
         HeadMult=3.5
         LimbMult=0.75
-        DamageType=Class'BallisticProV55.DTGRS9Pistol'
-        DamageTypeHead=Class'BallisticProV55.DTGRS9PistolHead'
-        DamageTypeArm=Class'BallisticProV55.DTGRS9Pistol'
-        PenetrationEnergy=16
-        PenetrateForce=100
-        bPenetrate=True
-        MuzzleFlashClass=Class'BallisticProV55.XK2FlashEmitter'
-        FlashScaleFactor=2.500000
         Recoil=270.000000
         Chaos=0.120000
         BotRefireRate=0.99
         WarnTargetPct=0.2
-        FireSound=(Sound=Sound'BW_Core_WeaponSound.Glock.Glk-Fire',Volume=1.200000)
     End Object
 
     Begin Object Class=FireParams Name=TacticalPrimaryFireParams
@@ -189,24 +180,17 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 
-    Begin Object Class=WeaponParams Name=TacticalParams
+    Begin Object Class=GRS9Params_Layout Name=TacticalParams
 		//Layout core
 		LayoutName="Combat Laser"
 		Weight=30
 		//ADS
-		SightOffset=(X=-20,Y=-1.85,Z=26.7)
         SightingTime=0.15
         SightMoveSpeedFactor=0.6
-		bAdjustHands=true
-		RootAdjust=(Yaw=-300,Pitch=3000)
-		WristAdjust=(Yaw=-3000,Pitch=-000)
 		//Stats
         DisplaceDurationMult=0.5
-        MagAmmo=19
         InventorySize=4
 		bDualBlocked=True
-		WeaponModes(0)=(ModeName="Semi",ModeID="WM_SemiAuto",Value=1.000000)
-		WeaponModes(1)=(ModeName="Burst",ModeID="WM_BigBurst",Value=3.000000)
 		WeaponModes(2)=(ModeName="Auto",ModeID="WM_FullAuto",bUnavailable=True)
 		InitialWeaponMode=1
         RecoilParams(0)=RecoilParams'TacticalRecoilParams'
@@ -215,27 +199,19 @@ defaultproperties
 		AltFireParams(0)=FireParams'TacticalSecondaryFireParams'
     End Object 
 
-    Begin Object Class=WeaponParams Name=TacticalParams_Flash
+    Begin Object Class=GRS9Params_Layout Name=TacticalParams_Flash
 		//Layout core
 		LayoutName="Flash Bulb"
 		AltFireHint="Blinding flash (hold)"
 		SpecialHint="-"
 		LayoutTags="no_combat_laser,flash"
-		Weight=10
 		//ADS
-		SightOffset=(X=-20,Y=-1.85,Z=26.7)
         SightingTime=0.15
 		SightMoveSpeedFactor=0.6
-		bAdjustHands=true
-		RootAdjust=(Yaw=-300,Pitch=3000)
-		WristAdjust=(Yaw=-3000,Pitch=-000)
 		//Stats
         DisplaceDurationMult=0.5
-        MagAmmo=19
         InventorySize=4
 		bDualBlocked=True
-		WeaponModes(0)=(ModeName="Semi",ModeID="WM_SemiAuto",Value=1.000000)
-		WeaponModes(1)=(ModeName="Burst",ModeID="WM_BigBurst",Value=3.000000)
 		WeaponModes(2)=(ModeName="Auto",ModeID="WM_FullAuto",bUnavailable=True)
 		InitialWeaponMode=1
         RecoilParams(0)=RecoilParams'TacticalRecoilParams'
@@ -244,28 +220,20 @@ defaultproperties
 		AltFireParams(0)=FireParams'TacticalSecondaryFireParams_Flash'
     End Object 
 
-    Begin Object Class=WeaponParams Name=TacticalParams_Auto
+    Begin Object Class=GRS9Params_Layout Name=TacticalParams_Auto
 		//Layout core
-		Weight=10
 		LayoutName="Automatic"
 		SpecialHint="-"
 		LayoutTags="no_combat_laser"
 		//Attachments
 		WeaponBoneScales(0)=(BoneName="Laser",Slot=4,Scale=0f)
 		//ADS
-		SightOffset=(X=-20,Y=-1.85,Z=26.7)
 		SightMoveSpeedFactor=0.6
 		SightingTime=0.15
-		bAdjustHands=true
-		RootAdjust=(Yaw=-300,Pitch=3000)
-		WristAdjust=(Yaw=-3000,Pitch=-000)
 		//Stats
         DisplaceDurationMult=0.5
-        MagAmmo=19
         InventorySize=4
 		bDualBlocked=True
-		WeaponModes(0)=(ModeName="Semi",ModeID="WM_SemiAuto",Value=1.000000)
-		WeaponModes(1)=(ModeName="Burst",ModeID="WM_BigBurst",Value=3.000000)
 		WeaponModes(2)=(ModeName="Auto",ModeID="WM_FullAuto")
 		InitialWeaponMode=2
         RecoilParams(0)=RecoilParams'TacticalRecoilParams'
@@ -275,9 +243,8 @@ defaultproperties
 		bNoaltfire=True
     End Object 
 
-    Begin Object Class=WeaponParams Name=TacticalParams_RDS
+    Begin Object Class=GRS9Params_Layout Name=TacticalParams_RDS
 		//Layout core
-		Weight=10
 		LayoutName="RDS + Laser"
 		AltFireHint="Laser sight on/off"
 		SpecialHint="-"
@@ -290,16 +257,10 @@ defaultproperties
 		SightOffset=(X=-20,Y=-1.85,Z=28.65)
         SightingTime=0.15
 		SightMoveSpeedFactor=0.6
-		bAdjustHands=true
-		RootAdjust=(Yaw=-300,Pitch=3000)
-		WristAdjust=(Yaw=-3000,Pitch=-000)
 		//Stats
         DisplaceDurationMult=0.5
-        MagAmmo=19
         InventorySize=4
 		bDualBlocked=True
-		WeaponModes(0)=(ModeName="Semi",ModeID="WM_SemiAuto",Value=1.000000)
-		WeaponModes(1)=(ModeName="Burst",ModeID="WM_BigBurst",Value=3.000000)
 		WeaponModes(2)=(ModeName="Auto",ModeID="WM_FullAuto",bUnavailable=True)
 		InitialWeaponMode=1
         RecoilParams(0)=RecoilParams'TacticalRecoilParams'
@@ -308,9 +269,8 @@ defaultproperties
 		AltFireParams(0)=FireParams'TacticalSecondaryFireParams_LaserSight'
     End Object 
 
-    Begin Object Class=WeaponParams Name=TacticalParams_Tazer
+    Begin Object Class=GRS9Params_Layout Name=TacticalParams_Tazer
 		//Layout core
-		Weight=10
 		LayoutName="Tazer"
 		AltFireHint="Tazer stab"
 		SpecialHint="-"
@@ -328,11 +288,8 @@ defaultproperties
 		WristAdjust=(Yaw=0,Pitch=0)
 		//Stats
         DisplaceDurationMult=0.5
-        MagAmmo=19
         InventorySize=4
 		bDualBlocked=True
-		WeaponModes(0)=(ModeName="Semi",ModeID="WM_SemiAuto",Value=1.000000)
-		WeaponModes(1)=(ModeName="Burst",ModeID="WM_BigBurst",Value=3.000000)
 		WeaponModes(2)=(ModeName="Auto",ModeID="WM_FullAuto",bUnavailable=True)
 		InitialWeaponMode=1
         RecoilParams(0)=RecoilParams'TacticalRecoilParams'
@@ -348,56 +305,4 @@ defaultproperties
 	Layouts(4)=WeaponParams'TacticalParams_Tazer'
 	
 	//Camos =====================================
-	Begin Object Class=WeaponCamo Name=Glock_Black
-		Index=0
-		CamoName="Black"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=Glock_Brown
-		Index=1
-		CamoName="Brown"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.GRSCamos.GlockFullBrown_Shine",Index=1,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=Glock_Green
-		Index=2
-		CamoName="Green"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.GRSCamos.GlockGreen_Shine",Index=1,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=Glock_Silver
-		Index=3
-		CamoName="Silver"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.GRS9Camos.GlockSilver_Shine",Index=1,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=Glock_UTC
-		Index=4
-		CamoName="UTC"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.GRS9Camos.UTCGlockShine",Index=1,AIndex=0,PIndex=0)
-		Weight=5
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=Glock_Gold
-		Index=5
-		CamoName="Gold"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.GRS9Camos.Glock_GoldShine",Index=1,AIndex=0,PIndex=0)
-		Weight=1
-	End Object
-	
-	Camos(0)=WeaponCamo'Glock_Black'
-	Camos(1)=WeaponCamo'Glock_Brown'
-	Camos(2)=WeaponCamo'Glock_Green'
-	Camos(3)=WeaponCamo'Glock_Silver'
-	Camos(4)=WeaponCamo'Glock_UTC'
-	Camos(5)=WeaponCamo'Glock_Gold'
 }

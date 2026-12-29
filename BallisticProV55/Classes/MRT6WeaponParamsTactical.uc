@@ -6,28 +6,20 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 	
-    Begin Object Class=ShotgunEffectParams Name=TacticalPrimaryEffectParams
+    Begin Object Class=MRT6Params_PrimaryEffect Name=TacticalPrimaryEffectParams
         TraceRange=(Min=2048.000000,Max=2048.000000)
         DecayRange=(Min=525,Max=1838) // 10-?m
         RangeAtten=0.2
         TraceCount=20
-        TracerClass=Class'BallisticProV55.TraceEmitter_MRTsix'
-        ImpactManager=Class'BallisticProV55.IM_Shell'
         Damage=10
         HeadMult=1.75
         LimbMult=0.85
-        DamageType=Class'BallisticProV55.DTMRT6Shotgun'
-        DamageTypeHead=Class'BallisticProV55.DTMRT6ShotgunHead'
-        DamageTypeArm=Class'BallisticProV55.DTMRT6Shotgun'
-        MuzzleFlashClass=Class'BallisticProV55.MRT6FlashEmitter'
-        FlashScaleFactor=1.200000
 		PushbackForce=1200.000000
         Recoil=2048.000000
         Chaos=0.450000
         BotRefireRate=0.7
         WarnTargetPct=0.75	
 		Inaccuracy=(X=768,Y=512)
-        FireSound=(Sound=Sound'BW_Core_WeaponSound.MRT6.MRT6Fire')
     End Object
 
     Begin Object Class=FireParams Name=TacticalPrimaryFireParams
@@ -41,30 +33,20 @@ defaultproperties
     // SECONDARY FIRE
     //=================================================================	
 	
-    Begin Object Class=ShotgunEffectParams Name=TacticalSecondaryEffectParams
+    Begin Object Class=MRT6Params_SecondaryEffect Name=TacticalSecondaryEffectParams
         TraceRange=(Min=5000.000000,Max=5000.000000)
         DecayRange=(Min=525,Max=1838) // 10-?m
         RangeAtten=0.2
         TraceCount=10
-        TracerClass=Class'BallisticProV55.TraceEmitter_MRTsix'
-        ImpactManager=Class'BallisticProV55.IM_Shell'
         Damage=10
 		HeadMult=1.75
         LimbMult=0.85
 		PushbackForce=600.000000
-        DamageType=Class'BallisticProV55.DTMRT6Shotgun'
-        DamageTypeHead=Class'BallisticProV55.DTMRT6ShotgunHead'
-        DamageTypeArm=Class'BallisticProV55.DTMRT6Shotgun'
-        PenetrateForce=100
-        bPenetrate=True
-        MuzzleFlashClass=Class'BallisticProV55.MRT6FlashEmitter'
-        FlashScaleFactor=1.200000
         Recoil=1024.000000
         Chaos=0.200000
         BotRefireRate=0.7
         WarnTargetPct=0.5	
 		Inaccuracy=(X=512,Y=512)
-        FireSound=(Sound=Sound'BW_Core_WeaponSound.MRT6.MRT6SingleFire')
     End Object
 
     Begin Object Class=FireParams Name=TacticalSecondaryFireParams

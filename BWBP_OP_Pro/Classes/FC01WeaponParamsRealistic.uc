@@ -8,21 +8,7 @@ defaultproperties
 	//=================================================================	
 	
 	//Smart Seeker
-	Begin Object Class=ProjectileEffectParams Name=RealisticPrimaryEffectParams_Smart
-		ProjectileClass=Class'BWBP_OP_Pro.FC01SmartProj'
-		SpawnOffset=(X=20.000000,Y=9.000000,Z=-9.000000)
-		Speed=10000.000000
-		MaxSpeed=10000.000000
-		AccelSpeed=1000.000000
-		Damage=20
-		DamageRadius=8.000000
-		MomentumTransfer=20000.000000
-		MuzzleFlashClass=Class'BWBP_SKC_Pro.VSKSilencedFlash'
-		FlashScaleFactor=1.350000
-		Recoil=256.000000
-		Chaos=0.20000
-		WarnTargetPct=0.200000
-		FireSound=(Sound=SoundGroup'BWBP_OP_Sounds.FC01.FC01-SmartShot',Volume=1.0)
+	Begin Object Class=FC01Params_PrimaryEffect_projectile Name=RealisticPrimaryEffectParams_Smart
 	End Object
 
 	Begin Object Class=FireParams Name=RealisticPrimaryFireParams_Smart
@@ -71,21 +57,7 @@ defaultproperties
     // PRIMARY FIRE - Photon Burst
     //=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=RealisticPhotonPrimaryEffectParams
-		TraceRange=(Min=8000.000000,Max=12000.000000)
-		RangeAtten=0.100000
-		Damage=22
-		DamageType=Class'BWBP_OP_Pro.DT_FC01Photon'
-		DamageTypeHead=Class'BWBP_OP_Pro.DT_FC01PhotonHead'
-		DamageTypeArm=Class'BWBP_OP_Pro.DT_FC01Photon'
-		PenetrateForce=180
-		bPenetrate=True
-		MuzzleFlashClass=Class'BWBP_SKC_Pro.LS14FlashEmitter'
-		FlashScaleFactor=0.200000
-		Recoil=70.000000
-		Chaos=0.032000
-		WarnTargetPct=0.200000
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.Misc.F2000-FireAlt1',Volume=1.300000)
+	Begin Object Class=FC01Params_PhotonPrimaryEffect Name=RealisticPhotonPrimaryEffectParams
 	End Object
 
 	Begin Object Class=FireParams Name=RealisticPhotonPrimaryFireParams

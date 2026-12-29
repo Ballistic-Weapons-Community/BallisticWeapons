@@ -1,4 +1,4 @@
-class Z250WeaponParamsTactical extends BallisticWeaponParams;
+class Z250WeaponParamsTactical extends Z250WeaponParams;
 
 defaultproperties
 {
@@ -6,22 +6,12 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=TacticalPrimaryEffectParams
-		TraceRange=(Min=12000.000000,Max=12000.000000)
+	Begin Object Class=Z250Params_PrimaryEffect Name=TacticalPrimaryEffectParams
 		Damage=60
         HeadMult=3
         LimbMult=0.75
-		DamageType=Class'BWBP_OP_Pro.DTZ250Bullet'
-		DamageTypeHead=Class'BWBP_OP_Pro.DTZ250Bullet'
-		DamageTypeArm=Class'BWBP_OP_Pro.DTZ250Bullet'
-		DamageSpecial=20
-		PenetrateForce=150
-		MuzzleFlashClass=Class'BallisticProV55.XMV850FlashEmitter'
-		FlashScaleFactor=0.800000
 		PushbackForce=150.000000
 		Recoil=180.000000
-		Chaos=0.120000
-		WarnTargetPct=0.200000
 		FireSound=(Sound=SoundGroup'BWBP_OP_Sounds.Z250.Z250-DFire',Slot=SLOT_Interact,bNoOverride=False,Volume=5.750000)
 	End Object
 
@@ -108,21 +98,4 @@ defaultproperties
     Layouts(0)=WeaponParams'TacticalParams'
 	
 	//Camos =====================================
-	Begin Object Class=WeaponCamo Name=Z250_Green
-		Index=0
-		CamoName="Green"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=Z250_Gold
-		Index=1
-		CamoName="Gold"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.Z250Camos.Z250_body_SH2",Index=1,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.Z250Camos.Z250_Sight_SH2",Index=2,AIndex=1,PIndex=1)
-		Weight=1
-	End Object
-	
-	Camos(0)=WeaponCamo'Z250_Green'
-	Camos(1)=WeaponCamo'Z250_Gold'
 }

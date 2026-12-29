@@ -1,4 +1,4 @@
-class MRLWeaponParamsClassic extends BallisticWeaponParams;
+class MRLWeaponParamsClassic extends MRLWeaponParams;
 
 defaultproperties
 {
@@ -7,25 +7,19 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 	
-	Begin Object Class=ProjectileEffectParams Name=ClassicPrimaryEffectParams
+	Begin Object Class=MRLParams_PrimaryEffect Name=ClassicPrimaryEffectParams
 		ProjectileClass=Class'BallisticProV55.MRLDrunkRocket'
-		SpawnOffset=(X=28.000000,Y=10.000000,Z=-8.000000)
 		Speed=1000.000000
 		MaxSpeed=5000.000000
 		AccelSpeed=500.000000
 		Damage=30.000000
 		DamageRadius=96.000000
-		MomentumTransfer=20000.000000
 		HeadMult=1.0
 		LimbMult=1.0
-		SpreadMode=FSM_Rectangle
 		RadiusFallOffType=RFO_Linear
-		MuzzleFlashClass=Class'BallisticProV55.MRLFlashEmitter'
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.MRL.MRL-Fire',Volume=1.200000,bNoOverride=False)
 		Recoil=5.000000
 		Chaos=-1.0
 		Inaccuracy=(X=64,Y=64)
-		WarnTargetPct=0.200000	
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicPrimaryFireParams
@@ -111,21 +105,4 @@ defaultproperties
 	Layouts(0)=WeaponParams'ClassicParams'
 	
 	//Camos ==========================================
-	Begin Object Class=WeaponCamo Name=MRL_Military
-		Index=0
-		CamoName="OD Green"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=MRL_Rad
-		Index=1
-		CamoName="Radical"
-		Weight=5
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.MRLCamos.MRL_MainRed_S1",Index=1,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.MRLCamos.MRL-MagRed",Index=2,AIndex=1,PIndex=1)
-	End Object
-	
-	Camos(0)=WeaponCamo'MRL_Military'
-	Camos(1)=WeaponCamo'MRL_Rad'
 }

@@ -31,22 +31,15 @@ defaultproperties
 	End Object
 	
 	//Lob Shot
-	Begin Object Class=ProjectileEffectParams Name=ArenaPrimaryEffectParams_Bomb
+	Begin Object Class=A49Params_PrimaryEffect Name=ArenaPrimaryEffectParams_Bomb
 		ProjectileClass=Class'BWBP_SKC_Pro.A49LobProjectile'
-		SpawnOffset=(X=10.000000,Y=10.000000,Z=-9.000000)
-		Speed=3000.000000
-		MaxSpeed=15000.000000
-		AccelSpeed=4000.000000
 		Damage=80
 		DamageRadius=100.000000
-		MuzzleFlashClass=Class'BallisticProV55.A42FlashEmitter'
 		FlashScaleFactor=0.350000
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.Autolaser.AutoLaser-Fire',Volume=1.300000)
 		Recoil=880.000000
      	Chaos=0.370000
 		Heat=5
 		Inaccuracy=(X=8,Y=4)
-		WarnTargetPct=0.300000	
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaPrimaryFireParams_Bomb
@@ -57,12 +50,8 @@ defaultproperties
 	End Object
 	
 	//Charge Lob Shot
-	Begin Object Class=ProjectileEffectParams Name=ArenaPrimaryEffectParams_ChargeBomb
+	Begin Object Class=A49Params_PrimaryEffect Name=ArenaPrimaryEffectParams_ChargeBomb
 		ProjectileClass=Class'BWBP_SKC_Pro.A49LobProjectileRed'
-		SpawnOffset=(X=10.000000,Y=10.000000,Z=-9.000000)
-		Speed=3000.000000
-		MaxSpeed=15000.000000
-		AccelSpeed=4000.000000
 		Damage=100
 		DamageSpecial=60
 		DamageRadius=200.000000
@@ -70,12 +59,10 @@ defaultproperties
 		LimbMult=0.5
 		MuzzleFlashClass=Class'BallisticProV55.A73FlashEmitterB'
 		FlashScaleFactor=0.400000
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.Autolaser.AutoLaser-Fire',Volume=1.300000)
 		Recoil=1280.000000
      	Chaos=0.370000
 		Heat=6
 		Inaccuracy=(X=8,Y=8)
-		WarnTargetPct=0.300000	
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaPrimaryFireParams_ChargeBomb
@@ -90,16 +77,12 @@ defaultproperties
     // SECONDARY FIRE
     //=================================================================
 
-	Begin Object Class=FireEffectParams Name=ArenaAltEffectParams
+	Begin Object Class=A49Params_AltEffect Name=ArenaAltEffectParams
 		MuzzleFlashClass=Class'BWBP_SKC_Pro.A49FlashEmitter'
 		FlashScaleFactor=0.500000
      	Recoil=512.000000
-     	Chaos=0.500000
 		PushbackForce=1500.000000
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.A49.A49-ShockWave',Volume=2.000000)
-     	WarnTargetPct=0.100000
 		BotRefireRate=0.900000
-		Heat=9
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaAltFireParams
@@ -110,16 +93,12 @@ defaultproperties
 	End Object
 
 	//Red shockwave for the Elite layout
-	Begin Object Class=FireEffectParams Name=ArenaAltEffectParams_Red
+	Begin Object Class=A49Params_AltEffect Name=ArenaAltEffectParams_Red
 		MuzzleFlashClass=Class'BWBP_SKC_Pro.A49FlashEmitterRed'
 		FlashScaleFactor=0.500000
      	Recoil=512.000000
-     	Chaos=0.500000
 		PushbackForce=1500.000000
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.A49.A49-ShockWave',Volume=2.000000)
-     	WarnTargetPct=0.100000
 		BotRefireRate=0.900000
-		Heat=9
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaAltFireParams_Red
@@ -158,13 +137,12 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 
-	Begin Object Class=WeaponParams Name=ArenaParams
+	Begin Object Class=A49Params_Layout Name=ArenaParams
 		//Layout Core
 		LayoutName="Standard"
         Weight=30
 		//ADS
 		SightMoveSpeedFactor=0.9
-		SightingTime=0.20000
 		//Layout Core
 		PlayerJumpFactor=1.050000
 		InventorySize=4
@@ -172,23 +150,18 @@ defaultproperties
 		DisplaceDurationMult=0.5
 		MagAmmo=32
 		WeaponModes(0)=(ModeName="Concussive Fire",ModeID="WM_SemiAuto",Value=1.000000)
-		WeaponModes(1)=(ModeName="Rapid Burst",ModeID="WM_BigBurst",Value=2.000000,bUnavailable=True)
-		WeaponModes(2)=(ModeName="Rapid Fire",ModeID="WM_FullAuto",bUnavailable=True)
-		InitialWeaponMode=0
         RecoilParams(0)=RecoilParams'ArenaRecoilParams'
         AimParams(0)=AimParams'ArenaAimParams'
 		FireParams(0)=FireParams'ArenaPrimaryFireParams_Bomb'
         AltFireParams(0)=FireParams'ArenaAltFireParams'
     End Object
 
-	Begin Object Class=WeaponParams Name=ArenaParams_Red
+	Begin Object Class=A49Params_Layout Name=ArenaParams_Red
 		//Layout Core
 		LayoutName="Elite"
 		LayoutTags="charge"
-        Weight=10
 		//ADS
 		SightMoveSpeedFactor=0.9
-		SightingTime=0.20000
 		//Attachments
 		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
 		WeaponMaterialSwaps(1)=(Material=Shader'BWBP_SKC_Tex.A6Red.A49-RedFull',Index=1,AIndex=0,PIndex=0)
@@ -199,22 +172,17 @@ defaultproperties
 		DisplaceDurationMult=0.5
 		MagAmmo=32
 		WeaponModes(0)=(ModeName="Charge Fire",ModeID="WM_SemiAuto",Value=1.000000)
-		WeaponModes(1)=(ModeName="Rapid Burst",ModeID="WM_BigBurst",Value=2.000000,bUnavailable=True)
-		WeaponModes(2)=(ModeName="Rapid Fire",ModeID="WM_FullAuto",bUnavailable=True)
-		InitialWeaponMode=0
         RecoilParams(0)=RecoilParams'ArenaRecoilParams'
         AimParams(0)=AimParams'ArenaAimParams'
 		FireParams(0)=FireParams'ArenaPrimaryFireParams_ChargeBomb'
         AltFireParams(0)=FireParams'ArenaAltFireParams_Red'
     End Object
 
-	Begin Object Class=WeaponParams Name=ArenaParams_Pink
+	Begin Object Class=A49Params_Layout Name=ArenaParams_Pink
 		//Layout Core
 		LayoutName="CQC"
-		Weight=10
 		//ADS
 		SightMoveSpeedFactor=0.9
-		SightingTime=0.20000
 		//Layout Core
 		PlayerJumpFactor=1.050000
 		InventorySize=4
@@ -222,9 +190,6 @@ defaultproperties
 		DisplaceDurationMult=0.5
 		MagAmmo=32
 		WeaponModes(0)=(ModeName="Rapid Fire",ModeID="WM_FullAuto")
-		WeaponModes(1)=(ModeName="Rapid Burst",ModeID="WM_BigBurst",Value=2.000000,bUnavailable=True)
-		WeaponModes(2)=(ModeName="Rapid Fire",ModeID="WM_FullAuto",bUnavailable=True)
-		InitialWeaponMode=0
         RecoilParams(0)=RecoilParams'ArenaRecoilParams'
         AimParams(0)=AimParams'ArenaAimParams'
 		FireParams(0)=FireParams'ArenaProjFireParams'

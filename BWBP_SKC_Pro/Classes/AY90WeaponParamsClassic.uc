@@ -8,25 +8,10 @@ defaultproperties
     //=================================================================	
 	
 	//Uncharged
-	Begin Object Class=ProjectileEffectParams Name=ClassicPrimaryEffectParams
-		ProjectileClass=Class'BWBP_SKC_Pro.AY90BoltProjectile'
-		SpawnOffset=(X=10.000000,Y=10.000000,Z=-9.000000)
+	Begin Object Class=AY90Params_PrimaryEffect Name=ClassicPrimaryEffectParams
 		Speed=2000.000000
-		MaxSpeed=35000.000000
 		AccelSpeed=35000.000000
-		DamageRadius=230.000000
-		Damage=150
-		MomentumTransfer=30000.000000
-		HeadMult=2.000000
-		LimbMult=0.500000
-		SpreadMode=FSM_Rectangle
 		RadiusFallOffType=RFO_Linear
-		MuzzleFlashClass=Class'BallisticProV55.A73FlashEmitter'
-		FireSound=(Sound=SoundGroup'BWBP_SKC_Sounds.SkrithBow.SkrithBow-BoltShot',Volume=1.200000,Slot=SLOT_Interact,bNoOverride=False)
-		Recoil=256.000000
-		Chaos=-1.0
-		Inaccuracy=(X=9,Y=6)
-		WarnTargetPct=0.200000	
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicPrimaryFireParamsNoCharge
@@ -38,25 +23,12 @@ defaultproperties
 	End Object
 	
 	//Half Charged
-	Begin Object Class=ProjectileEffectParams Name=ClassicPrimaryChargedEffectParams
-		ProjectileClass=Class'BWBP_SKC_Pro.AY90BoltProjectileFast'
-		SpawnOffset=(X=10.000000,Y=10.000000,Z=-9.000000)
+	Begin Object Class=AY90Params_PrimaryChargedEffect Name=ClassicPrimaryChargedEffectParams
 		Speed=5000.000000
-		MaxSpeed=10000.000000
-		AccelSpeed=90000.000000
-		Damage=250
-		DamageRadius=250.000000
-		HeadMult=2.000000
 		LimbMult=0.500000
-		MomentumTransfer=30000.000000
 		SpreadMode=FSM_Rectangle
 		RadiusFallOffType=RFO_Linear
-		MuzzleFlashClass=Class'BallisticProV55.A73FlashEmitter'
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.SkrithBow.SkrithBow-BoltBlast',Volume=1.200000,Slot=SLOT_Interact,bNoOverride=False)
-		Recoil=256.000000
-		Chaos=-1.0
 		Inaccuracy=(X=9,Y=6)
-		WarnTargetPct=0.200000	
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicPrimaryFireParamsHalfCharge
@@ -68,25 +40,15 @@ defaultproperties
 	End Object
 	
 	//Fully Charged
-	Begin Object Class=ProjectileEffectParams Name=ClassicPrimaryMaxEffectParams
-		ProjectileClass=Class'BWBP_SKC_Pro.AY90BoltProjectileSuper'
-		SpawnOffset=(X=10.000000,Y=10.000000,Z=-9.000000)
+	Begin Object Class=AY90Params_PrimaryMaxEffect Name=ClassicPrimaryMaxEffectParams
 		Speed=8500.000000
-		MaxSpeed=1000000.000000
 		AccelSpeed=100.000000
 		Damage=500
-		DamageRadius=832.000000
-		HeadMult=2.000000
 		LimbMult=0.500000
-		MomentumTransfer=30000.000000
 		SpreadMode=FSM_Rectangle
 		RadiusFallOffType=RFO_Linear
-		MuzzleFlashClass=Class'BallisticProV55.A73FlashEmitter'
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.SkrithBow.SkrithBow-BoltBlastMax',Volume=1.200000,Slot=SLOT_Interact,bNoOverride=False)
 		Recoil=256.000000
-		Chaos=-1.0
 		Inaccuracy=(X=9,Y=6)
-		WarnTargetPct=0.200000	
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicPrimaryFireParamsMaxCharge
@@ -155,24 +117,7 @@ defaultproperties
 	FireEffectParams(0)=ProjectileEffectParams'ClassicSecondaryEffectParamsHalfCharge'
 	End Object
 
-	Begin Object Class=ProjectileEffectParams Name=ClassicSecondaryEffectParamsNoCharge
-		ProjectileClass=Class'AY90WaveProjectile'
-		SpawnOffset=(X=10.000000,Y=10.000000,Z=-9.000000)
-		Speed=85.000000
-		MaxSpeed=4500.000000
-		AccelSpeed=70000.000000
-		Damage=20
-		DamageRadius=96.000000
-		MomentumTransfer=150.000000
-		HeadMult=2.5
-		LimbMult=0.5
-		RadiusFallOffType=RFO_Linear
-		MuzzleFlashClass=Class'BallisticProV55.A73FlashEmitter'
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.SkirthBow.SkrithBow-WaveFire',Volume=1.700000)
-		Recoil=0.0
-		Chaos=-1.0
-		Inaccuracy=(X=100,Y=10)
-		WarnTargetPct=0.500000	
+	Begin Object Class=AY90Params_SecondaryEffectNoCharge Name=ClassicSecondaryEffectParamsNoCharge
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicSecondaryFireParamsNoCharge
@@ -186,18 +131,8 @@ defaultproperties
 	// RECOIL
 	//=================================================================
 
-	Begin Object Class=RecoilParams Name=ClassicRecoilParams
-		XCurve=(Points=(,(InVal=0.100000,OutVal=0.010000),(InVal=0.150000,OutVal=0.100000),(InVal=0.250000,OutVal=0.200000),(InVal=0.600000,OutVal=-0.200000),(InVal=0.700000,OutVal=-0.250000),(InVal=1.000000,OutVal=0.100000)))
-		YCurve=(Points=(,(InVal=0.100000,OutVal=0.090000),(InVal=0.150000,OutVal=0.150000),(InVal=0.250000,OutVal=0.120000),(InVal=0.600000,OutVal=-0.150000),(InVal=0.700000,OutVal=0.050000),(InVal=500000.000000,OutVal=0.500000)))
-		PitchFactor=0.800000
-		YawFactor=0.800000
-		XRandFactor=0.300000
-		YRandFactor=0.300000
-		MaxRecoil=1024.000000
-		DeclineTime=1.500000
+	Begin Object Class=AY90Params_Recoil Name=ClassicRecoilParams
 		ViewBindFactor=0.450000
-		HipMultiplier=1.000000
-		CrouchMultiplier=0.600000
 		bViewDecline=True
 	End Object
 

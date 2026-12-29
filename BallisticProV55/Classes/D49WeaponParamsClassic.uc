@@ -1,4 +1,4 @@
-class D49WeaponParamsClassic extends BallisticWeaponParams;
+class D49WeaponParamsClassic extends D49WeaponParams;
 
 defaultproperties
 {
@@ -119,13 +119,12 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=ClassicParams
+	Begin Object Class=D49Params_Layout Name=ClassicParams
 		//Layout
 		LayoutName="Laser"
 		Weight=30
 		//Attachments
 		WeaponBoneScales(0)=(BoneName="Scope",Slot=50,Scale=0f)
-		WeaponBoneScales(1)=(BoneName="ShortBarrel",Slot=51,Scale=0f)
 		//ADS
 		SightMoveSpeedFactor=0.500000
 		SightingTime=0.25000
@@ -136,8 +135,6 @@ defaultproperties
 		WristAdjust=(Yaw=-2500,Pitch=-0000)
 		//Stats
 		PlayerSpeedFactor=1.100000
-		InventorySize=3
-		MagAmmo=6
 		ViewOffset=(X=-7,Y=18.00,Z=-8.5)
 		bDualMixing=true
 		RecoilParams(0)=RecoilParams'ClassicRecoilParams'
@@ -146,13 +143,12 @@ defaultproperties
 		AltFireParams(0)=FireParams'ClassicSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=ClassicParams_Scope
+	Begin Object Class=D49Params_Layout Name=ClassicParams_Scope
 		//Layout
 		LayoutName="4X Scope"
 		Weight=10
 		//Attachments
 		WeaponBoneScales(0)=(BoneName="Scope",Slot=50,Scale=1f)
-		WeaponBoneScales(1)=(BoneName="ShortBarrel",Slot=51,Scale=0f)
 		//Zoom
 		MaxZoom=4
 		ZoomType=ZT_Fixed
@@ -165,8 +161,6 @@ defaultproperties
 		bAdjustHands=false
 		//Stats
 		PlayerSpeedFactor=1.100000
-		InventorySize=3
-		MagAmmo=6
 		ViewOffset=(X=-7,Y=18.00,Z=-8.5)
 		bDualMixing=true
 		RecoilParams(0)=RecoilParams'ClassicRecoilParams'
@@ -203,20 +197,4 @@ defaultproperties
 	//Layouts(1)=WeaponParams'ClassicParams_Snub'
 	
 	//Camos =====================================
-	Begin Object Class=WeaponCamo Name=D49_Silver
-		Index=0
-		CamoName="Silver"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=D49_Black
-		Index=1
-		CamoName="Black"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.D49Camos.D49Black-Shine",Index=1,AIndex=0,PIndex=0)
-		Weight=15
-	End Object
-	
-	Camos(0)=WeaponCamo'D49_Silver'
-	Camos(1)=WeaponCamo'D49_Black'
 }

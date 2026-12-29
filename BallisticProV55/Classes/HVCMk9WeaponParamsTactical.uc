@@ -29,19 +29,12 @@ defaultproperties
     // SECONDARY FIRE
     //=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=TacticalSecondaryEffectParams
+	Begin Object Class=HVCMk9Params_SecondaryEffect Name=TacticalSecondaryEffectParams
 		Damage=200
 		HeadMult=1
 		LimbMult=1
-		DamageType=Class'BallisticProV55.DT_HVCRedLightning'
-		DamageTypeHead=Class'BallisticProV55.DT_HVCRedLightning'
-		DamageTypeArm=Class'BallisticProV55.DT_HVCRedLightning'
-		MuzzleFlashClass=Class'BallisticProV55.HVCMk9RedMuzzleFlash'
-		Recoil=96.000000
-		PushbackForce=1600.000000
 		BotRefireRate=0.4
 		WarnTargetPct=0.8
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.LightningGun.LG-SecFire',Volume=0.900000)
 	End Object
 
 	Begin Object Class=FireParams Name=TacticalSecondaryFireParams

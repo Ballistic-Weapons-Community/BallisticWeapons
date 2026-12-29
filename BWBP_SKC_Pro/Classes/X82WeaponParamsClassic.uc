@@ -1,4 +1,4 @@
-class X82WeaponParamsClassic extends BallisticWeaponParams;
+class X82WeaponParamsClassic extends X82WeaponParams;
 
 defaultproperties
 {
@@ -95,19 +95,16 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=ClassicParams
+	Begin Object Class=X82Params_Layout Name=ClassicParams
 		//Layout core
 		LayoutName="NV Scope"
 		LayoutTags="nv"
 		Weight=30
 		//ADS
 		ZoomType=ZT_Logarithmic
-		SightMoveSpeedFactor=0.500000
 		SightingTime=0.650000
 		SightOffset=(X=5.00,Y=-0.50,Z=4.25)
-		SightPivot=(Roll=-1024)
 		//Stats
-		PlayerSpeedFactor=0.900000
 		PlayerJumpFactor=0.750000
 		InventorySize=9
 		bNeedCock=True
@@ -119,7 +116,7 @@ defaultproperties
 		AltFireParams(0)=FireParams'ClassicSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=ClassicParams_4XScope
+	Begin Object Class=X82Params_Layout Name=ClassicParams_4XScope
 		//Layout core
 		LayoutName="4X Scope"
 		Weight=10
@@ -131,11 +128,8 @@ defaultproperties
         ZoomType=ZT_Fixed
 		MaxZoom=4
 		SightOffset=(X=5.00,Y=-0.50,Z=4.25)
-		SightPivot=(Roll=-1024)
-		SightMoveSpeedFactor=0.500000
 		SightingTime=0.450000
 		//Function
-		PlayerSpeedFactor=0.900000
 		PlayerJumpFactor=0.750000
 		InventorySize=9
 		bNeedCock=True
@@ -147,7 +141,7 @@ defaultproperties
 		AltFireParams(0)=FireParams'ClassicSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=ClassicParams_Irons
+	Begin Object Class=X82Params_Layout Name=ClassicParams_Irons
 		//Layout core
 		LayoutName="Irons"
 		SpecialHint="-"
@@ -159,10 +153,8 @@ defaultproperties
         ZoomType=ZT_Irons
 		SightOffset=(X=3,Y=0,Z=4.43)
 		SightPivot=(Roll=0)
-		SightMoveSpeedFactor=0.500000
 		SightingTime=0.400000
 		//Function
-		PlayerSpeedFactor=0.900000
 		PlayerJumpFactor=0.750000
 		InventorySize=9
 		bNeedCock=True
@@ -179,65 +171,4 @@ defaultproperties
 	Layouts(2)=WeaponParams'ClassicParams_Irons'
 
 	//Camos ===================================
-	Begin Object Class=WeaponCamo Name=X83_Silver
-		Index=0
-		CamoName="Gray"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=X83_Desert
-		Index=1
-		CamoName="Desert"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.X83Camos.X83-MainDesert",Index=1,AIndex=0,PIndex=-1)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=X83_HexGreen
-		Index=2
-		CamoName="Green Hex"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.X83Camos.X83-MainHexGreen",Index=1,AIndex=0,PIndex=-1)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=X83_Winter
-		Index=3
-		CamoName="Winter"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.X83Camos.X83-MainWinter",Index=1,AIndex=0,PIndex=-1)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=X83_Superfly
-		Index=4
-		CamoName="Superfly"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.X83Camos.X83-MainFleur",Index=1,AIndex=0,PIndex=-1)
-		Weight=5
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=X83_Quantum
-		Index=5
-		CamoName="Quantum"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.X83Camos.X83-MainQuantumShine",Index=1,AIndex=0,PIndex=-1)
-		Weight=3
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=X83_Gold
-		Index=6
-		CamoName="Gold"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.X83Camos.X83-MainGoldShine",Index=1,AIndex=0,PIndex=-1)
-		Weight=1
-	End Object
-	
-	Camos(0)=WeaponCamo'X83_Silver'
-	Camos(1)=WeaponCamo'X83_Desert'
-	Camos(2)=WeaponCamo'X83_HexGreen'
-	Camos(3)=WeaponCamo'X83_Winter'
-	Camos(4)=WeaponCamo'X83_Superfly'
-	Camos(5)=WeaponCamo'X83_Quantum'
-	Camos(6)=WeaponCamo'X83_Gold'
 }

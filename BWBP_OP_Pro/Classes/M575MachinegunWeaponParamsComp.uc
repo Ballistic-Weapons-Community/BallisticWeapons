@@ -8,21 +8,11 @@ defaultproperties
     //=================================================================	
 	
 	
-	Begin Object Class=InstantEffectParams Name=ArenaPrimaryEffectParams
-		TraceRange=(Min=15000.000000,Max=15000.000000)
+	Begin Object Class=M575MachinegunParams_PrimaryEffect Name=ArenaPrimaryEffectParams
 		DecayRange=(Min=2363,Max=5000)
-		PenetrationEnergy=32
 		RangeAtten=0.67
 		Damage=45
-		DamageType=Class'BWBP_OP_Pro.DTM575MG'
-		DamageTypeHead=Class'BWBP_OP_Pro.DTM575MGHead'
-		DamageTypeArm=Class'BWBP_OP_Pro.DTM575MG'
-		PenetrateForce=150
-		bPenetrate=True
-		MuzzleFlashClass=Class'BallisticProV55.Fifty9FlashEmitter'
-		FlashScaleFactor=0.700000
 		Recoil=250.000000
-		WarnTargetPct=0.200000
 		FireSound=(Sound=Sound'BWBP_OP_Sounds.M575.M575-Fire',Volume=0.700000,Radius=384.000000,Pitch=1.400000)
 	End Object
 

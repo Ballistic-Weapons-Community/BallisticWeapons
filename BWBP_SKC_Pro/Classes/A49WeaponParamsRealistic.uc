@@ -7,25 +7,17 @@ defaultproperties
     //=================================================================
 
 	//Lob Shot
-	Begin Object Class=ProjectileEffectParams Name=RealisticPrimaryEffectParams_Bomb
+	Begin Object Class=A49Params_PrimaryEffect Name=RealisticPrimaryEffectParams_Bomb
 		ProjectileClass=Class'BWBP_SKC_Pro.A49LobProjectile'
-		SpawnOffset=(X=10.000000,Y=10.000000,Z=-9.000000)
-		Speed=3000.000000
-		MaxSpeed=15000.000000
-		AccelSpeed=4000.000000
 		Damage=90
 		DamageRadius=270.000000
 		MomentumTransfer=80000.000000
 		bLimitMomentumZ=False
 		HeadMult=2.0
 		LimbMult=0.5
-		MuzzleFlashClass=Class'BallisticProV55.A42FlashEmitter'
-		FlashScaleFactor=1.200000
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.Autolaser.AutoLaser-Fire',Volume=1.300000)
 		Recoil=880.000000
 		Chaos=-1.0
 		Inaccuracy=(X=8,Y=4)
-		WarnTargetPct=0.300000	
 	End Object
 
 	Begin Object Class=FireParams Name=RealisticPrimaryFireParams_Bomb
@@ -37,12 +29,8 @@ defaultproperties
 	End Object
 	
 	//Charge Lob Shot
-	Begin Object Class=ProjectileEffectParams Name=RealisticPrimaryEffectParams_ChargeBomb
+	Begin Object Class=A49Params_PrimaryEffect Name=RealisticPrimaryEffectParams_ChargeBomb
 		ProjectileClass=Class'BWBP_SKC_Pro.A49LobProjectileRed'
-		SpawnOffset=(X=10.000000,Y=10.000000,Z=-9.000000)
-		Speed=3000.000000
-		MaxSpeed=15000.000000
-		AccelSpeed=4000.000000
 		Damage=100
 		DamageSpecial=60
 		DamageRadius=270.000000
@@ -51,13 +39,10 @@ defaultproperties
 		HeadMult=2.0
 		LimbMult=0.5
 		MuzzleFlashClass=Class'BallisticProV55.A73FlashEmitterB'
-		FlashScaleFactor=1.200000
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.Autolaser.AutoLaser-Fire',Volume=1.300000)
 		Recoil=1280.000000
      	Chaos=0.570000
 		Heat=6
 		Inaccuracy=(X=8,Y=8)
-		WarnTargetPct=0.300000	
 	End Object
 
 	Begin Object Class=FireParams Name=RealisticPrimaryFireParams_ChargeBomb
@@ -69,7 +54,7 @@ defaultproperties
 	End Object
 
 	//Rapid
-	Begin Object Class=ProjectileEffectParams Name=RealisticPrimaryEffectParams
+	Begin Object Class=A49Params_PrimaryEffect Name=RealisticPrimaryEffectParams
         ProjectileClass=Class'BWBP_SKC_Pro.A49Projectile'
         SpawnOffset=(X=25.000000,Y=6.000000,Z=-8.000000)
         Speed=4000.000000
@@ -79,7 +64,6 @@ defaultproperties
         HeadMult=2.5
         LimbMult=0.67
         DamageRadius=48.000000
-     	MuzzleFlashClass=Class'BallisticProV55.A42FlashEmitter'
 		FlashScaleFactor=0.150000
      	Recoil=108.000000
      	Chaos=0.070000
@@ -98,15 +82,10 @@ defaultproperties
     // SECONDARY FIRE
     //=================================================================
 	
-	Begin Object Class=FireEffectParams Name=RealisticAltEffectParams
+	Begin Object Class=A49Params_AltEffect Name=RealisticAltEffectParams
 		MuzzleFlashClass=Class'BWBP_SKC_Pro.A49FlashEmitter'
-		FlashScaleFactor=1.200000
      	Recoil=2048.000000
-     	Chaos=0.500000
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.A49.A49-ShockWave',Volume=2.000000)
-     	WarnTargetPct=0.100000
 		PushbackForce=2000.000000
-		Heat=9
 	End Object
 	
 	Begin Object Class=FireParams Name=RealisticAltFireParams
@@ -117,15 +96,10 @@ defaultproperties
 	End Object
 	
 	//Red shockwave for the Elite layout
-	Begin Object Class=FireEffectParams Name=RealisticAltEffectParams_Red
+	Begin Object Class=A49Params_AltEffect Name=RealisticAltEffectParams_Red
 		MuzzleFlashClass=Class'BWBP_SKC_Pro.A49FlashEmitterRed'
-		FlashScaleFactor=1.200000
      	Recoil=2048.000000
-     	Chaos=0.500000
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.A49.A49-ShockWave',Volume=2.000000)
-     	WarnTargetPct=0.100000
 		PushbackForce=2000.000000
-		Heat=9
 	End Object
 	
 	Begin Object Class=FireParams Name=RealisticAltFireParams_Red
@@ -178,37 +152,31 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=RealisticParams
+	Begin Object Class=A49Params_Layout Name=RealisticParams
 		//Layout Core
 		LayoutName="Standard"
         Weight=30
 		//ADS
 		SightMoveSpeedFactor=0.500000
 		SightPivot=(Pitch=768)
-		SightingTime=0.20000
 		//Layout Core
         InventorySize=5
 		MagAmmo=40
 		WeaponName="A49 Concussive Blaster"
 		WeaponModes(0)=(ModeName="Concussive Fire",ModeID="WM_SemiAuto",Value=1.000000)
-		WeaponModes(1)=(ModeName="Rapid Burst",ModeID="WM_BigBurst",Value=2.000000,bUnavailable=True)
-		WeaponModes(2)=(ModeName="Rapid Fire",ModeID="WM_FullAuto",bUnavailable=True)
-		InitialWeaponMode=0
 		RecoilParams(0)=RecoilParams'RealisticRecoilParams'
 		AimParams(0)=AimParams'RealisticAimParams'
 		FireParams(0)=FireParams'RealisticPrimaryFireParams_Bomb'
         AltFireParams(0)=FireParams'RealisticAltFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=RealisticParams_Red
+	Begin Object Class=A49Params_Layout Name=RealisticParams_Red
 		//Layout Core
 		LayoutName="Elite"
 		LayoutTags="charge"
-        Weight=10
 		//ADS
 		SightMoveSpeedFactor=0.500000
 		SightPivot=(Pitch=768)
-		SightingTime=0.20000
 		//Attachments
 		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
 		WeaponMaterialSwaps(1)=(Material=Shader'BWBP_SKC_Tex.A6Red.A49-RedFull',Index=1,AIndex=0,PIndex=0)
@@ -217,31 +185,23 @@ defaultproperties
 		MagAmmo=40
 		WeaponName="A49-E Concussive Blaster"
 		WeaponModes(0)=(ModeName="Charge Fire",ModeID="WM_SemiAuto",Value=1.000000)
-		WeaponModes(1)=(ModeName="Rapid Burst",ModeID="WM_BigBurst",Value=2.000000,bUnavailable=True)
-		WeaponModes(2)=(ModeName="Rapid Fire",ModeID="WM_FullAuto",bUnavailable=True)
-		InitialWeaponMode=0
 		RecoilParams(0)=RecoilParams'RealisticRecoilParams'
 		AimParams(0)=AimParams'RealisticAimParams'
 		FireParams(0)=FireParams'RealisticPrimaryFireParams_ChargeBomb'
         AltFireParams(0)=FireParams'RealisticAltFireParams_Red'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=RealisticParams_Pink
+	Begin Object Class=A49Params_Layout Name=RealisticParams_Pink
 		//Layout Core
 		LayoutName="CQC"
-		Weight=10
 		//ADS
 		SightMoveSpeedFactor=0.500000
 		SightPivot=(Pitch=768)
-		SightingTime=0.20000
 		//Layout Core
         InventorySize=5
 		MagAmmo=40
 		WeaponName="A49-B Skrith Blaster"
 		WeaponModes(0)=(ModeName="Rapid Fire",ModeID="WM_FullAuto",)
-		WeaponModes(1)=(ModeName="Rapid Burst",ModeID="WM_BigBurst",Value=2.000000,bUnavailable=True)
-		WeaponModes(2)=(ModeName="Rapid Fire",ModeID="WM_FullAuto",bUnavailable=True)
-		InitialWeaponMode=0
 		RecoilParams(0)=RecoilParams'RealisticRecoilParams'
 		AimParams(0)=AimParams'RealisticAimParams'
 		FireParams(0)=FireParams'RealisticPrimaryFireParams'

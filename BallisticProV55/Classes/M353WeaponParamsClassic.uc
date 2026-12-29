@@ -1,4 +1,4 @@
-class M353WeaponParamsClassic extends BallisticWeaponParams;
+class M353WeaponParamsClassic extends M353WeaponParams;
 
 defaultproperties
 {
@@ -7,29 +7,21 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=ClassicPrimaryEffectParams
+	Begin Object Class=M353Params_PrimaryEffect Name=ClassicPrimaryEffectParams
 		TraceRange=(Min=12000.000000,Max=15000.000000)
 		WaterTraceRange=12000.0
 		DecayRange=(Min=0.0,Max=0.0)
 		Damage=17.0
 		HeadMult=3.3
 		LimbMult=0.6
-		DamageType=Class'BallisticProV55.DTM353MG'
-		DamageTypeHead=Class'BallisticProV55.DTM353MGHead'
-		DamageTypeArm=Class'BallisticProV55.DTM353MG'
-		PenetrationEnergy=32.000000
-		PenetrateForce=150
-		bPenetrate=True
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
 		SpreadMode=FSM_Rectangle
 		MuzzleFlashClass=Class'BallisticProV55.M353FlashEmitter_C'
 		FlashScaleFactor=1.200000
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.M353.M353-Fire1',Volume=0.600000,Slot=SLOT_Interact,bNoOverride=False)
 		Recoil=64.000000
 		Chaos=-1.0
 		Inaccuracy=(X=2,Y=2)
-		WarnTargetPct=0.200000
 	End Object
 
 	Begin Object Class=FireParams Name=ClassicPrimaryFireParams
@@ -107,55 +99,4 @@ defaultproperties
 	Layouts(0)=WeaponParams'ClassicParams'
 	
 	//Camos ==========================================
-	Begin Object Class=WeaponCamo Name=M353_Gray
-		Index=0
-		CamoName="Gray"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=M353_Jungle
-		Index=1
-		CamoName="Jungle"
-		Weight=10
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.M353Camos.M353_SD2_S2",Index=1,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.M353Camos.M353_SD1_S2",Index=2,AIndex=1,PIndex=1)
-		WeaponMaterialSwaps(3)=(MaterialName="BWBP_Camos_Tex.M353Camos.M353_Ammo_S2",Index=3,AIndex=2,PIndex=2)
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=M353_Arctic
-		Index=2
-		CamoName="Arctic"
-		Weight=5
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.M353Camos.M353_SD2_S1",Index=1,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.M353Camos.M353_SD1_S1",Index=2,AIndex=1,PIndex=1)
-		WeaponMaterialSwaps(3)=(MaterialName="BWBP_Camos_Tex.M353Camos.M353_Ammo_S1",Index=3,AIndex=2,PIndex=2)
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=M353_Ocean
-		Index=3
-		CamoName="Ocean"
-		Weight=5
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.M353Camos.M353_SD2_S3",Index=1,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.M353Camos.M353_SD1_S3",Index=2,AIndex=1,PIndex=1)
-		WeaponMaterialSwaps(3)=(MaterialName="BWBP_Camos_Tex.M353Camos.M353_Ammo_S3",Index=3,AIndex=2,PIndex=2)
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=M353_Gold
-		Index=4
-		CamoName="Gold"
-		Weight=1
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.M353Camos.M353_SD2_S4",Index=1,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.M353Camos.M353_SD1_S4",Index=2,AIndex=1,PIndex=1)
-		WeaponMaterialSwaps(3)=(MaterialName="BWBP_Camos_Tex.M353Camos.M353_Ammo_S4",Index=3,AIndex=2,PIndex=2)
-	End Object
-	
-	Camos(0)=WeaponCamo'M353_Gray'
-    Camos(1)=WeaponCamo'M353_Jungle'
-    Camos(2)=WeaponCamo'M353_Arctic'
-    Camos(3)=WeaponCamo'M353_Ocean'
-    Camos(4)=WeaponCamo'M353_Gold'
 }

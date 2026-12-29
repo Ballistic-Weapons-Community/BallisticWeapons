@@ -1,4 +1,4 @@
-class XM20WeaponParamsTactical extends BallisticWeaponParams;
+class XM20WeaponParamsTactical extends XM20WeaponParams;
 
 defaultproperties
 { 
@@ -6,24 +6,13 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=TacticalPrimaryEffectParams
-		TraceRange=(Min=5000.000000,Max=7500.000000)
-		Damage=20
+	Begin Object Class=XM20Params_PrimaryEffect Name=TacticalPrimaryEffectParams
 		Heat=15
         HeadMult=2.5
         LimbMult=0.75
-		DamageType=Class'BWBP_SKC_Pro.DT_XM20_Body'
-		DamageTypeHead=Class'BWBP_SKC_Pro.DT_XM20_Head'
-		DamageTypeArm=Class'BWBP_SKC_Pro.DT_XM20_Body'
-		PenetrateForce=600
 		bPenetrate=False
 		Inaccuracy=(X=16,Y=16)
-		MuzzleFlashClass=Class'BWBP_SKC_Pro.XM20FlashEmitter'
-		FlashScaleFactor=0.300000
 		Recoil=8.000000
-		BotRefireRate=0.90
-		WarnTargetPct=0.10000
-		FireSound=(Sound=SoundGroup'BWBP_SKC_Sounds.XM20.XM20-PulseFire',Volume=1.350000)
 	End Object
 
 	Begin Object Class=FireParams Name=TacticalPrimaryFireParams
@@ -130,22 +119,17 @@ defaultproperties
 	End Object
 
 	
-	Begin Object Class=WeaponParams Name=TacticalParams
+	Begin Object Class=XM20Params_Layout Name=TacticalParams
 		//Layout core
 		Weight=30
 		LayoutName="Quick Charge"
-		AllowedCamos(0)=0
-		AllowedCamos(1)=1
 		AllowedCamos(2)=2
 		AllowedCamos(3)=3
 		AllowedCamos(4)=4
 		//Attachments
-		WeaponBoneScales(1)=(BoneName="Prototype",Slot=59,Scale=0f)
 		//SightPivot=(Pitch=600,Roll=-1024)
-		ZoomType=ZT_Fixed
 		MaxZoom=4
 		//Function
-		InventorySize=6
 		SightMoveSpeedFactor=0.35
 		SightingTime=0.45
 		DisplaceDurationMult=1
@@ -158,25 +142,19 @@ defaultproperties
 		AltFireParams(2)=FireParams'TacticalSecondaryFireParamsOvercharge'
     End Object 
 	
-	Begin Object Class=WeaponParams Name=TacticalParams_Shield
+	Begin Object Class=XM20Params_Layout Name=TacticalParams_Shield
 		//Layout core
-		Weight=10
 		LayoutName="Shield System"
 		LayoutTags="shield"
-		AllowedCamos(0)=0
-		AllowedCamos(1)=1
 		AllowedCamos(2)=2
 		AllowedCamos(3)=3
 		AllowedCamos(4)=4
 		//Attachments
-		WeaponBoneScales(1)=(BoneName="Prototype",Slot=59,Scale=0f)
 		//ADS
-		ZoomType=ZT_Fixed
 		MaxZoom=4
 		SightMoveSpeedFactor=0.35
 		SightingTime=0.45
 		//Function
-		InventorySize=6
 		DisplaceDurationMult=1
 		MagAmmo=34
 		WeaponModes(0)=(ModeName="Laser Beam",bUnavailable=True)
@@ -189,9 +167,8 @@ defaultproperties
 		AltFireParams(0)=FireParams'TacticalSecondaryFireParams_Shield'
     End Object 
 	
-	Begin Object Class=WeaponParams Name=TacticalParams_Proto
+	Begin Object Class=XM20Params_Layout Name=TacticalParams_Proto
 		//Layout core
-		Weight=10
 		LayoutName="Prototype"
 		LayoutTags="prototype"
 		AllowedCamos(0)=5
@@ -208,13 +185,11 @@ defaultproperties
 		//ADS
 		ScopeScale=0.6
 		SightOffset=(X=8.00,Y=0.00,Z=3.30)
-		ZoomType=ZT_Fixed
 		MaxZoom=4
 		ScopeViewTex=Texture'BWBP_SKC_Tex.XM20.XM20-ScopeViewReflex'
 		SightMoveSpeedFactor=0.35
 		SightingTime=0.40 //-0.5 proto
 		//Function
-		InventorySize=6
 		DisplaceDurationMult=1
 		MagAmmo=40 //+6 proto
 		WeaponModes(0)=(ModeName="Laser Beam",bUnavailable=True)
@@ -232,63 +207,4 @@ defaultproperties
     Layouts(2)=WeaponParams'TacticalParams_Proto'
 	
 	//Camos =====================================
-	Begin Object Class=WeaponCamo Name=XM20_Black
-		Index=0
-		CamoName="Black"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=XM20_HexGreen
-		Index=1
-		CamoName="Green Hex"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.XM20Camos.XM20-FinalCamoGreen",Index=2,AIndex=1,PIndex=3)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=XM20_HexBlue
-		Index=2
-		CamoName="Blue Hex"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.XM20Camos.XM20-FinalCamoBlue",Index=2,AIndex=1,PIndex=3)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=XM20_HexOrange
-		Index=3
-		CamoName="Yellow Hex"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.XM20Camos.XM20-FinalCamoWhite",Index=2,AIndex=1,PIndex=3)
-		Weight=3
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=XM20_Gold
-		Index=4
-		CamoName="Gold"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.XM20Camos.XM20-FinalCamoGold",Index=2,AIndex=1,PIndex=3)
-		Weight=1
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=XM20P_Blue
-		Index=5
-		CamoName="Prototype"
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=XM20P_Yellow
-		Index=6
-		CamoName="Test Bed"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(Material=Shader'BWBP_SKC_Tex.XM20Prototype.XM20-MainBurnedShine',Index=2,AIndex=1,PIndex=3)
-		Weight=5
-	End Object
-	
-	Camos(0)=WeaponCamo'XM20_Black'
-	Camos(1)=WeaponCamo'XM20_HexGreen'
-	Camos(2)=WeaponCamo'XM20_HexBlue'
-	Camos(3)=WeaponCamo'XM20_HexOrange'
-	Camos(4)=WeaponCamo'XM20_Gold'
-	Camos(5)=WeaponCamo'XM20P_Blue'
-	Camos(6)=WeaponCamo'XM20P_Yellow'
 }

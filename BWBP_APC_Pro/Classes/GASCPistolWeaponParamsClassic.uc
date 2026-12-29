@@ -7,27 +7,16 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 	
-	Begin Object Class=InstantEffectParams Name=ClassicPrimaryEffectParams
+	Begin Object Class=GASCPistolParams_PrimaryEffect Name=ClassicPrimaryEffectParams
 		TraceRange=(Min=4000.000000,Max=5000.000000)
 		RangeAtten=0.200000
-		Damage=35
 		HeadMult=2.3
 		LimbMult=0.6
-		DamageType=Class'BWBP_APC_Pro.DTGASCPistol'
-		DamageTypeHead=Class'BWBP_APC_Pro.DTGASCPistolHead'
-		DamageTypeArm=Class'BWBP_APC_Pro.DTGASCPistol'
 		PenetrationEnergy=24.000000
-		PenetrateForce=150
-		bPenetrate=True
 		PDamageFactor=0.6
 		WallPDamageFactor=0.4
-		MuzzleFlashClass=Class'BWBP_APC_Pro.GASCFlashEmitter'
-		FlashScaleFactor=0.10000
 		Recoil=32.000000
 		Chaos=0.100000
-		BotRefireRate=0.900000
-		WarnTargetPct=0.300000
-		FireSound=(Sound=SoundGroup'BWBP_APC_Sounds.GASC.Gaucho-Fire',Volume=1.200000)
 		Inaccuracy=(X=256,Y=256)
 	End Object
 
@@ -74,21 +63,13 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=ClassicParams
-		PlayerSpeedFactor=1
-		PlayerJumpFactor=1
-		InventorySize=3
-		SightMoveSpeedFactor=0.9
-		SightingTime=0.150000
-		DisplaceDurationMult=1
-		MagAmmo=16
+	Begin Object Class=GASCPistolParams_Layout Name=ClassicParams
 		WeaponModes(0)=(ModeName="Burst of Four",ModeID="WM_Burst",Value=4.000000,bUnavailable=True)
 		WeaponModes(1)=(bUnavailable=True)
 		WeaponModes(2)=(ModeName="Semi-Auto",ModeID="WM_SemiAuto",Value=1.000000)
 		WeaponModes(3)=(ModeName="Full Auto",ModeID="WM_FullAuto")
 		InitialWeaponMode=3
 		ViewOffset=(X=4.00000,Y=10.000000,Z=-8.00000)
-		SightOffset=(X=-5.000000,Y=-6.323000,Z=9.710000)
 		RecoilParams(0)=RecoilParams'ClassicRecoilParams'
 		AimParams(0)=AimParams'ClassicAimParams'
 		FireParams(0)=FireParams'ClassicPrimaryFireParams'

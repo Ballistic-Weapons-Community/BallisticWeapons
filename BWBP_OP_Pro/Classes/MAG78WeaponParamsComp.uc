@@ -6,16 +6,8 @@ defaultproperties
     // PRIMARY FIRE
     //=================================================================	
 	
-    Begin Object Class=MeleeEffectParams Name=ArenaPrimaryEffectParams
-        TraceRange=(Min=175.000000,Max=175.000000)
+    Begin Object Class=MAG78Params_PrimaryEffect Name=ArenaPrimaryEffectParams
         Damage=90
-		Fatigue=0.064000
-        DamageType=Class'BWBP_OP_Pro.DT_MAGSAWStab'
-        DamageTypeHead=Class'BWBP_OP_Pro.DT_MAGSAWStabHead'
-        DamageTypeArm=Class'BWBP_OP_Pro.DT_MAGSAWStab'
-        BotRefireRate=0.800000
-        WarnTargetPct=0.100000
-        FireSound=(Sound=Sound'BWBP_OP_Sounds.LongSword.SawSwing',Radius=378.000000,batten=false,bNoOverride=False)
     End Object
     
     Begin Object Class=FireParams Name=ArenaPrimaryFireParams
@@ -29,16 +21,8 @@ defaultproperties
     // SECONDARY FIRE
     //=================================================================	
 	
-    Begin Object Class=MeleeEffectParams Name=ArenaSecondaryEffectParams
-        TraceRange=(Min=160.000000,Max=160.000000)
+    Begin Object Class=MAG78Params_SecondaryEffect Name=ArenaSecondaryEffectParams
         Damage=25
-        DamageType=Class'DT_MAGSAWStab'
-        DamageTypeHead=Class'DT_MAGSAWStabHead'
-        DamageTypeArm=Class'DT_MAGSAWStab'
-        HookStopFactor=1.500000
-        HookPullForce=150.000000
-        WarnTargetPct=0.05
-        FireSound=(Sound=Sound'BW_Core_WeaponSound.DarkStar.Dark-SawOpen',Volume=0.750000,Radius=256.000000)
     End Object
     
     Begin Object Class=FireParams Name=ArenaSecondaryFireParams

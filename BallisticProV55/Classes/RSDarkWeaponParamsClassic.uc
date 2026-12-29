@@ -1,4 +1,4 @@
-class RSDarkWeaponParamsClassic extends BallisticWeaponParams;
+class RSDarkWeaponParamsClassic extends RSDarkWeaponParams;
 
 defaultproperties
 {
@@ -71,20 +71,11 @@ defaultproperties
     End Object	
 	
 	//Plasmathrower
-	Begin Object Class=ProjectileEffectParams Name=ClassicFlameEffectParams
+	Begin Object Class=RSDarkParams_FlameEffect Name=ClassicFlameEffectParams
     	MuzzleFlashClass=None
-    	SpawnOffset=(X=40.000000,Y=8.000000,Z=-10.000000)
         Speed=1300.000000
-        AccelSpeed=0.000000
         MaxSpeed=1300.000000
-        Damage=12.000000
-		DamageRadius=192.000000
-		MomentumTransfer=0.000000
-    	Recoil=7.000000
 	    Chaos=0.015000
-        FireSound=(Sound=Sound'BW_Core_WeaponSound.DarkStar.Dark-AltFireStart',Slot=SLOT_Interact,bNoOverride=False)
-	    ProjectileClass=Class'BallisticProV55.RSDarkFlameProjectile'
-        WarnTargetPct=0.200000
     End Object
 
     Begin Object Class=FireParams Name=ClassicFlameFireParams
@@ -98,22 +89,8 @@ defaultproperties
     End Object  
 
 	//Immolate
-	Begin Object Class=ProjectileEffectParams Name=ClassicConeEffectParams
+	Begin Object Class=RSDarkParams_ConeEffect Name=ClassicConeEffectParams
     	MuzzleFlashClass=None
-		SpawnOffset=(X=0,Y=0,Z=0)
-        Speed=
-        AccelSpeed=
-        MaxSpeed=
-        Damage=50.000000
-		DamageRadius=
-		MomentumTransfer=
-		MaxDamageGainFactor=
-		DamageGainStartTime=
-		DamageGainEndTime=
-    	Recoil=7.000000
-	    Chaos=0.000000
-        FireSound=(Sound=Sound'BW_Core_WeaponSound.DarkStar.Dark-AltFireStart',Slot=SLOT_Interact,bNoOverride=False)
-        WarnTargetPct=0.200000
     End Object
 
     Begin Object Class=FireParams Name=ClassicConeFireParams
@@ -126,15 +103,12 @@ defaultproperties
     End Object     
 
 	//Firebomb
-	Begin Object Class=ProjectileEffectParams Name=ClassicBombEffectParams
+	Begin Object Class=RSDarkParams_BombEffect Name=ClassicBombEffectParams
     	MuzzleFlashClass=Class'BallisticProV55.RSNovaFastMuzzleFlash'
-    	SpawnOffset=(X=40.000000,Y=8.000000,Z=-10.000000)
         Speed=50.000000
-        AccelSpeed=0.000000
         MaxSpeed=1500.000000
         Damage=120.000000
 		DamageRadius=384.000000
-		MomentumTransfer=80000.000000
 		bLimitMomentumZ=False
 		HeadMult=1.375
 		LimbMult=0.625
@@ -142,9 +116,6 @@ defaultproperties
 		RadiusFallOffType=RFO_Linear
     	Recoil=60.000000
 	    Chaos=0.020000
-        FireSound=(Sound=Sound'BW_Core_WeaponSound.DarkStar.Dark-FireBall',Slot=SLOT_Interact,bNoOverride=False)
-	    ProjectileClass=Class'BallisticProV55.RSDarkFireBomb'
-        WarnTargetPct=0.200000
 		Inaccuracy=(X=8,Y=8)
     End Object
 
@@ -161,25 +132,7 @@ defaultproperties
     // SECONDARY FIRE
     //=================================================================	
 
-	Begin Object Class=MeleeEffectParams Name=ClassicSecondaryEffectParams
-		TraceRange=(Min=180.000000,Max=180.000000)
-		WaterTraceRange=5000.0
-		Damage=50.0
-		HeadMult=1f
-		LimbMult=1f
-		DamageType=Class'BallisticProV55.DT_RSDarkStab'
-		DamageTypeHead=Class'BallisticProV55.DT_RSDarkStabHead'
-		DamageTypeArm=Class'BallisticProV55.DT_RSDarkStab'
-		ChargeDamageBonusFactor=1
-		PenetrationEnergy=0.000000
-		HookStopFactor=1.000000
-		HookPullForce=100.000000
-		SpreadMode=FSM_Rectangle
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.DarkStar.Dark-SawOpen',Radius=32.000000,batten=false)
-		Recoil=0.0
-		Chaos=-1.0
-		BotRefireRate=0.800000
-		WarnTargetPct=0.050000
+	Begin Object Class=RSDarkParams_SecondaryEffect Name=ClassicSecondaryEffectParams
 	End Object
 	
 	Begin Object Class=FireParams Name=ClassicSecondaryFireParams
@@ -270,29 +223,4 @@ defaultproperties
 	Layouts(0)=WeaponParams'ClassicParams'
 	
 	//Camos ====================================
-	Begin Object Class=WeaponCamo Name=DS_Crimson
-		Index=0
-		CamoName="Crimson"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=DS_Corrupt
-		Index=1
-		CamoName="Corrupt"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.DSCamos.DS_Weapon_S2",Index=1,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=DS_BloodRed
-		Index=2
-		CamoName="Archdemon"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.DSCamos.DS_Weapon_S1",Index=1,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Camos(0)=WeaponCamo'DS_Crimson'
-	Camos(1)=WeaponCamo'DS_Corrupt'
-	Camos(2)=WeaponCamo'DS_BloodRed'
 }

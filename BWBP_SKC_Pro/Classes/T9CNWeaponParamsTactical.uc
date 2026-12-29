@@ -1,4 +1,4 @@
-class T9CNWeaponParamsTactical extends BallisticWeaponParams;
+class T9CNWeaponParamsTactical extends T9CNWeaponParams;
 
 defaultproperties
 {
@@ -254,10 +254,9 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=TacticalParams_Auto
+	Begin Object Class=T9CNParams_Layout Name=TacticalParams_Auto
 		//Layout core
 		LayoutName="Automatic Mod"
-		Weight=10
 		WeaponPrice=1200
 		//Attachments
 		WeaponBoneScales(0)=(BoneName="RCAttachment",Slot=1,Scale=0f)
@@ -271,7 +270,6 @@ defaultproperties
 		SightPivot=(Pitch=128)
 		//Functions
 		InventorySize=3
-		MagAmmo=18
 		bDualBlocked=True
 		WeaponModes(0)=(ModeName="Semi",ModeID="WM_SemiAuto",Value=1.000000)
 		WeaponModes(1)=(ModeName="Burst",ModeID="WM_BigBurst",Value=3.000000)
@@ -288,12 +286,11 @@ defaultproperties
 		AltFireParams(2)=FireParams'TacticalSecondaryFireParams_Scope'
 	End Object
 
-	Begin Object Class=WeaponParams Name=TacticalParams_Robocop
+	Begin Object Class=T9CNParams_Layout Name=TacticalParams_Robocop
 		//Layout core
 		LayoutName="Gauss Mod"
 		AltFireHint="Gauss shot"
 		LayoutTags="gauss"
-		Weight=10
 		WeaponPrice=1200
 		//Attachments
 		WeaponBoneScales(0)=(BoneName="RCAttachment",Slot=1,Scale=1f)
@@ -311,7 +308,6 @@ defaultproperties
 		SightPivot=(Pitch=-128)
 		//Functions
 		InventorySize=3
-		MagAmmo=18
 		bDualBlocked=True
 		WeaponModes(0)=(ModeName="Semi",ModeID="WM_SemiAuto",Value=1.000000)
 		WeaponModes(1)=(ModeName="Burst",ModeID="WM_BigBurst",Value=3.000000)
@@ -326,11 +322,10 @@ defaultproperties
 		AltFireParams(1)=FireParams'TacticalSecondaryFireParams'
 	End Object
 	
-	Begin Object Class=WeaponParams Name=TacticalParams_Stock
+	Begin Object Class=T9CNParams_Layout Name=TacticalParams_Stock
 		//Layout core
 		LayoutName="Braced"
 		LayoutTags="raffica"
-		Weight=10
 		WeaponPrice=1200
 		//Attachments
 		LayoutMesh=SkeletalMesh'BWBP_SKC_Anim.T9CN_FPm'
@@ -341,7 +336,6 @@ defaultproperties
 		SightPivot=(Pitch=0)
 		//Functions
 		InventorySize=3
-		MagAmmo=18
 		bDualBlocked=True
 		WeaponModes(0)=(ModeName="Semi",ModeID="WM_SemiAuto",Value=1.000000)
 		WeaponModes(1)=(ModeName="Burst",ModeID="WM_BigBurst",Value=3.000000)
@@ -362,88 +356,4 @@ defaultproperties
 	
 	//Camos =====================================
 	
-	Begin Object Class=WeaponCamo Name=M9_Inox
-		Index=0
-		CamoName="Inox"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=M9_Silver
-		Index=1
-		CamoName="Silver"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.T9CNCamos.T9CN-MainShine",Index=1,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.T9CNCamos.T9CN-SlideSilverShine",Index=2,AIndex=1,PIndex=1)
-		WeaponMaterialSwaps(3)=(Material=Shader'BWBP_SKC_Tex.T9CN.T9CN-MiscSilverShine',Index=4,AIndex=3,PIndex=-1)
-		Weight=20
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=M9_BlackWorn
-		Index=2
-		CamoName="Black"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.T9CNCamos.Ber-MainShineB",Index=1,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.T9CNCamos.Ber-SlideShineC",Index=2,AIndex=1,PIndex=1)
-		WeaponMaterialSwaps(3)=(MaterialName="BWBP_Camos_Tex.T9CNCamos.T9CN-MiscBlack",Index=4,AIndex=3,PIndex=-1)
-		Weight=20
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=M9_BlackWood
-		Index=3
-		CamoName="Black n Wood"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.T9CNCamos.Ber-MainShineD",Index=1,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.T9CNCamos.Ber-SlideShineC",Index=2,AIndex=1,PIndex=1)
-		WeaponMaterialSwaps(3)=(MaterialName="BWBP_Camos_Tex.T9CNCamos.T9CN-MiscBlack",Index=4,AIndex=3,PIndex=-1)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=M9_Tan
-		Index=4
-		CamoName="Desert"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.T9CNCamos.Ber-MainShineE",Index=1,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.T9CNCamos.Ber-SlideShineE",Index=2,AIndex=1,PIndex=1)
-		WeaponMaterialSwaps(3)=(MaterialName="BWBP_Camos_Tex.T9CNCamos.T9CN-MiscBlack",Index=4,AIndex=3,PIndex=-1)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=M9_TwoTone
-		Index=5
-		CamoName="Two-Tone"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.T9CNCamos.Ber-MainShineB",Index=1,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(2)=(Material=Shader'BWBP_SKC_Tex.T9CN.Ber-SlideShine',Index=2,AIndex=1,PIndex=1)
-		WeaponMaterialSwaps(3)=(MaterialName="BWBP_Camos_Tex.T9CNCamos.T9CN-MiscBlack",Index=4,AIndex=3,PIndex=-1)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=M9_Toy
-		Index=6
-		CamoName="Toy"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.T9CNCamos.T9CN-MainToy",Index=1,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.T9CNCamos.T9CN-SlideToy",Index=2,AIndex=1,PIndex=1)
-		WeaponMaterialSwaps(3)=(MaterialName="BWBP_Camos_Tex.T9CNCamos.T9CN-MiscToy",Index=4,AIndex=3,PIndex=-1)
-		Weight=3
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=M9_Gold
-		Index=7
-		CamoName="Gold"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.T9CNCamos.T9CN-MainGold",Index=1,AIndex=0,PIndex=0)
-		WeaponMaterialSwaps(2)=(MaterialName="BWBP_Camos_Tex.T9CNCamos.T9CN-SlideGold",Index=2,AIndex=1,PIndex=1)
-		WeaponMaterialSwaps(3)=(MaterialName="BWBP_Camos_Tex.T9CNCamos.T9CN-MiscGold",Index=4,AIndex=3,PIndex=-1)
-		Weight=1
-	End Object
-	
-	Camos(0)=WeaponCamo'M9_Inox'
-	Camos(1)=WeaponCamo'M9_Silver'
-	Camos(2)=WeaponCamo'M9_BlackWorn'
-	Camos(3)=WeaponCamo'M9_BlackWood'
-	Camos(4)=WeaponCamo'M9_Tan'
-	Camos(5)=WeaponCamo'M9_TwoTone'
-	Camos(6)=WeaponCamo'M9_Toy'
-	Camos(7)=WeaponCamo'M9_Gold'
 }

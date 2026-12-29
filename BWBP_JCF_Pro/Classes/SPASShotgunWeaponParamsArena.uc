@@ -1,4 +1,4 @@
-class SPASShotgunWeaponParamsArena extends BallisticWeaponParams;
+class SPASShotgunWeaponParamsArena extends SPASShotgunWeaponParams;
 
 defaultproperties
 {
@@ -8,7 +8,7 @@ defaultproperties
 	//=================================================================	
 	
 	//12ga shot
-	Begin Object Class=ShotgunEffectParams Name=ArenaPrimaryEffectParams
+	Begin Object Class=SPASShotgunParams_PrimaryEffect Name=ArenaPrimaryEffectParams
 		TraceRange=(Min=7500.000000,Max=7500.000000)
 		RangeAtten=0.30000
 		TraceCount=8
@@ -17,18 +17,12 @@ defaultproperties
 		Damage=9
 		HeadMult=2.5f
 		LimbMult=0.75f
-		DamageType=Class'BWBP_JCF_Pro.DTSPASShotgun'
-		DamageTypeHead=Class'BWBP_JCF_Pro.DTSPASShotgunHead'
-		DamageTypeArm=Class'BWBP_JCF_Pro.DTSPASShotgun'
 		PenetrateForce=100
 		bPenetrate=True
-		MuzzleFlashClass=Class'BallisticProV55.MRT6FlashEmitter'
-		FlashScaleFactor=0.35
 		FireSound=(Sound=SoundGroup'BWBP_JCF_Sounds.SPAS.SPAS-FireOld',Volume=1.300000)
 		Recoil=650.000000
 		Chaos=0.3
 		Inaccuracy=(X=190,Y=270)
-		BotRefireRate=0.900000
 		WarnTargetPct=0.500000	
 	End Object
 
@@ -40,7 +34,7 @@ defaultproperties
 	End Object
 	
 	//12ga slug
-	Begin Object Class=ShotgunEffectParams Name=ArenaPrimaryEffectParams_Slug
+	Begin Object Class=SPASShotgunParams_PrimaryEffect Name=ArenaPrimaryEffectParams_Slug
 		TraceRange=(Min=6000.000000,Max=6000.000000)
         DecayRange=(Min=750,Max=3000)
 		RangeAtten=0.15
@@ -48,10 +42,6 @@ defaultproperties
 		TracerClass=Class'BallisticProV55.TraceEmitter_Default'
 		ImpactManager=Class'BallisticProV55.IM_BigBulletHMG'
 		Damage=100
-		DamageType=Class'BWBP_JCF_Pro.DTSPASShotgun'
-		DamageTypeHead=Class'BWBP_JCF_Pro.DTSPASShotgunHead'
-		DamageTypeArm=Class'BWBP_JCF_Pro.DTSPASShotgun'
-		MuzzleFlashClass=Class'BallisticProV55.MRT6FlashEmitter'
 		FlashScaleFactor=0.650000
 		Recoil=2048.000000 //x1.5
 		Chaos=0.30000
@@ -73,28 +63,16 @@ defaultproperties
 	// SECONDARY FIRE
 	//=================================================================	
 	
-	Begin Object Class=ShotgunEffectParams Name=ArenaSecondaryEffectParams
+	Begin Object Class=SPASShotgunParams_SecondaryEffect_shotgun Name=ArenaSecondaryEffectParams
 		TraceRange=(Min=4000.000000,Max=6000.000000)
 		RangeAtten=0.300000
 		TraceCount=14
-		TracerClass=Class'BallisticProV55.TraceEmitter_Shotgun'
-		ImpactManager=Class'BallisticProV55.IM_Shell'
 		Damage=9
 		HeadMult=2.5f
 		LimbMult=0.75f
-		DamageType=Class'BWBP_JCF_Pro.DTSPASShotgun'
-		DamageTypeHead=Class'BWBP_JCF_Pro.DTSPASShotgunHead'
-		DamageTypeArm=Class'BWBP_JCF_Pro.DTSPASShotgun'
-		PenetrateForce=100
-		bPenetrate=True
-		MuzzleFlashClass=Class'BallisticProV55.MRT6FlashEmitter'
-		FlashScaleFactor=0.1
 		FireSound=(Sound=Sound'BWBP_JCF_Sounds.SPAS.SPAS-FireDouble',Volume=1.800000)
 		Inaccuracy=(X=190,Y=540)
 		Recoil=900.000000
-		Chaos=0.500000
-		BotRefireRate=0.900000
-		WarnTargetPct=0.500000	
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaSecondaryFireParams
@@ -194,47 +172,4 @@ defaultproperties
 	Layouts(1)=WeaponParams'ArenaParams'
 	
 	//Camos =====================================
-	Begin Object Class=WeaponCamo Name=SP_Gray
-		Index=0
-		CamoName="Gray"
-		Weight=30
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=SP_Cobalt
-		Index=1
-		CamoName="Cobalt"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.SPASCamos.SPASShort_Main_S4",Index=1,AIndex=0,PIndex=0)
-		Weight=10
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=SP_Bricks
-		Index=2
-		CamoName="Bricks"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.SPASCamos.SPASShort_Main_S2",Index=1,AIndex=0,PIndex=0)
-		Weight=5
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=SP_Hazard
-		Index=3
-		CamoName="Hazard"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.SPASCamos.SPASShort_Main_S5",Index=1,AIndex=0,PIndex=0)
-		Weight=3
-	End Object
-	
-	Begin Object Class=WeaponCamo Name=SP_Gold
-		Index=4
-		CamoName="Gold"
-		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.SPASCamos.SPASShort_Main_S3",Index=1,AIndex=0,PIndex=0)
-		Weight=1
-	End Object
-	
-	Camos(0)=WeaponCamo'SP_Gray'
-	Camos(1)=WeaponCamo'SP_Cobalt'
-	Camos(2)=WeaponCamo'SP_Bricks'
-	Camos(3)=WeaponCamo'SP_Hazard'
-	Camos(4)=WeaponCamo'SP_Gold'
 }

@@ -8,23 +8,14 @@ defaultproperties
     //=================================================================	
 	
 	
-		Begin Object Class=InstantEffectParams Name=ArenaPrimaryEffectParams
+		Begin Object Class=GASCPistolParams_PrimaryEffect Name=ArenaPrimaryEffectParams
 			TraceRange=(Min=4000.000000,Max=4000.000000)
 			RangeAtten=0.200000
 			Damage=22
 			HeadMult=2.5f
 			LimbMult=0.75f
-			DamageType=Class'BWBP_APC_Pro.DTGASCPistol'
-			DamageTypeHead=Class'BWBP_APC_Pro.DTGASCPistolHead'
-			DamageTypeArm=Class'BWBP_APC_Pro.DTGASCPistol'
-			PenetrateForce=150
-			bPenetrate=True
-			MuzzleFlashClass=Class'BWBP_APC_Pro.GASCFlashEmitter'
-			FlashScaleFactor=0.10000
 			Recoil=64.000000
 			Chaos=0.100000
-			BotRefireRate=0.900000
-			WarnTargetPct=0.300000
 			FireSound=(Sound=Sound'BWBP_APC_Sounds.GASC.GASC-Fire',Volume=0.800000)
 		End Object
 
@@ -70,16 +61,8 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=ArenaParams
-		PlayerSpeedFactor=1
-		PlayerJumpFactor=1
-		InventorySize=3
-		SightMoveSpeedFactor=0.9
-		SightingTime=0.150000
-		DisplaceDurationMult=1
-		MagAmmo=16
+	Begin Object Class=GASCPistolParams_Layout Name=ArenaParams
 		ViewOffset=(X=6.500000,Y=7.000000,Z=-9.000000)
-		SightOffset=(X=-5.000000,Y=-6.323000,Z=9.710000)
 		RecoilParams(0)=RecoilParams'ArenaRecoilParams'
 		AimParams(0)=AimParams'ArenaAimParams'
 		FireParams(0)=FireParams'ArenaPrimaryFireParams'

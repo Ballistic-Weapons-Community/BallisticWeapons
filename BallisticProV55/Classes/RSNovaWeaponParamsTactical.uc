@@ -32,25 +32,16 @@ defaultproperties
         FireEffectParams(0)=ProjectileEffectParams'TacticalSlowEffectParams'
     End Object	
 	
-	Begin Object Class=ProjectileEffectParams Name=TacticalFastEffectParams
-    	MuzzleFlashClass=Class'BallisticProV55.RSNovaFastMuzzleFlash'
-    	SpawnOffset=(X=12.000000,Y=8.000000,Z=-9.000000)
-        Speed=5500
+	Begin Object Class=RSNovaParams_FastEffect Name=TacticalFastEffectParams
         AccelSpeed=100000
-        MaxSpeed=14000
         Damage=37.000000
         HeadMult=2.5
         LimbMult=0.75
-		DamageRadius=48.000000
-		MomentumTransfer=10000.000000
 		MaxDamageGainFactor=0.6
 		DamageGainStartTime=0.05
 		DamageGainEndTime=0.25
     	Recoil=96.000000
 	    Chaos=0.060000
-        FireSound=(Sound=Sound'BW_Core_WeaponSound.NovaStaff.Nova-Fire2',Slot=SLOT_Interact,bNoOverride=False)
-	    ProjectileClass=Class'BallisticProV55.RSNovaFastProjectile'
-        WarnTargetPct=0.200000
     End Object
 
     Begin Object Class=FireParams Name=TacticalFastFireParams
@@ -62,23 +53,9 @@ defaultproperties
         FireEffectParams(0)=ProjectileEffectParams'TacticalFastEffectParams'
     End Object	
 	
-	Begin Object Class=ProjectileEffectParams Name=TacticalLightningEffectParams
-    	MuzzleFlashClass=Class'BallisticProV55.RSNovaSlowMuzzleFlash'
-    	SpawnOffset=(X=0,Y=0,Z=0)
-        Speed=
-        AccelSpeed=
-        MaxSpeed=
+	Begin Object Class=RSNovaParams_LightningEffect Name=TacticalLightningEffectParams
         Damage=2.000000
-		DamageRadius=
-		MomentumTransfer=
-		MaxDamageGainFactor=
-		DamageGainStartTime=
-		DamageGainEndTime=
-    	Recoil=7.000000
-	    Chaos=0.060000
-        FireSound=(Sound=Sound'BW_Core_WeaponSound.NovaStaff.Nova-AltFireStart',Slot=SLOT_Interact,bNoOverride=False)
 	    //ProjectileClass=
-        WarnTargetPct=0.200000
     End Object
 
     Begin Object Class=FireParams Name=TacticalLightningFireParams
@@ -91,23 +68,10 @@ defaultproperties
         FireEffectParams(0)=ProjectileEffectParams'TacticalLightningEffectParams'
     End Object  
 
-	Begin Object Class=ProjectileEffectParams Name=TacticalGodStrikeEffectParams
-    	MuzzleFlashClass=Class'BallisticProV55.RSNovaSlowMuzzleFlash'
-		SpawnOffset=(X=0,Y=0,Z=0)
-        Speed=
-        AccelSpeed=
-        MaxSpeed=
+	Begin Object Class=RSNovaParams_GodStrikeEffect Name=TacticalGodStrikeEffectParams
         Damage=145.000000
-		DamageRadius=
-		MomentumTransfer=
-		MaxDamageGainFactor=
-		DamageGainStartTime=
-		DamageGainEndTime=
     	Recoil=256.000000
-	    Chaos=0.060000
-        FireSound=(Sound=Sound'BW_Core_WeaponSound.NovaStaff.Nova-LightningBolt',Slot=SLOT_Interact,bNoOverride=False)
 	    //ProjectileClass=
-        WarnTargetPct=0.200000
     End Object
 
     Begin Object Class=FireParams Name=TacticalGodStrikeFireParams
@@ -118,23 +82,9 @@ defaultproperties
         FireEffectParams(0)=ProjectileEffectParams'TacticalGodStrikeEffectParams'
     End Object
 
-	Begin Object Class=ProjectileEffectParams Name=TacticalChainLightningEffectParams
-    	MuzzleFlashClass=Class'BallisticProV55.RSNovaSlowMuzzleFlash'
-    	SpawnOffset=(X=0,Y=0,Z=0)
-        Speed=
-        AccelSpeed=
-        MaxSpeed=
+	Begin Object Class=RSNovaParams_ChainLightningEffect Name=TacticalChainLightningEffectParams
         Damage=3.000000
-		DamageRadius=
-		MomentumTransfer=
-		MaxDamageGainFactor=
-		DamageGainStartTime=
-		DamageGainEndTime=
-    	Recoil=256.000000
-	    Chaos=0.060000
-        FireSound=(Sound=Sound'BW_Core_WeaponSound.NovaStaff.Nova-AltFireStart',Slot=SLOT_Interact,bNoOverride=False)
 	    //ProjectileClass=
-        WarnTargetPct=0.200000
     End Object
 
     Begin Object Class=FireParams Name=TacticalChainLightningFireParams
@@ -151,25 +101,11 @@ defaultproperties
     // SECONDARY FIRE
     //=================================================================	
 
-	Begin Object Class=MeleeEffectParams Name=TacticalSecondaryEffectParams
-		TraceRange=(Min=200.000000,Max=200.000000)
-		WaterTraceRange=5000.0
+	Begin Object Class=RSNovaParams_SecondaryEffect Name=TacticalSecondaryEffectParams
 		Damage=50.0
 		HeadMult=1
 		LimbMult=1
-		DamageType=Class'BallisticProV55.DT_RSNovaStab'
-		DamageTypeHead=Class'BallisticProV55.DT_RSNovaStabHead'
-		DamageTypeArm=Class'BallisticProV55.DT_RSNovaStab'
-		ChargeDamageBonusFactor=1
-		PenetrationEnergy=0.000000
-		HookStopFactor=1.700000
-		HookPullForce=150.000000
-		SpreadMode=FSM_Rectangle
 		FireSound=(Sound=SoundGroup'BW_Core_WeaponSound.NovaStaff.Nova-Melee',Volume=0.5,Radius=12.000000,batten=false)
-		Recoil=0.0
-		Chaos=-1.0
-		BotRefireRate=0.800000
-		WarnTargetPct=0.050000
 	End Object
 	
 	Begin Object Class=FireParams Name=TacticalSecondaryFireParams

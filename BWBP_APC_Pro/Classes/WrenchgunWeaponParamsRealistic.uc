@@ -8,18 +8,7 @@ defaultproperties
     //=================================================================	
 	
 	
-		Begin Object Class=ProjectileEffectParams Name=RealisticPrimaryEffectParams
-			ProjectileClass=Class'BWBP_APC_Pro.WrenchgunWrenchShot'
-			SpawnOffset=(X=12.000000,Y=10.000000,Z=-15.000000)
-			Damage=12
-			MomentumTransfer=17000.000000
-			MuzzleFlashClass=Class'BallisticProV55.MRT6FlashEmitter'
-			Recoil=1100.000000
-			Inaccuracy=(X=440,Y=220)
-			Chaos=1
-			BotRefireRate=0.300000
-			WarnTargetPct=0.300000
-			FireSound=(Sound=Sound'BWBP_SKC_Sounds.Redwood.Redwood-Fire',Volume=1.200000)
+		Begin Object Class=WrenchgunParams_PrimaryEffect Name=RealisticPrimaryEffectParams
 		End Object
 
 		Begin Object Class=FireParams Name=RealisticPrimaryFireParams
@@ -35,20 +24,7 @@ defaultproperties
     //=================================================================	
 	
 	
-		Begin Object Class=ProjectileEffectParams Name=RealisticSecondaryEffectParams
-			ProjectileClass=Class'BWBP_APC_Pro.WrenchgunWrench'
-			SpawnOffset=(X=12.000000,Y=10.000000,Z=-15.000000)
-			Speed=8500.000000
-			MaxSpeed=8500.000000
-			Damage=44
-			MomentumTransfer=75000.000000
-			MuzzleFlashClass=Class'BallisticProV55.MRT6FlashEmitter'
-			Recoil=1100.000000
-			Chaos=1
-			Inaccuracy=(X=50,Y=25)
-			BotRefireRate=0.300000
-			WarnTargetPct=0.300000
-			FireSound=(Sound=Sound'BWBP_SKC_Sounds.Redwood.SuperMagnum-Fire',Volume=1.200000)
+		Begin Object Class=WrenchgunParams_SecondaryEffect Name=RealisticSecondaryEffectParams
 		End Object
 
 		Begin Object Class=FireParams Name=RealisticSecondaryFireParams
@@ -87,19 +63,7 @@ defaultproperties
 	// BASIC PARAMS
 	//=================================================================	
 	
-	Begin Object Class=WeaponParams Name=RealisticParams
-		CockAnimRate=0.700000
-		ReloadAnimRate=1.100000
-		SightOffset=(X=-40.000000,Y=12.000000,Z=43.000000)
-		SightPivot=(Pitch=256)
-		ViewOffset=(X=-10.000000,Y=20.000000,Z=-30.000000)
-		PlayerSpeedFactor=1.000000
-		PlayerJumpFactor=1.000000
-		InventorySize=4
-		SightMoveSpeedFactor=0.9
-		SightingTime=0.350000
-		DisplaceDurationMult=1
-		MagAmmo=2
+	Begin Object Class=WrenchgunParams_Layout Name=RealisticParams
 		RecoilParams(0)=RecoilParams'RealisticRecoilParams'
 		AimParams(0)=AimParams'RealisticAimParams'
 		FireParams(0)=FireParams'RealisticPrimaryFireParams'
