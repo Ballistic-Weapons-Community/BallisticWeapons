@@ -69,7 +69,7 @@ simulated event PostNetReceive()
 	Super.PostNetReceive();
 	if (TeamLight == None && TeamLightColor != default.TeamLightColor)
 	{
-		if (TeamLightColor == 0)
+		if (TeamLightColor == 1)
 			TeamLight = Spawn(class'LAWSparkEmitterRed',self,,Location, Rotation);
 		else TeamLight = Spawn(class'LAWSparkEmitter',self,,Location, Rotation);
 		if (TeamLight != None)
@@ -289,5 +289,6 @@ defaultproperties
      bShot=False
      bCollideWorld=False
      bProjTarget=True
+     TeamLightColor=2
      bNetNotify=True
 }

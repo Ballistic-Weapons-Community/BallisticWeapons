@@ -27,6 +27,8 @@ replication
 {
 	reliable if (Role == ROLE_Authority)
 		bShieldOn;
+	reliable if (Role == ROLE_Authority && bNetOwner)
+		StreamEffect, StreamEffectChild;
 	reliable if (Role < ROLE_Authority)
 		DisableShield;
 }
@@ -140,7 +142,7 @@ simulated function RenderOverlays (Canvas C)
 	
 	Super.RenderOverlays(C);
 
-	if (StreamEffect != None)
+	if (StreamEffect != None && StreamEffectChild != None)
 	{
 		StreamEffect.bHidden = true;
 		StreamEffectChild.bHidden = true;

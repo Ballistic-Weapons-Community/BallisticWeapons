@@ -389,6 +389,13 @@ function ServerSwitchShield(bool bNewValue)
 	if (bNewValue && (!bShieldEquipped || bBroken || ShieldPower <= 0))
 		return;
 
+	if (bShieldUp != bNewValue && !Instigator.IsLocallyControlled())
+	{
+		if (bNewValue)
+			PlayOwnedSound(ShieldOnSound.Sound, ShieldOnSound.Slot, ShieldOnSound.Volume, ShieldOnSound.bNoOverride, ShieldOnSound.Radius, ShieldOnSound.Pitch, ShieldOnSound.bAtten);
+		else
+			PlayOwnedSound(ShieldOffSound.Sound, ShieldOffSound.Slot, ShieldOffSound.Volume, ShieldOffSound.bNoOverride, ShieldOffSound.Radius, ShieldOffSound.Pitch, ShieldOffSound.bAtten);
+	}
 	bShieldUp = bNewValue;
 	
     Attachment = XM20Attachment(ThirdPersonActor);
@@ -557,6 +564,9 @@ function DoReflectEffectA(int Drain, bool Pierce)
 		PlaySound(ShieldHitSound, SLOT_None);
 		
 	ClientTakeHit(Drain);
+	// ClientTakeHit runs on the owner's PC, so the flash everybody else sees has to start here
+	if (!Instigator.IsLocallyControlled())
+		SetBrightness(true);
 
 	// ClientTakeHit reaches a remote owner before the drained ShieldPower does, so his TakeHit can't see the shield run out
 	if (ShieldPower <= 0 && bShieldUp && !Instigator.IsLocallyControlled())

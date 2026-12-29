@@ -82,7 +82,7 @@ simulated event PostNetReceive()
 	if (bShieldUp != bOldShieldUp)
 	{
 		bOldShieldUp = bShieldUp;
-		AdjustShieldProperties(bShieldUp);
+		AdjustShieldProperties();
 	}
 	Super.PostNetReceive();
 }
@@ -284,6 +284,13 @@ function ServerSwitchShield(bool bNewValue)
 {
     	local TyphonPDWAttachment Attachment;
 
+	if (bShieldUp != bNewValue && !Instigator.IsLocallyControlled())
+	{
+		if (bNewValue)
+			PlayOwnedSound(ShieldOnSound, SLOT_None);
+		else
+			PlayOwnedSound(ShieldOffSound, SLOT_None);
+	}
 	bShieldUp = bNewValue;
     	Attachment = TyphonPDWAttachment(ThirdPersonActor);
    
@@ -660,6 +667,9 @@ function DoReflectEffectA(int Drain, bool bPierce)
     	else
     		PlaySound(ShieldHitSound, SLOT_None);
     	ClientTakeHit(Drain);
+	// ClientTakeHit runs on the owner's PC, so the flash everybody else sees has to start here
+	if (!Instigator.IsLocallyControlled())
+		SetBrightness(true);
 }
 
 simulated function ClientTakeHit(int Drain, optional int ExtDrain)

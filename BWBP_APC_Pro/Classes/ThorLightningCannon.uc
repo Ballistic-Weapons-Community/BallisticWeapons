@@ -20,6 +20,12 @@ var float							MaxStreamRange;
 var	bool							bAlternateCheck;
 var float	ClawAlpha;			// An alpha amount for claw movement interpolation
 
+replication
+{
+	reliable if (Role == ROLE_Authority && bNetOwner)
+		StreamEffect, StreamEffectChild;
+}
+
 simulated function PostBeginPlay() 
 {
 	local GameRules G;
@@ -133,7 +139,7 @@ simulated function RenderOverlays (Canvas C)
 	
 	Super.RenderOverlays(C);
 
-	if (StreamEffect != None)
+	if (StreamEffect != None && StreamEffectChild != None)
 	{
 		StreamEffect.bHidden = true;
 		StreamEffectChild.bHidden = true;

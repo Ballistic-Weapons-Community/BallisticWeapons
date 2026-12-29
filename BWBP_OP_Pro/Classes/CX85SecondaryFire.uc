@@ -92,7 +92,7 @@ function ApplyDamage(Actor Target, int Damage, Pawn Instigator, vector HitLocati
         Proj.SetRotation(R);
         Proj.Velocity = vect(0,0,0);    
 		
-		Weapon.PlayOwnedSound(TargetLockSound.Sound,TargetLockSound.Slot,TargetLockSound.Volume,TargetLockSound.bNoOverride,TargetLockSound.Radius,TargetLockSound.Pitch,TargetLockSound.bAtten);
+		Weapon.PlaySound(TargetLockSound.Sound,TargetLockSound.Slot,TargetLockSound.Volume,TargetLockSound.bNoOverride,TargetLockSound.Radius,TargetLockSound.Pitch,TargetLockSound.bAtten);
 	}
 }
 

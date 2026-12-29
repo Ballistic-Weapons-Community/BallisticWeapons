@@ -336,6 +336,10 @@ function ServerSwitchRadar(bool bNewRadar)
 	
 	if (Instigator.IsLocallyControlled())
 		ClientSwitchRadar();
+	else if (bRadar)
+		class'BUtil'.static.PlayFullSound(self, RadarOnSound);
+	else
+		class'BUtil'.static.PlayFullSound(self, RadarOffSound);
 }
 
 simulated function ClientSwitchRadar()

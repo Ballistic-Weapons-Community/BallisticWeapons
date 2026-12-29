@@ -67,7 +67,7 @@ simulated function FuelChanged()
 		Emitters[2].Disabled = true;
 }
 
-function Timer()
+simulated function Timer()
 {
   //local int i;
 	

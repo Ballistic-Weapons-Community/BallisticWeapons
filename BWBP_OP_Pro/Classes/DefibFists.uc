@@ -410,13 +410,14 @@ function float SuggestDefenseStyle()
 
 simulated function GetAmmoCount(out float MaxAmmoPrimary, out float CurAmmoPrimary)
 {
+	// ElectroCharge isn't sent to clients, MagAmmo is a copy of it that is
 	MaxAmmoPrimary = default.ElectroCharge;
-	CurAmmoPrimary = ElectroCharge;
+	CurAmmoPrimary = MagAmmo;
 }
 
 simulated function float AmmoStatus(optional int Mode) // returns float value for ammo amount
 {
-	return float(ElectroCharge) / float(default.ElectroCharge);
+	return float(MagAmmo) / float(default.ElectroCharge);
 }
 
 defaultproperties
