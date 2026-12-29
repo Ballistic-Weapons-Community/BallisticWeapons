@@ -94,17 +94,15 @@ simulated event Tick(float DT)
 	//	SetSmartProjDestination();
 	//}
 	//check for our target
-	if (Role == ROLE_Authority)
+	// Clients know the target too, and have to follow it themselves: LastLoc is only sent once
+	if (Target != None)
 	{
-		if (Target != None)
+		if(FastTrace(Location, Target.Location))
 		{
-			if(FastTrace(Location, Target.Location))
-			{
-				LastLoc = Target.Location;
-				bSeeking=true;
-			}
-			else bSeeking = false; //break seek while target is out of sight
+			LastLoc = Target.Location;
+			bSeeking=true;
 		}
+		else bSeeking = false; //break seek while target is out of sight
 	}
 	
 	if (bSeeking && bArmed)  // Guide the projectile if the previous call returned a valid lock
