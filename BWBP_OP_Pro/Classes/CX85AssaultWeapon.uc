@@ -453,6 +453,10 @@ function ServerSwitchLaser(bool bNewLaserOn)
 	CX85Attachment(ThirdPersonActor).bLaserOn = bLaserOn;
     if (Instigator.IsLocallyControlled())
 		ClientSwitchLaser();
+	else if (bLaserOn)
+		PlaySound(LaserOnSound,,0.7,,32);
+	else
+		PlaySound(LaserOffSound,,0.7,,32);
 	OnLaserSwitched();
 }
 
