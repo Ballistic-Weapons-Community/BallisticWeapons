@@ -69,7 +69,7 @@ simulated function FuelChanged()
 		Emitters[2].Disabled = true;
 }
 
-function Timer()
+simulated function Timer()
 {
 	local int i;
 
@@ -77,6 +77,9 @@ function Timer()
 		return;
 
 	super.Timer();
+
+	if (Role < ROLE_Authority)
+		return;
 
 	for (i=0;i<Touching.length;i++)
 	{

@@ -19,7 +19,7 @@ var bool bDisableJetpackSpecial;
 replication
 {
 	reliable if (Role == ROLE_Authority && bNetDirty)
-		TankFlame, KillFlame, StartFlame, TankGoneOff, bDisableJetpackSpecial;
+		TankFlame, KillFlame, StartFlame, bDisableJetpackSpecial;
 }
 
 function GoRogue()
