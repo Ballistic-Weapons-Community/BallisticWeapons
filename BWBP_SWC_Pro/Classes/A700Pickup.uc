@@ -8,10 +8,19 @@ class A700Pickup extends BallisticWeaponPickup
 #exec OBJ LOAD FILE=BWBP_SkrithInv_Tex.utx
 #exec OBJ LOAD FILE=BWBP_SkrithInv_Static.usx
 #exec OBJ LOAD FILE=BW_Core_WeaponSound.uax
+var bool bEmptyMesh;		// Thrown without a rocket in it
+
 replication
 {
 	reliable if (Role==ROLE_Authority)
-		ChangePickupMesh;
+		bEmptyMesh;
+}
+
+simulated event PostNetBeginPlay()
+{
+	Super.PostNetBeginPlay();
+	if (Role < ROLE_Authority && bEmptyMesh)
+		ShowEmptyMesh();
 }
 
 simulated function UpdatePrecacheMaterials()
@@ -75,10 +84,15 @@ simulated function ChangePickupMesh()
 {
 	if (MagAmmo == 0)
 	{
+		bEmptyMesh = true;
+		ShowEmptyMesh();
+	}
+}
+
+simulated function ShowEmptyMesh()
+{
 		SetStaticMesh(StaticMesh'BWBP_SkrithInv_Static.SkrithRL.SkrithRLPickEmpty');
 		LowPolyStaticMesh = StaticMesh'BWBP_SkrithInv_Static.SkrithRL.SkrithRLPickEmpty';
-	}		
-		
 }
 defaultproperties
 {

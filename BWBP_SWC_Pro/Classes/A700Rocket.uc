@@ -88,18 +88,14 @@ simulated function Tick(float DT)
 
 
 	// It's time to blow
-	if (bDetonate )//&& Level.NetMode == NM_Client)
-	{
-		log("Time to blow up");
+	if (bDetonate)
 		Explode(Location, vect(0,0,1));
-	}
 
 }
 
 
 simulated function AddRocket()
 {
-	log("A700Rocket - AddRocket");
 	A700SkrithRocketLauncher(Instigator.Weapon).SetCurrentRocket(Self);
 }
 
@@ -130,26 +126,12 @@ simulated function InitEffects ()
 // Initialize projectile stuff. This will be delayed by StartDelay
 simulated function InitProjectile ()
 {
-	log("InitProjectile - should only see once");
-	if (A700SkrithRocketLauncher(Instigator.Weapon).CurrentRocket != Self)
-	{
-		log("InitProjectile: Current rocket is not self; adding");
+	// Other players' PCs don't know the weapon this came from
+	if (Instigator != None && A700SkrithRocketLauncher(Instigator.Weapon) != None && A700SkrithRocketLauncher(Instigator.Weapon).CurrentRocket != Self)
 		AddRocket();
-	}
 	InitEffects();
 }
 
-// Do radius damage;
-function BlowUp(vector HitLocation)
-{
-	//if (Role < ROLE_Authority)
-	//	return;
-	if(DamageRadius > 0)
-		TargetedHurtRadius(Damage, DamageRadius, MyRadiusDamageType, MomentumTransfer, HitLocation);
-
-	MakeNoise(1.0);
-	Destroy();
-}
 defaultproperties
 {
 	ImpactManager=Class'BWBP_SWC_Pro.IM_A700Rocket'
@@ -182,5 +164,7 @@ defaultproperties
 	SoundVolume=192
 	SoundRadius=128.000000
 	bFixedRotationDir=True
+	bNetTemporary=False
+	bUpdateSimulatedPosition=True
 	RotationRate=(Roll=32768)
 }
