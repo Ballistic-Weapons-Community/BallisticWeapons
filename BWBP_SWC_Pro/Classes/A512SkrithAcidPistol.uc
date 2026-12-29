@@ -29,7 +29,7 @@ var   bool		bStabilizerOpen, bStabilizerOpenRotated;
 
 replication
 {
-	reliable if (Role == ROLE_Authority)
+	reliable if (Role < ROLE_Authority)
 		ServerSwitchStabilizer;
 }
 
