@@ -25,7 +25,6 @@ simulated function ProcessTouch (Actor Other, vector HitLocation)
 simulated function Explode(vector HitLocation, vector HitNormal)
 {
 	local int Surf;
-        local A666BlackHole B;
 
 	if (bExploded)
 		return;
@@ -40,8 +39,9 @@ simulated function Explode(vector HitLocation, vector HitNormal)
 		else
 			ImpactManager.static.StartSpawn(HitLocation, HitNormal, Surf, Instigator);
 	}
-	B = Spawn(class'A666BlackHole',self,,HitLocation, rot(0,0,0));
-	//log(B);
+	// The server's hole gets sent to everybody. A client's own one pulled players around on that screen only
+	if (Role == ROLE_Authority)
+		Spawn(class'A666BlackHole',self,,HitLocation, rot(0,0,0));
 	BlowUp(HitLocation);
 
 	bExploded=true;
