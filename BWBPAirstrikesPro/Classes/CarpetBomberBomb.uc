@@ -28,15 +28,18 @@ simulated function PostBeginPlay()
 
 simulated function Explode(vector HitLocation, vector HitNormal)
 {
-	local Emitter E;
 	//local Actor li;
 	//local Vector Hit;
 	//local Vector Norm;
 
 	//li=Trace(Hit,Norm,Location + Velocity,Location,,);
 	//TerrainInfo(li).PokeTerrain(Location,100,50);
-    E = Spawn(ExplosionEffectClass,,, HitLocation - 100 * Normal(Velocity), Rot(0,16384,0));
-	Spawn(class'CarpetBombExplosion',,,HitLocation + HitNormal*16, rotator(HitNormal) + rot(-16384,0,0));
+	// These get sent to clients, so a client's own bomb must not make them again
+	if (Role == ROLE_Authority)
+	{
+		Spawn(ExplosionEffectClass,,, HitLocation - 100 * Normal(Velocity), Rot(0,16384,0));
+		Spawn(class'CarpetBombExplosion',,,HitLocation + HitNormal*16, rotator(HitNormal) + rot(-16384,0,0));
+	}
 		if ( (ExplosionDecal != None) && (Level.NetMode != NM_DedicatedServer) )
 			Spawn(ExplosionDecal,self,,Location, rotator(-HitNormal));
 
