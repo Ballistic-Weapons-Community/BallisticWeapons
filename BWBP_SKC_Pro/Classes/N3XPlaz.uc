@@ -188,7 +188,7 @@ function AdjustPlayerDamage( out int Damage, Pawn InstigatedBy, Vector HitLocati
 
     if ( CheckReflect(HitLocation, HitNormal, 0) )
     {
-		AddHeat(Damage*5, false);
+		AddHeat(Damage*5, true);
 
 		Damage /= 5;
 		Momentum /= 5;
