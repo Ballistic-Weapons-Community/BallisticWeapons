@@ -193,6 +193,7 @@ del System\BallisticDE.ini
 del System\BallisticDE.int
 del System\BallisticDE.u
 del System\BallisticDE.ucl
+del BallisticPreferences.ini
 del System\BCoreDE.int
 del System\BCoreDE.u
 del System\BWBP_APC_DE.int
