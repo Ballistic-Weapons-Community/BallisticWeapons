@@ -33,9 +33,10 @@ simulated function bool HasAmmo()
     return true;
   }
 
-function StartBerserk()
+simulated function StartBerserk()
 	{
 	local PlayerController PC;
+		bBerserk = true;
 		Instigator.AmbientSound = RampageSound;
 		Instigator.SoundVolume = 230;
 		bMeatVision=true;
@@ -73,8 +74,9 @@ function StartBerserk()
 		}
 
 	}
-function StopBerserk()
+simulated function StopBerserk()
 	{
+		bBerserk = false;
      		BallisticInstantFire(FireMode[0]).FireRate = BallisticInstantFire(FireMode[0]).default.FireRate;
 		BallisticInstantFire(FireMode[0]).ApplyFireEffectParams(BallisticInstantFire(FireMode[0]).Params.FireEffectParams[0]); // back to the params' damage
      		BallisticInstantFire(FireMode[0]).DamageType=Class'BWBP_SKC_Pro.DTBrawling';
@@ -96,11 +98,13 @@ function StopBerserk()
 		Instigator.SoundVolume = default.SoundVolume;
 		if (CurrentWeaponMode == 1)
 			CurrentWeaponMode=0;
-	Instigator.GroundSpeed /= 1.2;
+	// This gets called for every weapon you carry when berserk ends, also when these never sped you up
+	if (bRanOnce && Role == ROLE_Authority)
+		Instigator.GroundSpeed /= 1.2;
     bRanOnce=false;
 
-	DoomFistsPrimaryFire(FireMode[1]).TraceRange.Min = DoomFistsPrimaryFire(FireMode[1]).default.TraceRange.Min;
-	DoomFistsPrimaryFire(FireMode[1]).TraceRange.Max = DoomFistsPrimaryFire(FireMode[1]).default.TraceRange.Max;
+	DoomFistsPrimaryFire(FireMode[0]).TraceRange.Min = DoomFistsPrimaryFire(FireMode[0]).default.TraceRange.Min;
+	DoomFistsPrimaryFire(FireMode[0]).TraceRange.Max = DoomFistsPrimaryFire(FireMode[0]).default.TraceRange.Max;
 	DoomFistsSecondaryFire(FireMode[1]).TraceRange.Min = DoomFistsSecondaryFire(FireMode[1]).default.TraceRange.Min;
 	DoomFistsSecondaryFire(FireMode[1]).TraceRange.Max = DoomFistsSecondaryFire(FireMode[1]).default.TraceRange.Max;
 
@@ -119,7 +123,8 @@ simulated function Rampage()
 		WeaponModes[1].bUnavailable=false;
 		if (CurrentWeaponMode == 0)
 			CurrentWeaponMode=1;
-		Instigator.GroundSpeed *= 1.2;
+		if (Role == ROLE_Authority)
+			Instigator.GroundSpeed *= 1.2;
     		BallisticInstantFire(FireMode[0]).FireRate = 0.4;
 		BallisticInstantFire(FireMode[0]).Damage = 135;
 		BallisticInstantFire(FireMode[0]).HeadMult = 2.037;
@@ -136,8 +141,8 @@ simulated function Rampage()
     		BallisticInstantFire(FireMode[1]).DamageTypeArm=Class'BWBP_SKC_Pro.DTBERSERK';
     		BallisticInstantFire(FireMode[1]).FireAnimRate = 1.6;
     		BallisticInstantFire(FireMode[0]).FireAnimRate = 2;
-		DoomFistsPrimaryFire(FireMode[1]).TraceRange.Min *= 1.05;
-		DoomFistsPrimaryFire(FireMode[1]).TraceRange.Max *= 1.05;
+		DoomFistsPrimaryFire(FireMode[0]).TraceRange.Min *= 1.05;
+		DoomFistsPrimaryFire(FireMode[0]).TraceRange.Max *= 1.05;
 		DoomFistsSecondaryFire(FireMode[1]).TraceRange.Min *= 1.05;
 		DoomFistsSecondaryFire(FireMode[1]).TraceRange.Max *= 1.05;
 		class'BC_MotionBlurActor'.static.DoMotionBlur(PlayerController(Instigator.Controller), 1, 40);
@@ -169,6 +174,15 @@ simulated event RenderOverlays (Canvas Canvas)
 simulated event WeaponTick(float DT)
 {
 	super.WeaponTick(DT);
+
+	// The pawn only tells its weapon about berserk when you fire or switch
+	if (Role < ROLE_Authority && xPawn(Instigator) != None && xPawn(Instigator).bBerserk != bBerserk)
+	{
+		if (bBerserk)
+			StopBerserk();
+		else
+			StartBerserk();
+	}
 
 	if (bMeatVision)
 	{
@@ -227,9 +241,10 @@ simulated function bool PutDown()
 {
 	if (super.PutDown())
 	{
-		if (bBerserk)
+		if (bRanOnce)
 		{
-			Instigator.GroundSpeed /= 1.2;
+			if (Role == ROLE_Authority)
+				Instigator.GroundSpeed /= 1.2;
 			bRanOnce=false;
 		}
 		Instigator.AmbientSound = None;
@@ -251,10 +266,11 @@ simulated function Destroyed()
 	if (RampageGlow != None)
 		RampageGlow.Destroy();
 
-	if (bBerserk)
+	if (bRanOnce)
 	{
         bRanOnce=false;
-		Instigator.GroundSpeed /= 1.2;
+		if (Role == ROLE_Authority && Instigator != None)
+			Instigator.GroundSpeed /= 1.2;
 	}
 
 	if (Instigator.AmbientSound == RampageSound)
