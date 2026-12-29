@@ -25,10 +25,7 @@
 //
 // Kab
 //=============================================================================
-class XMV500Minigun extends BallisticWeapon
-	transient
-	HideDropDown
-	CacheExempt;
+class XMV500Minigun extends BallisticWeapon;
 
 #exec OBJ LOAD FILE=BW_Core_WeaponTex.utx
 #exec OBJ LOAD FILE=BWBP_Camos_Tex.utx
@@ -701,7 +698,7 @@ defaultproperties
      LightSaturation=150
      LightBrightness=150.000000
      LightRadius=4.000000
-     //Mesh=SkeletalMesh'BWBP_SKC_Anim.XMB500_FPm'
+     Mesh=SkeletalMesh'BWBP_APC_Anim.XMB500_FPm'
      DrawScale=0.600000
      SoundRadius=128.000000
 	AltFireHint="Deploy turret"
