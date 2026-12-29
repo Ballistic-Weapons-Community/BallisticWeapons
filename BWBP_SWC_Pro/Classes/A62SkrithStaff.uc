@@ -207,13 +207,14 @@ function bool CheckReflect( Vector HitLocation, out Vector RefNormal, int AmmoDr
     return false;
 }
 
-function AnimEnd(int channel)
+simulated function AnimEnd(int channel)
 {
     if (!FireMode[1].bIsFiring)
     {
         Super(weapon).AnimEnd(channel);//was just super
     }
-	bServerReloading = false;
+	if (Role == ROLE_Authority)
+		bServerReloading = false;
 }
 
 
