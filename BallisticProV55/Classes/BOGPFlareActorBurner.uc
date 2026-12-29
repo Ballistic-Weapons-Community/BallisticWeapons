@@ -20,6 +20,19 @@ var() int				Damage;				// Damage done every 0.5 seconds
 var() int				TicksRemaining;		// How many ticks to burn for
 var Controller			InstigatorController;
 
+replication
+{
+	reliable if (bNetInitial && Role == ROLE_Authority)
+		Victim;
+}
+
+simulated event PostNetBeginPlay()
+{
+	Super.PostNetBeginPlay();
+	if (Role < ROLE_Authority && Victim != None)
+		Initialize(Victim);
+}
+
 function Reset()
 {
 	Destroy();
@@ -112,6 +125,9 @@ defaultproperties
     DamageType=Class'BallisticProV55.DTBOGPFlareBurn'
     Damage=25
     TicksRemaining=5.000000
+    // Sent once with who's burning, then each client lets its own copy burn out
+    bNetTemporary=True
+    RemoteRole=ROLE_SimulatedProxy
 
     Begin Object Class=SpriteEmitter Name=SpriteEmitter0
         UseColorScale=True

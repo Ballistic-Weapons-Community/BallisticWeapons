@@ -26,12 +26,13 @@ var   Emitter		LaserDot;
 var() sound      	QuickCockSound;
 
 
-/*replication
+replication
 {
-	reliable if(Role == ROLE_Authority)
-		bLaserOn, ClientSwitchCannonMode;
+	reliable if (Role == ROLE_Authority)
+		bLaserOn;
 }
 
+/*
 
 function ServerSwitchWeaponMode (byte NewMode)
 {
