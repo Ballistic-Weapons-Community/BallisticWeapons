@@ -23,6 +23,7 @@ var() BUtil.FullSound 		CamOutSound;
 var() name					CamUpAnim;			//Anim when going to cam view
 var() name					CamDownAnim;		//Anim when leaving cam view
 var() float					CamUpdateRate;		//Time interval between scripted tex screen updates
+var   GunScreenView			ScreenView;			//Draws the cam view on renderers that need help with it
 var() bool					bHasGrenadeLauncher;
 var() bool					bHasCamera;
 
@@ -474,6 +475,9 @@ simulated event RenderOverlays( Canvas Canvas )
 	local Vector TazLoc;
 	local Rotator TazRot;
 
+	if (ScreenView != None)
+		ScreenView.PreDraw(Canvas);
+
 	// Do stuff for camera view
 	if ( Camera != None && PlayerController(Instigator.Controller).ViewTarget == Camera )
     {
@@ -527,7 +531,7 @@ simulated event RenderTexture(ScriptedTexture Tex)
 	if(Camera != None)
 	{
 		Camera.bOwnerNoSee=true;
-		Tex.DrawPortal(0, 0, Tex.USize, Tex.VSize, Camera, Camera.Location, Camera.Rotation, Camera.LastFOV);
+		class'GunScreenView'.static.DrawView(ScreenView, Tex, Camera, Camera.Location, Camera.Rotation, Camera.LastFOV);
 		Camera.bOwnerNoSee=false;
 	}
 }
@@ -560,6 +564,8 @@ simulated function BringUp(optional Weapon PrevWeapon)
 	{
 		UpdateGLIndicator();
 
+		if (ScreenView == None)
+			ScreenView = class'GunScreenView'.static.GetFor(self);
 		CamTex.Client = self;
 		if (Camera != None)
 			CamTex.Revision++;
@@ -608,6 +614,8 @@ simulated event Destroyed()
 	if (GLIndicator != None)
 		GLIndicator.Destroy();
 	CamTex.Client=None;
+	if (ScreenView != None)
+		ScreenView.Destroy();
 	default.bLaserOn = false;
 	if (Laser != None)
 		Laser.Destroy();
@@ -945,7 +953,7 @@ function float GetAIRating()
 
 	Dist = VSize(B.Enemy.Location - Instigator.Location);
 	
-	return class'BUtil'.static.DistanceAtten(Rating, 0.75, Dist, BallisticInstantFire(BFireMode[0]).DecayRange.Min, BallisticInstantFire(BFireMode[0]).DecayRange.Max); 
+	return class'BUtil'.static.DistanceAtten(Rating, 0.75, Dist, BallisticInstantFire(BFireMode[0]).DecayRange.Min, BallisticInstantFire(BFireMode[0]).DecayRange.Max - BallisticInstantFire(BFireMode[0]).DecayRange.Min); 
 }
 
 // tells bot whether to charge or back off while using this weapon
@@ -1045,4 +1053,6 @@ defaultproperties
 	Skins(3)=Combiner'BW_Core_WeaponTex.M50.NoiseComb'
 	Skins(4)=Texture'BW_Core_WeaponTex.M50.M50Laser'
 	Skins(5)=Texture'BW_Core_WeaponTex.M50.M50Gren'
+	AltFireHint="Grenade launcher"
+	SpecialHint="Place/view camera"
 }

@@ -43,6 +43,8 @@ defaultproperties
 	
 	Begin Object Class=FireParams Name=ArenaSecondaryFireParams
 		FireInterval=1.000000
+		AmmoPerFire=0
+		FireAnim="Undeploy"
 		FireEffectParams(0)=FireEffectParams'ArenaSecondaryEffectParams'
 	End Object
 		
@@ -135,6 +137,7 @@ defaultproperties
 		//Layout core
 		Weight=5
 		LayoutName="Irons"
+		SpecialHint="-"
 		LayoutTags="irons"
 		//Attachments
 		WeaponBoneScales(0)=(BoneName="Scope",Slot=50,Scale=0f)

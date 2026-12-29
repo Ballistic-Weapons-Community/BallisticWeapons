@@ -10,6 +10,9 @@ class HVPCMk66SecondaryFire extends BallisticProProjectileFire;
 
 simulated function bool AllowFire()
 {
+	// A bot holds the shot that would blow the cannon up
+	if (AIController(Instigator.Controller) != None && HVPCMk66PlasmaCannon(Weapon).HeatLevel + 0.25 > 10)
+		return false;
 	if ((HVPCMk66PlasmaCannon(Weapon).HeatLevel >= 10.50) || HVPCMk66PlasmaCannon(Weapon).bIsVenting || !super.AllowFire())
 		return false;
 	return true;
@@ -25,12 +28,11 @@ function PlayFiring()
 
 function DoFireEffect()
 {
-    local Vector StartTrace, X, Y, Z, Start, End, HitLocation, HitNormal;
+    local Vector StartTrace, X, Y, Z, Start;
     local Rotator Aim;
-	local actor Other;
     local int SpawnCount;
     
-    if (level.Netmode == NM_DedicatedServer)
+    if (!Instigator.IsLocallyControlled())
     	 HVPCmk66PlasmaCannon(BW).AddHeat(0.25);
      
 	 if (Instigator == None || Weapon == None || Instigator.Health < 1)
@@ -44,23 +46,12 @@ function DoFireEffect()
     if ( !Weapon.WeaponCentered() )
 	    StartTrace = StartTrace + Weapon.Hand * Y*SpawnOffset.Y;
 
-    // check if projectile would spawn through a wall and adjust start location accordingly
-    Other = Weapon.Trace(HitLocation, HitNormal, StartTrace, Start, false);
-    if (Other != None)
-    {
-        StartTrace = HitLocation;
-    }
-
     SpawnCount = 1;
 
 	Aim = GetFireAim(StartTrace);
 	Aim = Rotator(GetFireSpread() >> Aim);
 
-	End = Start + (Vector(Aim)*MaxRange());
-	Other = Trace (HitLocation, HitNormal, End, Start, true);
-
-	if (Other != None)
-		Aim = Rotator(HitLocation-StartTrace);
+	AimProjectile(Start, StartTrace, Aim);
     SpawnProjectile(StartTrace, Aim);
     
     if(InStr(Level.Game.GameName, "Freon") != -1 && class'Mut_Ballistic'.static.GetBPRI(xPawn(Weapon.Owner).PlayerReplicationInfo) != None)
@@ -71,6 +62,7 @@ function DoFireEffect()
 
 defaultproperties
 {
+	bPredictRecoil=False
      SpawnOffset=(X=10.000000,Y=10.000000,Z=-9.000000)
      MuzzleFlashClass=Class'BallisticProV55.RSNovaFastMuzzleFlash'
      FireRecoil=100.000000

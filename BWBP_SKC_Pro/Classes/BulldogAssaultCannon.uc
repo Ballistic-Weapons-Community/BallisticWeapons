@@ -78,6 +78,7 @@ function GiveAmmo(int m, WeaponPickup WP, bool bJustSpawned)
             Ammo[m] = Spawn(FireMode[m].AmmoClass, instigator);
             Instigator.AddInventory(Ammo[m]);
         }
+		RaiseNoMagCap(m);
 		//Dropped pickup, just add ammo
         if ((WP != None) && (WP.bDropped || WP.AmmoAmount[m] > 0))
 			Ammo[m].AddAmmo(WP.AmmoAmount[m]);
@@ -93,6 +94,7 @@ function GiveAmmo(int m, WeaponPickup WP, bool bJustSpawned)
 			
 			else Ammo[m].AddAmmo(Ammo[m].InitialAmount);
 		}
+		GiveNoMagRounds(m, bJustSpawned && (WP == None || !WP.bDropped));
         Ammo[m].GotoState('');
 	}
 }
@@ -110,13 +112,12 @@ simulated function DrawWeaponInfo(Canvas Canvas)
 simulated function NewDrawWeaponInfo(Canvas C, float YPos)
 {
 	local int i,Count;
-	local float ScaleFactor2;
-
-	local float		ScaleFactor, XL, YL, YL2, SprintFactor;
-	local string	Temp;
-	local int	TempNum;
+	local float ScaleFactor, ScaleFactor2;
 	
-	DrawCrosshairs(C);
+	Super.NewDrawWeaponInfo(C, YPos);
+
+	if (bSkipDrawWeaponInfo)
+		return;
 	
 	//FRAG-12s not accounted for in alternative HUD.
 	ScaleFactor = C.ClipX / 1600;
@@ -144,55 +145,6 @@ simulated function NewDrawWeaponInfo(Canvas C, float YPos)
 				C.SetPos(C.ClipX - (0.5*i+1) * ScaleFactor2, C.ClipY - 100 * ScaleFactor * class'HUD'.default.HudScale);
 				C.DrawTile( Texture'BWBP_SKC_Tex.Bulldog.Bulldog-FRAGIcon',ScaleFactor2, ScaleFactor2, 0, 0, 128, 128);
 			}
-	}
-	
-	if (bSkipDrawWeaponInfo)
-		return;
-		
-	// Draw the spare ammo amount
-	C.Font = GetFontSizeIndex(C, -2 + int(2 * class'HUD'.default.HudScale));
-	C.DrawColor = class'hud'.default.WhiteColor;
-	
-	if (!bNoMag)
-	{
-		Temp = GetHUDAmmoText(0);
-		C.TextSize(Temp, XL, YL);
-		C.CurX = C.ClipX - 20 * ScaleFactor * class'HUD'.default.HudScale - XL;
-		C.CurY = C.ClipY - 140 * ScaleFactor * class'HUD'.default.HudScale - YL;
-		C.DrawText(Temp, false);
-	}
-	if (Ammo[1] != None && Ammo[1] != Ammo[0])
-	{
-		TempNum = Ammo[1].AmmoAmount;
-		C.TextSize(TempNum, XL, YL);
-		C.CurX = C.ClipX - 160 * ScaleFactor * class'HUD'.default.HudScale - XL;
-		C.CurY = C.ClipY - 140 * ScaleFactor * class'HUD'.default.HudScale - YL;
-		C.DrawText(TempNum, false);
-	}
-
-	if (CurrentWeaponMode < WeaponModes.length && !WeaponModes[CurrentWeaponMode].bUnavailable && WeaponModes[CurrentWeaponMode].ModeName != "")
-	{
-		C.Font = GetFontSizeIndex(C, -3 + int(2 * class'HUD'.default.HudScale));
-		C.TextSize(WeaponModes[CurrentWeaponMode].ModeName, XL, YL2);
-		C.CurX = C.ClipX - 15 * ScaleFactor * class'HUD'.default.HudScale - XL;
-		C.CurY = C.ClipY - 150 * ScaleFactor * class'HUD'.default.HudScale - YL2 - YL;
-		C.DrawText(WeaponModes[CurrentWeaponMode].ModeName, false);
-	}
-
-	// This is pretty damn disgusting, but the weapon seems to be the only way we can draw extra info on the HUD
-	// Would be nice if someone could have a HUD function called along the inventory chain
-	if (SprintControl != None && SprintControl.Stamina < SprintControl.MaxStamina)
-	{
-		SprintFactor = SprintControl.Stamina / SprintControl.MaxStamina;
-		C.CurX = C.OrgX  + 5    * ScaleFactor * class'HUD'.default.HudScale;
-		C.CurY = C.ClipY - 330  * ScaleFactor * class'HUD'.default.HudScale;
-		if (SprintFactor < 0.2)
-			C.SetDrawColor(255, 0, 0);
-		else if (SprintFactor < 0.5)
-			C.SetDrawColor(64, 128, 255);
-		else
-			C.SetDrawColor(0, 0, 255);
-		C.DrawTile(Texture'Engine.MenuWhite', 200 * ScaleFactor * class'HUD'.default.HudScale * SprintFactor, 30 * ScaleFactor * class'HUD'.default.HudScale, 0, 0, 1, 1);
 	}
 }
 
@@ -298,14 +250,14 @@ simulated event AnimEnded (int Channel, name anim, float frame, float rate)
 	{
 		AnimBlendParams(1, 0);
 		//Cut the basic fire anim if it's too long.
-		if (SightingState > FireAnimCutThreshold && SafePlayAnim(IdleAnim, 1.0))
+		if (SightingPhase > FireAnimCutThreshold && SafePlayAnim(IdleAnim, 1.0))
 			FreezeAnimAt(0.0);
 		bPreventReload=False;
 	}
 
 	// Modified stuff from Engine.Weapon
 
-	if ((ClientState == WS_ReadyToFire || (ClientState == WS_None && Instigator.Weapon == self)) && ReloadState == RS_None)
+	if ((ClientState == WS_ReadyToFire || (ClientState == WS_None && Instigator != None && Instigator.Weapon == self)) && ReloadState == RS_None)
     {
         if ( /*(FireMode[0] == None || !FireMode[0].bIsFiring) && (FireMode[1] == None || !FireMode[1].bIsFiring) && */MeleeState < MS_Held)
 			bPreventReload = false;
@@ -379,7 +331,7 @@ simulated event AnimEnded (int Channel, name anim, float frame, float rate)
 
 simulated function LoadGrenadeLoop()
 {
-	if (Ammo[1].AmmoAmount < 1 && Grenades > 6)
+	if (Ammo[1].AmmoAmount < 1 || Grenades >= 6)
 		return;
 	if ((ReloadState == RS_None || ReloadState == RS_StartShovel)&& Ammo[1].AmmoAmount >= 1)
 	{
@@ -470,15 +422,11 @@ simulated function PlayCocking(optional byte Type)
 {
 	local float AdjustedCockAnimRate;
 
-    // Adjust cock animation rate only during reloading
-    if (ReloadState != RS_None && ReloadState != RS_Cocking)
-        AdjustedCockAnimRate = CockAnimRate * class'BallisticReplicationInfo'.default.ReloadScale;
-    else
-        AdjustedCockAnimRate = CockAnimRate; // Use default rate for firing
+	AdjustedCockAnimRate = GetCockAnimRate();
 
 	if (!bAltNeedCock)
 		SafePlayAnim(CockAnim, 1.75, 0.2, , "RELOAD");
-	else SafePlayAnim(CockAnim, AdjustedCockAnimRate, 0.2, , "RELOAD");
+	else SafePlayAnim(CockAnim, AdjustedCockAnimRate, GetCockTweenTime(), , "RELOAD");
 
 	if (SightingState != SS_None)
 		TemporaryScopeDown(default.SightingTime);
@@ -537,7 +485,7 @@ simulated event WeaponTick(float DT)
 {
 	super.WeaponTick(DT);
 
-	if (AIController(Instigator.Controller) != None && bAltNeedCock && AmmoAmount(1) > 0 && BotShouldReloadGrenade() && ReloadState == RS_None)
+	if (AIController(Instigator.Controller) != None && bAltNeedCock && Grenades < 6 && AmmoAmount(1) > 0 && BotShouldReloadGrenade() && ReloadState == RS_None)
 		LoadGrenadeLoop();
 }
 
@@ -581,10 +529,11 @@ function byte BestMode()
 	if ( (B == None) || (B.Enemy == None) )
 		return 0;
 
-	if (AmmoAmount(1) < 1 || bAltNeedCock)
-		return 0;
-	else if (MagAmmo < 1)
+	// A chambered FRAG-12 blocks the primary until it is fired
+	if (!bAltNeedCock)
 		return 1;
+	if (Grenades < 1 || ReloadState != RS_None)
+		return 0;
 
 	Dist = VSize(B.Enemy.Location - Instigator.Location);
 	Height = B.Enemy.Location.Z - Instigator.Location.Z;
@@ -614,8 +563,9 @@ function byte BestMode()
 	if (Height < -100)
 		Result += Abs((Height/2) / Dist);
 
+	// Chamber one now, it goes out with the next shot
 	if (Result > 0.5)
-		return 1;
+		CommonLoadFrag();
 	return 0;
 }
 
@@ -628,7 +578,7 @@ function bool CanAttack(Actor Other)
 			if ((Level.TimeSeconds - Instigator.LastPainTime > 1.0))
 				return false;
 		}
-		else if (AmmoAmount(1) > 0 && BotShouldReloadGrenade())
+		else if (Grenades < 6 && AmmoAmount(1) > 0 && BotShouldReloadGrenade())
 		{
 			LoadGrenadeLoop();
 			return false;
@@ -756,4 +706,5 @@ defaultproperties
 	Mesh=SkeletalMesh'BWBP_SKC_Anim.Bulldog_FPm'
 	//DrawScale=0.200000
 	DrawScale=0.300000
+	AltFireHint="Load/fire FRAG-12"
 }

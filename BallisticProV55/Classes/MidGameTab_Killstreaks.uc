@@ -22,6 +22,7 @@ var automated GUIComboBox	 	cb_Streak1_CI, cb_Streak2_CI;
 var automated GUIImage 			MyBack, Box_Streak1, Box_Streak2, Streak1Back, Streak2Back;
 var automated GUIHeader 		MyHeader;
 var automated GUILabel			l_Receiving;
+var automated moCheckBox		ch_AutoClaim;
 
 var bool 						bWeaponsLoaded;
 
@@ -32,6 +33,7 @@ var() localized string 			QuickListText;
 var localized string 			ReceivingText[2];
 
 var KillstreakLRI 				KLRI;
+var bool						bLoadingCamos;		// LoadCamos is filling a camo box: its changes are not the player's
 
 function InitPanel()
 {
@@ -46,6 +48,7 @@ function Initialize()
 		return;
 
 	Item_Streak1.OnItemChange = OnLoadoutItemChange;
+	ch_AutoClaim.Checked(class'KillstreakConfig'.default.bAutoClaim);
 	Item_Streak2.OnItemChange = OnLoadoutItemChange;
 
 	Item_Streak1.SetItem(class'KillstreakConfig'.default.Killstreaks[0]);
@@ -153,7 +156,7 @@ function LoadWeapons()
 	Item_Streak2.SetItem(class'KillstreakConfig'.default.Killstreaks[1]);
 	LoadLayouts(1, Item_Streak2.Index, cb_Streak2_LI);
 	cb_Streak2_LI.setIndex(class'KillstreakConfig'.default.Layouts[1]);
-	LoadCamos(1, cb_Streak1_LI.getIndex(), Item_Streak2.Index, cb_Streak2_CI);
+	LoadCamos(1, cb_Streak2_LI.getIndex(), Item_Streak2.Index, cb_Streak2_CI);
 	
 	class'BC_WeaponInfoCache'.static.EndSession();
 	
@@ -191,42 +194,54 @@ function bool GetItemInfo(int Group, int Index, out string ItemCap, out Material
 	return true;
 }
 
+// Class name of entry Index of a streak's weapon box. Entries that failed to load are left out of the box,
+// so its index is not always the index in the KLRI group
+function string GetStreakItemClass(int GroupIndex, int Index)
+{
+	local GUILoadOutItem Item;
+
+	if (GroupIndex == 0)
+		Item = Item_Streak1;
+	else
+		Item = Item_Streak2;
+	if (Index < 0 || Index >= Item.Items.Length)
+		return "";
+	return Item.Items[Index].Text;
+}
 
 //give this function a gun, grab an array of layouts from cache, add each value to the combobox
 function bool LoadLayouts(int GroupIndex, int Index, GUIComboBox LayoutComboBox)
 {
-	local byte GameStyleIndex;
 	local int i;
 	local class<BallisticWeapon> BW;
 		
 	//clear old layouts
 	LayoutComboBox.Clear();
 	
-	BW = class<BallisticWeapon>(DynamicLoadObject(KLRI.GetGroupItem(GroupIndex, Index), class'Class'));
+	BW = class<BallisticWeapon>(DynamicLoadObject(GetStreakItemClass(GroupIndex, Index), class'Class'));
 	if (BW == None)
 	{
 		log("Error loading item for outfitting: "$BW, 'Warning');
 		return false;
 	}
 	
-	GameStyleIndex = class'BallisticReplicationInfo'.default.GameStyle;
-	if (BW.default.ParamsClasses.length < GameStyleIndex)
+	if (BW.static.GetParams() == None)
 	{
 		log("Error loading item for outfitting: "$BW, 'Warning');
 		return false;
 	}
 	
-	for (i=0; i < BW.default.ParamsClasses[GameStyleIndex].default.Layouts.length; i++)
+	for (i=0; i < BW.static.GetParams().default.Layouts.length; i++)
 	{
-		if (BW.default.ParamsClasses[GameStyleIndex].default.Layouts[i].LayoutName == "")
+		if (BW.static.GetParams().default.Layouts[i].LayoutName == "")
 		{
-			if (BW.default.ParamsClasses[GameStyleIndex].default.Layouts.length == 1)
+			if (BW.static.GetParams().default.Layouts.length == 1)
 				LayoutComboBox.AddItem("Default");
 			else
 				LayoutComboBox.AddItem("Layout: "$string(i));
 		}
 		else
-			LayoutComboBox.AddItem(BW.default.ParamsClasses[GameStyleIndex].default.Layouts[i].LayoutName);
+			LayoutComboBox.AddItem(BW.static.GetParams().default.Layouts[i].LayoutName);
 	}
 	
 	return true;
@@ -237,56 +252,61 @@ function bool LoadLayouts(int GroupIndex, int Index, GUIComboBox LayoutComboBox)
 //This is required due to the allowed camos changing for various layouts
 function bool LoadCamos(int GroupIndex, int LayoutIndex, int Index, GUIComboBox CamoComboBox)
 {
-	local byte GameStyleIndex;
 	local int i;
 	local array<int> AllowedCamos;
 	local class<BallisticWeapon> BW;
-	
+	local int WantedCamo;
+
 	if (LayoutIndex == -1) //layout box isn't even loaded yet
 		return false;
-	
+
+	// Emptying and filling the box fires its OnChange, which saved camo 0 before the saved camo was looked at below
+	WantedCamo = class'KillstreakConfig'.default.Camos[GroupIndex];
+	bLoadingCamos = true;
+
 	//clear old camos
 	CamoComboBox.Clear();
 	
-	GameStyleIndex = class'BallisticReplicationInfo'.default.GameStyle;
 	
-	BW = class<BallisticWeapon>(DynamicLoadObject(KLRI.GetGroupItem(GroupIndex, Index), class'Class'));
+	BW = class<BallisticWeapon>(DynamicLoadObject(GetStreakItemClass(GroupIndex, Index), class'Class'));
 	if (BW == None)
 	{
 		log("Error loading item for outfitting: "$BW, 'Warning');
+		bLoadingCamos = false;
 		return false;
 	}
 
 	// weapon has no parameters for this index
-	if (BW.default.ParamsClasses.length < GameStyleIndex)
+	if (BW.static.GetParams() == None)
 	{
 		log("Error loading item for outfitting: "$BW, 'Warning');
+		bLoadingCamos = false;
 		return false;
 	}
 
-	AllowedCamos = BW.default.ParamsClasses[GameStyleIndex].default.Layouts[LayoutIndex].AllowedCamos;
+	AllowedCamos = BW.static.GetParams().default.Layouts[LayoutIndex].AllowedCamos;
 
 	if (AllowedCamos.Length == 0 )
 	{
-		for (i=0; i < BW.default.ParamsClasses[GameStyleIndex].default.Camos.length; i++)
+		for (i=0; i < BW.static.GetParams().default.Camos.length; i++)
 		{
-			if (BW.default.ParamsClasses[GameStyleIndex].default.Camos[i].CamoName == "")
+			if (BW.static.GetParams().default.Camos[i].CamoName == "")
 			{
-				if (BW.default.ParamsClasses[GameStyleIndex].default.Camos.length == 1)
+				if (BW.static.GetParams().default.Camos.length == 1)
 					CamoComboBox.AddItem("None",, "0");
 				else
-					CamoComboBox.AddItem("Layout: "$string(i),, String(BW.default.ParamsClasses[GameStyleIndex].default.Camos[i].Index));
+					CamoComboBox.AddItem("Layout: "$string(i),, String(BW.static.GetParams().default.Camos[i].Index));
 			}
-			CamoComboBox.AddItem(BW.default.ParamsClasses[GameStyleIndex].default.Camos[i].CamoName,, String(BW.default.ParamsClasses[GameStyleIndex].default.Camos[i].Index));
+			CamoComboBox.AddItem(BW.static.GetParams().default.Camos[i].CamoName,, String(BW.static.GetParams().default.Camos[i].Index));
 		}
-		CamoComboBox.setIndex(class'KillstreakConfig'.default.Camos[GroupIndex]);
+		CamoComboBox.setIndex(WantedCamo);
 	}
 	else
 	{
 		for (i = 0; i < AllowedCamos.Length; i++)
 		{
-			CamoComboBox.AddItem(BW.default.ParamsClasses[GameStyleIndex].default.Camos[AllowedCamos[i]].CamoName,, String(BW.default.ParamsClasses[GameStyleIndex].default.Camos[AllowedCamos[i]].Index));
-			if (class'KillstreakConfig'.default.Camos[GroupIndex] == BW.default.ParamsClasses[GameStyleIndex].default.Camos[AllowedCamos[i]].Index) //these damn boxes changing sizes
+			CamoComboBox.AddItem(BW.static.GetParams().default.Camos[AllowedCamos[i]].CamoName,, String(BW.static.GetParams().default.Camos[AllowedCamos[i]].Index));
+			if (WantedCamo == BW.static.GetParams().default.Camos[AllowedCamos[i]].Index) //these damn boxes changing sizes
 				CamoComboBox.setIndex(i);
 		}
 	}
@@ -297,10 +317,11 @@ function bool LoadCamos(int GroupIndex, int LayoutIndex, int Index, GUIComboBox 
 	if (CamoComboBox.ItemCount() > 1 && !class'BallisticReplicationInfo'.default.bNoRandomCamo)
 	{
 		CamoComboBox.AddItem("Random",, "255");
-		if (class'KillstreakConfig'.default.Camos[GroupIndex] == 255) //these damn boxes changing sizes
+		if (WantedCamo == 255) //these damn boxes changing sizes
 			CamoComboBox.setIndex(CamoComboBox.ItemCount()-1);
 	}
-	
+
+	bLoadingCamos = false;
 	return true;
 }
 
@@ -347,6 +368,16 @@ function OnLoadoutItemChange(GUIComponent Sender)
 
 function InternalOnChange(GUIComponent Sender)
 {
+	// Saved and sent at once, before the weapon lists are in: it does not depend on them
+	if (Sender == ch_AutoClaim)
+	{
+		class'KillstreakConfig'.default.bAutoClaim = ch_AutoClaim.IsChecked();
+		class'KillstreakConfig'.static.StaticSaveConfig();
+		if (KLRI != None)
+			KLRI.UpdateStreakChoices();
+		return;
+	}
+
 	if (KLRI == None || !KLRI.bWeaponsReady)
 		return;
 		
@@ -377,11 +408,27 @@ function InternalOnChange(GUIComponent Sender)
 	}	
 	else if (Sender == cb_Streak1_CI )
 	{
-		SaveStreaks();
-	}	
+		if (!bLoadingCamos)
+			SaveStreaks();
+	}
 	else if (Sender == cb_Streak2_CI )
 	{
-		SaveStreaks();
+		if (!bLoadingCamos)
+			SaveStreaks();
+	}
+}
+
+function ShowPanel(bool bShow)
+{
+	super.ShowPanel(bShow);
+
+	// the in-game menu opens on this tab next time if it was the last one used
+	if (MyButton != None)
+	{
+		if (bShow)
+			class'BC_MenuMemory'.static.SetLastInGameTab(MyButton.Caption);
+		else if (class'BC_MenuMemory'.default.LastInGameTab ~= MyButton.Caption)
+			class'BC_MenuMemory'.static.SetLastInGameTab("");
 	}
 }
 
@@ -545,6 +592,22 @@ defaultproperties
          WinHeight=0.040000
      End Object
      l_Receiving=GUILabel'BallisticProV55.MidGameTab_Killstreaks.l_Receivinglabel'
+
+     Begin Object Class=moCheckBox Name=ch_AutoClaimCheck
+         ComponentJustification=TXTA_Left
+         CaptionWidth=0.900000
+         Caption="Give Me Rewards At Once"
+         OnCreateComponent=ch_AutoClaimCheck.InternalOnCreateComponent
+         IniOption="@Internal"
+         Hint="On: a reward gun is yours the moment you earn it (or when you next spawn). Off: rewards wait until you press Claim Killstreak Reward, and a reward you have not claimed is kept when you die."
+         WinTop=0.600000
+         WinLeft=0.250000
+         WinWidth=0.500000
+         WinHeight=0.040000
+         TabOrder=1
+         OnChange=MidGameTab_Killstreaks.InternalOnChange
+     End Object
+     ch_AutoClaim=moCheckBox'BallisticProV55.MidGameTab_Killstreaks.ch_AutoClaimCheck'
 
      DefaultStreaks(0)="BallisticProV55.MRocketLauncher"
      DefaultStreaks(1)="BallisticProV55.RX22AFlamer"

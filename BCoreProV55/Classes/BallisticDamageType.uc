@@ -9,7 +9,7 @@
 // by Nolan "Dark Carnivour" Richert.
 // Copyright(c) 2005 RuneStorm. All Rights Reserved.
 //=============================================================================
-class BallisticDamageType extends WeaponDamageType config(BallisticProV55);
+class BallisticDamageType extends WeaponDamageType config(BallisticPreferences);
 
 enum EDisplacementType
 {
@@ -65,11 +65,11 @@ var() bool	bUseMotionBlur;							// use motion blur effects for this DT
 //===================================================================================
 // FLASH
 //===================================================================================
-var globalconfig bool				bLessDisruptiveFlash; //Changes white blinding flashes to black
+var globalconfig bool				bLessDisruptiveFlash; // Dark Screen Flashes: the local player's screen flashes are black instead of coloured (BallisticPlayer.ClientFlash)
 var int								FlashThreshold;
 var vector 							FlashV;
 var float							FlashF;
-var vector 							AltFlashV;
+var vector 							AltFlashV;	// Not used any more: Dark Screen Flashes darkens FlashV itself, as long and as solid
 var float							AltFlashF;
 //===================================================================================
 // BLOCKING
@@ -209,6 +209,25 @@ static function bool IsAimed(PlayerController PC)
 	return false;
 }
 
+// The "Head Shot!" message and voice for a kill with a headshot damage type, and Head Hunter after fifteen.
+// Stock UT only has them on its sniper rifles' damage types, so BW head damage types without a copy of this were silent
+static function IncrementKills(Controller Killer)
+{
+	local xPlayerReplicationInfo xPRI;
+
+	if (!default.bHeaddie || PlayerController(Killer) == None)
+		return;
+
+	PlayerController(Killer).ReceiveLocalizedMessage(class'SpecialKillMessage', 0, Killer.PlayerReplicationInfo, None, None);
+	xPRI = xPlayerReplicationInfo(Killer.PlayerReplicationInfo);
+	if (xPRI != None)
+	{
+		xPRI.headcount++;
+		if (xPRI.headcount == 15 && UnrealPlayer(Killer) != None)
+			UnrealPlayer(Killer).ClientDelayedAnnouncementNamed('HeadHunter', 15);
+	}
+}
+
 // Random messages
 static function string DeathMessage(PlayerReplicationInfo Killer, PlayerReplicationInfo Victim)
 {
@@ -308,11 +327,11 @@ static function string SuicideMessage(PlayerReplicationInfo Victim)
 			return "["$default.WeaponClass.default.ItemName$"] %o";
 		return "["$default.SimpleKillString$"] %o ";
 	}
-	if (Victim.bIsFemale && default.FemaleSuicides.Length < 1)
+	if (Victim != None && Victim.bIsFemale && default.FemaleSuicides.Length < 1)
 		return default.FemaleSuicide;
 	if (default.MaleSuicides.Length < 1)
 		return default.MaleSuicide;
-	if (Victim.bIsFemale)
+	if (Victim != None && Victim.bIsFemale)
 		return default.FemaleSuicides[Rand(default.FemaleSuicides.Length)];
 	return default.MaleSuicides[Rand(default.MaleSuicides.Length)];
 }
@@ -329,6 +348,8 @@ static function bool IsDamage(string TypeString)
 // Call this to do damage to something. This lets the damagetype modify the things if it needs to
 static function Hurt (Actor Victim, float Damage, Pawn Instigator, vector HitLocation, vector Momentum, class<DamageType> DT)
 {
+	if (Victim == None)
+		return;
 	Victim.TakeDamage(Damage, Instigator, HitLocation, Momentum, DT);
 
 	if (default.TagDuration > 0 && class'BallisticReplicationInfo'.static.IsTactical() && Pawn(Victim) != None)
@@ -339,6 +360,8 @@ static function Hurt (Actor Victim, float Damage, Pawn Instigator, vector HitLoc
 // Use like this: class'BallisticDamageType'.static.GenericHurt (..., QuestionableDamagetype);
 static function GenericHurt (Actor Victim, float Damage, Pawn Instigator, vector HitLocation, vector Momentum, class<DamageType> DT)
 {
+	if (Victim == None)
+		return;
 	if (class<BallisticDamageType>(DT) != None)
 		class<BallisticDamageType>(DT).static.Hurt (Victim, Damage, Instigator, HitLocation, Momentum, DT);
 	else
@@ -364,6 +387,11 @@ static function class<BloodManager> GetBloodManager ()
 {
 	if (default.BloodManager == None)
 	{
+		if (default.BloodManagerName == "")
+		{
+			default.bCantLoadBlood = true;
+			return None;
+		}
 		default.BloodManager = class<BloodManager>(DynamicLoadObject(default.BloodManagerName,class'class',true));
 		if (default.BloodManager == None)
 			default.bCantLoadBlood = true;
@@ -383,16 +411,23 @@ static function class<Effects> GetPawnDamageEffect( vector HitLocation, float Da
 			DoBloodEffects(HitLocation, Damage, Momentum, Victim, bLowDetail);
 		if (Damage >= default.FlashThreshold)
 		{
+			// Runs on the server: the victim's own Dark Screen Flashes setting is applied on the victim's machine (BallisticPlayer.ClientFlash)
 			if (PlayerController(Victim.Controller) != None)
-			{
-				if (default.bLessDisruptiveFlash && default.AltFlashF != 0 /*&& default.AltFlashV != vect(0,0,0)*/)
-					PlayerController(Victim.Controller).ClientFlash(default.AltFlashF, default.AltFlashV);
-				else
-					PlayerController(Victim.Controller).ClientFlash(default.FlashF, default.FlashV);
-			}
+				PlayerController(Victim.Controller).ClientFlash(default.FlashF, default.FlashV);
 		}
 	}
 	return super.GetPawnDamageEffect(HitLocation, Damage, Momentum, Victim, bLowDetail);
+}
+
+// GetPawnDamageEffect() for a dead body on a listen server. A sound that a function which is not simulated has an
+// actor play goes from a server to every client, and each client plays its own for the hits on its own copy of the
+// body. Played from here it stays on the machine
+simulated static function CorpseDamageEffect( vector HitLocation, float Damage, vector Momentum, Pawn Victim, bool bLowDetail )
+{
+	if (default.PawnDamageSounds.Length > 0)
+		Victim.PlaySound(default.PawnDamageSounds[Rand(default.PawnDamageSounds.Length)],,default.TransientSoundVolume,,default.TransientSoundRadius);
+	if (default.EffectChance > 0 && default.EffectChance > FRand())
+		DoBloodEffects(HitLocation, Damage, Momentum, Victim, bLowDetail);
 }
 
 // Pawn gives damage type a chance to modify hit properties. Called from PlayHit, so changes affect only effects, TakeDamage will be done already.

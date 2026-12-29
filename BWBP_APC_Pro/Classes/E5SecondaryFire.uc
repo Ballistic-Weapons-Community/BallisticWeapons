@@ -69,13 +69,14 @@ function ApplyDamage(Actor Target, int Damage, Pawn Instigator, vector HitLocati
 
 	HealVehicle = Vehicle(Target);
 
-	if ( HealVehicle != None && HealVehicle.TeamLink(Instigator.GetTeamNum()) )
+	if ( HealVehicle != None && Instigator != None && HealVehicle.TeamLink(Instigator.GetTeamNum()) )
 	{
 		HealVehicle.HealDamage(AdjustedDamage, Instigator.Controller, DamageType);
 		return;
 	}
 
-	class'BallisticDamageType'.static.GenericHurt (Target, FMin(Damage + SuccessiveHits, 16), Instigator, HitLocation, MomentumDir, DamageType);
+	// successive hits ramp the damage up to 16, but never cut a hit that does more on its own (head, Tactical)
+	class'BallisticDamageType'.static.GenericHurt (Target, Max(Damage, Min(Damage + SuccessiveHits, 16)), Instigator, HitLocation, MomentumDir, DamageType);
 }
 
 function DoTrace (Vector InitialStart, Rotator Dir)
@@ -118,7 +119,8 @@ function DoTrace (Vector InitialStart, Rotator Dir)
 			{
 				OnTraceHit(Other, HitLocation, InitialStart, X, 0, 0, 0);
 				
-				if (Pawn(Other) != None)
+				// (a server's rewound collision counts as the player it stands for)
+				if (class'UnlaggedPawnCollision'.static.PawnOf(Other) != None)
 					++SuccessiveHits;
 				
 				if (Vehicle(Other) != None)

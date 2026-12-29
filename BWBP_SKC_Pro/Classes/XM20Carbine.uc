@@ -246,10 +246,11 @@ simulated function BringUp(optional Weapon PrevWeapon)
 		if (!Instigator.IsLocallyControlled())
 			ClientScreenStart();
 	}
-	if (bShieldEquipped && XM20ShieldEffect == None)
+	// First person shield effect, drawn in RenderOverlays - needed on the owning client, which has no Level.Game online
+	if (bShieldEquipped && XM20ShieldEffect == None && Level.NetMode != NM_DedicatedServer && Instigator != None && Instigator.IsLocallyControlled())
 	{
 		XM20ShieldEffect = Spawn(class'XM20ShieldEffect', instigator);
-		if (Level.Game.bTeamGame && Instigator.GetTeamNum() == 0)
+		if (XM20ShieldEffect != None && Level.GRI != None && Level.GRI.bTeamGame && Instigator.GetTeamNum() == 0)
 		    XM20ShieldEffect.SetRedSkin();
 	}
 
@@ -264,6 +265,9 @@ simulated function bool PutDown()
 {
 	if (super.PutDown())
 	{
+		// The server doesn't run PutDown for a network client's weapon, so the client has to tell it to drop the shield
+		if (Level.NetMode == NM_Client && bShieldUp)
+			ServerSwitchShield(false);
 		KillLaserDot();
 		if (ThirdPersonActor != None)
 			XM20Attachment(ThirdPersonActor).bLaserOn = false;
@@ -274,16 +278,17 @@ simulated function bool PutDown()
 			bShieldUp = false;
 			AdjustShieldProperties();
 		}
-		if (ShieldTipFX != None)	
+		if (ShieldTipFX != None)
 			ShieldTipFX.Destroy();
+		return true;
 	}
 	return false;
 }
 
 simulated function Destroyed()
 {
-	if (Instigator != None && AIController(Instigator.Controller) == None)
-		WeaponScreen.client=None;
+	if (WeaponScreen.Client == self)
+		WeaponScreen.Client = None;
 	if (Glow1 != None)	Glow1.Destroy();
 	if (CoverGlow != None)	CoverGlow.Destroy();
 	if (Laser != None)	Laser.Destroy();
@@ -322,10 +327,8 @@ simulated function ServerSwitchWeaponMode (byte NewMode)
 	PlaySound(ModeCycleSound,,4.7,,32);
 		
 	super.ServerSwitchWeaponMode(NewMode);
-	
-	if (!Instigator.IsLocallyControlled())
-		XM20SecondaryFire(FireMode[1]).SwitchLaserMode(CurrentWeaponMode);
 
+	// Runs SwitchLaserMode here on the server, for remote owners too (it is not replicated)
 	ClientSwitchLaserMode (CurrentWeaponMode);
 }
 
@@ -347,13 +350,25 @@ simulated function ClientSwitchLaserMode (byte newMode)
 	UpdateScreen();
 }
 
+// ClientSwitchLaserMode is not replicated and only runs on the server, so the owning client sets its beam size here
+simulated function ClientSwitchWeaponMode (byte NewMode)
+{
+	super.ClientSwitchWeaponMode(NewMode);
+
+	if (Level.NetMode == NM_Client)
+	{
+		bBigLaser = (NewMode == 2);
+		UpdateScreen();
+	}
+}
+
 //=====================================================
 //			SHIELD CODE
 //=====================================================
 
 exec simulated function ShieldDeploy(optional byte i) //Was previously weapon special
 {
-	if (ClientState != WS_ReadyToFire || bBroken)
+	if (!bShieldEquipped || ClientState != WS_ReadyToFire || bBroken)
 		return;
 		
 	if (bShieldUp)
@@ -370,6 +385,10 @@ function ServerSwitchShield(bool bNewValue)
 
 	//DebugMessage("ServerSwitchShield:"@bNewValue);
 	
+	// Anyone holding an XM20 can call ShieldDeploy from the console: only the shield layout raises it, and not while broken
+	if (bNewValue && (!bShieldEquipped || bBroken || ShieldPower <= 0))
+		return;
+
 	bShieldUp = bNewValue;
 	
     Attachment = XM20Attachment(ThirdPersonActor);
@@ -389,23 +408,31 @@ simulated function AdjustShieldProperties()
 {
     local ShieldAttachment Attachment;
 
+	// Can be called from PostNetReceive before the Instigator has been replicated
 	if (bShieldUp)
 	{
-		Instigator.AmbientSound = ChargingSound;
-		Instigator.SoundVolume = ShieldSoundVolume;
+		if (Instigator != None)
+		{
+			Instigator.AmbientSound = ChargingSound;
+			Instigator.SoundVolume = ShieldSoundVolume;
+		}
 		if( Attachment != None && Attachment.ShieldEffect3rd != None )
 			Attachment.ShieldEffect3rd.bHidden = false;
 
 		if (ShieldTipFX == None)
 			class'bUtil'.static.InitMuzzleFlash(ShieldTipFX, class'M2020ShieldEffect', DrawScale, self, 'tip');
-        XM20ShieldEffect.Flash(0, ShieldPower);
+		if (XM20ShieldEffect != None)
+			XM20ShieldEffect.Flash(0, ShieldPower);
 	}
 	else
 	{
     	Attachment = ShieldAttachment(ThirdPersonActor);
-		Instigator.AmbientSound = None;
-    	Instigator.SoundVolume = Instigator.Default.SoundVolume;
-    
+		if (Instigator != None)
+		{
+			Instigator.AmbientSound = None;
+			Instigator.SoundVolume = Instigator.Default.SoundVolume;
+		}
+
 		if( Attachment != None && Attachment.ShieldEffect3rd != None )
 		{
 			Attachment.ShieldEffect3rd.bHidden = true;
@@ -467,20 +494,25 @@ simulated function TakeHit(int Drain)
 	{
 		//DebugMessage("TakeHit: Shield cancel");
 		
-		bShieldUp=false;
-		ServerSwitchShield(false);
-		AdjustShieldProperties();
-		
-		bBroken=true;
-		AmbientSound = None;
-		Instigator.AmbientSound = BrokenSound;
-		Instigator.SoundVolume = default.SoundVolume;
-		Instigator.SoundPitch = default.SoundPitch;
-		Instigator.SoundRadius = default.SoundRadius;
-		Instigator.bFullVolume = true;
+		BreakShield();
 	}
 	
     SetBrightness(true);
+}
+
+simulated function BreakShield()
+{
+	bShieldUp=false;
+	ServerSwitchShield(false);
+	AdjustShieldProperties();
+
+	bBroken=true;
+	AmbientSound = None;
+	Instigator.AmbientSound = BrokenSound;
+	Instigator.SoundVolume = default.SoundVolume;
+	Instigator.SoundPitch = default.SoundPitch;
+	Instigator.SoundRadius = default.SoundRadius;
+	Instigator.bFullVolume = true;
 }
 
 //=====================================================
@@ -525,6 +557,10 @@ function DoReflectEffectA(int Drain, bool Pierce)
 		PlaySound(ShieldHitSound, SLOT_None);
 		
 	ClientTakeHit(Drain);
+
+	// ClientTakeHit reaches a remote owner before the drained ShieldPower does, so his TakeHit can't see the shield run out
+	if (ShieldPower <= 0 && bShieldUp && !Instigator.IsLocallyControlled())
+		BreakShield();
 }
 
 simulated function ClientTakeHit(int Drain)
@@ -960,4 +996,6 @@ defaultproperties
 	Skins(2)=Texture'BWBP_SKC_Tex.XM20.XM20-Main'
 	Skins(3)=Texture'BWBP_SKC_Tex.XM20.XM20-Misc'
 	Skins(4)=Texture'ONSstructureTextures.CoreGroup.Invisible' //The outermost one
+	AltFireHint="Laser beam (hold)"
+	AltStateHints(0)=(State=Shield,Hint="Shield on/off")
 }

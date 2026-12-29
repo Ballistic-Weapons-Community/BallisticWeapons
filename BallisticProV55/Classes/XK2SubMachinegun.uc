@@ -68,6 +68,17 @@ simulated function OnWeaponParamsChanged()
 	}
 }
 
+simulated state PendingSwitchSilencer extends PendingDualAction
+{
+	simulated function BeginState()	{	OtherGun.LowerHandGun();	}
+	simulated function HandgunLowered (BallisticHandgun Other)	{ global.HandgunLowered(Other); if (Other == Othergun) WeaponSpecial();	}
+	simulated event AnimEnd(int Channel)
+	{
+		Othergun.RaiseHandGun();
+		global.AnimEnd(Channel);
+	}
+}
+
 simulated function WeaponTick(float DT)
 {
 	Super.WeaponTick(DT);
@@ -97,6 +108,8 @@ simulated function float ChargeBar()
 function ServerSwitchSilencer(bool bNewValue)
 {
 	bSilenced = bNewValue;
+	if (XK2Attachment(ThirdPersonActor) != None)
+		XK2Attachment(ThirdPersonActor).SetSilenced(bSilenced);
 	SwitchSilencer(bSilenced);
 	bServerReloading=True;
 	ReloadState = RS_GearSwitch;
@@ -123,6 +136,18 @@ exec simulated function WeaponSpecial(optional byte i)
 	{
 		if (!bHasSuppressor)
 			return;
+		if (Othergun != None)
+		{
+			if (Othergun.Clientstate != WS_ReadyToFire)
+				return;
+			if (IsinState('DualAction'))
+				return;
+			if (!Othergun.IsinState('Lowered'))
+			{
+				GotoState('PendingSwitchSilencer');
+				return;
+			}
+		}
 		bSilenced = !bSilenced;
 		ServerSwitchSilencer(bSilenced);
 		SwitchSilencer(bSilenced);
@@ -132,6 +157,10 @@ exec simulated function WeaponSpecial(optional byte i)
 
 simulated function SwitchSilencer(bool bNewValue)
 {
+	if (Role == ROLE_Authority)
+		bServerReloading = True;
+	ReloadState = RS_GearSwitch;
+
 	if (bNewValue)
 		PlayAnim(SilencerOnAnim);
 	else
@@ -194,6 +223,9 @@ exec simulated function ToggleAmplifier(optional byte i)
 }
 function ServerSwitchAmplifier(bool bNewValue)
 {
+	if (bNewValue && !bHasAmp)
+		return;
+
 	bAmped = bNewValue;
 
 	SwitchAmplifier(bAmped);
@@ -312,7 +344,7 @@ simulated function AddHeat(float Amount)
 		WeaponModes[4].bUnavailable=true;
 		CurrentWeaponMode=3;
 		ServerSwitchWeaponMode(3);
-		if (Role == ROLE_Authority)
+		if (Role == ROLE_Authority && ThirdPersonActor != None)
 			XK2Attachment(ThirdPersonActor).SetAmped(false);
 	}
 }
@@ -406,7 +438,7 @@ function float GetAIRating()
 
 	Dist = VSize(B.Enemy.Location - Instigator.Location);
 	
-	return class'BUtil'.static.DistanceAtten(Rating, 0.6, Dist, BallisticInstantFire(BFireMode[0]).DecayRange.Min, BallisticInstantFire(BFireMode[0]).DecayRange.Max); 
+	return class'BUtil'.static.DistanceAtten(Rating, 0.6, Dist, BallisticInstantFire(BFireMode[0]).DecayRange.Min, BallisticInstantFire(BFireMode[0]).DecayRange.Max - BallisticInstantFire(BFireMode[0]).DecayRange.Min); 
 }
 
 // tells bot whether to charge or back off while using this weapon
@@ -510,4 +542,6 @@ defaultproperties
     Skins(1)=Shader'BW_Core_WeaponTex.XK2.XK2_Main-Shiney'
     Skins(2)=Shader'BW_Core_WeaponTex.AMP.Amp-FinalCyan'
     Skins(3)=Shader'BW_Core_WeaponTex.AMP.Amp-GlowCyanShader'
+	AltFireHint="Amplifier on/off"
+	SpecialHint="Suppressor on/off"
 }

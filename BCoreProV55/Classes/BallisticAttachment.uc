@@ -231,8 +231,8 @@ simulated function GenerateModeInfo()
 
 	// give params opportunity to modify attachment (for tactical tracers)
 	// fixme: do all init from fire effect params.
-	if (WeaponClass != None)
-		WeaponClass.default.ParamsClasses[class'BallisticReplicationInfo'.default.GameStyle].static.SetAttachmentParams(self);
+	if (WeaponClass != None && WeaponClass.static.GetParams() != None)
+		WeaponClass.static.GetParams().static.SetAttachmentParams(self);
 }
 
 //==========================================================
@@ -255,6 +255,10 @@ simulated function PostNetBeginPlay()
 
 simulated function ApplyModel()
 {
+	// must read the params class
+	if (WeaponClass == None)
+		return;
+
 	if (LayoutIndex >= WeaponClass.static.GetParams().default.Layouts.Length)
 	{
 		log(Name$"::ApplyModel: Layout index out of range: got "$LayoutIndex$", length "$WeaponClass.static.GetParams().default.Layouts.Length);
@@ -327,7 +331,10 @@ simulated event PostNetReceive()
 		return;
 	if (DirectImpactCount != OldDirectImpactCount)
 	{
-		DoDirectHit(0, DirectImpact.HitLoc, class'BUtil'.static.ByteToNorm(DirectImpact.HitNorm), DirectImpact.HitSurf);
+		if (DirectImpact.Mode < 2)
+			DoDirectHit(DirectImpact.Mode, DirectImpact.HitLoc, class'BUtil'.static.ByteToNorm(DirectImpact.HitNorm), DirectImpact.HitSurf);
+		else
+			DoDirectHit(0, DirectImpact.HitLoc, class'BUtil'.static.ByteToNorm(DirectImpact.HitNorm), DirectImpact.HitSurf);
 		OldDirectImpactCount = DirectImpactCount;
 	}
 	if (FireCount != OldFireCount)
@@ -346,6 +353,7 @@ simulated event PostNetReceive()
 	{
 		FiringMode = 255;
 		MeleeFireEffects();
+		HitCorpsesMelee();
 		PlayPawnFiring(FiringMode);
 		OldMeleeFireCount = MeleeFireCount;
 	}
@@ -357,6 +365,9 @@ simulated event ThirdPersonEffects()
 	{
 		//Spawn impacts, streaks, etc
 		InstantFireEffects(FiringMode);
+		//Hit this machine's copies of dead bodies
+		if (Level.NetMode == NM_Client)
+			HitCorpses(FiringMode);
 		//Flash muzzle flash
 		FlashMuzzleFlash (FiringMode);
 		//Weapon light
@@ -367,6 +378,172 @@ simulated event ThirdPersonEffects()
 		if (Level.DetailMode == DM_SuperHigh)
 			EjectBrass(FiringMode);
     }
+}
+
+// The weapon's instant hit params for a fire mode. None if the mode fires something else
+simulated function InstantEffectParams GetInstantParams(byte Mode)
+{
+	local class<BallisticWeaponParams> ParamsClass;
+	local WeaponParams Layout;
+	local FireParams FP;
+
+	if (WeaponClass == None)
+		return None;
+	ParamsClass = WeaponClass.static.GetParams();
+	if (ParamsClass == None || ParamsClass.default.Layouts.Length == 0)
+		return None;
+	Layout = ParamsClass.default.Layouts[Clamp(LayoutIndex, 0, ParamsClass.default.Layouts.Length - 1)];
+
+	if (Mode == 0 && Layout.FireParams.Length > 0)
+		FP = Layout.FireParams[0];
+	else if (Mode != 0 && Layout.AltFireParams.Length > 0)
+		FP = Layout.AltFireParams[0];
+	if (FP == None || FP.FireEffectParams.Length == 0)
+		return None;
+
+	return InstantEffectParams(FP.FireEffectParams[0]);
+}
+
+// A dead body is the machine's it is on: every client has its own copy, lying wherever that client's ragdoll came to
+// rest, and the server (which has none after a second) cannot hit it. So a client lets the shots it shows hit the
+// bodies it has, and they bleed and come apart online as they do offline.
+simulated function HitCorpses(byte Mode)
+{
+	local InstantEffectParams P;
+	local class<BallisticMeleeFire> MeleeClass;
+
+	Mode = Min(Mode, 1);
+
+	if (!ModeInfos[Mode].bInstant || mHitLocation == vect(0,0,0) || !class'BloodManager'.default.bGibbableCorpses)
+		return;
+
+	P = GetInstantParams(Mode);
+	if (P == None)
+		return;
+
+	MeleeClass = class<BallisticMeleeFire>(WeaponClass.default.FireModeClass[Mode]);
+	if (MeleeClass != None)
+		HitCorpsesOnSwing(MeleeClass, P.TraceRange.Max, P.Damage, P.DamageType);
+	else
+		HitCorpsesOnLine(Instigator.Location + Instigator.EyePosition(), mHitLocation, P.Damage, P.MomentumTransfer, P.DamageType, P.bPenetrate);
+}
+
+// The same for the melee attack that guns have. That one has no params: what it does is in the weapon's melee fire class
+simulated function HitCorpsesMelee()
+{
+	local class<BallisticMeleeFire> MeleeClass;
+
+	if (Instigator == None || WeaponClass == None || mHitLocation == vect(0,0,0) || !class'BloodManager'.default.bGibbableCorpses)
+		return;
+
+	MeleeClass = WeaponClass.default.MeleeFireClass;
+	if (MeleeClass != None)
+		HitCorpsesOnSwing(MeleeClass, MeleeClass.default.TraceRange.Max, MeleeClass.default.Damage, MeleeClass.default.DamageType);
+}
+
+// End is where the server's shot ended up, so it went past everything on the way there
+simulated function HitCorpsesOnLine(vector Start, vector End, float Damage, float Momentum, class<DamageType> DamageType, bool bPenetrate)
+{
+	local Pawn Body;
+	local vector HitLoc, HitNorm, Dir;
+
+	// The server's hit goes out with none as well, and a pawn takes that as this
+	if (DamageType == None)
+		DamageType = class'DamageType';
+
+	Dir = Normal(End - Start);
+	foreach TraceActors(class'Pawn', Body, HitLoc, HitNorm, End, Start)
+	{
+		if (!IsLocalCorpse(Body))
+			continue;
+		Body.TakeDamage(Damage, Instigator, HitLoc, Dir * FMax(1, Momentum), DamageType);
+		if (!bPenetrate)
+			break;
+	}
+}
+
+// A swing is not a line. The server sweeps a box along several lines fanned out from the aim (the fire class's
+// SwipePoints), hurts everything they find once, and only says where one of those lines ended. So the client works
+// the aim out from that one and sweeps the same lines
+simulated function HitCorpsesOnSwing(class<BallisticMeleeFire> FireClass, float Range, float Damage, class<DamageType> DamageType)
+{
+	local vector Start, End, HitLoc, HitNorm, X;
+	local rotator Aim;
+	local array<Pawn> Bodies;
+	local Pawn Body;
+	local int i, j;
+
+	i = FireClass.default.WallHitPoint;
+	if (i < 0 || i >= FireClass.default.SwipePoints.Length)
+		return;
+
+	// Some of the guns' melee attacks have none
+	if (DamageType == None)
+		DamageType = class'DamageType';
+
+	Start = Instigator.Location + Instigator.EyePosition();
+	Aim = GetSwingAim(Normal(mHitLocation - Start), FireClass.default.SwipePoints[i].Offset);
+
+	for (i = 0; i < FireClass.default.NumSwipePoints && i < FireClass.default.SwipePoints.Length; i++)
+	{
+		if (FireClass.default.SwipePoints[i].Weight < 0)
+			continue;
+		X = vector(FireClass.default.SwipePoints[i].Offset) >> Aim;
+		End = Start + X * Range;
+		if (Trace(HitLoc, HitNorm, End, Start, false, FireClass.default.TraceExtent) != None)
+			End = HitLoc;
+		Body = TraceCorpse(Start, End, HitLoc, FireClass.default.TraceExtent);
+		if (Body == None)
+			continue;
+		for (j = 0; j < Bodies.Length; j++)
+			if (Bodies[j] == Body)
+				break;
+		if (j < Bodies.Length)
+			continue;
+		Bodies[j] = Body;
+		Body.TakeDamage(Damage, Instigator, HitLoc, X, DamageType);
+	}
+}
+
+// The aim a swing had, from the direction that its line with the offset Offset went: vector(Offset) >> Aim == Dir.
+// (An offset that points up or down leaves two answers when the aim is almost straight up or down. This is one of them)
+simulated function rotator GetSwingAim(vector Dir, rotator Offset)
+{
+	local vector V;
+	local float H, Pitch, Yaw;
+	local rotator Aim;
+
+	V = vector(Offset);
+	H = Sqrt(V.X * V.X + V.Z * V.Z);
+	if (H < 0.01)
+		return rotator(Dir);
+
+	// Up:      V.X * sin(Pitch) + V.Z * cos(Pitch) = Dir.Z
+	// Around:  the rest of V, turned by the yaw, is the rest of Dir
+	Pitch = Asin(FClamp(Dir.Z / H, -1, 1)) - Atan(V.Z, V.X);
+	Yaw = Atan(Dir.Y, Dir.X) - Atan(V.Y, V.X * Cos(Pitch) - V.Z * Sin(Pitch));
+	Aim.Pitch = Pitch * 32768 / Pi;
+	Aim.Yaw = Yaw * 32768 / Pi;
+	return Aim;
+}
+
+// The first of this machine's bodies on a line
+simulated function Pawn TraceCorpse(vector Start, vector End, out vector HitLoc, optional vector Extent)
+{
+	local Pawn Body;
+	local vector HitNorm;
+
+	foreach TraceActors(class'Pawn', Body, HitLoc, HitNorm, End, Start, Extent)
+		if (IsLocalCorpse(Body))
+			return Body;
+
+	return None;
+}
+
+// A dead pawn the server has let go of: from then on it is this machine's own
+simulated function bool IsLocalCorpse(Pawn P)
+{
+	return P.Role == ROLE_Authority && P.bTearOff && P.Health <= 0;
 }
 
 simulated function Vector GetTipLocation()
@@ -551,26 +728,30 @@ simulated function FlyByEffects(byte Mode, Vector HitLoc)
 	class'BCFlyByActor'.static.SoundOff(self, FlyBySound, PointX, XDist/FlyByBulletSpeed);
 }
 
-// Find the wall entry and exit 'wounds' and do the effects...
+// Find the wall entry and exit 'wounds' and do the effects: for every wall on the way to End, where the shot ended
 simulated function DoWallPenetrate(byte Mode, vector Start, vector End)
 {
-	local vector HitLoc, HitNorm;
+	local vector HitLoc, HitNorm, ExitLoc, ExitNorm, Dir;
 	local actor Other;
-	local int Surf;
-	local Material HitMat;
+	local int Surf, Walls;
+	local Material HitMat, ExitMat;
 
-	Other = Trace(HitLoc, HitNorm, End, Start, false,,HitMat);
-	if (Other != None)
+	Dir = Normal(End - Start);
+	for (Walls = 0; Walls < 5; Walls++)
 	{
+		Other = Trace(HitLoc, HitNorm, End, Start, false,,HitMat);
+		// nothing more on the way, or the wall the shot stopped in
+		if (Other == None || VSize(End - HitLoc) < 6)
+			return;
 		if (HitMat == None)Surf = int(Other.SurfaceType); else Surf = int(HitMat.SurfaceType);
 		WallPenetrateEffect(Mode, HitLoc, HitNorm, Surf);
 
-		Other = Trace (HitLoc, HitNorm, Start, End, false,,HitMat);
-		if (Other != None)
-		{
-			if (HitMat == None)Surf = int(Other.SurfaceType); else Surf = int(HitMat.SurfaceType);
-			WallPenetrateEffect(Mode, HitLoc, HitNorm, Surf, true);
-		}
+		if (!class'WallPenetrationUtil'.static.GoThroughWall(self, Instigator, HitLoc, HitNorm, FMin(VSize(End - HitLoc), 512), Dir, ExitLoc, ExitNorm, ExitMat))
+			return;
+		if (ExitMat != None)
+			Surf = int(ExitMat.SurfaceType);
+		WallPenetrateEffect(Mode, ExitLoc, ExitNorm, Surf, true);
+		Start = ExitLoc;
 	}
 }
 // Find the water and spawn a splash...
@@ -586,7 +767,11 @@ simulated function DoWaterTrace(int Mode, vector Start, vector End)
 	Other = Trace (HitLoc, HitNorm, End, Start, true);
 	bTraceWater=false;
 	if ( (FluidSurfaceInfo(Other) != None) || ((PhysicsVolume(Other) != None) && PhysicsVolume(Other).bWaterVolume && VSize(HitLoc - Start) > 1) )
-		ModeInfos[Mode].ImpactManager.static.StartSpawn(HitLoc, Normal(Start - HitLoc), 9, Instigator);
+	{
+		// Not every fire mode has an impact manager
+		if (ModeInfos[Mode].ImpactManager != None)
+			ModeInfos[Mode].ImpactManager.static.StartSpawn(HitLoc, Normal(Start - HitLoc), 9, Instigator);
+	}
 	else
 		WaterHitLocation = vect(0,0,0);
 }
@@ -635,12 +820,42 @@ simulated function SpawnTracer(byte Mode, Vector V)
 	if ( Instigator != None && Instigator.PhysicsVolume.bWaterVolume && level.DetailMode == DM_SuperHigh 
     && ModeInfos[Mode].WaterTracerClass != None && ModeInfos[Mode].bWaterTracer)
 	{
+		Tracer = None;
 		if (!Instigator.PhysicsVolume.TraceThisActor(WLoc, WNorm, TipLoc, V))
 			Tracer = Spawn(ModeInfos[Mode].WaterTracerClass, self, , TipLoc, Rotator(WLoc - TipLoc));
 		if (Tracer != None)
 			Tracer.Initialize(VSize(WLoc - TipLoc));
 	}
 }
+
+// A shot whose tracer is not the one of its fire mode slot: the pellets of a shotgun layout or of a shotgun alt fire,
+// which have the class and the chance of their fire mode (BallisticShotgunFire), as they do off line. The tracer
+// settings are per mode since ModeInfos; setting TracerClass for the length of the call no longer does anything
+simulated function SpawnTracerOfClass(class<BCTraceEmitter> TC, byte Mode, Vector V, optional float Chance)
+{
+	local class<BCTraceEmitter> OldClass;
+	local bool bOldTracer;
+	local float OldChance;
+
+	Mode = Min(Mode, 1);
+	OldClass = ModeInfos[Mode].TracerClass;
+	bOldTracer = ModeInfos[Mode].bTracer;
+	OldChance = ModeInfos[Mode].TracerChance;
+	ModeInfos[Mode].TracerClass = TC;
+	ModeInfos[Mode].bTracer = TC != None;
+	if (Chance > 0)
+	{
+		// the cut that the fire mode makes for itself
+		if (Chance < 2 && (Level.DetailMode == DM_High || class'BallisticMod'.default.EffectsDetailMode == 1))
+			Chance *= 0.3;
+		ModeInfos[Mode].TracerChance = Chance;
+	}
+	SpawnTracer(Mode, V);
+	ModeInfos[Mode].TracerClass = OldClass;
+	ModeInfos[Mode].bTracer = bOldTracer;
+	ModeInfos[Mode].TracerChance = OldChance;
+}
+
 // This assumes flash actors are triggered to make them work
 // Override this in subclassed for better control
 simulated function FlashMuzzleFlash(byte Mode)
@@ -885,7 +1100,11 @@ function UpdateBlockHit();
 // Tell client to do wall penetrate effects and call local ones for listenserver or standalone games
 function UpdateWallPenetrate(byte Mode, vector HitLocation, vector HitNormal, int HitSurf, optional bool bExit)
 {
-	WallPenetrates = Max(WallPenetrates+1, 1);
+	// 1 to 255: 0 tells the client there was none
+	if (WallPenetrates == 255)
+		WallPenetrates = 1;
+	else
+		WallPenetrates++;
 	WallPenetrateEffect(Mode, HitLocation, HitNormal, HitSurf, bExit);
 }
 // Spawn some wall penetration effects...

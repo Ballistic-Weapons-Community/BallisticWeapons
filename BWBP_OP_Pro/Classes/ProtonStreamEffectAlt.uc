@@ -5,16 +5,16 @@ simulated function SetAltColor(bool bColorAlt)
 	bAltColor = bColorAlt;
 	if(bAltColor)
 	{
-		BeamEmitter(Emitters[1]).ColorScale[0].Color.B	= 255;
-		BeamEmitter(Emitters[1]).ColorScale[0].Color.G	= 64;
-		BeamEmitter(Emitters[1]).ColorScale[0].Color.R	= 0;	
+		SpriteEmitter(Emitters[1]).ColorScale[0].Color.B	= 255;
+		SpriteEmitter(Emitters[1]).ColorScale[0].Color.G	= 64;
+		SpriteEmitter(Emitters[1]).ColorScale[0].Color.R	= 0;	
 		BeamEmitter(Emitters[0]).ColorScale[0].Color.B	= 255;
 		BeamEmitter(Emitters[0]).ColorScale[0].Color.G	= 64;
 		BeamEmitter(Emitters[0]).ColorScale[0].Color.R	= 0;		
 
-		BeamEmitter(Emitters[1]).ColorScale[1].Color.B	= 255;
-		BeamEmitter(Emitters[1]).ColorScale[1].Color.G	= 64;
-		BeamEmitter(Emitters[1]).ColorScale[1].Color.R	= 0;	
+		SpriteEmitter(Emitters[1]).ColorScale[1].Color.B	= 255;
+		SpriteEmitter(Emitters[1]).ColorScale[1].Color.G	= 64;
+		SpriteEmitter(Emitters[1]).ColorScale[1].Color.R	= 0;	
 		BeamEmitter(Emitters[0]).ColorScale[1].Color.B	= 255;
 		BeamEmitter(Emitters[0]).ColorScale[1].Color.G	= 64;
 		BeamEmitter(Emitters[0]).ColorScale[1].Color.R	= 0;			
@@ -29,8 +29,6 @@ simulated function UpdateEndpoint()
 	if (Instigator != None && Instigator.Weapon != None && Instigator.Weapon.ThirdPersonActor != None)	
 		Attachment = ProtonStreamAttachment(Instigator.Weapon.ThirdPersonActor);
 		
-	SetRotation(rot(0,0,0));
-	
 	if (Instigator != None && Instigator.IsLocallyControlled())
 	{
 		if (!Instigator.IsFirstPerson())
@@ -51,6 +49,8 @@ simulated function UpdateEndpoint()
 	else
 		OffsetVector = EndPoint - Location;
 	
+	OffsetVector = TurnAlong(OffsetVector);
+
 	BeamEmitter(Emitters[0]).BeamEndPoints[0].Offset = VtoRV(OffsetVector, OffsetVector);
 }
 
@@ -133,4 +133,11 @@ defaultproperties
          StartVelocityRange=(X=(Max=50.000000),Y=(Min=-50.000000,Max=50.000000),Z=(Min=-50.000000,Max=50.000000))
      End Object
      Emitters(1)=SpriteEmitter'BWBP_OP_Pro.ProtonStreamEffectAlt.Sparks'
+
+     // Alt fire only has the one beam. This turns off the blue one it gets from primary fire
+     Begin Object Class=BeamEmitter Name=Offshoot2
+         Disabled=True
+         Backup_Disabled=True
+     End Object
+     Emitters(2)=BeamEmitter'BWBP_OP_Pro.ProtonStreamEffectAlt.Offshoot2'
 }

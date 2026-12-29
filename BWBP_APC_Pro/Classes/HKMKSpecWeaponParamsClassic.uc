@@ -67,7 +67,7 @@ defaultproperties
 		FireInterval=0.700000
 		AmmoPerFire=0
 		FireAnim="FireAlt"
-		AimedFireAnim='FireAlt'
+		AimedFireAnim="FireAlt"
 		FireEndAnim=	
 		FireEffectParams(0)=ShotgunEffectParams'ClassicSecondaryEffectParams'
 	End Object	

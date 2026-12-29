@@ -138,6 +138,7 @@ defaultproperties
 		//Layout core
 		Weight=30
 		LayoutName="Iron Sights"
+		AltFireHint="Aim down sights"
 		//Attachments
 		LayoutMesh=SkeletalMesh'BW_Core_WeaponAnim.R9_FPm'
 		SightOffset=(X=-5.000000,Y=0.000000,Z=2.000000)
@@ -160,13 +161,13 @@ defaultproperties
 		FireParams(0)=FireParams'ClassicPrimaryFireParams'
 		FireParams(1)=FireParams'ClassicFreezeFireParams'
 		FireParams(2)=FireParams'ClassicHeatFireParams'
-		AltFireParams(0)=FireParams'ClassicSecondaryFireParams'
 	End Object
 	
 	Begin Object Class=WeaponParams Name=ClassicParams_Holosight
 		//Layout core
 		Weight=30
 		LayoutName="Holosight"
+		AltFireHint="Aim down sights"
 		//Attachments
 		LayoutMesh=SkeletalMesh'BW_Core_WeaponAnim.R9_FPm'
 		SightOffset=(X=-5.000000,Y=-0.020000,Z=3.100000)
@@ -189,7 +190,6 @@ defaultproperties
 		FireParams(0)=FireParams'ClassicPrimaryFireParams'
 		FireParams(1)=FireParams'ClassicFreezeFireParams'
 		FireParams(2)=FireParams'ClassicHeatFireParams'
-		AltFireParams(0)=FireParams'ClassicSecondaryFireParams'
 	End Object
 	
 	Begin Object Class=WeaponParams Name=ClassicParams_Scoped
@@ -220,7 +220,6 @@ defaultproperties
 		FireParams(0)=FireParams'ClassicPrimaryFireParams'
 		FireParams(1)=FireParams'ClassicFreezeFireParams'
 		FireParams(2)=FireParams'ClassicHeatFireParams'
-		AltFireParams(0)=FireParams'ClassicSecondaryFireParams'
 	End Object
 	
 	Layouts(0)=WeaponParams'ClassicParams'

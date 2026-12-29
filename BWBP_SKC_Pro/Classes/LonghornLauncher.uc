@@ -76,16 +76,12 @@ simulated function PlayCocking(optional byte Type)
 {
 	local float AdjustedCockAnimRate;
 
-    // Adjust cock animation rate only during reloading
-    if (ReloadState != RS_None && ReloadState != RS_Cocking)
-        AdjustedCockAnimRate = CockAnimRate * class'BallisticReplicationInfo'.default.ReloadScale;
-    else
-        AdjustedCockAnimRate = CockAnimRate; // Use default rate for firing
+	AdjustedCockAnimRate = GetCockAnimRate();
 
 	if (Type == 2 && HasAnim(CockAnimPostReload))
-		SafePlayAnim(CockAnimPostReload, AdjustedCockAnimRate, 0.2, , "RELOAD");
+		SafePlayAnim(CockAnimPostReload, AdjustedCockAnimRate, GetCockTweenTime(), , "RELOAD");
 	else
-		SafePlayAnim(CockAnim, AdjustedCockAnimRate, 0.2, , "RELOAD");
+		SafePlayAnim(CockAnim, AdjustedCockAnimRate, GetCockTweenTime(), , "RELOAD");
 
 	if (SightingState != SS_None && SightingState != SS_Active)
 		TemporaryScopeDown(0.5);
@@ -147,6 +143,9 @@ simulated function Notify_CockStart()
 		PlayOwnedSound(ClipHitSound.Sound,ClipHitSound.Slot,ClipHitSound.Volume,ClipHitSound.bNoOverride,ClipHitSound.Radius,ClipHitSound.Pitch,ClipHitSound.bAtten);
 	else
 		PlayOwnedSound(CockSound.Sound,CockSound.Slot,CockSound.Volume,CockSound.bNoOverride,CockSound.Radius,CockSound.Pitch,CockSound.bAtten);
+	// The reload's end takes the place of a cocking the gun needed
+	if (bNeedCock)
+		PlayPawnCockingInReload();
 	bGunCocked=true;
 	bNeedCock=false;
 }
@@ -203,7 +202,7 @@ simulated function AnimEnded (int Channel, name anim, float frame, float rate)
 		{
 			AnimBlendParams(1, 0);
 			//Cut the basic fire anim if it's too long.
-			if (SightingState > FireAnimCutThreshold && SafePlayAnim(IdleAnim, 1.0))
+			if (SightingPhase > FireAnimCutThreshold && SafePlayAnim(IdleAnim, 1.0))
 				FreezeAnimAt(0.0);
 			bPreventReload=False;
 		}
@@ -231,7 +230,7 @@ simulated function AnimEnded (int Channel, name anim, float frame, float rate)
 	{
 		AnimBlendParams(1, 0);
 		//Cut the basic fire anim if it's too long.
-		if (SightingState > FireAnimCutThreshold && SafePlayAnim(IdleAnim, 1.0))
+		if (SightingPhase > FireAnimCutThreshold && SafePlayAnim(IdleAnim, 1.0))
 			FreezeAnimAt(0.0);
 		bPreventReload=False;
 	}
@@ -462,4 +461,5 @@ defaultproperties
 	LightRadius=5.000000
 	Mesh=SkeletalMesh'BWBP_SKC_Anim.Longhorn_FPm'
 	DrawScale=0.300000
+	AltFireHint="Cluster spread"
 }

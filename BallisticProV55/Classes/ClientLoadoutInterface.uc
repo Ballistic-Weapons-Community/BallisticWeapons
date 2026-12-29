@@ -22,6 +22,7 @@ var array<string>	Group4;
 var() array<Mut_Loadout.LOItem>	Items;
 
 var bool			bWeaponsReady;
+var bool			bLoadoutRequested;	// Server: a respawn or an allowed change wants a loadout, ServerSetLoadout takes it once
 //var float			MyDamageRate;
 var int				ElapsedTime;
 var float			LastTimeUT;
@@ -123,9 +124,10 @@ function OpenLoadoutMenu()
 	}
 	else
 	{
-		MyLoadoutInfo.SniperEff =	Mut.LoadoutRules.GetSniperEff(PC.PlayerReplicationInfo.PlayerID) / PC.PlayerReplicationInfo.Deaths;
-		MyLoadoutInfo.ShotgunEff =	Mut.LoadoutRules.GetShotgunEff(PC.PlayerReplicationInfo.PlayerID) / PC.PlayerReplicationInfo.Deaths;
-		MyLoadoutInfo.HazardEff =	Mut.LoadoutRules.GetHazardEff(PC.PlayerReplicationInfo.PlayerID) / PC.PlayerReplicationInfo.Deaths;
+		// The same sums as Mut_Loadout.WeaponRequirementsOk, or the menu offers what the server refuses and hides what it would give
+		MyLoadoutInfo.SniperEff =	Mut.LoadoutRules.GetSniperEff(PC.PlayerReplicationInfo.PlayerID)  / ((Mut.LoadoutRules.GetDeathsHoldingSniper(PC.PlayerReplicationInfo.PlayerID)+1)/1.3  + PC.PlayerReplicationInfo.Deaths/4.0);
+		MyLoadoutInfo.ShotgunEff =	Mut.LoadoutRules.GetShotgunEff(PC.PlayerReplicationInfo.PlayerID) / ((Mut.LoadoutRules.GetDeathsHoldingShotgun(PC.PlayerReplicationInfo.PlayerID)+1)/1.3 + PC.PlayerReplicationInfo.Deaths/4.0);
+		MyLoadoutInfo.HazardEff =	Mut.LoadoutRules.GetHazardEff(PC.PlayerReplicationInfo.PlayerID)  / ((Mut.LoadoutRules.GetDeathsHoldingHazard(PC.PlayerReplicationInfo.PlayerID)+1)/1.3  + PC.PlayerReplicationInfo.Deaths/4.0);
 	}
 
 //	PC.ClientMessage("TotalDamage: "$float(Mut.LoadoutRules.GetPlayerDamage(PC.PlayerReplicationInfo.PlayerID))$", MyDamageRate: "$MyDamageRate);
@@ -140,7 +142,7 @@ simulated function ClientOpenLoadoutMenu(LoadoutInfo LOI)
 	if (PC ==None || PC.Player == None)
 		return;
 	PC.ClientOpenMenu ("BallisticProV55.BallisticLoadOutMenu");
-	if (PC.Player.GUIController != None)
+	if (PC.Player.GUIController != None && BallisticLoadOutMenu(GUIController(PC.Player.GUIController).ActivePage) != None)
 		BallisticLoadOutMenu(GUIController(PC.Player.GUIController).ActivePage).COI = self;
 }
 event Tick(float DT)
@@ -190,6 +192,7 @@ function ServerLoadoutChanged(string Stuff0, string Stuff1, string Stuff2, strin
 		 (Invasion(level.Game)!=None && !Invasion(level.Game).bWaveInProgress) ||
 		 (CTFGame(level.Game)!=None && PC.GetTeamNum()<2 && VSize(CTFTeamAI(CTFGame(level.Game).Teams[PC.GetTeamNum()].AI).FriendlyFlag.HomeBase.Location - PC.Pawn.Location) < 384) )
 	{
+		bLoadoutRequested = true;
 		ServerSetLoadout(Stuff0, Stuff1, Stuff2, Stuff3, Stuff4);
 		LastLoadoutTime = level.TimeSeconds;
 	}
@@ -198,10 +201,17 @@ function ServerLoadoutChanged(string Stuff0, string Stuff1, string Stuff2, strin
 			if ( (ONSOnslaughtGame(level.Game).PowerCores[i].bPoweredByRed && PC.GetTeamNum() == 0) || (ONSOnslaughtGame(level.Game).PowerCores[i].bPoweredByBlue && PC.GetTeamNum() == 1) )
 				if (VSize(ONSOnslaughtGame(level.Game).PowerCores[i].Location - PC.Pawn.Location) < 384)
 				{
+					bLoadoutRequested = true;
 					ServerSetLoadout(Stuff0, Stuff1, Stuff2, Stuff3, Stuff4);
 					LastLoadoutTime = level.TimeSeconds;
 					return;
 				}
+}
+// Called from the mutator at respawn of player: asks the client for its loadout
+function StartLoadout()
+{
+	bLoadoutRequested = true;
+	ClientStartLoadout();
 }
 // Called from server. Tells client to send back loadout info
 simulated function ClientStartLoadout()
@@ -213,19 +223,34 @@ simulated function ClientStartLoadout()
 function ServerSetLoadout(string Stuff0, string Stuff1, string Stuff2, string Stuff3, string Stuff4)
 {
 	local string Stuff[5];
+	local int i;
+
+	// Only as an answer to StartLoadout or from ServerLoadoutChanged, never straight from a client
+	if (!bLoadoutRequested)
+		return;
+	bLoadoutRequested = false;
+
 	Stuff[0] = Stuff0;
 	Stuff[1] = Stuff1;
 	Stuff[2] = Stuff2;
 	Stuff[3] = Stuff3;
 	Stuff[4] = Stuff4;
+	// Stuff comes back as what was handed out, which is what has to go next time
 	if (PC.Pawn != None)
 		Mut.OutfitPlayer(PC.Pawn, Stuff, LastLoadout);
 
-	LastLoadout[0] = Stuff[0];
-	LastLoadout[1] = Stuff[1];
-	LastLoadout[2] = Stuff[2];
-	LastLoadout[3] = Stuff[3];
-	LastLoadout[4] = Stuff[4];
+	for (i=0;i<5;i++)
+	{
+		LastLoadout[i] = Stuff[i];
+		// for the loadout slot and main weapon toggle keys. A slot that was left empty has no class to load
+		if (BallisticPlayer(PC) != None)
+		{
+			if (Stuff[i] != "")
+				BallisticPlayer(PC).LastLoadoutClasses[i] = class<Weapon>(DynamicLoadObject(Stuff[i], Class'Class', True));
+			else
+				BallisticPlayer(PC).LastLoadoutClasses[i] = None;
+		}
+	}
 }
 
 defaultproperties
@@ -233,7 +258,6 @@ defaultproperties
      ChangeInterval=60.000000
      bHidden=True
      bOnlyRelevantToOwner=True
-     bAlwaysRelevant=True
      bReplicateMovement=False
      bSkipActorPropertyReplication=True
      RemoteRole=ROLE_SimulatedProxy

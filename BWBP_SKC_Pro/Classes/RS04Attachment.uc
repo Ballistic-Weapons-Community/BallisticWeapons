@@ -91,7 +91,8 @@ simulated function SwitchFlashLight ()
 	}
 	else
 	{
-		FlashLightEmitter.Destroy();
+		if (FlashLightEmitter != None)
+			FlashLightEmitter.Destroy();
 		KillProjector();
 	}
 }
@@ -218,7 +219,6 @@ simulated function FlashMuzzleFlash(byte Mode)
 defaultproperties
 {
 	WeaponClass=class'RS04Pistol'
-	SlavePivot=(Roll=32768)
 	MuzzleFlashClass=class'XK2FlashEmitter'
     AltMuzzleFlashClass=class'AM67FlashEmitter'
 	ImpactManager=class'IM_Bullet'

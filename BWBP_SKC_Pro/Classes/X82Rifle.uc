@@ -16,6 +16,9 @@ var   float			TargetTime;
 var   float			LastSendTargetTime;
 var   vector		TargetLocation;
 var()	bool		bIsIrons;
+var() Color			NightVisionTint;	// What the night vision's overlays are drawn with: the blue of its target box. They took
+										// whatever colour the canvas held, and that was the box's only while a target was boxed,
+										// so the view turned blue now and then (#475)
 
 var() BUtil.FullSound	NVOnSound;	// Sound when activating NV/Meat mode
 var() BUtil.FullSound	NVOffSound; // Sound when deactivating NV/Meat mode
@@ -47,7 +50,6 @@ simulated function OnWeaponParamsChanged()
 function InitWeaponFromTurret(BallisticTurret Turret)
 {
 	bNeedCock = false;
-	Ammo[0].AmmoAmount = Turret.AmmoAmount[0];
 	if (!Instigator.IsLocallyControlled())
 		ClientInitWeaponFromTurret(Turret);
 }
@@ -79,7 +81,11 @@ function Notify_Deploy()
 		End = Start + vector(Instigator.Rotation) * Forward;
 		T = Trace(HitLoc, HitNorm, End, Start, true, vect(6,6,6));
 		if (T != None && VSize(HitLoc - Start) < 30)
+		{
+			if (PlayerController(Instigator.Controller) != None)
+				PlayerController(Instigator.Controller).ClientMessage("Too close to deploy!");
 			return;
+		}
 		if (T == None)
 			HitLoc = End;
 		End = HitLoc - vect(0,0,100);
@@ -87,7 +93,11 @@ function Notify_Deploy()
 		if (T != None && HitLoc.Z <= Start.Z - class'BallisticTurret'.default.MinTurretEyeDepth - 4 && (T.bWorldGeometry && (Sandbag(T) == None || Sandbag(T).AttachedWeapon == None)) && HitNorm.Z >= 0.9 && FastTrace(HitLoc, Start))
 			break;
 		if (Forward <= 45)
+		{
+			if (PlayerController(Instigator.Controller) != None)
+				PlayerController(Instigator.Controller).ClientMessage("No suitable surface to deploy on!");
 			return;
+		}
 	}
 
 	FireMode[1].bIsFiring = false;
@@ -129,72 +139,6 @@ function Notify_Deploy()
 		log("Notify_Deploy: Could not spawn turret for X82 Rifle");
 }
 
-function GiveTo(Pawn Other, optional Pickup Pickup)
-{
-    local int m;
-    local weapon w;
-    local bool bPossiblySwitch, bJustSpawned;
-
-    Instigator = Other;
-    W = Weapon(Other.FindInventoryType(class));
-    if ( W == None || class != W.Class)
-    {
-		bJustSpawned = true;
-        Super(Inventory).GiveTo(Other);
-        bPossiblySwitch = true;
-        W = self;
-		if (Pickup != None && BallisticWeaponPickup(Pickup) != None)
-		{
-			GenerateLayout(BallisticWeaponPickup(Pickup).LayoutIndex);
-			GenerateCamo(BallisticWeaponPickup(Pickup).CamoIndex);
-			if (Role == ROLE_Authority)
-				ParamsClasses[GameStyleIndex].static.Initialize(self);
-			MagAmmo = BallisticWeaponPickup(Pickup).MagAmmo;
-		}
-		else
-		{
-			GenerateLayout(255);
-			GenerateCamo(255);
-			if (Role == ROLE_Authority)
-				ParamsClasses[GameStyleIndex].static.Initialize(self);
-            MagAmmo = MagAmmo + (int(!bNonCocking) *  int(bMagPlusOne) * int(!bNeedCock));
-		}
-    }
- 	
-   	else if ( !W.HasAmmo() )
-	    bPossiblySwitch = true;
-    if ( Pickup == None )
-        bPossiblySwitch = true;
-
-    for (m = 0; m < NUM_FIRE_MODES; m++)
-    {
-        if ( FireMode[m] != None )
-        {
-            FireMode[m].Instigator = Instigator;
-            W.GiveAmmo(m,WeaponPickup(Pickup),bJustSpawned);
-        }
-    }
-	
-	if (MeleeFireMode != None)
-		MeleeFireMode.Instigator = Instigator;
-
-	if ( (Instigator.Weapon != None) && Instigator.Weapon.IsFiring() )
-		bPossiblySwitch = false;
-
-	if ( Instigator.Weapon != W )
-		W.ClientWeaponSet(bPossiblySwitch);
-		
-	//Disable aim for weapons picked up by AI-controlled pawns
-	bAimDisabled = default.bAimDisabled || !Instigator.IsHumanControlled();
-
-    if ( !bJustSpawned )
-	{
-        for (m = 0; m < NUM_FIRE_MODES; m++)
-			Ammo[m] = None;
-		Destroy();
-	}
-}
-
 simulated function bool HasAmmo()
 {
 	//First Check the magazine
@@ -208,11 +152,14 @@ simulated function bool HasAmmo()
 
 function ServerWeaponSpecial(optional byte i)
 {
-		bMeatVision = !bMeatVision;
-		if (bMeatVision)
-    			class'BUtil'.static.PlayFullSound(self, NVOnSound);
-		else
-    			class'BUtil'.static.PlayFullSound(self, NVOffSound);
+	if (bIsIrons)
+		return;
+	
+	bMeatVision = !bMeatVision;
+	if (bMeatVision)
+    		class'BUtil'.static.PlayFullSound(self, NVOnSound);
+	else
+    		class'BUtil'.static.PlayFullSound(self, NVOffSound);
 }
 
 simulated event WeaponTick(float DT)
@@ -224,11 +171,13 @@ simulated event WeaponTick(float DT)
 	super.WeaponTick(DT);
 	
 	
+	// Out of the scope's picture while looking through it, back at the port when not. (The way back used to come
+	// after the return below, so the brass stayed out to the side for good once the scope had been used)
 	if (bScopeView)
-	{
 		BFireMode[0].BrassOffset = vect(0,-40,0);
-	}
-	
+	else
+		BFireMode[0].BrassOffset = vect(0,0,0);
+
 	if (!bScopeView || Role < Role_Authority)
 		return;
 
@@ -250,10 +199,6 @@ simulated event WeaponTick(float DT)
 	else
 	{
 		TargetTime = FMax(0, TargetTime - DT * 0.5);
-	}
-	if (!bScopeView)
-	{
-		BFireMode[0].BrassOffset = vect(0,0,0);
 	}
 }
 
@@ -285,7 +230,11 @@ simulated event DrawMeatVisionMode (Canvas C)
 {
 	local Vector V, V2, V3, X, Y, Z;
 	local float ScaleFactor;
+	local Color OldColor;
 
+	// One colour every frame, and the canvas as it was for what is drawn after
+	OldColor = C.DrawColor;
+	C.DrawColor = NightVisionTint;
 
 	// Draw RED stuff
       C.Style = ERenderStyle.STY_Alpha;
@@ -297,7 +246,10 @@ simulated event DrawMeatVisionMode (Canvas C)
 	C.DrawTile(FinalBlend'BW_Core_WeaponTex.M75.M75LinesFinal', C.SizeX, C.SizeY, 0, 0, 512, 512);
 
 	if (Target == None || !FastTrace(Instigator.Location, Target.Location))
+	{
+		C.DrawColor = OldColor;
 		return;
+	}
 
 	// Draw Target Boxers
 	ScaleFactor = C.ClipX / 1600;
@@ -311,6 +263,7 @@ simulated event DrawMeatVisionMode (Canvas C)
       C.DrawTileStretched(Texture'BWBP_SKC_Tex.X82.X82Targetbox', (V2.X - V.X) + 32*ScaleFactor, (V2.Y - V.Y) + 32*ScaleFactor);
 
     V3 = C.WorldToScreen(Target.Location - Z*Target.CollisionHeight);
+	C.DrawColor = OldColor;
 }
 
 // AI Interface =====
@@ -349,6 +302,7 @@ defaultproperties
 	ManualLines(0)="High-powered .50 rifle fire. High damage and fire rate, but strong recoil."
 	ManualLines(1)="Deploys the rifle upon the ground or a nearby wall. May also be deployed upon sandbags. Whilst deployed, becomes perfectly accurate, loses its iron sights and gains a reduction in recoil. Locational damage (damage which can target an area on the body) taken from the front is significantly reduced."
 	ManualLines(2)="Weapon Function activates infrared vision. Viable infantry targets will be bordered by a box in the weapon's scope.||Effective at long range. Very effective at long range when deployed."
+	NightVisionTint=(R=160,G=185,B=200,A=255)
 	NVOnSound=(Sound=Sound'BWBP_SKC_Sounds.AH104.AH104-SightOn',Volume=1.600000,Pitch=0.900000)
 	NVOffSound=(Sound=Sound'BWBP_SKC_Sounds.AH104.AH104-SightOff',Volume=1.600000,Pitch=0.900000)
 	TeamSkins(0)=(RedTex=Shader'BW_Core_WeaponTex.Hands.RedHand-Shiny',BlueTex=Shader'BW_Core_WeaponTex.Hands.BlueHand-Shiny',SkinNum=0)
@@ -420,4 +374,6 @@ defaultproperties
 	//Skins(0)=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny'
 	//Skins(1)=Shader'BWBP_SKC_Tex.X82.X82SkinShine'
 	//Skins(2)=Texture'BW_Core_WeaponTex.Ammo.ClassicSniperAmmoT'
+	AltFireHint="Deploy rifle"
+	SpecialHint="Infrared scope on/off"
 }

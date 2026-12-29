@@ -14,6 +14,8 @@ var   BX5TeamLight		TeamLight;		// A flare emitter to show team mates' mines
 var   byte					TeamLightColor;
 var   bool					bAntiLameMode;
 var   Pawn					OriginalPlacer;
+var   Controller			PlacerController;	// OriginalPlacer's controller when the mine went down
+var   Pawn					Stepper;			// who set the mine off by stepping on it
 
 replication
 {
@@ -27,22 +29,25 @@ simulated function PostBeginPlay()
 	
 	if (Role == ROLE_Authority)
 	{
-		if (Instigator != None)
+		if (Instigator != None && Instigator.Controller != None)
 			TeamLightColor = Instigator.Controller.GetTeamNum();
 
 		else TeamLightColor = 255;
-		
+
 		if (Level.NetMode != NM_DedicatedServer)
 		{
 			if (TeamLightColor == Level.GetLocalPlayerController().GetTeamNum() || class'BallisticReplicationInfo'.default.bUniversalMineLights)
 			{
 				TeamLight = Spawn(class'BX5TeamLight',self,,Location,Rotation);
-				if (Instigator.Controller == Level.GetLocalPlayerController())
-					TeamLight.SetTeamColor(2);
-				else TeamLight.SetTeamColor(TeamLightColor);
-				TeamLight.SetBase(self);
+				if (TeamLight != None)
+				{
+					if (Instigator != None && Instigator.Controller == Level.GetLocalPlayerController())
+						TeamLight.SetTeamColor(2);
+					else TeamLight.SetTeamColor(TeamLightColor);
+					TeamLight.SetBase(self);
+				}
 			}
-		}	
+		}
 	}
 }
 
@@ -50,13 +55,16 @@ simulated event PostNetReceive()
 {
 	if (bDetonate)
 		Explode(Location, vect(0,0,1));
-		
-	if (TeamLightColor != default.TeamLightColor)
+
+	// PostNetReceive runs on every replicated update, so only spawn the light once
+	if (TeamLightColor != default.TeamLightColor && TeamLight == None)
 	{
 		if (TeamLightColor == Level.GetLocalPlayerController().GetTeamNum() || Level.GetLocalPlayerController().GetTeamNum() == 255 || class'BallisticReplicationInfo'.default.bUniversalMineLights)
 		{
 			TeamLight = Spawn(class'BX5TeamLight',self,,Location,Rotation);
-			if (Instigator.Controller == Level.GetLocalPlayerController())
+			if (TeamLight == None)
+				return;
+			if (Instigator != None && Instigator.Controller == Level.GetLocalPlayerController())
 				TeamLight.SetTeamColor(2);
 			else if (Level.GetLocalPlayerController().GetTeamNum() != 255 || class'BallisticReplicationInfo'.default.bUniversalMineLights)
 				TeamLight.SetTeamColor(TeamLightColor);
@@ -71,9 +79,11 @@ function BlowUp(vector HitLocation)
 	if (Role < ROLE_Authority)
 		return;
 		
-	// Reverse damage if I was used to lame (hit someone directly or was teleported into)
-	if(bAntiLameMode && OriginalPlacer != None)
-		class'BallisticDamageType'.static.GenericHurt(OriginalPlacer, 666, Instigator, HitLocation, MomentumTransfer * vect(0,0,1), class'DT_TeleportLamer');
+	// Reverse damage if I was used to lame: whoever stepped on me kills the one who put me there. Set off by the placer
+	// himself, or shot, I go off as a mine does
+	if(bAntiLameMode && OriginalPlacer != None && Stepper != None && Stepper != OriginalPlacer
+		&& (PlacerController == None || Stepper.Controller != PlacerController))
+		class'BallisticDamageType'.static.GenericHurt(OriginalPlacer, 666, Stepper, HitLocation, MomentumTransfer * vect(0,0,1), class'DT_TeleportLamer');
 		
 	else if (DamageRadius > 0)
 		TargetedHurtRadius(Damage, DamageRadius, MyRadiusDamageType, MomentumTransfer, HitLocation, HitActor);
@@ -86,6 +96,16 @@ simulated event Timer()
 		Explode(Location, vector(Rotation));
 	else
 		super.Timer();
+}
+
+// The server tears this off when it springs, not when it explodes: from there the client flies it and blows it up
+// by its own timer, like the server does. Blowing up here made it go off at the base, well before the damage came
+simulated event TornOff()
+{
+	if (!bDetonate)
+		SpringOff();
+	else if (TimerRate == 0)
+		Explode(Location, vector(Rotation));	// the timer ran out before this got here
 }
 
 simulated function bool CanTouch(Actor Other)

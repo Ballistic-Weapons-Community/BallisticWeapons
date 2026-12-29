@@ -92,7 +92,7 @@ simulated function AnimEnded (int Channel, name anim, float frame, float rate)
 	}
 
 	// Modified stuff from Engine.Weapon
-	if ((ClientState == WS_ReadyToFire || (ClientState == WS_None && Instigator.Weapon == self)) && ReloadState == RS_None)
+	if ((ClientState == WS_ReadyToFire || (ClientState == WS_None && Instigator != None && Instigator.Weapon == self)) && ReloadState == RS_None)
     {
         if (anim == FireMode[0].FireAnim && HasAnim(FireMode[0].FireEndAnim)) // rocket hack
 			SafePlayAnim(FireMode[0].FireEndAnim, FireMode[0].FireEndAnimRate, 0.0);
@@ -204,7 +204,8 @@ simulated function StartRampage()
 	if (bOnRampage)
 		return;
 	bOnRampage = true;
-	RSDarkAttachment(ThirdPersonActor).bRampage = true;
+	if (RSDarkAttachment(ThirdPersonActor) != None)
+		RSDarkAttachment(ThirdPersonActor).bRampage = true;
 
 	RSDarkPrimaryFire(BFireMode[0]).ModePowerDrain *= 0.4;
 
@@ -234,15 +235,23 @@ simulated function EndRampage()
 	if (!bOnRampage)
 		return;
 	bOnRampage = false;
-	RSDarkAttachment(ThirdPersonActor).bRampage = false;
+	// As for the Nova Staff: when this runs from Destroyed the attachment is gone, and the holder can be
+	if (RSDarkAttachment(ThirdPersonActor) != None)
+		RSDarkAttachment(ThirdPersonActor).bRampage = false;
+
+	// undo StartRampage's (or SwitchWeaponMode's) cut, or it stays and grows with every rampage
+	if (RSDarkPrimaryFire(BFireMode[0]) != None)
+		RSDarkPrimaryFire(BFireMode[0]).ModePowerDrain /= 0.4;
 
 	if (Role == ROLE_Authority)
 	{
-		Instigator.GroundSpeed /= 1.25;
+		if (Instigator != None)
+			Instigator.GroundSpeed /= 1.25;
 		PlayerSpeedFactor = 1;
 	}
 
-	Instigator.AmbientSound = None;
+	if (Instigator != None)
+		Instigator.AmbientSound = None;
 
 	if (Horns != None)
 		Horns.Destroy();
@@ -565,7 +574,7 @@ simulated function Destroyed()
  	if (ChainsawPanner!=None)
  		level.ObjectPool.FreeObject(ChainsawPanner);
 
-	if (Instigator.AmbientSound == UsedAmbientSound || Instigator.AmbientSound == RSDarkPrimaryFire(FireMode[0]).FireSoundLoop)
+	if (Instigator != None && (Instigator.AmbientSound == UsedAmbientSound || Instigator.AmbientSound == RSDarkPrimaryFire(FireMode[0]).FireSoundLoop))
 	{
 		Instigator.AmbientSound = None;
 		Instigator.SoundVolume = Instigator.default.SoundVolume;
@@ -601,7 +610,7 @@ simulated function FirePressed(float F)
 
 simulated function float RateSelf()
 {
-	if (PlayerController(Instigator.Controller) != None && Ammo[0].AmmoAmount < 1 && MagAmmo < 1)
+	if (PlayerController(Instigator.Controller) != None && Ammo[0] != None && Ammo[0].AmmoAmount < 1 && MagAmmo < 1)
 		CurrentRating = Super.RateSelf() * 0.2;
 	else
 		return Super.RateSelf();
@@ -680,8 +689,7 @@ function byte BestMode()
 		if (CurrentWeaponMode != 0)
 		{
 			lastModeChangeTime = level.TimeSeconds;
-			CurrentWeaponMode = 0;
-			RSDarkPrimaryFire(FireMode[0]).SwitchWeaponMode(CurrentWeaponMode);
+			CommonSwitchWeaponMode(0);
 		}
 	}
 	else
@@ -689,8 +697,7 @@ function byte BestMode()
 		if (CurrentWeaponMode != 1)
 		{
 			lastModeChangeTime = level.TimeSeconds;
-			CurrentWeaponMode = 1;
-			RSDarkPrimaryFire(FireMode[0]).SwitchWeaponMode(CurrentWeaponMode);
+			CommonSwitchWeaponMode(1);
 		}
 	}
 
@@ -820,4 +827,6 @@ defaultproperties
      Skins(3)=Texture'BW_Core_WeaponTex.DarkStar.DarkStarChain'
      bFullVolume=True
      SoundRadius=32.000000
+	AltFireHint="Chainsaw (hold)"
+	SpecialHint="Rampage (full souls)"
 }

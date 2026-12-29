@@ -387,15 +387,25 @@ simulated function bool CanReload ()
 
 exec simulated function Reload (optional byte i)
 {
+	local bool bMine, bOther;
+
 	if (bUseDualReload && OtherGun != None)
 	{
-		if (IsMaster() && (!CanReload() || !OtherGun.CanReload() || ClientState != WS_ReadyToFire || OtherGun.ClientState != WS_ReadyToFire) )
-			return;
-			
-		Super.Reload(i);
-		
 		if (IsMaster())
-			OtherGun.Reload(i);
+		{
+			if (ClientState != WS_ReadyToFire || OtherGun.ClientState != WS_ReadyToFire)
+				return;
+			// Both guns at once, or the one that can when the other is full: a full gun used to stop both, so a pair
+			// that had fired one shot could not be reloaded. Both asked first: CanReload is false while the other gun reloads
+			bMine = CanReload();
+			bOther = OtherGun.CanReload();
+			if (bMine)
+				Super.Reload(i);
+			if (bOther)
+				OtherGun.Reload(i);
+			return;
+		}
+		Super.Reload(i);
 	}
 	else
 	{
@@ -405,7 +415,7 @@ exec simulated function Reload (optional byte i)
 			Super.Reload(i);
 		else if (Othergun.ClientState != WS_ReadyToFire)
 			return;
-		else if (CanReload() && (IsSlave() || float(MagAmmo) / WeaponParams.MagAmmo <= float(OtherGun.MagAmmo) / OtherGun.WeaponParams.MagAmmo || !OtherGun.CanReload()))
+		else if (CanReload() && (IsSlave() || float(MagAmmo) / GetMagCapacity() <= float(OtherGun.MagAmmo) / OtherGun.GetMagCapacity() || !OtherGun.CanReload()))
 		{
 			Super.Reload(i);
 		}
@@ -522,6 +532,12 @@ simulated event WeaponTick(float DT)
 
 	else if (IsSlave())
 	{	
+		// The engine keeps Pawn.Weapon at the pawn when it isn't drawn in first person, but not the slave:
+		// its sounds and weapon light stayed where it was last drawn
+		if (!Instigator.IsLocallyControlled() || PlayerController(Instigator.Controller) == None
+			|| PlayerController(Instigator.Controller).ViewTarget != Instigator || PlayerController(Instigator.Controller).bBehindView)
+			SetLocation(Instigator.Location);
+
 		// Timers and ModeDoFire need to be called manually for slave...
 		for (m=0;m<NUM_FIRE_MODES;m++)
 		{
@@ -553,6 +569,10 @@ simulated event StopFire(int Mode)
 			OtherGun.StopFire(Mode);
 	}
 
+	// a mode that fires when it is let go shoots now
+	if (FireMode[Mode].bFireOnRelease && FireMode[Mode].bIsFiring)
+		EndRemoteSprint(Mode);
+
 	if ( FireMode[Mode].bIsFiring )
 	    FireMode[Mode].bInstantStop = true;
     if (Instigator.IsLocallyControlled() && !FireMode[Mode].bFireOnRelease)
@@ -572,7 +592,7 @@ simulated function EmptyFire (byte Mode)
 		Super.EmptyFire(Mode);
 	else if (bNeedReload && ClientState == WS_ReadyToFire && FireCount < 1 && Othergun.FireCount < 1 && Instigator.IsLocallyControlled() &&
 		(Othergun.bNeedReload || !Othergun.HasAmmoLoaded(Mode)))
-		ServerStartReload(Mode);
+		RequestEmptyReload(Mode);
 }
 
 // Fire pressed. Change weapon if out of ammo, reload if empty mag or skip reloading if possible
@@ -600,6 +620,21 @@ simulated function FirePressed(float F)
 	}
 	else if (IsMaster())
 		Othergun.FirePressed(F);
+}
+
+// The sprint control only knows about the main gun, so it passes sprints on to the other one
+simulated function PlayerSprint(bool bSprinting)
+{
+	Super.PlayerSprint(bSprinting);
+	if (IsMaster())
+		OtherGun.PlayerSprint(bSprinting);
+}
+
+simulated function SprintStarted()
+{
+	Super.SprintStarted();
+	if (IsMaster())
+		OtherGun.SprintStarted();
 }
 
 // See if firing modes will let us fire another round or not
@@ -708,6 +743,11 @@ simulated function bool StartFire(int Mode)
     if (!ReadyToFire(Mode))
         return false;
 
+	// not out of a sprint, and not before the gun is back from one
+	if (SprintHoldsFire(Mode))
+		return false;
+	SprintQueuedFire[Mode] = 0;
+
 	if (Mode == 0)
 		alt = 1;
 	else
@@ -744,13 +784,16 @@ event ServerStartFire(byte Mode)
 		return;
 	}
 
+	if (!FireMode[Mode].bIsFiring)
+		FireCount = 0;
+
     if ( (FireMode[Mode].NextFireTime <= Level.TimeSeconds + FireMode[Mode].PreFireTime)
 		&& StartFire(Mode) )
     {
         FireMode[Mode].ServerStartFireTime = Level.TimeSeconds;
         FireMode[Mode].bServerDelayStartFire = false;
     }
-    else if ( FireMode[Mode].AllowFire() )
+    else if ( FireMode[Mode].AllowFire() || OnlyWaitsForAim(Mode) )
     {
         FireMode[Mode].bServerDelayStartFire = true;
 	}
@@ -776,6 +819,30 @@ function float GetAIRating()
 	return Super.GetAIRating();
 }
 
+simulated function float RateSelf()
+{
+	// Don't use HasAmmo()!!! If the weapon has a melee fire it will think it always has ammo, 
+	// it doesn't matter if the weapon can still technically attack, 
+	// it's basically useless for bots, melee is only for backup situations - yoyo
+    if ( !HasMagAmmo(255) && !HasNonMagAmmo(255) )
+        CurrentRating = -2;
+	else if ( Instigator.Controller == None )
+		return 0;
+	else
+	{
+		CurrentRating = Instigator.Controller.RateWeapon(self);
+		if (!bNoMag){
+			if(!HasNonMagAmmo(255) && MagAmmo < GetMagCapacity() / 4)
+				CurrentRating /= (1+AIReloadTime);
+//				CurrentRating = CurrentRating * 0.25;
+			else if (MagAmmo <= 0)
+				CurrentRating /= (2+AIReloadTime);
+//				CurrentRating = FClamp(CurrentRating / (1+AIReloadTime), 2, CurrentRating);
+		}
+	}
+	return CurrentRating;
+}
+
 simulated event Timer()
 {
 	local int Mode;
@@ -797,8 +864,11 @@ simulated event Timer()
 	else if (ClientState == WS_PutDown && IsMaster())
 	{
 	    SetDualMode(false);
-	    if (AIController(Instigator.Controller) != None)
-			Super.Timer();
+		// The slave went down with this gun. Its timer may come after this one, so finish it here: the weapon change
+		// used to wait until the engine saw that no timer was running, with the slave gone and this gun still there
+		if (OtherGun.ClientState == WS_PutDown && OtherGun.bSlavePutDown)
+			OtherGun.Timer();
+		Super.Timer();
 //		bIsMaster = false;
 //		OtherGun = None;
 	}
@@ -829,42 +899,13 @@ simulated event Timer()
 
 simulated function BringUp(optional Weapon PrevWeapon)
 {
-	local Inventory Inv;
-	
 	Super.BringUp(PrevWeapon);
 	GotoState('');
 	SetBoneScale(8, 1.0, SupportHandBone);
 	bSlavePutDown=false;
 	bIsPendingHandGun = false;
 	
-	
-	//in arena, we immediately pair matching pistols if the player has two
-	if (Level.TimeSeconds > CreationTime + 1)
-	{
-		if (OtherGun == None && PendingHandgun == None && !bDualBlocked && class'BallisticReplicationInfo'.static.IsArena())
-		{
-			if (LastSlave != None)
-				PendingHandgun = LastSlave;
-			else
-			{
-				for ( Inv=Instigator.Inventory; Inv!=None; Inv=Inv.Inventory )
-				{
-				
-					if ( Inv != self && Inv.class == class && !BallisticHandgun(Inv).bDualBlocked )
-					{
-						if (Level.TimeSeconds > BallisticHandgun(Inv).CreationTime + 1)
-						{
-							PendingHandgun = BallisticHandgun(Inv);
-							break;
-						}
-					}
-				}
-			}
-		}
-	}
-	
-	
-	if (PendingHandgun != None)
+	if (PendingHandgun != None && OtherGun == None)
 	{
 		bIsMaster = true;
 		OtherGun = PendingHandgun;
@@ -879,6 +920,7 @@ simulated function BringUp(optional Weapon PrevWeapon)
 	}
 	else
 	{
+		PendingHandgun = None;
 		bIsMaster = false;
 		if (OtherGun != None && !OtherGun.bIsMaster)
 			OtherGun = None;
@@ -940,8 +982,8 @@ simulated function bool PutDown()
 	}
 	else
 	{
-		if (CrosshairMode != CHM_Unreal && (Instigator.PendingWeapon == None || BallisticWeapon(Instigator.PendingWeapon) == None) && PlayerController(Instigator.Controller) != None && PlayerController(Instigator.Controller).MyHud != None)
-			PlayerController(Instigator.Controller).MyHud.bCrosshairShow = PlayerController(Instigator.Controller).MyHud.default.bCrosshairShow;
+		if (class'BallisticWeapon'.default.CrosshairMode != CHM_Unreal && (Instigator.PendingWeapon == None || BallisticWeapon(Instigator.PendingWeapon) == None) && PlayerController(Instigator.Controller) != None && PlayerController(Instigator.Controller).MyHud != None)
+			HideStockCrosshair(false);
 	}
 	if (IsMaster())
 	{
@@ -1074,19 +1116,31 @@ simulated function StopScopeView(optional bool bNoAnim)
 	SetScopeView(false);
 	
 	//Restore normal crosshairs if the weapon has none in scope view
-	if (CrosshairMode == CHM_Unreal && bNoCrosshairInScope && bStandardCrosshairOff)
+	if (class'BallisticWeapon'.default.CrosshairMode == CHM_Unreal && bNoCrosshairInScope && bStandardCrosshairOff)
 	{
 		bStandardCrosshairOff = False;
-		PlayerController(Instigator.Controller).myHud.bCrosshairShow = True;
+		HideStockCrosshair(false);
 	}
 	if (ZoomOutSound.Sound != None)	class'BUtil'.static.PlayFullSound(self, ZoomOutSound);
 	PlayScopeDown(bNoAnim);
 }
 */
 
+// Server side check of a handgun the client wants to dual wield with this one: the client's choice can't be trusted
+function bool CanDualWith(BallisticHandgun Other)
+{
+	if (Other == None || Other == self || Other.Owner != Owner)
+		return false;
+	if (bDualBlocked || Other.bDualBlocked)
+		return false;
+	if (Other.Class != Class && (!bDualMixing || !Other.bDualMixing))
+		return false;
+	return true;
+}
+
 function ServerSwap(BallisticHandgun Other)
 {
-	if (Other == None)
+	if (Other == None || Other != OtherGun)
 		return;
 	DetachFromPawn(Instigator);
     Other.PendingHandgun = self;
@@ -1098,7 +1152,7 @@ function ServerSwap(BallisticHandgun Other)
 }
 function SetDualGun(BallisticHandgun NewSlave)
 {
-	if (NewSlave == None)
+	if (!CanDualWith(NewSlave))
 		return;
 	if (OtherGun != None)
 		OtherGun.DetachFromPawn(Instigator);
@@ -1117,6 +1171,7 @@ simulated function CommonDualSelect(BallisticHandgun NewSlave)
 	OtherGun = NewSlave;
 	OtherGun.OtherGun = self;
 	OtherGun.bIsMaster = false;
+	OtherGun.PendingHandgun = None;
 	if (Role == ROLE_Authority)
 		OtherGun.AttachToPawn(Instigator);
 	OtherGun.BringUp();
@@ -1168,7 +1223,7 @@ exec simulated function DualSelect (optional class<Weapon> NewWeaponClass )
 		if ( Inv != self && ClassIsChildOf(Inv.class, class'BallisticHandgun') && !BallisticHandgun(Inv).bDualBlocked)
     	//if ( Inv != self && Inv.Class == Class) //ClassIsChildOf(Inv.class, class'BallisticHandgun') )
     	{
-    		if (Inv.class == class && BallisticHandgun(Inv).HasAmmoLoaded(255))
+    		if (Inv.class == class)
     		{
    				Best = BallisticHandgun(Inv);
     			break;
@@ -1192,9 +1247,9 @@ simulated function DoQuickDraw()
 	{
 		for ( Inv=Instigator.Inventory; Inv!=None; Inv=Inv.Inventory )
     	{		
-    		if ( Inv != self && !BallisticHandgun(Inv).bDualBlocked && BallisticHandgun(Inv).bDualMixing && ClassIsChildOf(Inv.class, class'BallisticHandgun') )
+    		if ( Inv != self && ClassIsChildOf(Inv.class, class'BallisticHandgun') && !BallisticHandgun(Inv).bDualBlocked && BallisticHandgun(Inv).bDualMixing )
 	    	{
-    			if (Inv.class == class && BallisticHandgun(Inv).HasAmmoLoaded(255))
+    			if (Inv.class == class)
     			{
    					Best = BallisticHandgun(Inv);
     				break;
@@ -1216,6 +1271,8 @@ simulated function DoQuickDraw()
 
 function ServerDoQuickDraw(BallisticHandgun Other)
 {
+	if (!CanDualWith(Other))
+		Other = None;
     PendingHandgun = Other;
 }
 
@@ -1252,14 +1309,10 @@ simulated function BallisticWeapon FindQuickDraw(BallisticWeapon CurrentChoice, 
 
 simulated function bool AllowWeapPrevUI()
 {
-	if (OtherGun != None)
-		return false;
 	return Super.AllowWeapPrevUI();
 }
 simulated function bool AllowWeapNextUI()
 {
-	if (OtherGun != None)
-		return false;
 	return Super.AllowWeapNextUI();
 }
 
@@ -1281,7 +1334,7 @@ simulated function Weapon PrevWeapon(Weapon CurrentChoice, Weapon CurrentWeapon)
 			return None;
 		for ( Inv=Instigator.Inventory; Inv!=None; Inv=Inv.Inventory )
 		{
-    		if (Inv != self && !BallisticHandgun(Inv).bDualBlocked && BallisticHandgun(Inv).bDualMixing && ClassIsChildOf(Inv.class, class'BallisticHandgun'))
+    		if (Inv != self && ClassIsChildOf(Inv.class, class'BallisticHandgun') && !BallisticHandgun(Inv).bDualBlocked && BallisticHandgun(Inv).bDualMixing)
     		{
     			if (Inv == OtherGun)
 				{
@@ -1327,7 +1380,7 @@ simulated function Weapon NextWeapon(Weapon CurrentChoice, Weapon CurrentWeapon)
 			return None;
 	    for ( Inv=Instigator.Inventory; Inv!=None; Inv=Inv.Inventory )
     	{
-    		if (Inv != self && !BallisticHandgun(Inv).bDualBlocked && BallisticHandgun(Inv).bDualMixing && ClassIsChildOf(Inv.class, class'BallisticHandgun'))
+    		if (Inv != self && ClassIsChildOf(Inv.class, class'BallisticHandgun') && !BallisticHandgun(Inv).bDualBlocked && BallisticHandgun(Inv).bDualMixing)
 	    	{
 	    		if (bFoundOtherOne)
 	    		{
@@ -1377,7 +1430,9 @@ function AttachToPawn(Pawn P)
 	if (IsSlave())
 	{
 		BoneName = P.GetOffHandBoneFor(self);
-		ThirdPersonActor.SetRelativeRotation(rot(0,32768,0));
+		// a HandgunAttachment has placed itself in InitFor
+		if (HandgunAttachment(ThirdPersonActor) == None)
+			ThirdPersonActor.SetRelativeRotation(rot(0,32768,0));
 	}
 	else
 		BoneName = P.GetWeaponBoneFor(self);
@@ -1396,6 +1451,32 @@ function AttachToPawn(Pawn P)
 	}
 	else
 		P.AttachToBone(ThirdPersonActor,BoneName);
+}
+
+function bool HandlePickupQuery( pickup Item )
+{
+	local Inventory Inv;
+	local int Count;
+
+	// Allow picking up a second handgun of the same type for dual wielding
+	if (class == Item.InventoryType && !bDualBlocked)
+	{
+		for (Inv = Instigator.Inventory; Inv != None; Inv = Inv.Inventory)
+		{
+			if (Inv.class == class)
+				Count++;
+			if (Count >= 2)
+				break;
+		}
+		if (Count < 2)
+		{
+			if ( Inventory == None )
+				return false;
+			return Inventory.HandlePickupQuery(Item);
+		}
+	}
+
+	return Super.HandlePickupQuery(Item);
 }
 
 function GiveTo(Pawn Other, optional Pickup Pickup)
@@ -1520,6 +1601,9 @@ function DropFrom(vector StartLocation)
 
 	if (IsMaster()/* && OtherGun.bCanThrow*/)
 	{
+		// the gun in the other hand goes, thrown as this one would be: with no speed of its own it fell at the
+		// player's feet and was picked straight up again
+		OtherGun.Velocity = Velocity;
 		OtherGun.DropFrom(StartLocation);
 		if (Instigator.Health > 0)
 			return;
@@ -1601,7 +1685,8 @@ simulated function Destroyed()
 
 	if (!IsSlave())
 	{
-		if(Instigator != None && Instigator.Controller != None && PlayerController(Instigator.Controller) != None)
+		// not while another weapon is in hand, see BallisticWeapon.Destroyed
+		if(Instigator != None && (Instigator.Weapon == self || Instigator.Weapon == None) && Instigator.Controller != None && PlayerController(Instigator.Controller) != None)
 		{
 			PlayerController(Instigator.Controller).bZooming = False;
 			PlayerController(Instigator.Controller).DesiredZoomLevel=0.0;
@@ -1609,8 +1694,8 @@ simulated function Destroyed()
 			if (PlayerController(Instigator.Controller).MyHud != None)
 			{
 				if (bStandardCrosshairOff)
-					PlayerController(Instigator.Controller).MyHud.bCrosshairShow = True;
-				else PlayerController(Instigator.Controller).MyHud.bCrosshairShow = PlayerController(Instigator.Controller).MyHud.default.bCrosshairShow;
+					HideStockCrosshair(false);
+				else HideStockCrosshair(false);
 				Instigator.Controller.bRun = 0;
 			}
 		}
@@ -1665,13 +1750,27 @@ simulated function HandgunRaised (BallisticHandgun Other)
 {
 	if (Other == self)
 	{
-		if (Role == ROLE_Authority && !bNeedReload && bNeedCock)
-
-			ServerCockGun();
+		if (!bNeedReload && bNeedCock)
+		{
+			if (Role == ROLE_Authority)
+				ServerCockGun();
+			else
+				CommonCockGun();
+		}
 	}
 }
 
-simulated function LowerHandGun ()	{	GotoState('Lowering');	}
+simulated function LowerHandGun ()
+{
+	// Clean up interrupted reload state so ServerCockGun won't reject cocking when raised
+	if (ReloadState != RS_None)
+	{
+		ReloadState = RS_None;
+		if (Role == ROLE_Authority)
+			bServerReloading = false;
+	}
+	GotoState('Lowering');
+}
 simulated function RaiseHandGun ()	{	GotoState('Raising');	}
 // Special States for gun that is lowered while other is busy
 simulated state DualAction
@@ -1683,7 +1782,8 @@ Begin:
 	OtherGun.SetBoneScale(8, 0.0, OtherGun.SupportHandBone);
 	SafePlayAnim(SelectAnim, 2, 0.1);
 	FinishAnim();
-	OtherGun.HandgunRaised(self);
+	if (OtherGun != None)
+		OtherGun.HandgunRaised(self);
 	HandgunRaised(self);
 	if (ClientState == WS_ReadyToFire)
 		PlayIdle();
@@ -1776,7 +1876,7 @@ simulated function NewDrawWeaponInfo(Canvas C, float YPos)
 		C.CurY = C.ClipY - 196 * ScaleFactor * class'HUD'.default.HudScale - YL;
 		C.DrawText(Temp, false);
 	}
-	// Draw weapon fireing mode
+	// Draw weapon firing mode
 	if (CurrentWeaponMode < WeaponModes.length && !WeaponModes[CurrentWeaponMode].bUnavailable && WeaponModes[CurrentWeaponMode].ModeName != "")
 	{
 		C.Font = GetFontSizeIndex(C, -3 + int(2 * class'HUD'.default.HudScale));
@@ -1887,6 +1987,8 @@ simulated function DisplayDebug(Canvas Canvas, out float YL, out float YPos)
 
 simulated function MeleeHoldImpl()
 {
+	if (OtherGun != None)
+		return;
 	super.MeleeHoldImpl();
 	
 	if (IsMaster())

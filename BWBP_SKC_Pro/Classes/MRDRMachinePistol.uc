@@ -165,7 +165,7 @@ simulated event AnimEnd (int Channel)
 
     GetAnimParams(0, Anim, Frame, Rate);
 
-	if (Anim == 'OpenFire' || Anim == 'Fire' || Anim == CockAnim || Anim == ReloadAnim)
+	if (Anim == 'OpenFire' || Anim == 'Fire' || Anim == CockAnim || Anim == ReloadAnim || Anim == DualReloadAnim || Anim == DualReloadEmptyAnim)
 	{
 		if (MagAmmo - BFireMode[0].ConsumedLoad < 1)
 		{
@@ -250,4 +250,5 @@ defaultproperties
 	LightRadius=3.000000
 	Mesh=SkeletalMesh'BWBP_SKC_Anim.MRDR_FPm'
 	DrawScale=0.300000
+	AltFireHint="Melee spike"
 }

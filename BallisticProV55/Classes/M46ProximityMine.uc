@@ -44,12 +44,15 @@ simulated function PostBeginPlay()
 			if (TeamLightColor == Level.GetLocalPlayerController().GetTeamNum())
 			{
 				TeamLight = SpawnTeamLight();
-				if (Instigator.Controller == Level.GetLocalPlayerController())
-					TeamLight.SetTeamColor(2);
-				else TeamLight.SetTeamColor(TeamLightColor);
-				TeamLight.SetBase(self);
+				if (TeamLight != None)
+				{
+					if (Instigator.Controller == Level.GetLocalPlayerController())
+						TeamLight.SetTeamColor(2);
+					else TeamLight.SetTeamColor(TeamLightColor);
+					TeamLight.SetBase(self);
+				}
 			}
-		}		
+		}
 	}
 }
 
@@ -82,17 +85,21 @@ simulated function BX5TeamLight SpawnTeamLight()
 
 simulated event PostNetReceive()
 {
-	if (TeamLightColor != default.TeamLightColor)
+	// PostNetReceive runs on every replicated update, so only spawn the light once
+	if (TeamLightColor != default.TeamLightColor && TeamLight == None)
 	{
 		if (TeamLightColor == Level.GetLocalPlayerController().GetTeamNum() || class'BallisticReplicationInfo'.default.bUniversalMineLights)
 		{
 			TeamLight = SpawnTeamLight();
-			if (Instigator.Controller == Level.GetLocalPlayerController())
+			if (TeamLight == None)
+				return;
+			// Instigator may not be relevant on this client
+			if (Instigator != None && Instigator.Controller == Level.GetLocalPlayerController())
 				TeamLight.SetTeamColor(2);
 			else TeamLight.SetTeamColor(TeamLightColor);
 			TeamLight.SetBase(self);
 		}
-	}	
+	}
 }
 
 function SteppedOn (Actor Other)
@@ -221,8 +228,9 @@ function BlowUp(vector HitLocation)
 {
 	if (Role < ROLE_Authority)
 		return;
-	// Reverse damage if I was used to lame
-	if(bAntiLameMode)
+	// Reverse damage if I was used to lame, unless the one who set me off is the one who put me there: then I go off as
+	// a mine does, and his death is his own mine's, not a camper's
+	if(bAntiLameMode && !(Stepper != None && (Stepper == OriginalPlacer || (InstigatorController != None && Stepper.Controller == InstigatorController))))
 	{
 		if(Stepper != None && OriginalPlacer != None)
 		class'BallisticDamageType'.static.GenericHurt(OriginalPlacer, 666, Stepper, HitLocation, MomentumTransfer * vect(0,0,1), class'DT_TeleportLamer');

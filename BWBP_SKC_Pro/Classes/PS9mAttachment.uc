@@ -57,13 +57,16 @@ simulated event PostBeginPlay()
 	SetBoneScale (0, 0.0, 'Dart');
 	SetBoneScale (1, 0.0, 'FartAssist');
 }
-simulated event PreBeginPlay()
+
+function InitFor(Inventory I)
 {
-	super.PreBeginPlay();
-	if (class'BallisticReplicationInfo'.static.IsClassic())
+	Super.InitFor(I);
+
+	// A dart that was loaded earlier is still on the pistol
+	if (PS9mPistol(I) != None && PS9mPistol(I).bLoaded)
 	{
-		TracerChance=1;
-		TracerMix=0;
+		bGrenadier = true;
+		IAOverride(true);
 	}
 }
 
@@ -121,26 +124,9 @@ simulated function InstantFireEffects(byte Mode)
 		ImpactManager.static.StartSpawn(HitLocation, mHitNormal, mHitSurf, instigator);
 }
 
-// Return the location of the muzzle.
-// Specifies muzzle because moved tip didn't work (offset the tracer in much the same way as the muzzle)
-simulated function Vector GetModeTipLocation(optional byte Mode)
-{
-    local Coords C;
-	
-	if (Instigator != None && Instigator.IsFirstPerson() && PlayerController(Instigator.Controller).ViewTarget == Instigator)
-	{
-		if (HandGun != None)
-		{
-			C = HandGun.GetBoneCoords('Muzzle');
-		}
-		else
-			C = Instigator.Weapon.GetBoneCoords('Muzzle');
-	}
-	else
-		C = GetBoneCoords('tip');
-		
-    return C.Origin;
-}
+// Where a tracer starts is the pistol base class's business: the tip as it is seen in first person. This class had
+// a version of its own that took the first person gun's Muzzle bone as it lies in the world, which is beside the
+// camera and nowhere near the gun on screen
 
 // Spawn a tracer and water tracer
 simulated function SpawnTracer(byte Mode, Vector V)
@@ -186,6 +172,7 @@ simulated function SpawnTracer(byte Mode, Vector V)
 	if ( Instigator != None && Instigator.PhysicsVolume.bWaterVolume && level.DetailMode == DM_SuperHigh && WaterTracerClass != None &&
 		 WaterTracerMode != MU_None && (WaterTracerMode == MU_Both || (WaterTracerMode == MU_Secondary && Mode != 0) || (WaterTracerMode == MU_Primary && Mode == 0)))
 	{
+		Tracer = None;
 		if (!Instigator.PhysicsVolume.TraceThisActor(WLoc, WNorm, TipLoc, V))
 			Tracer = Spawn(WaterTracerClass, self, , TipLoc, Rotator(WLoc - TipLoc));
 		if (Tracer != None)
@@ -198,7 +185,6 @@ defaultproperties
 	WeaponClass=class'PS9mPistol'
      MuzzleFlashClass=Class'BWBP_SKC_Pro.VSKSilencedFlash'
      ImpactManager=Class'BWBP_SKC_Pro.IM_Tranq'
-	 TracerChance=0
      FlashScale=0.300000
      BrassClass=Class'BWBP_SKC_Pro.Brass_Tranq'
      TracerClass=Class'BWBP_SKC_Pro.TraceEmitter_Tranq'

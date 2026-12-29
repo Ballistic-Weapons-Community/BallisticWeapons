@@ -90,7 +90,7 @@ defaultproperties
 		PreFireAnim=
 		AmmoPerFire=0
 		FireAnim="FireAlt"
-		AimedFireAnim='FireAlt'
+		AimedFireAnim="FireAlt"
 		FireAnimRate=1.100000	
 		FireEffectParams(0)=ShotgunEffectParams'RealisticSecondaryEffectParams_SG'
 	End Object
@@ -196,6 +196,7 @@ defaultproperties
 	Begin Object Class=WeaponParams Name=RealisticParams_Scope
 		//Layout core
 		LayoutName="4X Scope"
+		SpecialHint="-"
 		LayoutTags="scope"
 		Weight=5
 		WeaponPrice=800
@@ -220,6 +221,7 @@ defaultproperties
 		MagAmmo=8
 		bMagPlusOne=True
 		ViewOffset=(X=0.00,Y=20.00,Z=-20.00)
+		bDualBlocked=true
 		WeaponName="M806 .45 Handgun (4X)"
 		RecoilParams(0)=RecoilParams'RealisticRecoilParams_Scope'
 		AimParams(0)=AimParams'RealisticAimParams'
@@ -230,6 +232,7 @@ defaultproperties
 	Begin Object Class=WeaponParams Name=RealisticParams_Shotgun
 		// Layout core
 		LayoutName="Shotgun"
+		SpecialHint="-"
 		LayoutTags="shotgun"
 		Weight=5
 		WeaponPrice=1200

@@ -15,6 +15,7 @@ var() float						TracerChance;	// Chance of tracer effect spawning per trace. 0=
 var() class<BCImpactManager>	ImpactManager;	// Impact manager to use for ListenServer and StandAlone impacts
 var() bool						bDoWaterSplash;	// splash when hitting water, duh...
 var() int                       MaxHits;        // Cannot hit a single target more times than this
+var() float						HeadLocationShare;	// With this share of the pellets that struck a player on the head, the volley is said to have struck the head
 //-----------------------------------------------------------------------------
 //Target collation ------------------------------------------------------------
 struct HitActorInfo
@@ -40,6 +41,12 @@ simulated function ApplyFireEffectParams(FireEffectParams params)
     local ShotgunEffectParams effect_params;
 
     super.ApplyFireEffectParams(params);
+
+    // the server's Shotgun Spread scale
+    XInaccuracy *= class'BallisticReplicationInfo'.default.ShotgunSpreadScale;
+    YInaccuracy *= class'BallisticReplicationInfo'.default.ShotgunSpreadScale;
+    default.XInaccuracy = XInaccuracy;
+    default.YInaccuracy = YInaccuracy;
 
     effect_params = ShotgunEffectParams(params);
 
@@ -82,10 +89,14 @@ function DoFireEffect()
 		DoTrace(StartTrace, R);
 	}
 
-    if (Level.NetMode == NM_DedicatedServer)
+    if (Level.NetMode == NM_DedicatedServer && BW != None)
         BW.RestoreCollisions();
 
 	ApplyHits();
+
+	// Hits can kill the shooter (e.g. explosive shells at point blank), destroying the weapon
+	if (Weapon == None)
+		return;
 
 	// update client's dispersion values before shot
 	if (BallisticShotgunAttachment(Weapon.ThirdPersonActor) != None)
@@ -151,12 +162,13 @@ function OnTraceHit (Actor Other, vector HitLocation, vector TraceStart, vector 
 // Do the trace to find out where bullet really goes
 function DoTrace (Vector InitialStart, Rotator Dir)
 {
-	local int						PenCount, WallCount, WallPenForce;
-	local Vector					End, X, HitLocation, HitNormal, Start, WaterHitLoc, LastHitLoc, ExitNormal;
-	local Material					HitMaterial, ExitMaterial;
+	local int						PenCount, WallCount;
+	local float						WallPenForce;
+	local Vector					End, X, HitLocation, HitNormal, Start, WaterHitLoc, LastHitLoc;
+	local Material					HitMaterial;
 	local float						Dist;
 	local Actor						Other, LastOther;
-	local bool						bHitWall;
+	local bool						bHitWall, bThrough;
 
 	WallPenForce = WallPenetrationForce;
 	BW.UpdatePenetrationStatus(0);
@@ -204,15 +216,21 @@ function DoTrace (Vector InitialStart, Rotator Dir)
 		// Got something interesting
 		if (!Other.bWorldGeometry && Other != LastOther)
 		{
-			OnTraceHit(Other, HitLocation, InitialStart, X, PenCount, WallCount, WallPenForce, WaterHitLoc);
+			OnTraceHit(Other, HitLocation, InitialStart, X, PenCount, WallCount, int(WallPenForce + 0.5), WaterHitLoc);
 		
 			LastOther = Other;
 
-			if (CanPenetrate(Other, HitLocation, X, PenCount))
+			// a shield is measured against the force the walls before have left
+			TraceWallForce = WallPenForce;
+			bTraceWallForce = true;
+			bThrough = CanPenetrate(Other, HitLocation, X, PenCount);
+			bTraceWallForce = false;
+
+			if (bThrough)
 			{
 				PenCount++;
 				
-				Start = HitLocation + (X * Other.CollisionRadius * 2);
+				Start = BodyExit(Other, HitLocation, X);
 				End = Start + X * Dist;
 				Weapon.bTraceWater=true;
 				if (Vehicle(Other) != None)
@@ -235,26 +253,12 @@ function DoTrace (Vector InitialStart, Rotator Dir)
 			if (Other.bCanBeDamaged)
 			{
 				bHitWall = ImpactEffect (HitLocation, HitNormal, HitMaterial, Other, WaterHitLoc);
-				OnTraceHit(Other, HitLocation, InitialStart, X, PenCount, WallCount, WallPenForce, WaterHitLoc);
+				OnTraceHit(Other, HitLocation, InitialStart, X, PenCount, WallCount, int(WallPenForce + 0.5), WaterHitLoc);
 				break;
 			}
 
-			if (
-                    WallCount < MAX_WALLS && WallPenForce > 0 && 
-                    class'WallPenetrationUtil'.static.GoThroughWall
-                    (
-                        Weapon, Instigator, 
-                        HitLocation, HitNormal, 
-                        WallPenForce * SurfaceScale(class'WallPenetrationUtil'.static.GetSurfaceType(Other, HitMaterial)), 
-                        X, Start, 
-                        ExitNormal, ExitMaterial
-                    )
-                )
+			if (WallCount < MAX_WALLS && PenetrateWall(Other, HitLocation, HitNormal, HitMaterial, X, Start, WallPenForce))
 			{
-				WallPenForce -= VSize(Start - HitLocation) / SurfaceScale(class'WallPenetrationUtil'.static.GetSurfaceType(Other, HitMaterial));
-
-				WallPenetrateEffect(Other, HitLocation, HitNormal, HitMaterial);
-				WallPenetrateEffect(Other, Start, ExitNormal, ExitMaterial, true);
 				Weapon.bTraceWater=true;
 				continue;
 			}
@@ -311,8 +315,9 @@ function TrackHit(Actor Target, int Damage, vector HitLocation, bool bHeadshot)
 function ApplyHits()
 {
 	local int i;
-	local Vector MomentumDir;
+	local Vector MomentumDir, HitLocation, HeadLocation;
 	local class <DamageType> HitDamageType;
+	local Pawn P;
 
 	//Log("BallisticShotgunFire::ApplyHits");
 
@@ -325,9 +330,26 @@ function ApplyHits()
 		else 
 			HitDamageType = DamageType;
 
-		MomentumDir = Normal(HitActorInfos[i].LastHitLocation - Instigator.Location);
+		// Where the volley is said to have struck decides which part a body loses when it kills. That was
+		// where the first pellet happened to land. With enough pellets on a player's head it is the head:
+		// the point where a line from the shooter to the head bone enters the player. The pawn looks along
+		// that line for the nearest bone, on this machine's own pose of the skeleton, so the bone is asked
+		// for here too and not worked out from the collision size. (The damage type, and with it the
+		// credit for a head shot, still wants half of the pellets there.)
+		HitLocation = HitActorInfos[i].LastHitLocation;
+		P = Pawn(HitActorInfos[i].HitActor);
+		if (P != None && Vehicle(P) == None && P.DrivenVehicle == None && HitActorInfos[i].HeadHits > 0
+			&& HitActorInfos[i].HeadHits >= HitActorInfos[i].TotalHits * HeadLocationShare)
+		{
+			HeadLocation = P.GetBoneCoords('head').Origin;
+			if (VSize(HeadLocation - P.Location) > 2 * P.CollisionHeight)	// a mesh without that bone
+				HeadLocation = GetHeadLocation(P);
+			HitLocation = HeadLocation + Normal(Instigator.Location - HeadLocation) * P.CollisionRadius;
+		}
 
-		ApplyDamage(HitActorInfos[i].HitActor, HitActorInfos[i].Damage, Instigator, HitActorInfos[i].LastHitLocation, MomentumDir * KickForce * HitActorInfos[i].TotalHits, HitDamageType);
+		MomentumDir = Normal(HitLocation - Instigator.Location);
+
+		ApplyDamage(HitActorInfos[i].HitActor, HitActorInfos[i].Damage, Instigator, HitLocation, MomentumDir * KickForce * HitActorInfos[i].TotalHits, HitDamageType);
 
 		HitActorInfos[i].HitActor = None;
 	}
@@ -360,7 +382,7 @@ simulated function bool ImpactEffect(vector HitLocation, vector HitNormal, Mater
 	if (!Other.bWorldGeometry && Mover(Other) == None)
 		return false;
 
-	if (!bAISilent)
+	if (!bAISilent && Instigator != None)
 		Instigator.MakeNoise(1.0);
 
 	if (ImpactManager == None || !Weapon.EffectIsRelevant(HitLocation,false))
@@ -384,6 +406,7 @@ simulated function bool ImpactEffect(vector HitLocation, vector HitNormal, Mater
 defaultproperties
 {
      TracerChance=0.500000
+     HeadLocationShare=0.250000
      TraceRange=(Min=500.000000,Max=2000.000000)
 	 WallPenetrationForce=0.000000
 	 bPenetrate=False

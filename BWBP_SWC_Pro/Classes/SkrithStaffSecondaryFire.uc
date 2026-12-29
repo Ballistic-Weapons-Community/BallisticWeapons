@@ -69,7 +69,7 @@ function ApplyDamage(Actor Target, int Damage, Pawn Instigator, vector HitLocati
 
 	HealVehicle = Vehicle(Target);
 
-	if ( HealVehicle != None && HealVehicle.TeamLink(Instigator.GetTeamNum()) )
+	if ( HealVehicle != None && Instigator != None && HealVehicle.TeamLink(Instigator.GetTeamNum()) )
 	{
 		HealVehicle.HealDamage(AdjustedDamage, Instigator.Controller, DamageType);
 		return;
@@ -118,7 +118,8 @@ function DoTrace (Vector InitialStart, Rotator Dir)
 			{
 				OnTraceHit(Other, HitLocation, InitialStart, X, 0, 0, 0);
 				
-				if (Pawn(Other) != None)
+				// (a server's rewound collision counts as the player it stands for)
+				if (class'UnlaggedPawnCollision'.static.PawnOf(Other) != None)
 					++SuccessiveHits;
 				
 				if (Vehicle(Other) != None)
@@ -127,7 +128,10 @@ function DoTrace (Vector InitialStart, Rotator Dir)
 				else if (Mover(Other) == None)
 				{
 					bHitWall = true;
-					SendFireEffect(Other, HitLocation, HitNormal, HitMaterial.SurfaceType);
+					if (HitMaterial != None)
+						SendFireEffect(Other, HitLocation, HitNormal, HitMaterial.SurfaceType);
+					else
+						SendFireEffect(Other, HitLocation, HitNormal, 6);
 					break;
 				}
 			}

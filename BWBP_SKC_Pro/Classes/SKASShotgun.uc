@@ -38,8 +38,11 @@ simulated function OnWeaponParamsChanged()
 	}
 }
 
+// Comes from the client and spreads the extra traces of a tick: no more than two turns a second
 function SetServerTurnVelocity (int NewTVYaw, int NewTVPitch)
 {
+	NewTVYaw = Clamp(NewTVYaw, -131072, 131072);
+	NewTVPitch = Clamp(NewTVPitch, -131072, 131072);
 	SKASPrimaryFire(FireMode[0]).TurnVelocity.Yaw = NewTVYaw;
 	SKASPrimaryFire(FireMode[0]).TurnVelocity.Pitch = NewTVPitch;
 }
@@ -210,6 +213,10 @@ function GiveTo(Pawn Other, optional Pickup Pickup)
 
 	if ( Instigator.Weapon != W )
 		W.ClientWeaponSet(bPossiblySwitch);
+
+	// MagAmmo is only replicated when it changes, so the owner needs it now, as in BallisticWeapon.GiveTo
+	if (Role == ROLE_Authority)
+		ClientSetMagAmmo(MagAmmo);
 		
 	//Disable aim for weapons picked up by AI-controlled pawns
 	bAimDisabled = default.bAimDisabled || !Instigator.IsHumanControlled();
@@ -388,4 +395,5 @@ defaultproperties
     Mesh=SkeletalMesh'BWBP_SKC_Anim.SKAS_FPm'
     DrawScale=0.30000
     Skins(0)=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny'
+	AltFireHint="Triple blast (hold)"
 }

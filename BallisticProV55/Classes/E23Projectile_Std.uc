@@ -14,7 +14,7 @@ simulated function HitWall(vector HitNormal, actor Wall)
 	local int AdjustedDamage;
 
 	HealVehicle = Vehicle(Wall);
-	if ( HealVehicle != None && HealVehicle.TeamLink(Instigator.GetTeamNum()) )
+	if ( HealVehicle != None && Instigator != None && HealVehicle.TeamLink(Instigator.GetTeamNum()) )
 	{
 		AdjustedDamage = default.Damage * Instigator.DamageScaling * MyDamageType.default.VehicleDamageScaling;
 		if (Instigator.HasUDamage())
@@ -68,13 +68,13 @@ simulated function DoDamage(Actor Other, vector HitLocation)
 	HealObjective = DestroyableObjective(Other);
 	if ( HealObjective == None )
 		HealObjective = DestroyableObjective(Other.Owner);
-	if ( HealObjective != None && HealObjective.TeamLink(Instigator.GetTeamNum()) )
+	if ( HealObjective != None && Instigator != None && HealObjective.TeamLink(Instigator.GetTeamNum()) )
 	{
 		HealObjective.HealDamage(AdjustedDamage, InstigatorController, myDamageType);
 		return;
 	}
 	HealVehicle = Vehicle(Other);
-	if ( HealVehicle != None && HealVehicle.TeamLink(Instigator.GetTeamNum()) )
+	if ( HealVehicle != None && Instigator != None && HealVehicle.TeamLink(Instigator.GetTeamNum()) )
 	{
 		HealVehicle.HealDamage(AdjustedDamage, InstigatorController, myDamageType);
 		return;

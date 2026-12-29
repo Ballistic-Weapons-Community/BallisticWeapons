@@ -73,7 +73,7 @@ function AdjustPlayerDamage( out int Damage, Pawn InstigatedBy, Vector HitLocati
 
     else if ( CheckReflect(HitLocation, HitNormal, 0.6) )
     {
-    	if (class<BallisticDamageType>(DamageType).default.bCanBeBlocked)
+    	if (class<BallisticDamageType>(DamageType) != None && class<BallisticDamageType>(DamageType).default.bCanBeBlocked)
     	{
     		Damage = 0;
     		Momentum *= 2;
@@ -220,6 +220,10 @@ function GiveTo(Pawn Other, optional Pickup Pickup)
 	
 	W.ClientWeaponSet(False);
 
+	// MagAmmo is only replicated when it changes, so the owner needs it now, as in BallisticWeapon.GiveTo
+	if (Role == ROLE_Authority)
+		ClientSetMagAmmo(MagAmmo);
+
     if ( !bJustSpawned )
 	{
         for (m = 0; m < NUM_FIRE_MODES; m++)
@@ -274,4 +278,5 @@ defaultproperties
 	DrawScale=0.600000
 	SoundVolume=150
 	TransientSoundRadius=256.000000
+	AltFireHint="Place sandbags"
 }

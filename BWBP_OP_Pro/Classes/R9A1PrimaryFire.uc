@@ -131,13 +131,12 @@ defaultproperties
 	DamageTypeArm=Class'BWBP_OP_Pro.DTR9A1Rifle'
 	PenetrateForce=150
 	bPenetrate=True
-	ClipFinishSound=(Sound=Sound'BW_Core_WeaponSound.NRP57.NRP57-ClipOut',Volume=0.800000,Radius=48.000000,Pitch=1.250000,bAtten=True)
+	ClipFinishSound=(Sound=Sound'BW_Core_WeaponSound.NRP57.NRP57-ClipOut',Volume=0.800000,Radius=48.000000,Pitch=1.250000,batten=false)
 	DryFireSound=(Sound=Sound'BW_Core_WeaponSound.Misc.DryRifle',Volume=0.700000)
 	bCockAfterEmpty=True
 	MuzzleFlashClass=Class'BallisticProV55.R9FlashEmitter'
 	FlashScaleFactor=1.400000
 	BrassClass=Class'BallisticProV55.Brass_Rifle'
-	BrassOffset=(X=-40.000000,Y=-2.000000,Z=6.000000)
 	AimedFireAnim="AimedFire"
 	FireRecoil=192.000000
 	FireChaos=0.450000

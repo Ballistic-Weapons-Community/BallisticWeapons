@@ -97,14 +97,14 @@ simulated event ModeDoFire()
 simulated function ApplyRecoil ()
 {
 	if (BW != None)
-		BW.AddRecoil(FireRecoil, ThisModeNum);
+		BW.AddRecoil(FireRecoil, ThisModeNum, ThisModeNum);
 }
 
 function ApplyDamage(Actor Victim, int Damage, Pawn Instigator, vector HitLocation, vector MomentumDir, class<DamageType> DamageType)
 {
 	super.ApplyDamage (Victim, Damage, Instigator, HitLocation, MomentumDir, DamageType);
 	
-	if (Victim.bProjTarget)
+	if (Victim != None && Victim.bProjTarget)
 	{
 		BW.TargetedHurtRadius(3 * (1 + 5*FMax(0, AM67Pistol(Weapon).LaserAmmo - 0.5)), 10, class'DTAM67Laser', 0, HitLocation, Pawn(Victim));
 	}

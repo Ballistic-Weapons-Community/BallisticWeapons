@@ -71,9 +71,11 @@ function float ResolveDamageFactors(Actor Other, vector TraceStart, vector HitLo
 		return Super.ResolveDamageFactors(Other, TraceStart, HitLocation, Penetratecount, WallCount, WallPenForce, WaterHitLocation);
 }
 
+// Always a primary hit - reporting suppressed shots as alt fire played the melee anim in third person.
+// RS8Attachment uses its own bSilenced for the suppressed flash instead.
 simulated function SendFireEffect(Actor Other, vector HitLocation, vector HitNormal, int Surf, optional vector WaterHitLoc)
 {
-	BallisticAttachment(Weapon.ThirdPersonActor).BallisticUpdateHit(Other, HitLocation, HitNormal, Surf, RS8Pistol(Weapon).bSilenced, WaterHitLoc);
+	BallisticAttachment(Weapon.ThirdPersonActor).BallisticUpdateHit(Other, HitLocation, HitNormal, Surf, false, WaterHitLoc);
 }
 
 function ServerPlayFiring()
@@ -123,7 +125,7 @@ function PlayFiring()
 	// End code from normal PlayFiring()
 	
 	if (RS8Pistol(Weapon) != None && RS8Pistol(Weapon).bSilenced && SilencedFireSound.Sound != None)
-		Weapon.PlayOwnedSound(SilencedFireSound.Sound,SilencedFireSound.Slot,SilencedFireSound.Volume,,SilencedFireSound.Radius,,true);
+		Weapon.PlayOwnedSound(SilencedFireSound.Sound,SilencedFireSound.Slot,SilencedFireSound.Volume,,SilencedFireSound.Radius,,false);
 	else if (BallisticFireSound.Sound != None)
 		Weapon.PlayOwnedSound(BallisticFireSound.Sound,BallisticFireSound.Slot,BallisticFireSound.Volume,,BallisticFireSound.Radius);
 
@@ -143,17 +145,16 @@ defaultproperties
 	bPenetrate=True
 	MuzzleFlashClass=Class'BallisticProV55.XK2FlashEmitter'
 	BrassClass=Class'BallisticProV55.Brass_Pistol'
-	BrassOffset=(X=-14.000000,Z=-5.000000)
 	FireRecoil=192.000000
 	FireChaos=0.250000
 	XInaccuracy=96.000000
 	YInaccuracy=96.000000
-	SilencedFireSound=(Sound=Sound'BW_Core_WeaponSound.Pistol.RSP-SilenceFire',Volume=0.700000,Radius=48.000000,bAtten=True)
+	SilencedFireSound=(Sound=Sound'BW_Core_WeaponSound.Pistol.RSP-SilenceFire',Volume=0.700000,Radius=48.000000,batten=false)
 	BallisticFireSound=(Sound=Sound'BW_Core_WeaponSound.Pistol.RSP-Fire',Volume=1.100000)
 	bPawnRapidFireAnim=True
 	FireEndAnim=
 	FireAnimRate=2
-	AimedFireAnim='SightFire'
+	AimedFireAnim="SightFire"
 	FireRate=0.20000
 	AmmoClass=Class'BallisticProV55.Ammo_RS8Bullets'
 

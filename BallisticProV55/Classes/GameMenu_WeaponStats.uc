@@ -18,6 +18,7 @@ var Automated GUISectionBackground  GenBack, PriBack, AltBack;
 var Automated GUIButton			    BDone;
 var automated GUIHeader 		    MyHeader;
 var automated GUIListBox			lb_Weapons;
+var BC_ListSearch			Search;		// the search row over the weapon list
 var automated GUILabel			    l_WeaponCaption, 
 											lb_DShot, lb_DPS, lb_TTK, lb_RPM, lb_Recoil, lb_RPS,
 											lb_DShotAlt, lb_DPSAlt, lb_TTKAlt, lb_RPMAlt, lb_RecoilAlt, lb_RPSAlt,
@@ -44,12 +45,9 @@ var() localized string Headings[10];
 function InitBaselineParams()
 {
     local class<BallisticWeaponParams> params;
-    local int GameStyleIndex;
     local FireEffectParams.FireModeStats fire_stats;
 
-    GameStyleIndex = class'BallisticReplicationInfo'.default.GameStyle;
-
-    params = BaselineClass.default.ParamsClasses[GameStyleIndex];
+    params = BaselineClass.static.GetParams();
 
     fire_stats = params.static.GetFireStats();
     
@@ -174,6 +172,7 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 	cb_Display.bReadOnly = True;
 
 	LoadList();
+	Search = class'BC_ListSearch'.static.Create(self, lb_Weapons, lb_Weapons.List);
 	bInitialized = true;
 	cb_Display.SetIndex(1);
 	SwitchDisplay(cb_Display.GetIndex());
@@ -203,6 +202,7 @@ function LoadList()
 		Index[j] = j+1;
 
 	class'BC_WeaponInfoCache'.static.GetBWWeps(WIRecs);
+	class'BC_WeaponInfoCache'.static.SortWeaponInfos(WIRecs);
 	
 	for(i=0;i<WIRecs.length;i++)
 	{
@@ -305,15 +305,11 @@ function UpdateInfo()
 
 	local FireEffectParams.FireModeStats FS, AFS;
 
-    local int GameStyleIndex;
-
-    GameStyleIndex = class'BallisticReplicationInfo'.default.GameStyle;
-	
 	//FIXME DynamicLoadObject
 	BW = class<BallisticWeapon>(DynamicLoadObject(lb_Weapons.List.GetExtra(), class'Class', True));
 
 	if (BW != None)
-        params = BW.default.ParamsClasses[GameStyleIndex];
+        params = BW.static.GetParams();
 
     if (params != None)
 	{

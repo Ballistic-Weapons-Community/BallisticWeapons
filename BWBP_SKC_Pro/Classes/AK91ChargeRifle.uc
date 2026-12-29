@@ -29,7 +29,7 @@ var   Supercharger_ChargeControl	ChargeControl;
 replication
 {
 	reliable if (ROLE==ROLE_Authority)
-		ClientSetHeat, ChargeControl;
+		ClientSetHeat;
 }
 
 
@@ -73,7 +73,7 @@ simulated event WeaponTick(float DT)
 simulated function AddHeat(float Amount)
 {
 	HeatLevel = FClamp(HeatLevel + Amount, 0, MaxHeatLevel);
-	AK91PrimaryFire(FireMode[0]).FireRate = AK91PrimaryFire(FireMode[0]).Params.FireInterval;
+	AK91PrimaryFire(FireMode[0]).FireRate = AK91PrimaryFire(FireMode[0]).ScaledFireInterval();
 	
 	if (HeatLevel >= 9.5)
 	{
@@ -151,6 +151,10 @@ function GiveTo(Pawn Other, optional Pickup Pickup)
 
 	if ( Instigator.Weapon != W )
 		W.ClientWeaponSet(bPossiblySwitch);
+
+	// MagAmmo is only replicated when it changes, so the owner needs it now, as in BallisticWeapon.GiveTo
+	if (Role == ROLE_Authority)
+		ClientSetMagAmmo(MagAmmo);
 		
 	//Disable aim for weapons picked up by AI-controlled pawns
 	bAimDisabled = default.bAimDisabled || !Instigator.IsHumanControlled();
@@ -231,7 +235,7 @@ function ConicalBlast(float DamageAmount, float DamageRadius, vector Aim)
 			if (Pawn(Victims) != None)
 			{
 				ChargeControl.FireSinge(Pawn(Victims), Instigator, 2, int(HeatLevel)); //The 2 designates this weapon is an AK91, used for death messages, adds HeatLevel # of zaps
-				if ( Pawn(Victims).bProjTarget)
+				if (Pawn(Victims) != None && Pawn(Victims).bProjTarget)
 					Pawn(Victims).AddVelocity(vect(0,0,200) + (Normal(Victims.Acceleration) * -FMin(Pawn(Victims).GroundSpeed, VSize(Victims.Velocity)) + Normal(dir) * 3000 * damageScale));
 			}
 
@@ -472,4 +476,5 @@ defaultproperties
      DrawScale=0.30000
      SoundPitch=56
      SoundRadius=32.000000
+	AltFireHint="Shockwave (vents heat)"
 }

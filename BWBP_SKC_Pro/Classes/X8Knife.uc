@@ -104,6 +104,7 @@ simulated function CheckNoGrenades()
         		GW.MyWeaponClass = class;
 				GW.GiveTo(Instigator);
 			}
+			class'NullGun'.static.GiveToUnarmedBot(Instigator, self);
 		}
 
 		if (Instigator != None)
@@ -164,7 +165,7 @@ function AdjustPlayerDamage( out int Damage, Pawn InstigatedBy, Vector HitLocati
 	if (InstigatedBy != None && InstigatedBy.Controller != None && InstigatedBy.Controller.SameTeamAs(InstigatorController))
 		return;
 		
-	if (VSize(Instigator.Location - InstigatedBy.Location) < 512 && VSize(Momentum) < 60)
+	if (InstigatedBy != None && VSize(Instigator.Location - InstigatedBy.Location) < 512 && VSize(Momentum) < 60)
 		Momentum = vect(0,0,0);
 	else Momentum *= 0.5;
 		
@@ -216,9 +217,14 @@ function float GetAIRating()
 		
 	if (B.Enemy == None)
 		return 0; // almost certainly useless against non-humans
-		
+
 	Dir = B.Enemy.Location - Instigator.Location;
 	Dist = VSize(Dir);
+
+	// Up close the blade is as good as its AIRating. Further out it is only worth drawing to strike an enemy
+	// from behind (below): from AIRating at any range, bots drew knives over guns that rate low at range (PUMA)
+	if (FireMode[0] != None && Dist < FireMode[0].MaxRange() * 2)
+		Rating = AIRating;
 	
 	// favour melee when attacking the enemy's back
 	if (vector(B.Enemy.Rotation) dot Normal(Dir) < 0.0)
@@ -260,7 +266,7 @@ defaultproperties
 	bCanBlock=False
 	KnifeBone="Blade"
 	PinBone="Pin"
-	PinPullSound=(Sound=Sound'BW_Core_WeaponSound.NRP57.NRP57-ClipOut',Volume=0.075000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.600000,bAtten=True)
+	PinPullSound=(Sound=Sound'BW_Core_WeaponSound.NRP57.NRP57-ClipOut',Volume=0.075000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.600000,batten=false)
 	TeamSkins(0)=(RedTex=Shader'BW_Core_WeaponTex.Hands.RedHand-Shiny',BlueTex=Shader'BW_Core_WeaponTex.Hands.BlueHand-Shiny')
 	BigIconMaterial=Texture'BWBP_SKC_Tex.BigIcon_X8'
 	BigIconCoords=(Y1=25,Y2=230)
@@ -311,4 +317,5 @@ defaultproperties
 	ItemName="X8 Ballistic Knife"
 	Mesh=SkeletalMesh'BWBP_SKC_Anim.X8Knife_FPm'
 	DrawScale=0.300000
+	AltFireHint="Throw knife (hold)"
 }

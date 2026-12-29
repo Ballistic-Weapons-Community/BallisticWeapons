@@ -75,7 +75,8 @@ function ServerSwitchWeaponMode (byte NewMode)
 		NetUpdateTime = Level.TimeSeconds - 1;
 	}
 	
-	R9A1Attachment(ThirdPersonActor).CurrentTracerMode = CurrentWeaponMode;
+	if (ThirdPersonActor != None)
+		R9A1Attachment(ThirdPersonActor).CurrentTracerMode = CurrentWeaponMode;
 		
 	for (m=0; m < NUM_FIRE_MODES; m++)
 		if (FireMode[m] != None && FireMode[m].bIsFiring)
@@ -84,7 +85,8 @@ function ServerSwitchWeaponMode (byte NewMode)
 	bServerReloading = true;
 
 	if (BallisticAttachment(ThirdPersonActor) != None && BallisticAttachment(ThirdPersonActor).ReloadAnim != '')
-		Instigator.SetAnimAction('ReloadGun');
+		if (Instigator.IsA('BallisticPawn'))
+			Instigator.SetAnimAction('ReloadGun');
 
 	CommonStartReload(0);	//Server animation
 	ClientStartReload(0);	//Client animation
@@ -144,7 +146,7 @@ simulated function bool PutDown()
 
 simulated function NewDrawWeaponInfo(Canvas C, float YPos)
 {
-	local float		ScaleFactor, XL, YL, YL2, SprintFactor;
+	local float		ScaleFactor, XL, YL, YL2;
 	local string	Temp;
 	local int i;
 	local byte StartMode;
@@ -214,21 +216,7 @@ simulated function NewDrawWeaponInfo(Canvas C, float YPos)
 		}
 	}
 	
-	// This is pretty damn disgusting, but the weapon seems to be the only way we can draw extra info on the HUD
-	// Would be nice if someone could have a HUD function called along the inventory chain
-	if (SprintControl != None && SprintControl.Stamina < SprintControl.MaxStamina)
-	{
-		SprintFactor = SprintControl.Stamina / SprintControl.MaxStamina;
-		C.CurX = C.OrgX  + 5    * ScaleFactor * class'HUD'.default.HudScale;
-		C.CurY = C.ClipY - 330  * ScaleFactor * class'HUD'.default.HudScale;
-		if (SprintFactor < 0.2)
-			C.SetDrawColor(255, 0, 0);
-		else if (SprintFactor < 0.5)
-			C.SetDrawColor(64, 128, 255);
-		else
-			C.SetDrawColor(0, 0, 255);
-		C.DrawTile(Texture'Engine.MenuWhite', 200 * ScaleFactor * class'HUD'.default.HudScale * SprintFactor, 30 * ScaleFactor * class'HUD'.default.HudScale, 0, 0, 1, 1);
-	}
+
 }
 //===========================================================================
 // Dual scoping
@@ -420,15 +408,17 @@ function byte BestMode()
 	{
 		if (CurrentWeaponMode != 2)
 		{
-			CurrentWeaponMode = 2;
-			R9A1PrimaryFire(FireMode[0]).SwitchWeaponMode(CurrentWeaponMode);
+			CommonSwitchWeaponMode(2);
+			if (ThirdPersonActor != None)
+				R9A1Attachment(ThirdPersonActor).CurrentTracerMode = CurrentWeaponMode;
 		}
 	}
 	
 	else if (CurrentWeaponMode != 0)
 	{
-		CurrentWeaponMode = 0;
-		R9A1PrimaryFire(FireMode[0]).SwitchWeaponMode(CurrentWeaponMode);
+		CommonSwitchWeaponMode(0);
+		if (ThirdPersonActor != None)
+			R9A1Attachment(ThirdPersonActor).CurrentTracerMode = CurrentWeaponMode;
 	}
 	
 	LastModeChangeTime = level.TimeSeconds;
@@ -531,4 +521,5 @@ defaultproperties
 	Mesh=SkeletalMesh'BWBP_OP_Anim.R9A1_FPm'
 	DrawScale=0.300000
 	SightAnimScale=0.25
+	AltFireHint="Scope"
 }

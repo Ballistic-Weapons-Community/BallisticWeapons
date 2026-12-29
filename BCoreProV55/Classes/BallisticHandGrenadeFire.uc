@@ -96,6 +96,10 @@ function SpawnProjectile (Vector Start, Rotator Dir)
   //local float Speed, DetonateDelay;
 
 	Proj = Spawn (ProjectileClass,,, Start, Dir);
+
+	if (Proj == None)
+		return;
+
 	Proj.Instigator = Instigator;
 
 	if (BallisticHandGrenadeProjectile(Proj) == None)
@@ -106,6 +110,12 @@ function SpawnProjectile (Vector Start, Rotator Dir)
 		CalculateThrowSpeed(Proj.Speed), 
 		CalculateDetonateDelay(BallisticHandGrenadeProjectile(Proj).DetonateDelay)
 	);
+}
+
+// A throw: the server's Fire Rate scale is for guns
+simulated function bool FireRateScales()
+{
+	return false;
 }
 
 defaultproperties

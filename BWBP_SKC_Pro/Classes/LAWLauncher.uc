@@ -67,6 +67,11 @@ simulated function OutOfAmmo()
 	
 	if (bPreventReload)
 		return;
+
+	// In unlimited ammo modes (GunGame, Arena), don't auto-switch;
+	// the game mode timer will replenish ammo shortly
+	if (class'BallisticReplicationInfo'.default.bNoReloading)
+		return;
 	
     DoAutoSwitch();
 }
@@ -393,4 +398,5 @@ defaultproperties
 	LightRadius=12.000000
 	Mesh=SkeletalMesh'BWBP_SKC_Anim.LAW_FPm'
 	DrawScale=0.300000
+	AltFireHint="Shockwave rocket"
 }

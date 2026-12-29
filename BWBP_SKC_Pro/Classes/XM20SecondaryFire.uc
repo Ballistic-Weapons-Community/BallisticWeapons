@@ -29,27 +29,6 @@ var() sound		ChargeSound;
 var() sound		PowerFireSound;
 var() sound		RegularFireSound;
 
-function StartBerserk()
-{
-	super.StopBerserk();
-	if (XM20Carbine(BW).bOvercharged)
-		FireRate=default.OverChargedFireRate*0.75;
-}
-
-function StopBerserk()
-{
-	super.StopBerserk();
-	if (XM20Carbine(BW).bOvercharged)
-		FireRate=default.OverChargedFireRate;
-}
-
-function StartSuperBerserk()
-{
-	super.StartSuperBerserk();
-	if (XM20Carbine(BW).bOvercharged)
-		FireRate = default.OverChargedFireRate/Level.GRI.WeaponBerserk;
-}
-
 simulated state Shield
 {
 	simulated function bool AllowFire()
@@ -215,7 +194,7 @@ simulated state Laser
 		}
 		bLaserFiring=true;
 
-		if (!bAISilent)
+		if (!bAISilent && Instigator != None)
 			Instigator.MakeNoise(1.0);
 
 		if (Level.NetMode == NM_DedicatedServer)
@@ -227,10 +206,13 @@ simulated state Laser
 			Aim = GetFireAim(StartTrace);
 			Aim = Rotator(GetFireSpread() >> Aim);
 			DoTrace(StartTrace, Aim);
+			// A kill can get the shooter removed (a bot the match has too many of), which destroys the weapon
+			if (BW == None)
+				return;
 			ApplyRecoil();
 		}
 
-		if (Level.NetMode == NM_DedicatedServer)
+		if (Level.NetMode == NM_DedicatedServer && BW != None)
 			BW.RestoreCollisions();
 
 		SetTimer(FMin(0.1, FireRate/2), false);
@@ -307,8 +289,7 @@ simulated function SwitchLaserMode (byte NewMode)
 		XM20Carbine(BW).bOvercharged=false;
 		XM20Carbine(BW).ChargeRate=XM20Carbine(BW).default.ChargeRate;
     }
-	if (Weapon.bBerserk)
-		FireRate *= 0.75;
+	// The mode switch has just applied the mode's params, and StartBerserk with them
 	if ( Level.GRI.WeaponBerserk > 1.0 )
 	    FireRate /= Level.GRI.WeaponBerserk;
 }
@@ -352,7 +333,7 @@ simulated function TargetedHurtRadius( float DamageAmount, float DamageRadius, c
 	foreach Weapon.VisibleCollidingActors( class 'Actor', Victims, DamageRadius, HitLocation )
 	{
 		// don't let blast damage affect fluid - VisibleCollisingActors doesn't really work for them - jag
-		if( (Victims != self) && (Victims.Role == ROLE_Authority) && UnrealPawn(Victim)==None && (!Victims.IsA('FluidSurfaceInfo')) && Victims != Victim)
+		if( (Victims != self) && (Victims.Role == ROLE_Authority) && UnrealPawn(Victim)==None && (!Victims.IsA('FluidSurfaceInfo')) && Victims != Victim && !BW.StoodInByRewind(Victims))
 		{
 			dir = Victims.Location - HitLocation;
 			dist = FMax(1,VSize(dir));
@@ -374,6 +355,7 @@ simulated function TargetedHurtRadius( float DamageAmount, float DamageRadius, c
 
 defaultproperties
 {
+	bPredictRecoil=False
 	 FireSoundLoop=Sound'BWBP_SKC_Sounds.XM20.XM20-Lase'
      ChargeSound=Sound'BWBP_SKC_Sounds.XM20.XM20-SpartanChargeSound'
 //	 ChargeSound=Sound'BWBP_SKC_Sounds.BeamCannon.Beam-Charge'

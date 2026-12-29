@@ -29,6 +29,10 @@ event Initialized()
 {
 	PC = ViewportOwner.Actor;
 	SplashStartTime=PC.Level.TimeSeconds;
+
+	// a new level: nothing is hidden yet, and the old HUD is gone
+	class'BallisticWeapon'.default.bStockCrosshairHidden = false;
+	class'BallisticWeapon'.default.bStockCrosshairApplied = false;
 }
 
 function DrawSplash( canvas C )
@@ -108,6 +112,10 @@ function Tick(float DT)
 
 function PostRender( canvas C )
 {
+	// The HUD has drawn: give it its crosshair setting back, see BallisticWeapon.HideStockCrosshair
+	if (ViewportOwner.Actor != None)
+		class'BallisticWeapon'.static.RestoreStockCrosshair(ViewportOwner.Actor.MyHud);
+
 	C.Style = 5; //STY_Alpha
 	ScaleFactor = float(C.SizeX) / 1600;
 
@@ -132,9 +140,23 @@ static function BallisticInteraction Launch (PlayerController ThePC)
 	return NI;
 }
 
+// A gun with a screen makes itself the client of a ScriptedTexture, which stays in memory with its package when the level
+// goes. A level's actors go without Destroyed, so the texture would go on naming a gun that is gone, and the next thing to
+// draw it (the preloader draws every weapon) would call RenderTexture on whatever is at that address by then
+final function ReleaseScriptedTextures()
+{
+	local ScriptedTexture Tex;
+
+	foreach AllObjects(class'ScriptedTexture', Tex)
+		Tex.Client = None;
+}
+
 event NotifyLevelChange()
 {
+	ReleaseScriptedTextures();
 	PC = None;
+	BPRI = None;
+	KLRI = None;
 	Master.RemoveInteraction(self);
 }
 

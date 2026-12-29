@@ -32,7 +32,8 @@ function SpawnProjectile (Vector Start, Rotator Dir)
 	local float DetonateDelay;
 
 	Proj = Spawn (ProjectileClass,,, Start, Dir);
-	Proj.Instigator = Instigator;
+	if (Proj != None)
+		Proj.Instigator = Instigator;
 	if (PumaProjectileRanged(Proj) != None)
 	{
 
@@ -54,7 +55,7 @@ function SetDet(float DetDist)
 
 simulated function AdjustProps(byte NewMode)
 {
-	FireRate = Params.FireInterval;
+	FireRate = ScaledFireInterval();
 
 	if (PumaRepeater(BW).PriDetRangeM < 30 && NewMode == 2) //Range
 	{
@@ -74,7 +75,7 @@ simulated function SwitchCannonMode (byte NewMode)
 {
 	LastFireMode = NewMode;
 	
-	FireRate = Params.FireInterval;
+	FireRate = ScaledFireInterval();
 	if (PumaRepeater(BW).PriDetRangeM < 30 && NewMode == 2) //Range
 	{
 		if (class'BallisticReplicationInfo'.static.IsArena() || class'BallisticReplicationInfo'.static.IsTactical())
@@ -93,7 +94,7 @@ simulated function SwitchCannonMode (byte NewMode)
 
 function StartBerserk()
 {
-	FireRate = Params.FireInterval;
+	FireRate = ScaledFireInterval();
 
 	if (PumaRepeater(BW).PriDetRangeM < 30 && BW.CurrentWeaponMode == 2)
 	{
@@ -110,7 +111,7 @@ function StartBerserk()
 
 function StopBerserk()
 {
-	FireRate = Params.FireInterval;
+	FireRate = ScaledFireInterval();
 	
 	if (PumaRepeater(BW).PriDetRangeM < 30 && BW.CurrentWeaponMode == 2)
 	{
@@ -126,7 +127,7 @@ function StopBerserk()
 
 function StartSuperBerserk()
 {
-	FireRate = Params.FireInterval;
+	FireRate = ScaledFireInterval();
 	
 	if (PumaRepeater(BW).PriDetRangeM < 30 && BW.CurrentWeaponMode == 2)
 	{
@@ -146,7 +147,7 @@ defaultproperties
 	SpawnOffset=(X=15.000000,Y=10.000000,Z=-9.000000)
 	MuzzleFlashClass=Class'BallisticProV55.M50M900FlashEmitter'
 	BrassClass=Class'BWBP_SKC_Pro.Brass_PUMA'
-	BrassOffset=(X=-20.000000)
+	BrassBone="Weapon"
 	FireRecoil=128.000000
 	BallisticFireSound=(Sound=Sound'BWBP_SKC_Sounds.PUMA.PUMA-Fire')
 	bSplashDamage=True

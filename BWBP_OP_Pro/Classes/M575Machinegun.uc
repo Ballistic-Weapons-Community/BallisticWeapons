@@ -41,7 +41,7 @@ const ChargeInterval = 0.5;
 replication
 {
 	reliable if (Role < ROLE_Authority)
-		ServerSwitchAmplifier;	
+		ServerSwitchAmplifier, ServerSwitchScopeType;	
 	reliable if (Role == ROLE_Authority)
 		IceCharge, ClientSetHeat;
 }
@@ -69,78 +69,6 @@ simulated event Tick(float DT)
 	}
 	super.Tick(DT);
 }
-
-/*function Notify_Deploy()
-{
-	local vector HitLoc, HitNorm, Start, End;
-	local actor T;
-	local Rotator CompressedEq;
-    local BallisticTurret Turret;
-    local int Forward;
-
-	if (Instigator.HeadVolume.bWaterVolume)
-		return;
-	// Trace forward and then down. make sure turret is being deployed:
-	//   on world geometry, at least 30 units away, on level ground, not on the other side of an obstacle
-	// BallisticPro specific: Can be deployed upon sandbags providing that sandbag is not hosting
-	// another weapon already. When deployed upon sandbags, the weapon is automatically deployed 
-	// to the centre of the bags.
-	
-	Start = Instigator.Location + Instigator.EyePosition();
-	for (Forward=75;Forward>=45;Forward-=15)
-	{
-		End = Start + vector(Instigator.Rotation) * Forward;
-		T = Trace(HitLoc, HitNorm, End, Start, true, vect(6,6,6));
-		if (T != None && VSize(HitLoc - Start) < 30)
-			return;
-		if (T == None)
-			HitLoc = End;
-		End = HitLoc - vect(0,0,100);
-		T = Trace(HitLoc, HitNorm, End, HitLoc, true, vect(6,6,6));
-		if (T != None && HitLoc.Z <= Start.Z - class'BallisticTurret'.default.MinTurretEyeDepth - 4 && (T.bWorldGeometry && (Sandbag(T) == None || Sandbag(T).AttachedWeapon == None)) && HitNorm.Z >= 0.9 && FastTrace(HitLoc, Start))
-			break;
-		if (Forward <= 45)
-			return;
-	}
-
-	FireMode[1].bIsFiring = false;
-   	FireMode[1].StopFiring();
-
-	if(Sandbag(T) != None)
-	{
-		HitLoc = T.Location;
-		HitLoc.Z += class'M575Turret'.default.CollisionHeight + T.CollisionHeight * 0.75;
-	}
-	
-	else
-	{
-		HitLoc.Z += class'M575Turret'.default.CollisionHeight - 9;
-	}
-	
-	CompressedEq = Instigator.Rotation;
-		
-	//Rotator compression causes disparity between server and client rotations,
-	//which then plays hob with the turret's aim.
-	//Do the compression first then use that to spawn the turret.
-	
-	CompressedEq.Pitch = (CompressedEq.Pitch >> 8) & 255;
-	CompressedEq.Yaw = (CompressedEq.Yaw >> 8) & 255;
-	CompressedEq.Pitch = (CompressedEq.Pitch << 8);
-	CompressedEq.Yaw = (CompressedEq.Yaw << 8);
-
-	Turret = Spawn(class'M575Turret', None,, HitLoc, CompressedEq);
-	
-    if (Turret != None)
-    {
-    	if (Sandbag(T) != None)
-			Sandbag(T).AttachedWeapon = Turret;
-		Turret.InitDeployedTurretFor(self);
-		Turret.TryToDrive(Instigator);
-		Destroy();
-    }
-    else
-		log("Notify_Deploy: Could not spawn turret for M575 Machinegun");
-}*/
 
 simulated function PlayReload()
 {
@@ -533,7 +461,7 @@ simulated function AddHeat(float Amount)
 		WeaponModes[4].bUnavailable=true;
 		CurrentWeaponMode=3;
 		ServerSwitchWeaponMode(3);
-		if (Role == ROLE_Authority)
+		if (Role == ROLE_Authority && ThirdPersonActor != None)
 			M575Attachment(ThirdPersonActor).SetAmped(false);
 	}
 }
@@ -628,7 +556,7 @@ defaultproperties
      ClipInFrame=0.650000
      bCockOnEmpty=True
      WeaponModes(0)=(bUnavailable=True)
-     WeaponModes(1)=(ModeName="Burst of Three")
+     WeaponModes(1)=(ModeName="Burst of Three",ModeID="WM_BigBurst",Value=3.000000)
      WeaponModes(2)=(ModeName="Burst of Five",ModeID="WM_BigBurst",Value=5.000000)
      WeaponModes(3)=(ModeName="Full Auto",ModeID="WM_FullAuto")
 	 WeaponModes(4)=(ModeName="Amp: Ice Full Auto",ModeID="WM_FullAuto",bUnavailable=True)
@@ -675,4 +603,6 @@ defaultproperties
 	 Skins(3)=Shader'BWBP_OP_Tex.M575.M575_body_SH1'
 	 Skins(4)=Shader'BW_Core_WeaponTex.AMP.Amp-FinalCyan'
 	 Skins(5)=Shader'BW_Core_WeaponTex.AMP.Amp-GlowCyanShader'
+	AltFireHint="Ice amplifier on/off"
+	SpecialHint="Hybrid scope on/off"
 }

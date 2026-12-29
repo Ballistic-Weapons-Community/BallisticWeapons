@@ -158,7 +158,8 @@ function PlayFiring()
 function DoFireEffect()
 {
 	Super.DoFireEffect();
-	if (Level.NetMode == NM_DedicatedServer)
+	// Only drain while amped, like the client does - AddHeat resets the fire mode once the amp charge hits 0
+	if (Level.NetMode == NM_DedicatedServer && !Instigator.IsLocallyControlled() && bAmped && FMPMachinePistol(BW) != None)
 		FMPMachinePistol(BW).AddHeat(AmpDrainPerShot);
 }
 
@@ -166,6 +167,8 @@ function DoFireEffect()
 function ApplyDamage(Actor Victim, int Damage, Pawn Instigator, vector HitLocation, vector MomentumDir, class<DamageType> DamageType)
 {
 	super.ApplyDamage (Victim, Damage, Instigator, HitLocation, MomentumDir, DamageType);
+	if (Victim == None || Weapon == None)
+		return;
 	
 	if (Victim.bProjTarget && BallisticShield(Victim) == None && FMPMachinePistol(Weapon).CurrentWeaponMode == 1)
 		BW.TargetedHurtRadius(Damage, 256, class'DT_MP40_Incendiary', 200, HitLocation, Pawn(Victim));
@@ -191,7 +194,7 @@ simulated function bool ImpactEffect(vector HitLocation, vector HitNormal, Mater
 
 	// Tell the attachment to spawn effects and so on
 	SendFireEffect(Other, HitLocation, HitNormal, Surf, WaterHitLoc);
-	if (!bAISilent)
+	if (!bAISilent && Instigator != None)
 		Instigator.MakeNoise(1.0);
 	return true;
 }
@@ -222,7 +225,6 @@ defaultproperties
 	 AimedFireAnim="SightFire"
 	 EmptyFireAnim="FireClosed"
 	 EmptyAimedFireAnim="SightFireClosed"
-     BrassOffset=(X=-50.000000,Y=1.000000)
      FireRecoil=90.000000
      XInaccuracy=32.000000
      YInaccuracy=32.000000

@@ -93,7 +93,7 @@ simulated state CombatLaser
 	simulated function ApplyRecoil ()
 	{
 		if (BW != None)
-			BW.AddRecoil(FireRecoil, ThisModeNum);
+			BW.AddRecoil(FireRecoil, ThisModeNum, ThisModeNum);
 	}
 
 	simulated function bool ImpactEffect(vector HitLocation, vector HitNormal, Material HitMat, Actor Other, optional vector WaterHitLoc)
@@ -248,7 +248,7 @@ simulated state Flash
 
 		for (C=Level.ControllerList;C!=None;C=C.NextController)
 		{
-			if (C.Pawn == None || C.Pawn.Health <= 0 || C.GetTeamNum() == Instigator.GetTeamNum())
+			if (C.Pawn == None || C.Pawn.Health <= 0 || (Instigator.GetTeamNum() != 255 && C.GetTeamNum() == Instigator.GetTeamNum()))
 				continue;
 			EnemyEye = C.Pawn.EyePosition() + C.Pawn.Location;
 			Dist = VSize(EnemyEye - StartTrace);
@@ -265,6 +265,7 @@ simulated state Flash
 				DF *= EnemyDF;
 				if (PlayerController(C) != None)
 				{
+					VM = None;
 					for (i=0;i<C.Attached.length;i++)
 						if (GRS9ViewMesser(C.Attached[i]) != None)
 						{

@@ -104,13 +104,12 @@ defaultproperties
 	SMuzzleFlashClass=Class'BallisticProV55.XK2SilencedFlash'
 	SFlashBone="tip2"
 	SFlashScaleFactor=1.000000
-	SilencedFireSound=(Sound=Sound'BW_Core_WeaponSound.TEC.RSMP-SilenceFire',Volume=0.5,Radius=128,bAtten=True)
+	SilencedFireSound=(Sound=Sound'BW_Core_WeaponSound.TEC.RSMP-SilenceFire',Volume=0.5,Radius=128,batten=false)
 	
-	ClipFinishSound=(Sound=Sound'BW_Core_WeaponSound.Misc.ClipEnd-2',Volume=0.800000,Radius=48.000000,bAtten=True)
+	ClipFinishSound=(Sound=Sound'BW_Core_WeaponSound.Misc.ClipEnd-2',Volume=0.800000,Radius=48.000000,batten=false)
 	DryFireSound=(Sound=Sound'BW_Core_WeaponSound.Misc.DryPistol',Volume=0.700000)
 	bDryUncock=True
 	BrassClass=Class'BallisticProV55.Brass_Pistol'
-	BrassOffset=(X=-26.000000,Z=-5.000000)
 	
 	WaterRangeAtten=0.400000
 	FireChaosCurve=(Points=((InVal=0,OutVal=1),(InVal=0.320000,OutVal=1),(InVal=0.500000,OutVal=1.500000),(InVal=1.000000,OutVal=2.250000)))

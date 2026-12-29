@@ -30,6 +30,8 @@ simulated function PreBeginPlay()
 
 simulated event ProcessTouch(Actor Other, vector HitLocation )
 {
+	local Vector VNorm;
+
 	if (Other == Instigator && (!bCanHitOwner))
 		return;
 	if (Base != None)
@@ -39,8 +41,9 @@ simulated event ProcessTouch(Actor Other, vector HitLocation )
 	{
 		StuckActor = Other;
 		HitActor = Other;
+		VNorm = Normal(HitLocation-Other.Location);
 		class'BallisticDamageType'.static.GenericHurt(Other, ImpactDamage, Instigator, HitLocation, Velocity, ImpactDamageType);
-		Explode(HitLocation, Normal(HitLocation-Other.Location));
+		Explode(HitLocation, VNorm);
 	}
 	else
 		Super.ProcessTouch(Other,HitLocation);
@@ -104,6 +107,11 @@ simulated function Explode(vector HitLocation, vector HitNormal)
 	if(StuckActor == None)
 	{
 		Proj = Spawn (class'AY90Mine',,, LastHitLoc, R);
+		if (Proj == None)
+		{
+			Destroy();
+			return;
+		}
 		Proj.Instigator = Instigator;
 		Proj.bHardAttach = true;
 		Proj.SetBase(LastTrace);
@@ -114,6 +122,11 @@ simulated function Explode(vector HitLocation, vector HitNormal)
 	{
 		//StickActor(StuckActor);
 		Proj = Spawn (class'AY90Mine',,, LastHitLoc, R);
+		if (Proj == None)
+		{
+			Destroy();
+			return;
+		}
 		Proj.Instigator = Instigator;
 		Proj.SetPhysics(PHYS_None);
 		Proj.bHardAttach = true;
@@ -122,6 +135,10 @@ simulated function Explode(vector HitLocation, vector HitNormal)
 		//else
 			Proj.SetBase(StuckActor);
 	}
+
+	// The mine takes the Boltcaster's uncharged params, not those of whatever gun its owner holds by now
+	AY90Mine(Proj).LayoutIndex = LayoutIndex;
+	AY90Mine(Proj).Override(0);
 
 	Destroy();
 }

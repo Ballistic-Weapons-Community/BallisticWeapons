@@ -22,7 +22,7 @@ event ModeDoFire()
 	T = Trace(HitLoc, HitNorm, End, Start, true);
 
 	//if (Trace(HitLoc,HitNorm,Start + vector(Instigator.GetViewRotation()) * 120, Start, true) == None)
-    	if (T != None && (xPawn(T) != None && Instigator.GetTeamNum() == xPawn(T).GetTeamNum() && level.Game.bTeamGame) )
+    	if (T != None && (xPawn(T) != None && Instigator.GetTeamNum() == xPawn(T).GetTeamNum() && Level.GRI.bTeamGame) )
 	{
 		//BallisticFireSound.Sound = Sound'BW_Core_WeaponSound.FP9A5.FP9-Throw';
     		FireAnim = 'UseOnAlly';
@@ -35,6 +35,14 @@ event ModeDoFire()
 
 
     super.ModeDoFire();
+}
+
+// Using this is no strike: what it does comes from the animation's notify. The melee class's swipe ran on the
+// server all the same and hit whoever stood in front with a damage of none and of no type (the damage has not gone
+// through DoDamage, emptied below, since OnTraceHit took its place).
+function DoFireEffect()
+{
+	Super(BallisticFire).DoFireEffect();
 }
 
 function NotifiedDoFireEffect()

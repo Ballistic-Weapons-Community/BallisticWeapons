@@ -81,6 +81,11 @@ simulated function PlayScopeUp()
 //===========================================================================
 simulated function TickSighting (float DT)
 {
+	// In 3rd person, RenderOverlays is not called so PositionSights
+	// must run here to manage ZT_Irons FOV changes (#230).
+	if (!Instigator.IsFirstPerson() && SightingState != SS_None)
+		PositionSights();
+
 	if (SightingState == SS_None || SightingState == SS_Active)
 		return;
 
@@ -182,7 +187,7 @@ simulated function AnimEnded (int Channel, name anim, float frame, float rate)
 	{
 		AnimBlendParams(1, 0);
 		//Cut the basic fire anim if it's too long.
-		if (SightingState > FireAnimCutThreshold && SafePlayAnim(IdleAnim, 1.0))
+		if (SightingPhase > FireAnimCutThreshold && SafePlayAnim(IdleAnim, 1.0))
 			FreezeAnimAt(0.0);
 		if (Role == ROLE_Authority)
 			bLockSecondary=False;
@@ -190,7 +195,7 @@ simulated function AnimEnded (int Channel, name anim, float frame, float rate)
 	}
 
 	// Modified stuff from Engine.Weapon
-	if ((ClientState == WS_ReadyToFire || (ClientState == WS_None && Instigator.Weapon == self)) && ReloadState == RS_None)
+	if ((ClientState == WS_ReadyToFire || (ClientState == WS_None && Instigator != None && Instigator.Weapon == self)) && ReloadState == RS_None)
     {
         if (anim == FireMode[0].FireAnim && HasAnim(FireMode[0].FireEndAnim)) // rocket hack
 			SafePlayAnim(FireMode[0].FireEndAnim, FireMode[0].FireEndAnimRate, 0.0);
@@ -226,7 +231,8 @@ simulated function AnimEnded (int Channel, name anim, float frame, float rate)
 	// End of reloading, either cock the gun or go to idle
 	if (ReloadState == RS_PostClipIn || ReloadState == RS_EndShovel)
 	{
-		if (bNeedCock && MagAmmo > 0)
+		// a gun that does not cock finishes here (see BallisticWeapon.AnimEnded)
+		if (bNeedCock && MagAmmo > 0 && !bNonCocking)
 			CommonCockGun();
 		else
 		{
@@ -325,7 +331,7 @@ simulated event Destroyed()
 
 simulated function float RateSelf()
 {
-	if (PlayerController(Instigator.Controller) != None && Ammo[0].AmmoAmount < 1 && MagAmmo < 1)
+	if (PlayerController(Instigator.Controller) != None && Ammo[0] != None && Ammo[0].AmmoAmount < 1 && MagAmmo < 1)
 		CurrentRating = Super.RateSelf() * 0.2;
 	else
 		return Super.RateSelf();
@@ -585,4 +591,6 @@ defaultproperties
 	Skins(3)=TexScaler'BWBP_OP_Tex.Raygun.RaygunNumbersScaler2'
 	SoundPitch=56
 	SoundRadius=32.000000
+	AltFireHint="Charged ray (hold)"
+	SpecialHint="Shield on/off"
 }

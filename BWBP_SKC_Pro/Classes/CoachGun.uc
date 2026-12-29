@@ -76,14 +76,38 @@ simulated function OnWeaponParamsChanged()
 	{
 		bQuickLoad=true;
 		AmmoClass[0]=class'Ammo_12Gauge'; //quickload happens to be on the 12g sawn off. move out if needed
-		CoachGunPrimaryFire(FireMode[0]).AmmoClass=class'Ammo_12Gauge';
-		CoachGunSecondaryFire(FireMode[1]).AmmoClass=class'Ammo_12Gauge';
+		if (FireMode[0] != None)
+			CoachGunPrimaryFire(FireMode[0]).AmmoClass=class'Ammo_12Gauge';
+		if (FireMode[1] != None)
+			CoachGunSecondaryFire(FireMode[1]).AmmoClass=class'Ammo_12Gauge';
 		Skins[3]=MatRedShell;
 	}
 	
 	if (InStr(WeaponParams.LayoutTags, "shield") != -1) //it.. can make shields? with magic?
 	{
 		bHasShield=true;
+	}
+
+	// The sawn off mesh has the long gun's skeleton, muzzle bones included. Bring them back to where its barrels end
+	if (WeaponParams.LayoutMesh == SkeletalMesh'BWBP_SKC_Anim.SawnOff_FPm')
+	{
+		SetBoneLocation('tip', vect(-24,0,0), 1.0);
+		SetBoneLocation('tip2', vect(-24,0,0), 1.0);
+	}
+
+	// The trench gun's mesh has its melee attack under other names. The melee fire mode comes from the object pool, so set it either way
+	if (MeleeFireMode != None)
+	{
+		if (HasAnim(MeleeFireClass.default.FireAnim))
+		{
+			MeleeFireMode.PreFireAnim = MeleeFireClass.default.PreFireAnim;
+			MeleeFireMode.FireAnim = MeleeFireClass.default.FireAnim;
+		}
+		else
+		{
+			MeleeFireMode.PreFireAnim = 'PrepWrench';
+			MeleeFireMode.FireAnim = 'Wrench';
+		}
 	}
 }
 
@@ -152,10 +176,21 @@ simulated function PostBeginPlay()
 }
 
 
+// Not while the gun is still coming up or going down. Only the owner's side knows that
+exec simulated function SwitchWeaponMode (optional byte ModeNum)
+{
+	if (ClientState != WS_ReadyToFire)
+		return;
+	Super.SwitchWeaponMode(ModeNum);
+}
+
 // Cycle through the various weapon modes
 function ServerSwitchWeaponMode (byte NewMode)
 {
 	if (ReloadState != RS_None || !HasAmmo())
+		return;
+	// ClientState stays WS_None on the server when the owner is a remote client
+	if (ClientState != WS_ReadyToFire && (ClientState != WS_None || Instigator.Weapon != self))
 		return;
 	Super.ServerSwitchWeaponMode(NewMode);
 	ServerStartReload(2);
@@ -183,6 +218,11 @@ function ServerStartReload (optional byte i)
     AnimBlendParams(1, 0);
 
 	bServerReloading = true;
+
+	if (BallisticAttachment(ThirdPersonActor) != None && BallisticAttachment(ThirdPersonActor).ReloadAnim != '')
+		if (Instigator.IsA('BallisticPawn'))
+			Instigator.SetAnimAction('ReloadGun');
+
 	CommonStartReload(i);	//Server animation
 	ClientStartReload(i);	//Client animation
 }
@@ -284,13 +324,13 @@ simulated function AnimEnded (int Channel, name anim, float frame, float rate)
 	{
 		AnimBlendParams(1, 0);
 		//Cut the basic fire anim if it's too long.
-		if (SightingState > FireAnimCutThreshold && SafePlayAnim(IdleAnim, 1.0))
+		if (SightingPhase > FireAnimCutThreshold && SafePlayAnim(IdleAnim, 1.0))
 			FreezeAnimAt(0.0);
 		bPreventReload=False;
 	}
 
 	// Modified stuff from Engine.Weapon
-	if ((ClientState == WS_ReadyToFire || (ClientState == WS_None && Instigator.Weapon == self)) && ReloadState == RS_None)
+	if ((ClientState == WS_ReadyToFire || (ClientState == WS_None && Instigator != None && Instigator.Weapon == self)) && ReloadState == RS_None)
     {
         if (anim == FireMode[0].FireAnim && HasAnim(FireMode[0].FireEndAnim)) // rocket hack
 			SafePlayAnim(FireMode[0].FireEndAnim, FireMode[0].FireEndAnimRate, 0.0);
@@ -302,6 +342,10 @@ simulated function AnimEnded (int Channel, name anim, float frame, float rate)
 			PlayIdle();
     }
 	// End stuff from Engine.Weapon
+
+	// animations not played on channel 0 are used for sight fires and blending, and are not permitted to drive the weapon's functions
+	if (Channel > 0)
+		return;
 
 	// Start Shovel ended, move on to Shovel loop
 	if (ReloadState == RS_StartShovel)
@@ -326,7 +370,8 @@ simulated function AnimEnded (int Channel, name anim, float frame, float rate)
 	// End of reloading, either cock the gun or go to idle
 	if (ReloadState == RS_PostClipIn || ReloadState == RS_EndShovel)
 	{
-		if (bNeedCock && MagAmmo > 0)
+		// a gun that does not cock finishes here (see BallisticWeapon.AnimEnded)
+		if (bNeedCock && MagAmmo > 0 && !bNonCocking)
 			CommonCockGun();
 		else
 		{
@@ -491,14 +536,12 @@ simulated function Destroyed ()
 }
 
 //place a shield if you're trenched up
-exec simulated function WeaponSpecial(optional byte i)
+// The key goes to the server (BallisticWeapon.WeaponSpecial), which spawns the barrier. It was called on the client
+// and AltDeployable had no barrier class, so it was switched off
+function ServerWeaponSpecial(optional byte i)
 {
-	return; //ill fix this later
-	
 	if (bHasShield)
-	{
 		Notify_BarrierDeploy();
-	}
 }
 
 //===========================================================================
@@ -754,6 +797,7 @@ defaultproperties
      TeamSkins(0)=(RedTex=Shader'BW_Core_WeaponTex.Hands.RedHand-Shiny',BlueTex=Shader'BW_Core_WeaponTex.Hands.BlueHand-Shiny')
      BigIconMaterial=Texture'BWBP_SKC_Tex.CoachGun.BigIcon_Coach'
      BigIconCoords=(Y1=35,Y2=225)
+	 AltDeployable=(dClass=Class'BWBP_SKC_Pro.CoachGunEnergyBarrier',WarpInTime=0.500000,CoolDownDelay=2.000000)
 	 ShieldFailSound=Sound'BWBP_OP_Sounds.Wrench.EnergyStationError'
      bShovelLoad=False
      bWT_Shotgun=True
@@ -822,4 +866,5 @@ defaultproperties
      Skins(1)=Shader'BWBP_SKC_Tex.CoachGun.Coach-MainShine'
      Skins(2)=Texture'BWBP_SKC_Tex.CoachGun.DBL-SawnBits'
      Skins(3)=Texture'BWBP_SKC_Tex.CoachGun.Coach-Misc'
+	AltFireHint="Single barrel"
 }

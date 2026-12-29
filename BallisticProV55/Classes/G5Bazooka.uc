@@ -678,7 +678,7 @@ simulated function CameraView()
 simulated event RenderOverlays( Canvas Canvas )
 {
 	// Do stuff for camera view
-	if ( CurrentRocket != None && PlayerController(Instigator.Controller).ViewTarget == CurrentRocket )
+	if ( CurrentRocket != None && PlayerController(Instigator.Controller) !=None && PlayerController(Instigator.Controller).ViewTarget == CurrentRocket )
     {
 		Instigator.SetViewRotation(CurrentRocket.Rotation);
 		// Noise
@@ -891,4 +891,6 @@ defaultproperties
 	LightRadius=12.000000
 	Mesh=SkeletalMesh'BW_Core_WeaponAnim.G5Bazooka_FPm'
 	DrawScale=0.300000
+	AltFireHint="Guidance laser on/off"
+	SpecialHint="Rocket camera"
 }

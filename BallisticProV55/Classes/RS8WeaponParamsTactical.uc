@@ -114,7 +114,7 @@ defaultproperties
 		HookStopFactor=1.700000
 		HookPullForce=100.000000
 		SpreadMode=FSM_Rectangle
-		FireSound=(Sound=SoundGroup'BW_Core_WeaponSound.X4.X4_Melee',Radius=32.000000,bAtten=True)
+		FireSound=(Sound=SoundGroup'BW_Core_WeaponSound.X4.X4_Melee',Radius=32.000000,batten=false)
 		Recoil=0.0
 		Chaos=-1.0
 		BotRefireRate=0.800000
@@ -196,6 +196,8 @@ defaultproperties
 	Begin Object Class=WeaponParams Name=TacticalParams_TacKnife
 		//Layout core
 		LayoutName="10mm Tac Knife"
+		AltFireHint="Stab"
+		SpecialHint="Laser sight on/off"
 		LayoutTags="tacknife"
 		Weight=10
 		AllowedCamos(0)=0
@@ -228,6 +230,7 @@ defaultproperties
 	Begin Object Class=WeaponParams Name=TacticalParams_Heavy
 		//Layout core
 		LayoutName="HV Ammo + RDS"
+		SpecialHint="-"
 		LayoutTags="comp"
 		Weight=10
 		//Attachments

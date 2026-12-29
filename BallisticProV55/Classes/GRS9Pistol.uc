@@ -51,6 +51,9 @@ simulated function OnWeaponParamsChanged()
 		bHasKnife=true;
 		MeleeFireMode.Damage = 70;
 	}
+	// The melee fire object comes from the pool: put back what a Tazer layout before may have set
+	else if (MeleeFireMode != None)
+		MeleeFireMode.Damage = MeleeFireClass.default.Damage;
 	if (InStr(WeaponParams.LayoutTags, "flash") != -1)
 	{
 		bHasFlash=true;
@@ -493,7 +496,7 @@ simulated event AnimEnd (int Channel)
 	if(Anim != 'PrepMelee')
 		bStriking = false;
 	
-	if (Anim == 'OpenFire' || Anim == 'Fire' || Anim == CockAnim || Anim == ReloadAnim)
+	if (Anim == 'OpenFire' || Anim == 'Fire' || Anim == CockAnim || Anim == ReloadAnim || Anim == DualReloadAnim || Anim == DualReloadEmptyAnim)
 	{
 		if (MagAmmo - BFireMode[0].ConsumedLoad < 1)
 		{
@@ -748,4 +751,6 @@ defaultproperties
 	Skins(0)=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny'
 	Skins(1)=Shader'BW_Core_WeaponTex.Glock.Glock_Shiny'
 
+	AltFireHint="Combat laser (hold)"
+	SpecialHint="Single laser shot"
 }

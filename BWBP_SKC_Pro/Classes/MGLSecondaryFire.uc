@@ -55,15 +55,20 @@ simulated function bool AllowFire()
 // Detonates mines if one is out
 simulated event ModeDoFire()
 {
+	if (BW == None)
+		return;
 	if (MGLauncher(BW).bRemoteGrenadeOut)
 	{
+		// A click with a grenade out always ends with no grenade out, on the server and in the client's prediction.
+		// Fire and detonate then alternate click by click on both, whatever the timing between them.
 		if (Weapon.Role == ROLE_Authority)
 		{
 			if(LastGrenade != None)
 				LastGrenade.RemoteDetonate();
-			if(LastGrenade == None || LastGrenade.IsInState('NetTrapped'))
-				MGLauncher(BW).UpdateGrenadeStatus(false); //Alert gun we've detonated grenade
+			MGLauncher(BW).UpdateGrenadeStatus(false); //Alert gun we've detonated grenade
 		}
+		else
+			MGLauncher(BW).PredictGrenadeStatus(false);
 			
 		BW.LastFireTime = Level.TimeSeconds;
 		NextFireTime += FMax(0.1, FireRate - (Level.TimeSeconds - BW.LastFireTime));
@@ -142,6 +147,10 @@ simulated event ModeDoFire()
 			PlayFiring();
 			FlashMuzzleFlash();
 			StartMuzzleSmoke();
+			// Predict the grenade being out until the server confirms, so a quick follow-up click detonates like it will on
+			// the server, instead of playing a shot the server never fires
+			if (Weapon.Role < ROLE_Authority)
+				MGLauncher(BW).PredictGrenadeStatus(true);
 		}
 		else // server
 		{
@@ -158,7 +167,10 @@ simulated event ModeDoFire()
 		}
 		else
 		{
-			NextFireTime += DetonationInterval;
+			// No next click before the grenade can be detonated. A click that came earlier did nothing on the server
+			// but locked the mode for a full fire interval, and client and server no longer agreed on what the
+			// clicks after it did.
+			NextFireTime += GetDetonationInterval();
 			NextFireTime = FMax(NextFireTime, Level.TimeSeconds);
 		}
 		
@@ -180,10 +192,19 @@ simulated event ModeDoFire()
 	}
 }
 
+// Time from firing until the trigger works again: not before the grenade is ready to be detonated
+simulated function float GetDetonationInterval()
+{
+	if (class<MGLGrenadeRemote>(ProjectileClass) != None)
+		return FMax(DetonationInterval, class<MGLGrenadeRemote>(ProjectileClass).default.DetonateDelay);
+	return DetonationInterval;
+}
+
 function SpawnProjectile (Vector Start, Rotator Dir)
 {
 	Proj = Spawn (ProjectileClass,,, Start, Dir);
-	Proj.Instigator = Instigator;
+	if (Proj != None)
+		Proj.Instigator = Instigator;
 	LastGrenade=MGLGrenadeRemote(Proj);
 	MGLauncher(BW).UpdateGrenadeStatus(true); //Alert gun we've fired grenade
 }

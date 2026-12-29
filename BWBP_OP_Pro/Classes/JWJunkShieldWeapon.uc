@@ -55,9 +55,6 @@ function AttachToPawn(Pawn P)
 	
 	if (InstigatedBy != None && InstigatedBy.Controller != None && InstigatedBy.Controller.SameTeamAs(InstigatorController))
 		return;
-	
-	if (bBerserk)
-		Damage *= 0.75;
 
 	BDT = class<BallisticDamageType>(DamageType);
 	
@@ -186,6 +183,10 @@ function bool CheckReflect( Vector HitLocation, out Vector RefNormal, int AmmoDr
     local Vector HitDir;
     local Vector FaceDir;
 
+    // in a vehicle a pawn has no controller of its own, and no shield up
+    if (Instigator.Controller == None)
+        return false;
+
     FaceDir = Vector(Instigator.Controller.Rotation);
     HitDir = Normal(Instigator.Location - HitLocation + Vect(0,0,8));
 
@@ -233,6 +234,9 @@ defaultproperties
 	bNoMag=True
 	GunLength=0.000000
 	ParamsClasses(0)=Class'BallisticShieldWeaponParamsComp'
+	ParamsClasses(1)=Class'BallisticShieldWeaponParamsComp'
+	ParamsClasses(2)=Class'BallisticShieldWeaponParamsComp'
+	ParamsClasses(3)=Class'BallisticShieldWeaponParamsComp'
 	FireModeClass(0)=Class'BWBP_OP_Pro.BallisticShieldPrimaryFire'
 	FireModeClass(1)=Class'BWBP_OP_Pro.BallisticShieldSecondaryFire'
 	PutDownTime=0.500000
@@ -259,4 +263,5 @@ defaultproperties
 	ItemName="Scavenged Junk Shield"
 	Mesh=SkeletalMesh'BWBP_OP_Anim.JunkShield_FPm'
 	DrawScale=1.250000
+	AltFireHint="Shield bash (hold)"
 }

@@ -111,7 +111,8 @@ function PlayFiring()
 function DoFireEffect()
 {
 	Super.DoFireEffect();
-	if (Level.NetMode == NM_DedicatedServer)
+	// Only drain while amped, like the client does - AddHeat resets the fire mode (to full auto) once the amp charge hits 0
+	if (Level.NetMode == NM_DedicatedServer && !Instigator.IsLocallyControlled() && bAmped && M575Machinegun(BW) != None)
 		M575Machinegun(BW).AddHeat(AmpDrainPerShot);
 }
 
@@ -161,7 +162,6 @@ defaultproperties
 	FlashBone="tip"
 	FlashScaleFactor=0.300000
 	BrassClass=Class'BallisticProV55.Brass_MG'
-	BrassOffset=(X=6.000000,Y=10.000000)
 	AimedFireAnim="SightFire"
 	FireRecoil=80.000000
 	FireChaosCurve=(Points=((InVal=0,OutVal=1),(InVal=0.240000,OutVal=1),(InVal=0.350000,OutVal=1.500000),(InVal=0.660000,OutVal=2.250000),(InVal=1.000000,OutVal=3.500000)))

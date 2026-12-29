@@ -34,7 +34,8 @@ simulated function Tick(float DT)
 		DS.X = 1;
 		bScaleDone=true;
 	}
-	SetDrawScale3D(DS);
+	if (DS != DrawScale3D)
+		SetDrawScale3D(DS);
 }
 
 // A73 heals vehicles and PowerCores
@@ -60,7 +61,7 @@ simulated function DoDamage(Actor Other, vector HitLocation)
 		return;
 	}
 	HealVehicle = Vehicle(Other);
-	if ( HealVehicle != None && HealVehicle.TeamLink(Instigator.GetTeamNum()) )
+	if ( HealVehicle != None && Instigator != None && HealVehicle.TeamLink(Instigator.GetTeamNum()) )
 	{
 		HealVehicle.HealDamage(AdjustedDamage, InstigatorController, myDamageType);
 		return;
@@ -98,7 +99,7 @@ simulated function HitWall(vector HitNormal, actor Wall)
 	local int AdjustedDamage;
 
 	HealVehicle = Vehicle(Wall);
-	if ( HealVehicle != None && HealVehicle.TeamLink(Instigator.GetTeamNum()) )
+	if ( HealVehicle != None && Instigator != None && HealVehicle.TeamLink(Instigator.GetTeamNum()) )
 	{
 		AdjustedDamage = Damage * Instigator.DamageScaling;
 		if (Instigator.HasUDamage())

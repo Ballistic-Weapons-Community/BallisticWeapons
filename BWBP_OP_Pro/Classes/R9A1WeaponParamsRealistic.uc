@@ -166,13 +166,13 @@ defaultproperties
 		FireParams(0)=FireParams'RealisticPrimaryFireParams'
 		FireParams(1)=FireParams'RealisticFreezeFireParams'
 		FireParams(2)=FireParams'RealisticHeatFireParams'
-		AltFireParams(0)=FireParams'RealisticSecondaryFireParams'
 	End Object
 	
 	Begin Object Class=WeaponParams Name=RealisticParams_Holo
 		//Layout core
 		Weight=10
 		LayoutName="Holosight"
+		AltFireHint="Aim down sights"
 		//Attachments
 		LayoutMesh=SkeletalMesh'BW_Core_WeaponAnim.R9_FPm'
 		SightOffset=(X=-5.000000,Y=-0.020000,Z=3.100000)
@@ -194,13 +194,13 @@ defaultproperties
 		FireParams(0)=FireParams'RealisticPrimaryFireParams'
 		FireParams(1)=FireParams'RealisticFreezeFireParams'
 		FireParams(2)=FireParams'RealisticHeatFireParams'
-		AltFireParams(0)=FireParams'RealisticSecondaryFireParams'
 	End Object
 	
 	Begin Object Class=WeaponParams Name=RealisticParams_Irons
 		//Layout core
 		Weight=10
 		LayoutName="Iron Sights"
+		AltFireHint="Aim down sights"
 		//Attachments
 		LayoutMesh=SkeletalMesh'BW_Core_WeaponAnim.R9_FPm'
 		SightOffset=(X=-5.000000,Y=-0.000000,Z=2.000000)
@@ -222,7 +222,6 @@ defaultproperties
 		FireParams(0)=FireParams'RealisticPrimaryFireParams'
 		FireParams(1)=FireParams'RealisticFreezeFireParams'
 		FireParams(2)=FireParams'RealisticHeatFireParams'
-		AltFireParams(0)=FireParams'RealisticSecondaryFireParams'
 	End Object
 	
 	Layouts(0)=WeaponParams'RealisticParams'

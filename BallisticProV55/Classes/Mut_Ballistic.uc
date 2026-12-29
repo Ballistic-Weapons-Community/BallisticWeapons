@@ -91,45 +91,52 @@ simulated function PreBeginPlay()
 	{
 		BallisticRep = Spawn(class'BallisticReplicationInfo');
 		class'BallisticGameStyles'.static.GetLocalStyle().static.InitializeReplicationInfo(BallisticRep);
+
+		if (class'BallisticReplicationInfo'.default.bHealthRegeneration)
+			Level.Game.AddMutator("BallisticProV55.Mut_Regeneration", false);
+		
+		if (class'BallisticReplicationInfo'.default.bShieldRegeneration)
+			Level.Game.AddMutator("BallisticProV55.Mut_ShieldRegeneration", false);
+
+		if (bPreloadMeshes)
+			Level.Game.AddMutator("BallisticProV55.Mut_BallisticPreLoad", false);
+
+		if (class'BallisticReplicationInfo'.default.bKillStreaks)
+			Level.Game.AddMutator("BallisticProV55.Mut_Killstreak", false);
+
+		// The pickup removal options in the config menu are applied by this mutator
+		if (class'Mut_Pickups'.default.bRemoveAmmoPacks || class'Mut_Pickups'.default.bRemoveUDamage
+			|| class'Mut_Pickups'.default.bRemoveShieldPack || class'Mut_Pickups'.default.bRemoveSuperShieldPack
+			|| class'Mut_Pickups'.default.bRemoveBandages || class'Mut_Pickups'.default.bRemoveHealthPack
+			|| class'Mut_Pickups'.default.bRemoveSuperHealthPack || class'Mut_Pickups'.default.bRemoveAdrenaline)
+			Level.Game.AddMutator("BallisticProV55.Mut_Pickups", false);
+
+		if (class'BallisticReplicationInfo'.default.HealthKillReward > 0 || class'BallisticReplicationInfo'.default.ShieldKillReward > 0)
+			Level.Game.AddGameModifier(Spawn(class'Rules_KillRewards'));
+
+		if (Invasion(Level.Game) != None)
+			Level.Game.AddGameModifier(spawn(class'Rules_Invasion'));
+		else 
+			Level.Game.AddGameModifier(spawn(class'Rules_Ballistic'));
+				
+		if (Level.Game.DefaultPlayerClassName ~= "XGame.xPawn" || bForceBallisticPawn)
+			Level.Game.DefaultPlayerClassName = "BallisticProV55.BallisticPawn";
+
+		if (Level.Game.PlayerControllerClassName ~= "XGame.xPlayer")
+			Level.Game.PlayerControllerClassName = "BallisticProV55.BallisticPlayer";
+
+		/* 
+		if(TeamGame(Level.Game) != None) //load team bots
+		{
+			TeamGame(Level.Game).DefaultEnemyRosterClass = "BallisticProV55.BallisticTeamRoster";
+		}
+		else if(Deathmatch(Level.Game) != None)//load Deathmatch  bots
+		{
+			Deathmatch(Level.Game).DefaultEnemyRosterClass = "BallisticProV55.BallisticRoster";
+		}
+		*/
+		LoadItemClasses();
 	}
-	
-	if (BallisticRep.default.bHealthRegeneration)
-		Level.Game.AddMutator("BallisticProV55.Mut_Regeneration", false);
-	
-	if (BallisticRep.default.bShieldRegeneration)
-		Level.Game.AddMutator("BallisticProV55.Mut_ShieldRegeneration", false);
-
-	if (bPreloadMeshes)
-		Level.Game.AddMutator("BallisticProV55.Mut_BallisticPreLoad", false);
-
-	if (BallisticRep.default.bKillStreaks)
-		Level.Game.AddMutator("BallisticProV55.Mut_Killstreak", false);
-
-	if (BallisticRep.default.HealthKillReward > 0 || BallisticRep.default.ShieldKillReward > 0)
-		Level.Game.AddGameModifier(Spawn(class'Rules_KillRewards'));
-
-	if (Invasion(Level.Game) != None)
-		Level.Game.AddGameModifier(spawn(class'Rules_Invasion'));
-	else 
-		Level.Game.AddGameModifier(spawn(class'Rules_Ballistic'));
-			
-	if (Level.Game.DefaultPlayerClassName ~= "XGame.xPawn" || bForceBallisticPawn)
-		Level.Game.DefaultPlayerClassName = "BallisticProV55.BallisticPawn";
-
-	if (Level.Game.PlayerControllerClassName ~= "XGame.xPlayer")
-		Level.Game.PlayerControllerClassName = "BallisticProV55.BallisticPlayer";
-
-	/* 
-	if(TeamGame(Level.Game) != None) //load team bots
-	{
-		TeamGame(Level.Game).DefaultEnemyRosterClass = "BallisticProV55.BallisticTeamRoster";
-	}
-	else if(Deathmatch(Level.Game) != None)//load Deathmatch  bots
-	{
-		Deathmatch(Level.Game).DefaultEnemyRosterClass = "BallisticProV55.BallisticRoster";
-	}
-	*/
-	LoadItemClasses();
 
 	super.PreBeginPlay();
 }
@@ -879,13 +886,19 @@ function Mutate(string MutateString, PlayerController Sender)
     {
         SC = GetSprintControl(Sender);
         if (SC != None)
+        {
             SC.StartSprint();
+            SC.ClientSprintReply(SC.bSprintActive);
+        }
     }
     else if (MutateString ~= "BStopSprint" && class'BallisticReplicationInfo'.default.bEnableSprint)
     {
         SC = GetSprintControl(Sender);
         if (SC != None)
+        {
             SC.StopSprint();
+            SC.ClientSprintReply(SC.bSprintActive);
+        }
     }
 
     super.Mutate(MutateString, Sender);
@@ -901,6 +914,10 @@ static function BallisticPlayerReplicationInfo GetBPRI(PlayerReplicationInfo PRI
 {
 	local LinkedReplicationInfo lPRI;
 	
+	// a controller that is no player (a turret's, a monster's) has none
+	if (PRI == None)
+		return None;
+
 	if(PRI.CustomReplicationInfo==None)
 	{
 		log("No Custom PRI");

@@ -36,6 +36,8 @@ simulated function XM84StaticProOff()
 simulated function CheckNoGrenades()
 {
 	local BCGhostWeapon GW;
+	local Weapon Best;
+	local float Rating;
 	if (Ammo[0]!= None && ( Ammo[0].AmmoAmount < 1 || (Ammo[0].AmmoAmount == 1 && (BFireMode[0].ConsumedLoad > 0  || BFireMode[1].ConsumedLoad > 0)) ))
 	{
 		AIRating = -999;
@@ -50,9 +52,22 @@ simulated function CheckNoGrenades()
         		GW.MyWeaponClass = class;
 				GW.GiveTo(Instigator);
 			}
+			class'NullGun'.static.GiveToUnarmedBot(Instigator, self);
 		}
 
-		if (Instigator!=None && Instigator.Controller!=None)
+		// A bot that is asked for its best weapon stops firing first and decides what to do next with nothing in
+		// its hands: it is handed that weapon directly
+		if (Instigator!=None && AIController(Instigator.Controller) != None)
+		{
+			if (Instigator.Inventory != None)
+				Best = Instigator.Inventory.RecommendWeapon(Rating);
+			if (Best != None && Best != self)
+			{
+				Instigator.PendingWeapon = Best;
+				Instigator.ChangedWeapon();
+			}
+		}
+		else if (Instigator!=None && Instigator.Controller!=None)
 			Instigator.Controller.ClientSwitchToBestWeapon();
 		Destroy();
 	}
@@ -107,8 +122,8 @@ simulated function SpecialHurtRadius( float DamageAmount, float DamageRadius, cl
 				PF.InstigatorController = Instigator.Controller;
 			PF.Initialize(Victims);
 			
-			if (Pawn(Victims) != None && Level.Game.ReduceDamage(DamageAmount, xPawn(Victims), Instigator, Victims.Location, Dummy, DamageType) > 0)
-				ApplySlowdown(Pawn(Victims), DamageAmount/4);
+			if (Pawn(Victims) != None && Level.Game.ReduceDamage(DamageAmount, Pawn(Victims), Instigator, Victims.Location, Dummy, DamageType) > 0)
+				ApplySlowdown(Pawn(Victims), 4.0);
 		}
 	}
 	if (bHitInstigator)
@@ -136,8 +151,8 @@ simulated function SpecialHurtRadius( float DamageAmount, float DamageRadius, cl
 				PF.InstigatorController = Instigator.Controller;
 			PF.Initialize(Victims);
 			
-			if (Pawn(Victims) != None && Level.Game.ReduceDamage(DamageAmount, xPawn(Victims), Instigator, Victims.Location, Dummy, DamageType) > 0)
-				ApplySlowdown(Pawn(Victims), DamageAmount/4);
+			if (Pawn(Victims) != None && Level.Game.ReduceDamage(DamageAmount, Pawn(Victims), Instigator, Victims.Location, Dummy, DamageType) > 0)
+				ApplySlowdown(Pawn(Victims), 8.0);
 	}
 	bHurtEntry = false;
 }
@@ -220,8 +235,8 @@ defaultproperties
      HeldMomentum=75000
      HeldDamageType=Class'BWBP_SKC_Pro.DTXM84Held'
      GrenadeSmokeClass=Class'BWBP_SKC_Pro.XM84Trail'
-     ClipReleaseSound=(Sound=Sound'BW_Core_WeaponSound.NRP57.NRP57-ClipOut',Volume=0.500000,Radius=24.000000,Pitch=1.000000,bAtten=True)
-     PinPullSound=(Sound=Sound'BW_Core_WeaponSound.NRP57.NRP57-PinOut',Volume=0.100000,Radius=24.000000,Pitch=1.000000,bAtten=True)
+     ClipReleaseSound=(Sound=Sound'BW_Core_WeaponSound.NRP57.NRP57-ClipOut',Volume=0.500000,Radius=24.000000,Pitch=1.000000,batten=false)
+     PinPullSound=(Sound=Sound'BW_Core_WeaponSound.NRP57.NRP57-PinOut',Volume=0.100000,Radius=24.000000,Pitch=1.000000,batten=false)
      TeamSkins(0)=(RedTex=Shader'BW_Core_WeaponTex.Hands.RedHand-Shiny',BlueTex=Shader'BW_Core_WeaponTex.Hands.BlueHand-Shiny')
      BigIconMaterial=Texture'BWBP_SKC_Tex.XM84.BigIcon_XM84'
      BigIconCoords=(Y1=12,Y2=255)
@@ -266,4 +281,5 @@ defaultproperties
      Mesh=SkeletalMesh'BWBP_SKC_Anim.XM84_FPm'
      DrawScale=0.300000
      Skins(0)=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny'
+	AltFireHint="Roll grenade"
 }

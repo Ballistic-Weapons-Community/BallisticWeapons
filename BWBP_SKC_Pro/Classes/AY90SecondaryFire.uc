@@ -291,9 +291,8 @@ simulated function vector GetFireSpread()
 // Get aim then spawn projectile
 function DoFireEffect()
 {
-    local Vector StartTrace, X, Y, Z, Start, End, HitLocation, HitNormal, V;
+    local Vector StartTrace, X, Y, Z, Start, V;
     local Rotator Aim;
-	local actor Other;
 	local int i, ProjSpread;
 	local float ProjAngle;
 	
@@ -320,13 +319,12 @@ function DoFireEffect()
 		
 		Aim = Rotator(V >> Aim);
 
-		End = Start + (Vector(Aim)*MaxRange());
-		Other = Trace (HitLocation, HitNormal, End, Start, true);
-
-		if (Other != None)
-			Aim = Rotator(HitLocation-StartTrace);
+		AimProjectile(Start, StartTrace, Aim);
 
 		SpawnProjectile(StartTrace, Aim);
+		// a projectile that goes off at once can kill its own shooter: the weapon and this fire mode are gone then
+		if (Weapon == None)
+			return;
 	}
 
 	SendFireEffect(none, vect(0,0,0), StartTrace, 0);
@@ -334,6 +332,7 @@ function DoFireEffect()
 
 defaultproperties
 {
+	bPredictRecoil=False
      ChargeTime=4.000000
      AutoFireTime=5.000000
      ChargeSound=Sound'BWBP_SKC_Sounds.SkirthBow.SkrithBow-WaveCharge'

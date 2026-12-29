@@ -66,6 +66,9 @@ exec simulated function ToggleAmplifier(optional byte i)
 
 function ServerSwitchAmplifier(bool bNewValue)
 {
+	if (bNewValue && !bHasAmp)
+		return;
+
 	bAmped = bNewValue;
 
 	SwitchAmplifier(bAmped);
@@ -163,13 +166,15 @@ simulated function CommonSwitchWeaponMode (byte newMode)
 	FMPPrimaryFire(FireMode[0]).SwitchWeaponMode(newMode);
 	if (newMode == 1 && AmpCharge > 0)
 	{
-		FMPAttachment(ThirdPersonActor).SetAmpColour(true, false);
+		if (ThirdPersonActor != None)
+			FMPAttachment(ThirdPersonActor).SetAmpColour(true, false);
 		Skins[3]=AmpMaterials[1];
 		Skins[4]=AmpMaterials[2];
 	}
 	else if (newMode == 2 && AmpCharge > 0)
 	{
-		FMPAttachment(ThirdPersonActor).SetAmpColour(false, true);
+		if (ThirdPersonActor != None)
+			FMPAttachment(ThirdPersonActor).SetAmpColour(false, true);
 		Skins[3]=AmpMaterials[0];
 		Skins[4]=AmpMaterials[3];
 	}
@@ -197,7 +202,7 @@ simulated function BringUp(optional Weapon PrevWeapon)
 
 	if (AIController(Instigator.Controller) != None)
 	{
-		bAmped = (FRand() > 0.5);
+		bAmped = bHasAmp && FRand() > 0.5;
 		ServerSwitchAmplifier(bAmped);
 		SwitchAmplifier(bAmped);
 		if (bAmped)
@@ -246,7 +251,7 @@ simulated function AddHeat(float Amount)
 		WeaponModes[2].bUnavailable=true;
 		CurrentWeaponMode=0;
 		ServerSwitchWeaponMode(0);
-		if (Role == ROLE_Authority)
+		if (Role == ROLE_Authority && ThirdPersonActor != None)
 			FMPAttachment(ThirdPersonActor).SetAmped(false);
 	}
 }
@@ -413,4 +418,5 @@ defaultproperties
 	Skins(2)=Shader'BWBP_SKC_Tex.MP40.MP40-MagShine'
 	Skins(3)=Shader'BW_Core_WeaponTex.Amp.Amp-FinalRed'
 	Skins(4)=Shader'BW_Core_WeaponTex.AMP.Amp-GlowRedShader'
+	AltFireHint="Amplifier on/off"
 }

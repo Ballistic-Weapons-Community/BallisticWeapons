@@ -88,7 +88,7 @@ simulated function DoDamage(Actor Other, vector HitLocation)
 		return;
 	}
 	HealVehicle = Vehicle(Other);
-	if ( HealVehicle != None && HealVehicle.TeamLink(Instigator.GetTeamNum()) )
+	if ( HealVehicle != None && Instigator != None && HealVehicle.TeamLink(Instigator.GetTeamNum()) )
 	{
 		HealVehicle.HealDamage(AdjustedDamage, InstigatorController, myDamageType);
 		return;
@@ -115,7 +115,7 @@ simulated function DoDamage(Actor Other, vector HitLocation)
 
 	else Victim = GetDamageVictim(Other, HitLocation, Normal(Velocity), Dmg, DT);
 	
-	if (BallisticPawn(Instigator) != None && RSNovaStaff(Instigator.Weapon) != None && Victim != Instigator && Victim.bProjTarget && xPawn(Victim) != None && (Pawn(Victim).GetTeamNum() != Instigator.GetTeamNum() || Instigator.GetTeamNum() == 255))
+	if (BallisticPawn(Instigator) != None && RSDarkStar(Instigator.Weapon) != None && Victim != Instigator && Victim.bProjTarget && xPawn(Victim) != None && (Pawn(Victim).GetTeamNum() != Instigator.GetTeamNum() || Instigator.GetTeamNum() == 255))
 		BallisticPawn(Instigator).GiveAttributedHealth(Dmg * 0.2, Instigator.SuperHealthMax, Instigator);
 
 	/*
@@ -128,8 +128,8 @@ simulated function DoDamage(Actor Other, vector HitLocation)
 		bWasAlive = true;
 	*/
 		
-	// burn and block healing
-	if (Pawn(Other) != None)
+	// burn and block healing, enemies only
+	if (Pawn(Other) != None && (Instigator == None || Pawn(Other).GetTeamNum() != Instigator.GetTeamNum() || Instigator.GetTeamNum() == 255))
 	{
 		for (i=0;i<Other.Attached.length;i++)
 		{
@@ -142,12 +142,15 @@ simulated function DoDamage(Actor Other, vector HitLocation)
 		if (i>=Other.Attached.length)
 		{
 			PB = Spawn(class'RSDarkPlasmaBurner',Other,,Other.Location);
-			PB.Initialize(Other);
-			PB.AddPower(8);
-			if (Instigator!=None)
+			if (PB != None)
 			{
-				PB.Instigator = Instigator;
-				PB.InstigatorController = Instigator.Controller;
+				PB.Initialize(Other);
+				PB.AddPower(8);
+				if (Instigator!=None)
+				{
+					PB.Instigator = Instigator;
+					PB.InstigatorController = Instigator.Controller;
+				}
 			}
 		}
 	}
@@ -185,7 +188,7 @@ simulated singular function HitWall(vector HitNormal, actor Wall)
 	local int AdjustedDamage;
 
 	HealVehicle = Vehicle(Wall);
-	if ( HealVehicle != None && HealVehicle.TeamLink(Instigator.GetTeamNum()) )
+	if ( HealVehicle != None && Instigator != None && HealVehicle.TeamLink(Instigator.GetTeamNum()) )
 	{
 		AdjustedDamage = default.Damage * Instigator.DamageScaling * MyDamageType.default.VehicleDamageScaling;
 		if (Instigator.HasUDamage())
@@ -226,16 +229,19 @@ simulated function bool CanTouch (Actor Other)
 // Hit something interesting
 simulated function ProcessTouch (Actor Other, vector HitLocation)
 {
+	local Vector ToOther;
+
     if (!CanTouch(Other))
         return;
 
+	ToOther = Other.Location-HitLocation;
 	if (Role == ROLE_Authority && Other != HitActor)		// Do damage for direct hits
 		DoDamage(Other, HitLocation);
     
 	if (Pawn(Other) != None && Pawn(Other).Health <= 0)
-		PenetrateManager.static.StartSpawn(HitLocation, Other.Location-HitLocation, 2, Level.GetLocalPlayerController(), 4/*HF_NoDecals*/);
+		PenetrateManager.static.StartSpawn(HitLocation, ToOther, 2, Level.GetLocalPlayerController(), 4/*HF_NoDecals*/);
 	else
-		PenetrateManager.static.StartSpawn(HitLocation, Other.Location-HitLocation, 1, Level.GetLocalPlayerController(), 4/*HF_NoDecals*/);
+		PenetrateManager.static.StartSpawn(HitLocation, ToOther, 1, Level.GetLocalPlayerController(), 4/*HF_NoDecals*/);
 	
 	ImpactManager = None;
 	
@@ -304,7 +310,7 @@ simulated function TargetedHurtRadius( float DamageAmount, float DamageRadius, c
 				(damageScale * Momentum * dir),
 				DamageType
 			);
-			if (bWasAlive && Pawn(Victims).Health <= 0)
+			if (bWasAlive && (Pawn(Victims) == None || Pawn(Victims).Health <= 0))
 				class'RSDarkSoul'.static.SpawnSoul(HitLocation, Instigator, Pawn(Victims), self);
 /*			{
 				Soul = Spawn(class'RSDarkSoul',,, HitLocation);
@@ -345,6 +351,7 @@ simulated function DestroyEffects()
 
 defaultproperties
 {
+     bTearOffFromStart=True
     WeaponClass=Class'BallisticProV55.RSDarkStar'
 	AccelSpeed=100000.000000
 	AmbientSound=Sound'BW_Core_WeaponSound.NovaStaff.Nova-Fire1FlyBy'

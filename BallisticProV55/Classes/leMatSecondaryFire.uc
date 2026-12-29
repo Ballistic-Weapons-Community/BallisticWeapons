@@ -40,6 +40,9 @@ simulated event ModeDoFire()
 	if (!CheckShotgun())
 		return;
 	Super.ModeDoFire();
+	// The shell is used up by the fire mode's timer. With no fire interval (Pro, Tactical, Realism) that timer never runs
+	if (ConsumedLoad > 0 && TimerInterval == 0)
+		Timer();
 	leMatRevolver(Weapon).ShotgunFired();
 }
 
@@ -59,7 +62,6 @@ defaultproperties
      MuzzleFlashClass=Class'BallisticProV55.MRT6FlashEmitter'
      FlashBone="tip2"
      FlashScaleFactor=2.000000
-     BrassOffset=(X=-1.000000,Z=-1.000000)
      FireRecoil=512.000000
      FireChaos=0.300000
      XInaccuracy=350.000000

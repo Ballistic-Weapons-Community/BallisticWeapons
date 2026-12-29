@@ -20,15 +20,14 @@ defaultproperties
 	KickForce=10000
 	PenetrateForce=450
 	bPenetrate=True
-	//ClipFinishSound=(Sound=Sound'BW_Core_WeaponSound.Misc.ClipEnd-1',Volume=0.800000,Radius=48.000000,bAtten=True)
+	//ClipFinishSound=(Sound=Sound'BW_Core_WeaponSound.Misc.ClipEnd-1',Volume=0.800000,Radius=48.000000,batten=false)
 	DryFireSound=(Sound=Sound'BWBP_SKC_Sounds.AH104.AH104-DryFire',Volume=1.000000)
 	bCockAfterEmpty=True
 	MuzzleFlashClass=Class'BWBP_JCF_Pro.M7A3FlashEmitter'
 	FlashScaleFactor=0.100000
 	BrassClass=Class'BWBP_JCF_Pro.Brass_M7A3AR'
-	BrassBone="tip"
+	BrassBone="ejector"
 	AimedFireAnim="SightFire"
-	BrassOffset=(X=-105.000000,Y=-10.000000,Z=-1.000000)
 	FireRecoil=60.000000
 	FireChaos=0.10000
 	XInaccuracy=32.000000

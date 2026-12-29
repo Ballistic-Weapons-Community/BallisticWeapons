@@ -183,7 +183,7 @@ defaultproperties
 		AimParams(0)=AimParams'RealisticAimParams'
 		AimParams(1)=AimParams'RealisticControlledAimParams'
 		FireParams(0)=FireParams'RealisticPriControlledFireParams'
-		FireParams(2)=FireParams'RealisticPrimaryFireParams'
+		FireParams(1)=FireParams'RealisticPrimaryFireParams'
 		AltFireParams(0)=FireParams'RealisticSecondaryFireParams_Scope'
 	End Object
 	
@@ -191,6 +191,7 @@ defaultproperties
 		//Layout core
 		Weight=20
 		LayoutName="Bipod"
+		AltFireHint="Deploy turret"
 		//Attachments
 		WeaponBoneScales(0)=(BoneName="Scope",Slot=50,Scale=0f)
 		WeaponBoneScales(1)=(BoneName="Holosight",Slot=51,Scale=0f)
@@ -213,7 +214,7 @@ defaultproperties
 		AimParams(0)=AimParams'RealisticAimParams'
 		AimParams(1)=AimParams'RealisticControlledAimParams'
 		FireParams(0)=FireParams'RealisticPriControlledFireParams'
-		FireParams(2)=FireParams'RealisticPrimaryFireParams'
+		FireParams(1)=FireParams'RealisticPrimaryFireParams'
 		AltFireParams(0)=FireParams'RealisticSecondaryFireParams_Mount'
 	End Object
 	

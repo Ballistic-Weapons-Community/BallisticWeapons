@@ -57,15 +57,14 @@ defaultproperties
     MuzzleFlashClass=Class'BallisticProV55.XK2FlashEmitter'
     FlashScaleFactor=2.500000
     BrassClass=Class'BallisticProV55.Brass_GRSNine'
-    BrassBone="tip"
-    BrassOffset=(X=-30.000000,Y=1.000000)
+    BrassBone="ejector"
     FireRecoil=120.000000
     FireChaos=0.120000
     XInaccuracy=64.000000
     YInaccuracy=64.000000
     BallisticFireSound=(Sound=Sound'BW_Core_WeaponSound.Glock.Glk-Fire',Volume=1.200000)
     FireEndAnim=
-    AimedFireAnim='SightFire'
+    AimedFireAnim="SightFire"
     FireAnimRate=1.700000
     FireRate=0.050000
     AmmoClass=Class'BallisticProV55.Ammo_GRSNine'

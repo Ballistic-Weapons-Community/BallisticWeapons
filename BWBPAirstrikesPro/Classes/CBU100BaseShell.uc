@@ -46,12 +46,16 @@ simulated function Timer()
 	if ( Level.NetMode != NM_DedicatedServer )
 		spawn(class'JSOWShellSplit', self, , Location, Rotation);
 
-    for (i=0; i<100; i++)
-    {
-        SmallShell = spawn(class'CBU100Projectile', self, , Location, Rotation);
-		if ( SmallShell != None )
-			SmallShell.Velocity = Velocity + (VRand() * 500.0);
-    }
+	// the bomblets come from the server; a client's own would land somewhere else
+	if ( Role == ROLE_Authority )
+	{
+	    for (i=0; i<100; i++)
+	    {
+	        SmallShell = spawn(class'CBU100Projectile', self, , Location, Rotation);
+			if ( SmallShell != None )
+				SmallShell.Velocity = Velocity + (VRand() * 500.0);
+	    }
+	}
     Destroy();
 }
 
@@ -118,7 +122,7 @@ simulated function ExplodeInAir()
 	if ( Level.NetMode != NM_DedicatedServer )
 		spawn(AirExplosionEffectClass);
 
-    Explode(Location, Location - Instigator.Location);
+    Explode(Location, vect(0,0,1));
     Destroy();
 }
 

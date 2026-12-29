@@ -57,7 +57,7 @@ defaultproperties
 		PenetrationEnergy=16.000000
 		MuzzleFlashClass=Class'BallisticProV55.XK2SilencedFlash'
 		FlashScaleFactor=1.000000
-		FireSound=(Sound=SoundGroup'BWBP_SKC_Sounds.Mk781.Mk781-FireSupp',Volume=1.45,Radius=256.000000,bAtten=True)
+		FireSound=(Sound=SoundGroup'BWBP_SKC_Sounds.Mk781.Mk781-FireSupp',Volume=1.45,Radius=256.000000,batten=false)
 		Recoil=512.000000
 		Inaccuracy=(X=128,Y=128)
 		BotRefireRate=0.800000
@@ -126,7 +126,7 @@ defaultproperties
 		PenetrateForce=200
 		MuzzleFlashClass=Class'BallisticProV55.XK2SilencedFlash'
 		FlashScaleFactor=1.000000
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.Mk781.Mk781-FireSil',Volume=2.05,Radius=386.000000,bAtten=True)
+		FireSound=(Sound=Sound'BWBP_SKC_Sounds.Mk781.Mk781-FireSil',Volume=2.05,Radius=386.000000,batten=false)
 		Recoil=1800.000000 //
 		Inaccuracy=(X=32,Y=32)
 		HipSpreadFactor=1.000000
@@ -304,6 +304,7 @@ defaultproperties
 		//Layout core
 		Weight=30
 		LayoutName="Suppressed"
+		SpecialHint="Suppressor on/off"
 		LayoutTags="start_suppressed"
 		//Attachments
         WeaponBoneScales(0)=(BoneName="RDS",Slot=7,Scale=0f)
@@ -331,6 +332,7 @@ defaultproperties
 		//Layout core
 		Weight=10
 		LayoutName="Supp + 3X Scope Sabot"
+		SpecialHint="Suppressor on/off"
 		LayoutTags="no_alt, slug"
 		//Attachments
 		GunAugments(0)=(GunAugmentClass=class'BallisticProV55.Augment_3XScope',BoneName="tip",Scale=0.15,AugmentOffset=(x=-28,y=0,z=-0.3),AugmentRot=(Pitch=0,Roll=16384,Yaw=32678))

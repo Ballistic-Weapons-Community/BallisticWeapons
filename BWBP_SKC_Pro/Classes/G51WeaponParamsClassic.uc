@@ -26,7 +26,7 @@ defaultproperties
 		SpreadMode=FSM_Rectangle
 		MuzzleFlashClass=Class'BWBP_SKC_Pro.G51FlashEmitter'
 		FlashScaleFactor=0.600000
-		FireSound=(Sound=Sound'BWBP_SKC_Sounds.MJ51.SCAR-Fire',Volume=1.500000,Radius=192.000000,bAtten=True)
+		FireSound=(Sound=Sound'BWBP_SKC_Sounds.MJ51.SCAR-Fire',Volume=1.500000,Radius=192.000000,batten=false)
 		Recoil=128.000000
 		Chaos=-1.0
 		Inaccuracy=(X=8,Y=8)
@@ -254,6 +254,7 @@ defaultproperties
 		//Layout core
 		Weight=3
 		LayoutName="Adv Holo + Sensor"
+		AltFireHint="Load/fire sensor grenade"
 		
 		//Attachments
 		WeaponBoneScales(0)=(BoneName="IronsLower",Slot=53,Scale=0f)
@@ -283,6 +284,7 @@ defaultproperties
 		//Layout core
 		Weight=10
 		LayoutName="Iron Sights + HE"
+		AltFireHint="Load/fire HE grenade"
 		
 		//Attachments
 		WeaponBoneScales(0)=(BoneName="IronsLower",Slot=53,Scale=0f)
@@ -343,6 +345,7 @@ defaultproperties
 		//Layout core
 		Weight=5
 		LayoutName="IR Scope"
+		SpecialHint="Thermal scope on/off"
 		LayoutTags="IR"
 		//Attachments
 		WeaponBoneScales(0)=(BoneName="IronsLower",Slot=53,Scale=0f)

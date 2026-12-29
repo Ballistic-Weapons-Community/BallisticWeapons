@@ -119,7 +119,7 @@ defaultproperties
 		Chaos=0.300000
 		BotRefireRate=0.7
 		WarnTargetPct=0.5	
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.OA-SMG.OA-SMG_FireDart',Volume=0.700000,Radius=48.000000,bAtten=True)
+		FireSound=(Sound=Sound'BW_Core_WeaponSound.OA-SMG.OA-SMG_FireDart',Volume=0.700000,Radius=48.000000,batten=false)
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaSecondaryFireParams_Decoy
@@ -181,6 +181,7 @@ defaultproperties
 
     Begin Object Class=WeaponParams Name=ArenaParams_Slug
 		LayoutName="20ga Slug"
+		AltFireHint="Shotgun slug"
 		LayoutTags="slug"
 		Weight=10
 		
@@ -204,6 +205,7 @@ defaultproperties
 
     Begin Object Class=WeaponParams Name=ArenaParams_Decoy
 		LayoutName="Noisemaker"
+		AltFireHint="Decoy shell"
 		LayoutTags="decoy"
 		Weight=5
 		

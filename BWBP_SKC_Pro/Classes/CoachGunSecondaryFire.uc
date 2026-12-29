@@ -68,9 +68,8 @@ simulated state Projectile
 	// Azarael edit: Wall code
 	function DoFireEffect()
 	{
-		local Vector Start, X, Y, Z, End, HitLocation, HitNormal, StartTrace;
+		local Vector Start, X, Y, Z, StartTrace;
 		local Rotator Aim;
-		local actor Other;
 
 		Weapon.GetViewAxes(X,Y,Z);
 		// the to-hit trace always starts right in front of the eye
@@ -83,18 +82,7 @@ simulated state Projectile
 		Aim = GetFireAim(StartTrace);
 		Aim = Rotator(GetFireSpread() >> Aim);
 		
-		//wall check
-		End = Start + (Vector(Aim) * SpawnOffset.X);
-		Other = Weapon.Trace(HitLocation, HitNormal, End, Start, false);
-		if (Other != None)
-			StartTrace = HitLocation;
-		//end wall check
-
-		End = Start + (Vector(Aim)*MaxRange());
-		Other = Trace (HitLocation, HitNormal, End, Start, true);
-
-		if (Other != None)
-			Aim = Rotator(HitLocation-StartTrace);
+		AimProjectile(Start, StartTrace, Aim);
 		SpawnProjectile(StartTrace, Aim);
 
 		SendFireEffect(none, vect(0,0,0), StartTrace, 0);
@@ -147,7 +135,7 @@ simulated state ShotgunZap
 			DoTrace(StartTrace, R);
 		}
 
-		if (Level.NetMode == NM_DedicatedServer)
+		if (Level.NetMode == NM_DedicatedServer && BW != None)
 			BW.RestoreCollisions();
 
 		ApplyHits();
@@ -203,7 +191,7 @@ simulated state ShotgunHE
 			DoTrace(StartTrace, R);
 		}
 
-		if (Level.NetMode == NM_DedicatedServer)
+		if (Level.NetMode == NM_DedicatedServer && BW != None)
 			BW.RestoreCollisions();
 
 		// update client's dispersion values before shot
@@ -233,7 +221,7 @@ simulated state ShotgunHE
 	{
 		super.ApplyDamage (Target, Damage, Instigator, HitLocation, MomentumDir, DamageType);
 		
-		if (Target.bProjTarget)
+		if (Target != None && Target.bProjTarget)
 			BW.TargetedHurtRadius(Damage, 512, class'DT_CoachGunExplosive', 200, HitLocation, Pawn(Target));
 	}
 }
@@ -283,7 +271,7 @@ simulated state ShotgunIncendiary
 			DoTrace(Start, R);
 		}
 		
-		if (Level.NetMode == NM_DedicatedServer)
+		if (Level.NetMode == NM_DedicatedServer && BW != None)
 			BW.RestoreCollisions();
 		
 		ApplyHits();
@@ -370,6 +358,8 @@ event ModeDoFire()
 			FireAnim='SightFire';
 			AimedFireAnim='SightFire';
 		}
+		if (BW.bNoMag)
+			NextFireTime += 0.7;
 	}
 	super.ModeDoFire();
 }
@@ -447,7 +437,6 @@ defaultproperties
 	BrassClass=Class'BallisticProV55.Brass_M290Left'
 	BrassBone="EjectorR"
 	bBrassOnCock=True
-	BrassOffset=(X=-30.000000,Y=-5.000000,Z=5.000000)
 	FireRecoil=768.000000
 	FirePushbackForce=600.000000
 	FireChaos=0.250000

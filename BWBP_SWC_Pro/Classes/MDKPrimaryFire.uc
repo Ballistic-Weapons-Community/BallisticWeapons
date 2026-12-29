@@ -108,9 +108,9 @@ function PlayFiring()
     FireCount++;
 
 	if (MDKSubMachinegun(Weapon) != None && MDKSubMachinegun(Weapon).bSilenced && SilencedFireSound.Sound != None)
-		Weapon.PlayOwnedSound(SilencedFireSound.Sound,SilencedFireSound.Slot,SilencedFireSound.Volume,,SilencedFireSound.Radius,,true);
+		Weapon.PlayOwnedSound(SilencedFireSound.Sound,SilencedFireSound.Slot,SilencedFireSound.Volume,SilencedFireSound.bNoOverride,SilencedFireSound.Radius,SilencedFireSound.Pitch,SilencedFireSound.bAtten);
 	else if (BallisticFireSound.Sound != None)
-		Weapon.PlayOwnedSound(BallisticFireSound.Sound,BallisticFireSound.Slot,BallisticFireSound.Volume,,BallisticFireSound.Radius);
+		Weapon.PlayOwnedSound(BallisticFireSound.Sound,BallisticFireSound.Slot,BallisticFireSound.Volume,BallisticFireSound.bNoOverride,BallisticFireSound.Radius,BallisticFireSound.Pitch,BallisticFireSound.bAtten);
 
 	CheckClipFinished();
 }
@@ -138,19 +138,18 @@ defaultproperties
      DamageTypeArm=Class'BallisticProV55.DTXK2SMG'
      PenetrateForce=150
      bPenetrate=True
-     ClipFinishSound=(Sound=Sound'BW_Core_WeaponSound.Misc.ClipEnd-2',Volume=0.800000,Radius=72.000000,bAtten=True)
+     ClipFinishSound=(Sound=Sound'BW_Core_WeaponSound.Misc.ClipEnd-2',Volume=0.800000,Radius=72.000000,batten=false)
      DryFireSound=(Sound=Sound'BW_Core_WeaponSound.Misc.DryPistol',Volume=0.700000)
      bDryUncock=True
      MuzzleFlashClass=Class'BWBP_SWC_Pro.MDKFlashEmitter'
      BrassClass=Class'BallisticProV55.Brass_Pistol'
-     BrassOffset=(X=-25.000000,Z=-5.000000)
      AimedFireAnim="SightFire"
      FireRecoil=72.000000
      FireChaos=0.025000
      FireChaosCurve=(Points=((InVal=0,OutVal=1),(InVal=0.240000,OutVal=1),(InVal=0.350000,OutVal=1.500000),(InVal=0.660000,OutVal=2.250000),(InVal=1.000000,OutVal=3.500000)))
      XInaccuracy=48.000000
      YInaccuracy=48.000000
-     SilencedFireSound=(Sound=Sound'BWBP_SWC_Sounds.MDK.MDK-SilenceFire',Volume=1.00000,Radius=48.000000,bAtten=True)
+     SilencedFireSound=(Sound=Sound'BWBP_SWC_Sounds.MDK.MDK-SilenceFire',Volume=1.00000,Radius=48.000000,batten=false)
      BallisticFireSound=(Sound=SoundGroup'BWBP_SWC_Sounds.MDK.MDK-Fire',Volume=1.000000,Radius=384.000000)
      bPawnRapidFireAnim=True
      FireRate=0.09000

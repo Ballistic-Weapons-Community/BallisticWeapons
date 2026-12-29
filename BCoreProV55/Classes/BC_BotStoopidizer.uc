@@ -73,10 +73,16 @@ function ScrewUpBot()
 		return;
 	LastHitPawn = AC.Pawn;
 
-	Bot(AC).SetAlertness(-1);
-	Bot(AC).LoseEnemy();
+	// a monster's controller is no Bot: it only gets the lower skill
+	if (Bot(AC) != None)
+	{
+		Bot(AC).SetAlertness(-1);
+		Bot(AC).LoseEnemy();
+	}
 
 	bIsActive = true;
+	// a reused stoopidizer must outlive its new end time: Destroyed fixes the bot
+	LifeSpan = EndTime - level.TimeSeconds + 1;
 }
 
 event Tick(float DT)

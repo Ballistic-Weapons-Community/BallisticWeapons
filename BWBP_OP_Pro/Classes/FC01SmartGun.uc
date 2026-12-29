@@ -47,7 +47,6 @@ var rotator ScopeSightPivot;
 var vector ScopeSightOffset;
 var rotator IronSightPivot;
 var vector IronSightOffset;
-var() float IronsViewBindFactor;
 
 var Name 			ReloadAltAnim;
 var BUtil.FullSound DrumInSound, DrumHitSound, DrumOutSound;
@@ -75,7 +74,6 @@ simulated function OnWeaponParamsChanged()
 		
 	assert(WeaponParams != None);
 	bADSTrack=false;
-	IronsViewBindFactor = RcComponent.Params.ADSViewBindFactor;
 	if (InStr(WeaponParams.LayoutTags, "TargetScope") != -1)
 	{
 		bADSTrack=true;
@@ -181,6 +179,9 @@ simulated event DrawTargeting (Canvas C)
 {
 	local Vector V, X, Y, Z;//, V2;
 	local float ScaleFactor, XL, XY;
+	local byte OldStyle;
+
+	OldStyle = C.Style;
 
     if (Target != none && Instigator.Controller.LineOfSightTo(Target))
         TargetLoc = C.WorldToScreen(Target.Location);
@@ -229,6 +230,9 @@ simulated event DrawTargeting (Canvas C)
             C.DrawTextJustified("DISTANCE: " $ int(VSize(TargetLoc-(Instigator.Location + Instigator.EyePosition()))/50) $ "m",0, (C.ClipX/2) - XL/2, (C.ClipY/2) + (180*ScaleFactor) - XY/2, C.ClipX/2 + XL/2 ,(C.ClipY/2) + (180*ScaleFactor) + XY/2);
 
             //Center targeting box
+            // The boxes are drawn before the gun. In the canvas' normal style an alpha texture writes depth,
+            // which cut the box out of the gun drawn after it.
+            C.Style = ERenderStyle.STY_Alpha;
             C.SetPos(V.X - 32*ScaleFactor, V.Y - 32*ScaleFactor);
             //C.DrawTile(texture'BallisticUI2.Crosshairs.Misc8', 48 * ScaleFactor, 48 * ScaleFactor, 0, 0, 256, 256);
             //C.DrawTile(Texture'Crosshairs.HUD.Crosshair_Triad1', 64*ScaleFactor, 64*ScaleFactor, 0, 0, 64, 64);
@@ -238,6 +242,8 @@ simulated event DrawTargeting (Canvas C)
 
 	if (Target != none && !bLockedOn)
     {
+        C.Style = ERenderStyle.STY_Alpha;
+
         //Targeting brackets
         //Upper Left
         C.SetPos(V.X - (((140 - (C.ClipX/2 - V.X)) * (1-TargetTime/LockonTime) + 36) * ScaleFactor), V.Y - (((140 - (C.ClipY/2 - V.Y)) * (1-TargetTime/LockonTime) + 36) * ScaleFactor));
@@ -255,6 +261,8 @@ simulated event DrawTargeting (Canvas C)
         C.SetPos(V.X + (((140 - (V.X - C.ClipX/2)) * (1-TargetTime/LockonTime)) * ScaleFactor), V.Y + (((140 - (V.Y - C.ClipY/2)) * (1-TargetTime/LockonTime)) * ScaleFactor));
         C.DrawTile(Texture'BW_Core_WeaponTex.G5.G5LockBox', 36*ScaleFactor, 36*ScaleFactor, 64, 64, 64, 64);
     }
+
+	C.Style = OldStyle;
 }
 
 //============================================================
@@ -401,6 +409,9 @@ simulated function PlayIdle()
 //=====================================================================
 function ServerSwitchSilencer(bool bNewValue)
 {
+	if (FC01Attachment(ThirdPersonActor) != None)
+		FC01Attachment(ThirdPersonActor).SetSilenced(bNewValue);
+
 	if (bSilenced == bNewValue)
 		return;
 
@@ -452,7 +463,7 @@ simulated function ApplySuppressorAim()
 	AimComponent.AimSpread.Max *= 1.25;
 }
 
-function ApplySuppressorRecoil()
+simulated function ApplySuppressorRecoil()
 {
 	RcComponent.XRandFactor *= 0.7f;
 	RcComponent.YRandFactor *= 0.7f;
@@ -539,7 +550,11 @@ simulated function BringUp(optional Weapon PrevWeapon)
 		FC01Attachment(ThirdPersonActor).bLaserOn = bLaserOn;
 
 	if (AIController(Instigator.Controller) != None)
+	{
 		bSilenced = (FRand() > 0.5);
+		if (FC01Attachment(ThirdPersonActor) != None)
+			FC01Attachment(ThirdPersonActor).SetSilenced(bSilenced);
+	}
 
 	if (bSilenced)
 		SetBoneScale (0, 1.0, SilencerBone);
@@ -774,7 +789,8 @@ exec simulated function ScopeView()
 	{
 		if (ZoomType == ZT_Fixed)
 		{
-			RcComponent.Params.ADSViewBindFactor = IronsViewBindFactor;
+			// Back to the params' value for irons (the recoil params are shared, so the scope doesn't write to them)
+			RcComponent.SetADSViewBindOverride(false);
 			SightPivot = IronSightPivot;
 			SightOffset = IronSightOffset;
 			ZoomType = ZT_Irons;
@@ -804,7 +820,7 @@ simulated function ScopeViewTwo()
 		ScopeViewTex = Texture'BWBP_OP_Tex.ProtoLMG.ProtoScope1';
 		if (ZoomType == ZT_Irons)
 		{
-			RcComponent.Params.ADSViewBindFactor = 1;
+			RcComponent.SetADSViewBindOverride(true, 1);
 			SightPivot = ScopeSightPivot;
 			SightOffset = ScopeSightOffset;
 			ZoomType = ZT_Fixed;
@@ -909,7 +925,7 @@ function float GetAIRating()
 
 	Dist = VSize(B.Enemy.Location - Instigator.Location);
 	
-	return class'BUtil'.static.DistanceAtten(Rating, 0.6, Dist, BallisticProInstantFire(BFireMode[0]).DecayRange.Min, BallisticProInstantFire(BFireMode[0]).DecayRange.Max); 
+	return class'BUtil'.static.DistanceAtten(Rating, 0.6, Dist, BallisticProInstantFire(BFireMode[0]).DecayRange.Min, BallisticProInstantFire(BFireMode[0]).DecayRange.Max - BallisticProInstantFire(BFireMode[0]).DecayRange.Min); 
 }
 
 // tells bot whether to charge or back off while using this weapon
@@ -1020,4 +1036,6 @@ defaultproperties
 	bShowChargingBar=false
 	Mesh=SkeletalMesh'BWBP_OP_Anim.FC01_FPm'
 	DrawScale=0.400000
+	AltFireHint="Scope"
+	SpecialHint="Suppressor on/off"
 }

@@ -96,7 +96,7 @@ simulated state CombatLaser
 	{
 		super.ApplyDamage (Victim, Damage * (1 + 4*FMax(0, SARAssaultRifle(Weapon).LaserAmmo - 0.4)), Instigator, HitLocation, MomentumDir, DamageType);
 		
-		if (Victim.bProjTarget)
+		if (Victim != None && Victim.bProjTarget)
 		{
 			BW.TargetedHurtRadius(5 * (1 + 4*FMax(0, SARAssaultRifle(Weapon).LaserAmmo - 0.4)), 20, class'DTSARLaser', 0, HitLocation, Pawn(Victim));
 		}
@@ -248,7 +248,7 @@ simulated state Flash
 
 		for (C=Level.ControllerList;C!=None;C=C.NextController)
 		{
-			if (C.Pawn == None || C.Pawn.Health <= 0 || C.GetTeamNum() == Instigator.GetTeamNum())
+			if (C.Pawn == None || C.Pawn.Health <= 0 || (Instigator.GetTeamNum() != 255 && C.GetTeamNum() == Instigator.GetTeamNum()))
 				continue;
 			EnemyEye = C.Pawn.EyePosition() + C.Pawn.Location;
 			Dist = VSize(EnemyEye - StartTrace);
@@ -265,6 +265,7 @@ simulated state Flash
 				DF *= EnemyDF;
 				if (PlayerController(C) != None)
 				{
+					VM = None;
 					for (i=0;i<C.Attached.length;i++)
 						if (AM67ViewMesser(C.Attached[i]) != None)
 						{

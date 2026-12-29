@@ -34,7 +34,7 @@ function ApplyDamage(Actor Victim, int Damage, Pawn Instigator, vector HitLocati
 {
 	super.ApplyDamage (Victim, Damage, Instigator, HitLocation, MomentumDir, DamageType);
 	
-	if (Victim.bProjTarget && class'BallisticReplicationInfo'.static.IsArena())
+	if (Victim != None && Victim.bProjTarget && class'BallisticReplicationInfo'.static.IsArena())
 	{
 		if (BallisticShield(Victim) != None)
 			BW.TargetedHurtRadius(2, 64, class'DTGASCPistol', 50, HitLocation, Pawn(Victim));
@@ -63,7 +63,7 @@ simulated function bool ImpactEffect(vector HitLocation, vector HitNormal, Mater
 
 	// Tell the attachment to spawn effects and so on
 	SendFireEffect(Other, HitLocation, HitNormal, Surf, WaterHitLoc);
-	if (!bAISilent)
+	if (!bAISilent && Instigator != None)
 		Instigator.MakeNoise(1.0);
 	return true;
 }
@@ -84,7 +84,6 @@ defaultproperties
      MuzzleFlashClass=Class'BWBP_APC_Pro.GASCFlashEmitter'
      FlashScaleFactor=0.10000
      BrassClass=Class'BallisticProV55.Brass_Pistol'
-     BrassOffset=(X=-10.000000)
      AimedFireAnim="SightFire"
      FireRecoil=64.000000
      FireChaos=0.100000

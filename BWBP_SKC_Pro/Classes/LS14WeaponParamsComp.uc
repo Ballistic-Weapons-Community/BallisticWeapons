@@ -182,7 +182,7 @@ defaultproperties
 	End Object
 
 	Begin Object Class=AimParams Name=ArenaAimParams_Gatling
-		SprintOffSet=(Pitch=-6000,Yaw=-8000)
+		SprintOffSet=(Pitch=-500,Yaw=-6000)
 		JumpOffSet=(Pitch=-6000,Yaw=2000)
 		AimAdjustTime=0.5
 		AimSpread=(Min=256,Max=1536)
@@ -213,7 +213,7 @@ defaultproperties
 		WeaponBoneScales(2)=(BoneName="LongBarrel",Slot=93,Scale=1f)
 		WeaponBoneScales(3)=(BoneName="ShortBarrel",Slot=94,Scale=0f)
 		AllowedCamos(0)=0
-		
+		ViewOffset=(X=-0.500000,Y=4.500000,Z=-7.000000)
 		//Stats
 		ReloadAnimRate=1.25
 		CockAnimRate=1.25
@@ -333,7 +333,7 @@ defaultproperties
 		Index=2
 		CamoName="OD Green"
 		WeaponMaterialSwaps(0)=(Material=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny',Index=0,AIndex=-1,PIndex=-1)
-		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.LS440Camos.LS440-Green",Index=1,AIndex=1,PIndex=-1)
+		WeaponMaterialSwaps(1)=(MaterialName="BWBP_Camos_Tex.LS440Camos.LS440-Green",Index=1,AIndex=0,PIndex=-1)
 		Weight=5
 	End Object
 	

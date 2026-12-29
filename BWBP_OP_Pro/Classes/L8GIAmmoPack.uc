@@ -52,6 +52,8 @@ state GiveAmmoSelf
 				else
 					Inv=Inv.Inventory;
 			}
+			else
+				Inv=Inv.Inventory;
 		}
 		Count = 0;
 		//log("4");
@@ -110,22 +112,50 @@ state GiveAmmoSelf
 	
 	Begin:
 		SupplySelf(xPawn(Owner));
+		// the last pack used on oneself goes like the last one thrown: it stayed in the hand with nothing in it
+		if (Ammo[0] != None && Ammo[0].AmmoAmount < 1)
+			CheckNoGrenades();
 
 
 }
 
 simulated function Notify_HealOther()
 {
-	//log("In HealOther");
 	PlaySound(HealSound, SLOT_Interact );
 	if (Role == ROLE_Authority)
-		L8GISecondaryFire(BFireMode[1]).NotifiedDoFireEffect();
+	{
+		xPawn(Owner).GiveHealth(HealAmount,xPawn(Owner).SuperHealthMax);
+		GotoState('GiveAmmoSelf');
+	}
 	Ammo[0].UseAmmo (1, True);
 }
 
 simulated function ClientStartReload(optional byte i)
 {
 }
+
+// L8GI alt-fire is BallisticMeleeFire, not BallisticHandGrenadeFire.
+// Override ChargeBar to prevent invalid cast crash from parent class.
+simulated function float ChargeBar()
+{
+	local BallisticHandGrenadeFire GF;
+
+	if (FireMode[1] != None && FireMode[1].bIsFiring)
+	{
+		GF = BallisticHandGrenadeFire(FireMode[1]);
+		if (GF != None)
+			return GF.CalculateThrowPower();
+		return 0;
+	}
+	if (FireMode[0] != None)
+	{
+		GF = BallisticHandGrenadeFire(FireMode[0]);
+		if (GF != None)
+			return GF.CalculateThrowPower();
+	}
+	return 0;
+}
+
 // Reload releases clip
 function ServerStartReload (optional byte i)
 {
@@ -144,7 +174,7 @@ defaultproperties
      HeldRadius=250
      HeldMomentum=55000
      GrenadeSmokeClass=Class'BallisticProV55.NRP57Trail'
-     ClipReleaseSound=(Sound=Sound'BW_Core_WeaponSound.NRP57.NRP57-ClipOut',Volume=0.500000,Radius=48.000000,Pitch=1.000000,bAtten=True)
+     ClipReleaseSound=(Sound=Sound'BW_Core_WeaponSound.NRP57.NRP57-ClipOut',Volume=0.500000,Radius=48.000000,Pitch=1.000000,batten=false)
      PinPullSound=(Sound=Sound'BW_Core_WeaponSound.M50.M50CamDie')
      PinBone=
      ClipBone=
@@ -196,4 +226,6 @@ defaultproperties
 	 Skins(13)=Texture'BW_Core_WeaponTex.M75.M75Clip'
 	 Skins(14)=FinalBlend'BW_Core_WeaponTex.G5.G5RocketFinal'
 	 Skins(15)=Shader'BW_Core_WeaponTex.XK2.XK2_Main-Shiney'
+	AltFireHint="Resupply self"
+	SpecialHint=""
 }

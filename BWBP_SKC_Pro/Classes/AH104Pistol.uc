@@ -73,7 +73,8 @@ function ServerStartReload (optional byte i)
 	}
 	
 	if (BallisticAttachment(ThirdPersonActor) != None && BallisticAttachment(ThirdPersonActor).ReloadAnim != '')
-		Instigator.SetAnimAction('ReloadGun');
+		if (Instigator.IsA('BallisticPawn'))
+			Instigator.SetAnimAction('ReloadGun');
 }
 
 simulated function ClientStartReload(optional byte i)
@@ -397,7 +398,7 @@ simulated event AnimEnd (int Channel)
 
     GetAnimParams(0, Anim, Frame, Rate);
 
-	if (Anim == 'Fire' || Anim == 'Fire' || Anim == CockAnim || Anim == ReloadAnim)
+	if (Anim == 'Fire' || Anim == 'FireBig' || Anim == CockAnim || Anim == ReloadAnim)
 	{
 		if (MagAmmo - BFireMode[0].ConsumedLoad < 1)
 		{
@@ -463,8 +464,8 @@ simulated function float ChargeBar()
 
 defaultproperties
 {
-	DrumInSound=(Sound=Sound'BWBP_SKC_Sounds.AH104.AH104-FlameMagIn',Volume=1.100000,Radius=64.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-	DrumOutSound=(Sound=Sound'BWBP_SKC_Sounds.AH104.AH104-FlameMagOut',Volume=1.100000,Radius=64.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+	DrumInSound=(Sound=Sound'BWBP_SKC_Sounds.AH104.AH104-FlameMagIn',Volume=1.100000,Radius=64.000000,Slot=SLOT_Interact,Pitch=1.000000,batten=false)
+	DrumOutSound=(Sound=Sound'BWBP_SKC_Sounds.AH104.AH104-FlameMagOut',Volume=1.100000,Radius=64.000000,Slot=SLOT_Interact,Pitch=1.000000,batten=false)
 	ReloadAltAnim="ReloadAlt"
 	LaserOnSound=Sound'BWBP_SKC_Sounds.AH104.AH104-SightOn'
 	LaserOffSound=Sound'BWBP_SKC_Sounds.AH104.AH104-SightOff'
@@ -526,4 +527,5 @@ defaultproperties
 	LightRadius=4.000000
 	Mesh=SkeletalMesh'BWBP_SKC_Anim.AH104_FPm'
 	DrawScale=0.300000
+	AltFireHint="Flamethrower"
 }

@@ -62,7 +62,7 @@ replication
 		SetServerTurnVelocity;
 
 	reliable if (Role == ROLE_Authority)
-		bLaserOn;
+		bLaserOn, ClientSaveLastWeaponMode;
 }
 
 simulated function BringUp(optional Weapon PrevWeapon)
@@ -259,8 +259,11 @@ simulated event RenderOverlays( Canvas Canvas )
 		DrawLaserSight(Canvas);
 }
 
+// Comes from the client and spreads the extra traces of a tick: no more than two turns a second
 function SetServerTurnVelocity (int NewTVYaw, int NewTVPitch)
 {
+	NewTVYaw = Clamp(NewTVYaw, -131072, 131072);
+	NewTVPitch = Clamp(NewTVPitch, -131072, 131072);
 	XMV500MinigunPrimaryFire(FireMode[0]).TurnVelocity.Yaw = NewTVYaw;
 	XMV500MinigunPrimaryFire(FireMode[0]).TurnVelocity.Pitch = NewTVPitch;
 }
@@ -411,11 +414,12 @@ simulated function bool CheckWeaponMode (int Mode)
 	return super.CheckWeaponMode(Mode);
 }
 
-simulated function ServerSwitchWeaponMode (byte NewMode)
+function ServerSwitchWeaponMode (byte NewMode)
 {
       PlaySound(ModeCycleSound,,4.7,,32);
 
-	NewMode = CurrentWeaponMode + 1;
+	if (NewMode == 255)
+		NewMode = CurrentWeaponMode + 1;
 	while (NewMode != CurrentWeaponMode && (NewMode >= WeaponModes.length || WeaponModes[NewMode].bUnavailable) )
 	{
 		if (NewMode >= WeaponModes.length)
@@ -424,7 +428,21 @@ simulated function ServerSwitchWeaponMode (byte NewMode)
 			NewMode++;
 	}
 	if (!WeaponModes[NewMode].bUnavailable)
+	{
 		CurrentWeaponMode = NewMode;
+		// This skips CommonSwitchWeaponMode, which is where the owner normally remembers the last used mode
+		ClientSaveLastWeaponMode(CurrentWeaponMode);
+	}
+}
+
+simulated function ClientSaveLastWeaponMode(byte NewMode)
+{
+	// ServerSwitchWeaponMode doesn't go through ClientSwitchWeaponMode here, so this is also how a client gets the new mode
+	if (Level.NetMode == NM_Client)
+		CurrentWeaponMode = NewMode;
+
+	if (ModeHandling == MR_Last && Instigator != None && Instigator.IsLocallyControlled())
+		default.LastWeaponMode = NewMode;
 }
 
 
@@ -510,7 +528,11 @@ function Notify_Deploy()
 		End = Start + vector(Instigator.Rotation) * Forward;
 		T = Trace(HitLoc, HitNorm, End, Start, true, vect(6,6,6));
 		if (T != None && VSize(HitLoc - Start) < 30)
+		{
+			if (PlayerController(Instigator.Controller) != None)
+				PlayerController(Instigator.Controller).ClientMessage("Too close to deploy!");
 			return;
+		}
 		if (T == None)
 			HitLoc = End;
 		End = HitLoc - vect(0,0,100);
@@ -518,7 +540,11 @@ function Notify_Deploy()
 		if (T != None && HitLoc.Z <= Start.Z - class'BallisticTurret'.default.MinTurretEyeDepth - 4 && (T.bWorldGeometry && (Sandbag(T) == None || Sandbag(T).AttachedWeapon == None)) && HitNorm.Z >= 0.9 && FastTrace(HitLoc, Start))
 			break;
 		if (Forward <= 45)
+		{
+			if (PlayerController(Instigator.Controller) != None)
+				PlayerController(Instigator.Controller).ClientMessage("No suitable surface to deploy on!");
 			return;
+		}
 	}
 
 	FireMode[1].bIsFiring = false;
@@ -678,4 +704,5 @@ defaultproperties
      //Mesh=SkeletalMesh'BWBP_SKC_Anim.XMB500_FPm'
      DrawScale=0.600000
      SoundRadius=128.000000
+	AltFireHint="Deploy turret"
 }

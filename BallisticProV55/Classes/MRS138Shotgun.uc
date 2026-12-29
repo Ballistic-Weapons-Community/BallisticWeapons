@@ -117,7 +117,7 @@ simulated function AnimEnded (int Channel, name anim, float frame, float rate)
 		AnimBlendParams(1, 0);
 		AnimBlendParams(2, 0);
 		//Cut the basic fire anim if it's too long.
-		if (SightingState > FireAnimCutThreshold && SafePlayAnim(IdleAnim, 1.0))
+		if (SightingPhase > FireAnimCutThreshold && SafePlayAnim(IdleAnim, 1.0))
 			FreezeAnimAt(0.0);
 			
 		if (anim == BFireMode[0].AimedFireAnim || !BFireMode[1].IsFiring())
@@ -127,7 +127,7 @@ simulated function AnimEnded (int Channel, name anim, float frame, float rate)
 	}
 
 	// Modified stuff from Engine.Weapon
-	if ((ClientState == WS_ReadyToFire || (ClientState == WS_None && Instigator.Weapon == self)) && ReloadState == RS_None)
+	if ((ClientState == WS_ReadyToFire || (ClientState == WS_None && Instigator != None && Instigator.Weapon == self)) && ReloadState == RS_None)
     {
         if (anim == FireMode[0].FireAnim && HasAnim(FireMode[0].FireEndAnim)) // rocket hack
 			SafePlayAnim(FireMode[0].FireEndAnim, FireMode[0].FireEndAnimRate, 0.0);
@@ -154,7 +154,7 @@ simulated function AnimEnded (int Channel, name anim, float frame, float rate)
 	// Shovel loop ended, start it again
 	if (ReloadState == RS_PostShellIn)
 	{
-		if (MagAmmo - (int(!bNeedCock) * int(!bNonCocking) * int(bMagPlusOne))  >= WeaponParams.MagAmmo || Ammo[0].AmmoAmount < 1 )
+		if (MagAmmo - (int(!bNeedCock) * int(!bNonCocking) * int(bMagPlusOne))  >= GetMagCapacity() || Ammo[0].AmmoAmount < 1 )
 		{
 			PlayShovelEnd();
 			ReloadState = RS_EndShovel;
@@ -407,7 +407,7 @@ function float GetAIRating()
 
 	Dist = VSize(B.Enemy.Location - Instigator.Location);
 	
-	return class'BUtil'.static.DistanceAtten(Rating, 0.35, Dist, BallisticInstantFire(BFireMode[0]).DecayRange.Min, BallisticInstantFire(BFireMode[0]).DecayRange.Max); 
+	return class'BUtil'.static.DistanceAtten(Rating, 0.35, Dist, BallisticInstantFire(BFireMode[0]).DecayRange.Min, BallisticInstantFire(BFireMode[0]).DecayRange.Max - BallisticInstantFire(BFireMode[0]).DecayRange.Min); 
 }
 
 // tells bot whether to charge or back off while using this weapon
@@ -509,4 +509,6 @@ defaultproperties
 	Skins(1)=Shader'BW_Core_WeaponTex.MRS138.MRS138Shiney'
 	Skins(2)=Texture'BW_Core_WeaponTex.MRS138.MRS138HeatShield'
 	Skins(3)=Texture'BW_Core_WeaponTex.MRS138.MRS138Shell'
+	AltFireHint="Tazer (hold)"
+	SpecialHint="Flashlight on/off"
 }

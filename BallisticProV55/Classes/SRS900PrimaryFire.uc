@@ -14,11 +14,9 @@ var() class<Actor>				SMuzzleFlashClass;
 var() Name						SFlashBone;
 var() float						SFlashScaleFactor;
 
-simulated function ApplyRecoil()
+simulated function ApplyPushback()
 {
-	BW.AddRecoil(FireRecoil, FireChaos, ThisModeNum);
-
-	if (FirePushbackForce != 0)
+	if (FirePushbackForce != 0 && Instigator != None)
 	{
 		if (Instigator.Physics == PHYS_Falling)
 			Instigator.Velocity -= Vector(Instigator.GetViewRotation()) * FirePushbackForce * 0.25;
@@ -112,7 +110,7 @@ function PlayFiring()
     FireCount++;
 
 	if (SRS900Rifle(Weapon) != None && SRS900Rifle(Weapon).bSilenced && SilencedFireSound.Sound != None)
-		Weapon.PlayOwnedSound(SilencedFireSound.Sound,SilencedFireSound.Slot,SilencedFireSound.Volume,,SilencedFireSound.Radius,,true);
+		Weapon.PlayOwnedSound(SilencedFireSound.Sound,SilencedFireSound.Slot,SilencedFireSound.Volume,,SilencedFireSound.Radius,,SilencedFireSound.bAtten);
 	else if (BallisticFireSound.Sound != None)
 		Weapon.PlayOwnedSound(BallisticFireSound.Sound,BallisticFireSound.Slot,BallisticFireSound.Volume,,BallisticFireSound.Radius);
 
@@ -153,17 +151,16 @@ defaultproperties
 	DamageTypeArm=Class'BallisticProV55.DTSRS900Rifle'
 	PenetrateForce=180
 	bPenetrate=True
-	ClipFinishSound=(Sound=Sound'BW_Core_WeaponSound.Misc.ClipEnd-1',Volume=0.800000,Radius=48.000000,bAtten=True)
+	ClipFinishSound=(Sound=Sound'BW_Core_WeaponSound.Misc.ClipEnd-1',Volume=0.800000,Radius=48.000000,batten=false)
 	bCockAfterEmpty=True
 	MuzzleFlashClass=Class'BallisticProV55.M50FlashEmitter'
 	FlashScaleFactor=0.500000
 	BrassClass=Class'BallisticProV55.Brass_Rifle'
-	BrassOffset=(X=-10.000000,Y=1.000000,Z=-1.000000)
 	FireRecoil=192.000000
 	FireChaos=0.070000
 	FireChaosCurve=(Points=((InVal=0,OutVal=1),(InVal=0.160000,OutVal=1),(InVal=0.250000,OutVal=1.500000),(InVal=0.500000,OutVal=2.250000),(InVal=0.750000,OutVal=3.500000),(InVal=1.000000,OutVal=5.000000)))
-	SilencedFireSound=(Sound=Sound'BW_Core_WeaponSound.SRS900.SRS-SilenceFire',Volume=1.000000,Radius=768.000000,bAtten=True)
-	BallisticFireSound=(Sound=Sound'BW_Core_WeaponSound.SRS900.SRS-Fire',Radius=1536.000000,Slot=SLOT_Interact,bNoOverride=False,bAtten=True)
+	SilencedFireSound=(Sound=Sound'BW_Core_WeaponSound.SRS900.SRS-SilenceFire',Volume=1.000000,Radius=768.000000,batten=false)
+	BallisticFireSound=(Sound=Sound'BW_Core_WeaponSound.SRS900.SRS-Fire',Radius=1536.000000,Slot=SLOT_Interact,bNoOverride=False,batten=false)
 	bPawnRapidFireAnim=True
 	FireEndAnim=
 	FireRate=0.20000

@@ -231,11 +231,17 @@ final private simulated function ModifyMenu()
    local UT2K4PlayerLoginMenu Menu;
    local GUITabPanel Panel;
    
-	if (AIController(myController) != None)
+	local PlayerController PC;
+
+	// Bots have no menu, and neither do the other players as a listen server host sees them
+	PC = PlayerController(myController);
+	if (PC == None || (PC.Player != None && Viewport(PC.Player) == None))
 	{
 		Disable('Tick');
 		return;
 	}
+	if (PC.Player == None || PC.Player.GUIController == None)
+		return;
    
    Menu = UT2K4PlayerLoginMenu(GUIController(PlayerController(myController).Player.GUIController).FindPersistentMenuByName( UnrealPlayer(myController).LoginMenuClass ));
    
@@ -244,6 +250,9 @@ final private simulated function ModifyMenu()
 	  // You can use the panel reference to do the modifications to the tab etc.
 	  // conflict tab is always first
       Panel = Menu.c_Main.InsertTab(0, MenuName, string( class'MidGameTab_Conflict' ),, MenuHelp);
+      // back on this tab if it was the last one used
+      if (Panel != None && class'BC_MenuMemory'.default.LastInGameTab ~= MenuName)
+      	Menu.c_Main.ActivateTabByName(MenuName, true);
 	  bMenuModified=True;
 	  Disable('Tick');
    }
@@ -362,7 +371,7 @@ static final function InventoryEntry GenerateFromWeaponInfo(BC_WeaponInfoCache.W
 
 //=======================================================================
 // SortList
-// Sorts weapons by inventory group, inventory size and name.
+// Sorts weapons by inventory group and name.
 // Can't use cache here - InventorySize may change often.
 // Forced to DynamicLoadObject
 //
@@ -435,17 +444,8 @@ simulated function SortList()
             if (CurrentGroup > SortedGroup)
                 continue;
 
-            // same inventory group - check relative inventory size
-
-            // valid insertion if inventory size is less
-            if (Current.InventorySize < Sorted[j].InventorySize)
-                break;
-
-            if (Current.InventorySize > Sorted[j].InventorySize)
-                continue;
-
-            // same inventory size - check string ordering
-            if (StrCmp(Current.ItemName, Sorted[j].ItemName, 6, True) <= 0)
+            // same inventory group - check string ordering
+            if (StrCmp(Current.ItemName, Sorted[j].ItemName) <= 0)
                 break;
         }
 
@@ -590,6 +590,11 @@ simulated function Validate(out array<string> ClassNames, out array<string> Layo
 			ClassNames.remove(i,1);
 			LayoutIndices.remove(i,1);
 			CamoIndices.remove(i,1);
+			// InitialWeaponIndex is a position in this list
+			if (i < InitialWeaponIndex)
+				InitialWeaponIndex--;
+			else if (i == InitialWeaponIndex)
+				InitialWeaponIndex = 0;
 			i--;
 		}
 	}
@@ -621,7 +626,13 @@ simulated function bool ValidateWeapon (string WeaponName)
 		for (i = 0; i < FullInventoryList.Length; i++)
         {
 			if (FullInventoryList[i].ClassName ~= WeaponName)
+			{
+				// same as TeamAllowed on the server
+				if (!CanUseWeaponAtIndex(i))
+					return false;
+
 				return WeaponRequirementsOk(RequirementsList[i]);
+			}
         }
 	}
 	return false;

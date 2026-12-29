@@ -17,14 +17,33 @@ var automated moNumericEdit     ne_PlayerShieldMax;
 var automated moCheckbox		ch_ShieldRegen;				//Enables Shield Regen
 var automated moNumericEdit 	ne_ShieldKillReward;				//Armour Reward
 var automated moNumericEdit 	ne_KillRewardShieldMax;			//Armour Reward Cap
+var automated BWMenuSection	i_Health, i_Shields;	// titled boxes round the rows
 
 //==================================================================
 // Settings & Defaults
 //==================================================================
 
+function InitComponent(GUIController MyController, GUIComponent MyOwner)
+{
+	Super.InitComponent(MyController, MyOwner);
+
+	SectionRow(i_Health, ne_StartingHealth);
+	SectionRow(i_Health, ne_PlayerHealthMax);
+	SectionRow(i_Health, ne_PlayerSuperHealthMax);
+	SectionRow(i_Health, ch_HealthRegen);
+	SectionRow(i_Health, ne_HeathKillReward);
+	SectionRow(i_Health, ne_KillRewardHealthMax);
+	SectionRow(i_Shields, ne_StartingShield);
+	SectionRow(i_Shields, ne_PlayerShieldMax);
+	SectionRow(i_Shields, ch_ShieldRegen);
+	SectionRow(i_Shields, ne_ShieldKillReward);
+	SectionRow(i_Shields, ne_KillRewardShieldMax);
+}
+
 function LoadSettings()
 {
 	local class<BC_GameStyle_Config> game_style;
+	local class<BC_GameStyle_Fixed> fixed_style;
 
 	game_style = BaseMenu.GetConfigStyle();
 
@@ -43,19 +62,52 @@ function LoadSettings()
     	ne_ShieldKillReward.SetValue(game_style.default.ShieldKillReward);
     	ne_KillRewardShieldMax.SetValue(game_style.default.KillRewardShieldMax);
 	}
+	else
+	{
+		fixed_style = class<BC_GameStyle_Fixed>(BaseMenu.GetGameStyle());
+
+		ne_StartingHealth.SetValue(fixed_style.default.StartingHealth);
+		ne_PlayerHealthMax.SetValue(fixed_style.default.PlayerHealthMax);
+		ne_PlayerSuperHealthMax.SetValue(fixed_style.default.PlayerSuperHealthMax);
+		ch_HealthRegen.Checked(fixed_style.default.bHealthRegeneration);
+		ne_HeathKillReward.SetValue(fixed_style.default.HealthKillReward);
+		ne_KillRewardHealthMax.SetValue(fixed_style.default.KillRewardHealthMax);
+
+		ne_StartingShield.SetValue(fixed_style.default.StartingShield);
+		ne_PlayerShieldMax.SetValue(fixed_style.default.PlayerShieldMax);
+		ch_ShieldRegen.Checked(fixed_style.default.bShieldRegeneration);
+		ne_ShieldKillReward.SetValue(fixed_style.default.ShieldKillReward);
+		ne_KillRewardShieldMax.SetValue(fixed_style.default.KillRewardShieldMax);
+		DisableStyleRows();
+	}
 }
 
 function DefaultSettings()
 {
+	local bool bRealism;
+
+	if (bRowsFixed)
+		return;
+
+	bRealism = BaseMenu.GetGameStyle() == class'GameStyle_Realism';
+
 	ne_StartingHealth.SetValue(100);
     ne_PlayerHealthMax.SetValue(100);
-    ne_PlayerSuperHealthMax.SetValue(199);
+    ne_PlayerSuperHealthMax.SetValue(200);
 	ch_HealthRegen.Checked(false);
 	ne_HeathKillReward.SetValue(0);
     ne_KillRewardHealthMax.SetValue(0);
 
-    ne_StartingShield.SetValue(0);
-    ne_PlayerShieldMax.SetValue(150);
+	if (bRealism)
+	{
+		ne_StartingShield.SetValue(50);
+		ne_PlayerShieldMax.SetValue(100);
+	}
+	else
+	{
+		ne_StartingShield.SetValue(0);
+		ne_PlayerShieldMax.SetValue(200);
+	}
 	ch_ShieldRegen.Checked(false);
     ne_ShieldKillReward.SetValue(0);
     ne_KillRewardShieldMax.SetValue(0);
@@ -91,6 +143,24 @@ function SaveSettings()
 
 defaultproperties
 { 
+	Begin Object Class=BWMenuSection Name=HealthSection
+		Caption="Health"
+		WinTop=0.030000
+		WinLeft=0.015000
+		WinWidth=0.475000
+		WinHeight=0.493000
+	End Object
+	i_Health=BWMenuSection'BallisticProV55.ConfigTab_PlayerRules.HealthSection'
+
+	Begin Object Class=BWMenuSection Name=ShieldsSection
+		Caption="Shields"
+		WinTop=0.030000
+		WinLeft=0.510000
+		WinWidth=0.475000
+		WinHeight=0.430000
+	End Object
+	i_Shields=BWMenuSection'BallisticProV55.ConfigTab_PlayerRules.ShieldsSection'
+
 	 Begin Object Class=moNumericEdit Name=ne_StartingHealthEdit
          MinValue=1
          MaxValue=999

@@ -79,7 +79,7 @@ defaultproperties
 		FireInterval=0.700000
 		AmmoPerFire=0
 		FireAnim="FireAlt"
-		AimedFireAnim='FireAlt'
+		AimedFireAnim="FireAlt"
 		FireAnimRate=1.100000	
 		FireEffectParams(0)=ShotgunEffectParams'ArenaSecondaryEffectParams_SG'
 	End Object
@@ -150,6 +150,7 @@ defaultproperties
 	Begin Object Class=WeaponParams Name=ArenaParams_Scope
 		//Layout core
 		LayoutName="4X Scope"
+		SpecialHint="-"
 		LayoutTags="scope"
 		Weight=5
 		WeaponPrice=800
@@ -170,6 +171,7 @@ defaultproperties
 		SightPivot=(Pitch=0,Roll=0)
 		//Function
 		ViewOffset=(X=0.00,Y=20.00,Z=-20.00)
+		bDualBlocked=true
 		DisplaceDurationMult=0.5
 		MagAmmo=12
         InventorySize=2
@@ -182,6 +184,7 @@ defaultproperties
 	Begin Object Class=WeaponParams Name=ArenaParams_SG
 		// Layout core
 		LayoutName="Shotgun"
+		SpecialHint="-"
 		LayoutTags="shotgun"
 		Weight=5
 		WeaponPrice=1200

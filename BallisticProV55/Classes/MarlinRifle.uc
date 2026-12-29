@@ -23,6 +23,15 @@ var()   Emitter			LaserDot;
 var()   bool				bLaserOn;
 var()   bool		bStriking;
 
+replication
+{
+	reliable if (Role == ROLE_Authority)
+		bLaserOn;
+	// Called from the weapon special key on the client
+	reliable if (Role < ROLE_Authority)
+		ServerSwitchLaser;
+}
+
 simulated function OnWeaponParamsChanged()
 {
     super.OnWeaponParamsChanged();
@@ -83,6 +92,15 @@ exec simulated function SwitchWeaponMode (optional byte ModeNum)
 	super.SwitchWeaponMode(ModeNum);
 }
 
+// Gauss: only a full charge gives the accelerated shot, whatever a client asks for
+function ServerSwitchWeaponMode (byte NewMode)
+{
+	if (bHasGauss && NewMode != 0 && GaussLevel < MaxGaussLevel)
+		return;
+
+	super.ServerSwitchWeaponMode(NewMode);
+}
+
 simulated function BringUp(optional Weapon PrevWeapon)
 {
 	super.BringUp(PrevWeapon);
@@ -98,18 +116,19 @@ simulated function BringUp(optional Weapon PrevWeapon)
 		if (GaussGlow1 != None)
 		{
 			AttachToBone(GaussGlow1, 'Gauss2');
-			GaussGlow1.bHidden=true;
+			GaussGlow1.bHidden = GaussLevel < MaxGaussLevel;
 		}
 		if (GaussGlow2 != None)
 		{
 			AttachToBone(GaussGlow2, 'Gauss3');
-			GaussGlow2.bHidden=true;
+			GaussGlow2.bHidden = GaussLevel < MaxGaussLevel;
 		}
 	}
 }
 
 simulated event Destroyed()
 {
+	default.bLaserOn = false;
 	if (GaussGlow1 != None)
 		GaussGlow1.Destroy();
 		
@@ -144,9 +163,9 @@ simulated function float ChargeBar()
 
 simulated function OnLaserSwitched()
 {
-	if (bLaserOn)
-		ApplyLaserAim();
-	else
+	// Start from the params every time (OnAimParamsChanged applies the laser): this is called more than once per switch.
+	// Before the params are set there is nothing to do, setting them applies the laser
+	if (AimComponent.Params != None)
 		AimComponent.Recalculate();
 }
 
@@ -265,11 +284,6 @@ simulated event RenderOverlays( Canvas Canvas )
 		DrawLaserSight(Canvas);
 }
 
-exec simulated function WeaponSpecial(optional byte i)
-{
-	ServerSwitchLaser(!bLaserOn);
-}
-
 //================================================================
 
 function AdjustPlayerDamage( out int Damage, Pawn InstigatedBy, Vector HitLocation, out Vector Momentum, class<DamageType> DamageType)
@@ -323,13 +337,21 @@ simulated function AnimEnded (int Channel, name anim, float frame, float rate)
 	}
 		
 	//Phase out Channel 1 if a sight fire animation has just ended.
-	if (anim == BFireMode[0].AimedFireAnim || anim == BFireMode[1].AimedFireAnim)
+	// SightFire by name as well: the gauss charge filling up changes the fire params while it is still playing
+	if (anim == BFireMode[0].AimedFireAnim || anim == BFireMode[1].AimedFireAnim || anim == 'SightFire')
 	{
 		AnimBlendParams(1, 0);
 		//Cut the basic fire anim if it's too long.
-		if (SightingState > FireAnimCutThreshold && SafePlayAnim(IdleAnim, 1.0))
+		if (SightingPhase > FireAnimCutThreshold && SafePlayAnim(IdleAnim, 1.0))
 			FreezeAnimAt(0.0);
 		bPreventReload=False;
+		// SightFire leaves the lever alone and has no notify to work it afterwards, as Fire has
+		if (anim != BFireMode[0].FireAnim && bNeedCock && ReloadState == RS_None && MagAmmo > 0)
+		{
+			CommonCockGun(1);
+			if (ReloadState == RS_Cocking)
+				return;
+		}
 	}
 
 	// Modified stuff from Engine.Weapon
@@ -561,4 +583,5 @@ defaultproperties
 	LightRadius=5.000000
 	Mesh=SkeletalMesh'BW_Core_WeaponAnim.Marlin_FPm'
 	DrawScale=0.3
+	SpecialHint="Laser sight on/off"
 }

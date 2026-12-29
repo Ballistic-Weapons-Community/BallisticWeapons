@@ -15,7 +15,7 @@ function ApplyDamage(Actor Victim, int Damage, Pawn Instigator, vector HitLocati
 
 	super.ApplyDamage (Victim, Damage, Instigator, HitLocation, MomentumDir, DamageType);
 	
-	if (bWasAlive && Pawn(Victim).Health <= 0)
+	if (bWasAlive && (Pawn(Victim) == None || Pawn(Victim).Health <= 0))
 		class'XOXOLewdness'.static.DistributeLewd(HitLocation, Instigator, Pawn(Victim), Weapon);
 }
 
@@ -31,7 +31,7 @@ defaultproperties
      bReleaseFireOnDie=False
      bIgnoreReload=True
      ScopeDownOn=SDO_PreFire
-     BallisticFireSound=(Sound=Sound'BWBP_OP_Sounds.XOXO.XOXO-Stab',Volume=0.5,Radius=12.000000,bAtten=True)
+     BallisticFireSound=(Sound=Sound'BWBP_OP_Sounds.XOXO.XOXO-Stab',Volume=0.5,Radius=12.000000,batten=false)
      bAISilent=True
      bFireOnRelease=True
      PreFireAnim="PrepStab"

@@ -27,8 +27,14 @@ simulated function SwitchBladeMode (bool bLoaded)
 		BallisticFireSound.Sound=default.BallisticFireSound.sound;
 		PreFireAnim='PrepBash';
 		FireAnim='Bash';
+		// The mesh of the layouts without a bayonet has the stock bash under another name
+		if (!Weapon.HasAnim(FireAnim))
+		{
+			PreFireAnim='PrepSmack';
+			FireAnim='Smack';
+		}
 		FireAnimRate=default.FireAnimRate;
-		Damage *= 0.8;
+		Damage = default.Damage * 0.8;
 		DamageType=default.DamageType;
 		DamageTypeHead=default.DamageTypeHead;
 		DamageTypeArm=default.DamageTypeArm;
@@ -67,7 +73,7 @@ defaultproperties
      bReleaseFireOnDie=False
      bIgnoreReload=True
      ScopeDownOn=SDO_PreFire
-     BallisticFireSound=(Sound=Sound'BW_Core_WeaponSound.Marlin.Mar-Melee',Volume=0.5,Radius=12.000000,bAtten=True)
+     BallisticFireSound=(Sound=Sound'BW_Core_WeaponSound.Marlin.Mar-Melee',Volume=0.5,Radius=12.000000,batten=false)
      bAISilent=True
      bFireOnRelease=True
      PreFireAnim="PrepBash"

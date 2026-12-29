@@ -30,8 +30,6 @@ var(G51)	BUtil.FullSound		ThermalOffSound;// Sound when deactivating thermal mod
 var(G51)	Array<Pawn>			PawnList;		// A list of all the potential pawns to view in thermal mode
 var(G51)	material			WallVisionSkin;	// Texture to assign to players when theyare viewed with Thermal mode
 var(G51)	bool				bThermal;		// Is thermal mode active?
-var(G51)	bool				bUpdatePawns;	// Should viewable pawn list be updated
-var(G51)	Pawn				UpdatedPawns[128];// List of pawns to view in thermal scope
 var(G51)	material			Flaretex;		// Texture to use to obscure vision when viewing enemies directly through the thermal scope
 var(G51)	float				ThermalRange;	// Maximum range at which it is possible to see enemies through walls
 var(G51)	ColorModifier		ColorMod;
@@ -127,6 +125,10 @@ function GiveTo(Pawn Other, optional Pickup Pickup)
 
 	if ( Instigator.Weapon != W )
 		W.ClientWeaponSet(bPossiblySwitch);
+
+	// MagAmmo is only replicated when it changes, so the owner needs it now, as in BallisticWeapon.GiveTo
+	if (Role == ROLE_Authority)
+		ClientSetMagAmmo(MagAmmo);
 		
 	//Disable aim for weapons picked up by AI-controlled pawns
 	bAimDisabled = default.bAimDisabled || !Instigator.IsHumanControlled();
@@ -147,8 +149,12 @@ function GiveTo(Pawn Other, optional Pickup Pickup)
 		if( W != None)
 		{
 			W.GiveTo(Instigator);
-			W.ConsumeAmmo(0, 9999, true);
-			W.ConsumeAmmo(1, 9999, true);
+			// GiveTo destroys the new one when the pawn already has this weapon
+			if (W != None)
+			{
+				W.ConsumeAmmo(0, 9999, true);
+				W.ConsumeAmmo(1, 9999, true);
+			}
 		}
 	}
 }
@@ -300,9 +306,11 @@ simulated function SetNVLight(bool bOn)
 		if (NVLight == None)
 		{
 			NVLight = Spawn(class'HKARNVLight',,,Instigator.location);
-			NVLight.SetBase(Instigator);
+			if (NVLight != None)
+				NVLight.SetBase(Instigator);
 		}
-		NVLight.bDynamicLight = true;
+		if (NVLight != None)
+			NVLight.bDynamicLight = true;
 	}
 	else if (NVLight != None)
 		NVLight.bDynamicLight = false;
@@ -316,8 +324,12 @@ simulated event WeaponTick(float DT)
 
 	super.WeaponTick(DT);
 
-	if (Level.TimeSeconds >= NextPawnListUpdateTime)
+	// the thermal sight's list, on its holder's machine and only while the sight is in use: it was made again every tick
+	if (bThermal && bScopeView && Instigator.IsLocallyControlled() && Level.TimeSeconds >= NextPawnListUpdateTime)
+	{
+		NextPawnListUpdateTime = Level.TimeSeconds + 0.5;
 		UpdatePawnList();
+	}
 
 	if (bThermal && bScopeView)
 	{
@@ -329,10 +341,13 @@ simulated event WeaponTick(float DT)
 		if (T==None)
 			HitLoc = End;
 
-		if (VSize(HitLoc-Start) > 400)
-			NVLight.SetLocation(Start + (HitLoc-Start)*0.5);
-		else
-			NVLight.SetLocation(HitLoc + HitNorm*30);
+		if (NVLight != None)
+		{
+			if (VSize(HitLoc-Start) > 400)
+				NVLight.SetLocation(Start + (HitLoc-Start)*0.5);
+			else
+				NVLight.SetLocation(HitLoc + HitNorm*30);
+		}
 	}
 	else
 		SetNVLight(false);
@@ -343,9 +358,6 @@ simulated event RenderOverlays (Canvas C)
 {
 	if ( (Instigator == None) || (Instigator.Controller == None))
 		return;
-
-	if (SprintControl != None)
-		SprintControl.RenderOverlays(C);
 
 	if (!bScopeView || ZoomType == ZT_Irons)
 		DrawFPWeapon(C);
@@ -367,32 +379,16 @@ simulated event DrawScopeOverlays(Canvas C)
 	Super.DrawScopeOverlays(C);
 }
 
+// The enemies the sight may show (which of them it does is worked out as it draws). It shows only players in view, which
+// the server sends anyway: nobody is made relevant to every player for it any more
 simulated function UpdatePawnList()
 {
 	local Pawn P;
-	local int i;
-	local float Dist;
 
-	PawnList.Length=0;
-	ForEach DynamicActors( class 'Pawn', P)
-	{
-		if (P.PlayerReplicationInfo != None && P.PlayerReplicationInfo.Team != None && P.PlayerReplicationInfo.Team.TeamIndex == Instigator.PlayerReplicationInfo.Team.TeamIndex)
-			continue;
-		PawnList[PawnList.length] = P;
-		Dist = VSize(P.Location - Instigator.Location);
-		if (Dist <= ThermalRange &&
-			( Normal(P.Location-(Instigator.Location+Instigator.EyePosition())) Dot Vector(Instigator.GetViewRotation()) > 1-((Instigator.Controller.FovAngle*0.9)/180) ) &&
-			((Instigator.LineOfSightTo(P)) || Normal(P.Location - Instigator.Location) Dot Vector(Instigator.GetViewRotation()) > 0.985 + 0.015 * (Dist/ThermalRange)))
-		{
-			if (!Instigator.IsLocallyControlled())
-			{
-				P.NetUpdateTime = Level.TimeSeconds - 1;
-				P.bAlwaysRelevant = true;
-			}
-			UpdatedPawns[i]=P;
-			i++;
-		}
-	}
+	PawnList.Length = 0;
+	ForEach DynamicActors(class'Pawn', P)
+		if (class'ThermalSightUtil'.static.IsEnemy(Instigator, P))
+			PawnList[PawnList.Length] = P;
 }
 
 //Blocks IR
@@ -413,14 +409,10 @@ simulated function UpdatePawnList()
 simulated event DrawThermalMode (Canvas C)
 {
 	local Pawn P;
-	local int i, j;
-	local float Dist, DotP;//, OtherRatio;
-	local Array<Material>	OldSkins;
-	local int OldSkinCount;
+	local int j;
+	local float Dist, DotP, Range;//, OtherRatio;
 	local bool bLOS, bFocused;
 	local vector Start;
-	local Array<Material>	AttOldSkins0;
-	local Array<Material>	AttOldSkins1;
 	
 	C.Style = ERenderStyle.STY_Modulated;
 	
@@ -444,9 +436,10 @@ simulated event DrawThermalMode (Canvas C)
 			P = PawnList[j];
 			bFocused=false;
 			bLos=false;
-			ThermalRange = default.ThermalRange + 2000 * FMin(1, VSize(P.Velocity) / 450);
+			// moving players show further off; the gun's own ThermalRange is left as it is
+			Range = class'ThermalSightUtil'.static.RangeFor(P, ThermalRange);
 			Dist = VSize(P.Location - Instigator.Location);
-			if (Dist > ThermalRange)
+			if (Dist > Range)
 				continue;
 			DotP = Normal(P.Location - Start) Dot Vector(Instigator.GetViewRotation());
 			if ( DotP < Cos((Instigator.Controller.FovAngle/1.7) * 0.017453) )
@@ -473,66 +466,10 @@ simulated event DrawThermalMode (Canvas C)
 				if (Dist < 500)
 					ColorMod.Color.R = DotP * 255.0;
 				else
-					ColorMod.Color.R = DotP * ( 255 - FClamp((Dist-500)/((ThermalRange-500)*0.8), 0, 1) * 255 );
-				ColorMod.Color.G = DotP * ( 128.0 - (Dist/ThermalRange)*96.0 );
+					ColorMod.Color.R = DotP * ( 255 - FClamp((Dist-500)/((Range-500)*0.8), 0, 1) * 255 );
+				ColorMod.Color.G = DotP * ( 128.0 - (Dist/Range)*96.0 );
 
-				// Remember old skins, set new skins, turn on unlit...
-				OldSkinCount = P.Skins.length;
-				for (i=0;i<Max(2, OldSkinCount);i++)
-				{	if (OldSkinCount > i) OldSkins[i] = P.Skins[i]; else OldSkins[i]=None;	P.Skins[i] = ColorMod;	}
-				P.bUnlit=true;
-				for (i=0;i<P.Attached.length;i++)
-					if (P.Attached[i] != None)
-					{
-						if (Pawn(P.Attached[i]) != None || ONSWeapon(P.Attached[i]) != None/* || InventoryAttachment(P.Attached[i])!= None*/)
-						{
-							if (P.Attached[i].Skins.length > 0)
-							{	AttOldSkins0[i] = P.Attached[i].Skins[0];	P.Attached[i].Skins[0] = ColorMod;	}
-							else
-							{	AttOldSkins0[i] = None;	P.Attached[i].Skins[0] = ColorMod;	}
-							if (P.Attached[i].Skins.length > 1)
-							{	AttOldSkins1[i] = P.Attached[i].Skins[1];	P.Attached[i].Skins[1] = ColorMod;	}
-							if (P.Attached[i].Skins.length > 1)
-							{	AttOldSkins1[i] = None;	P.Attached[i].Skins[1] = ColorMod;	}
-						}
-						else
-							P.Attached[i].SetDrawType(DT_None);
-					}
-
-				C.DrawActor(P, false, true);
-
-				// Set old skins back, Unlit off
-				P.Skins.length = OldSkinCount;
-				for (i=0;i<P.Skins.length;i++)
-					P.Skins[i] = OldSkins[i];
-				P.bUnlit=false;
-
-				for (i=0;i<P.Attached.length;i++)
-					if (P.Attached[i] != None)
-					{
-						if (Pawn(P.Attached[i]) != None || ONSWeapon(P.Attached[i]) != None/* || InventoryAttachment(P.Attached[i])!= None*/)
-						{
-							if (AttOldSkins1[i] == None)
-							{
-								if (AttOldSkins0[i] == None)
-									P.Attached[i].Skins.length = 0;
-								else
-								{
-									P.Attached[i].Skins.length = 1;
-									P.Attached[i].Skins[0] = AttOldSkins0[i];
-								}
-							}
-							else
-							{
-								P.Attached[i].Skins[0] = AttOldSkins0[i];
-								P.Attached[i].Skins[1] = AttOldSkins1[i];
-							}
-						}
-						else
-							P.Attached[i].SetDrawType(P.Attached[i].default.DrawType);
-					}
-				AttOldSkins0.length = 0;
-				AttOldSkins1.length = 0;
+				class'ThermalSightUtil'.static.DrawPawn(C, P, ColorMod);
 			}
 			else
 				continue;
@@ -542,39 +479,18 @@ simulated event DrawThermalMode (Canvas C)
 
 simulated function AdjustThermalView(bool bNewValue)
 {
-	if (AIController(Instigator.Controller) != None)
+	if (Instigator != None && AIController(Instigator.Controller) != None)
 		return;
-	if (!bNewValue)
-	{
-		bUpdatePawns = false;
-	}
-	else
-	{
-		bUpdatePawns = true;
-		UpdatePawnList();
-		NextPawnListUpdateTime = Level.TimeSeconds + 1;
-	}
+	// the list is made on the next tick (WeaponTick)
+	if (bNewValue)
+		NextPawnListUpdateTime = 0;
 }
 
+// The server keeps nothing for a sight that shows only players in view; on a host the list is made on the next tick
 function ServerAdjustThermal(bool bNewValue)
 {
-	local int i;
-	
 	if (bNewValue)
-	{
-		bUpdatePawns = true;
-		UpdatePawnList();
-		NextPawnListUpdateTime = Level.TimeSeconds + 1;
-	}
-	else
-	{
-		bUpdatePawns = false;
-		for (i=0;i<ArrayCount(UpdatedPawns);i++)
-		{
-			if (UpdatedPawns[i] != None)
-				UpdatedPawns[i].bAlwaysRelevant = UpdatedPawns[i].default.bAlwaysRelevant;
-		}
-	}
+		NextPawnListUpdateTime = 0;
 }
 
 //======================================================
@@ -626,7 +542,9 @@ simulated function Notify_GrenLoaded()
 	G51Attachment(ThirdPersonActor).bGrenadier=true;	
 	G51Attachment(ThirdPersonActor).IAOverride(True);
 
-	Ammo[1].UseAmmo (1, True);
+	// Server only: the count is replicated, and a client that also took one off counted the grenade twice
+	if (Role == ROLE_Authority)
+		Ammo[1].UseAmmo (1, True);
 	bLoaded = true;
 	if (Ammo[1].AmmoAmount == 0)
 	{
@@ -669,9 +587,12 @@ simulated function PlayReload()
 	SafePlayAnim(ReloadAnim, ReloadAnimRate, , 0, "RELOAD");
 }
 
-simulated function IndirectLaunch()
+// The trigger with a grenade on the barrel launches it, the way the alt fire does. True if it went
+simulated function bool IndirectLaunch()
 {
-//	StartFire(1);
+	if (FireMode[1] != None)
+		FireMode[1].ModeDoFire();
+	return !bLoaded;
 }
 
 simulated function float RateSelf()
@@ -808,4 +729,5 @@ defaultproperties
      ParamsClasses(2)=Class'G51WeaponParamsRealistic'
 	 ParamsClasses(3)=Class'G51WeaponParamsTactical'
      DrawScale=0.300000
+	AltFireHint="Load/fire chaff grenade"
 }

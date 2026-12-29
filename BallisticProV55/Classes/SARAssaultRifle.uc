@@ -31,14 +31,6 @@ var   Emitter		LaserBlast;
 var() float			LaserAmmo;
 var() float			LaserChargeRate;
 
-// This uhhh... thing is added to allow manual drawing of brass OVER the muzzle flash
-struct UziBrass
-{
-	var() actor Actor;
-	var() float KillTime;
-};
-var   array<UziBrass>	UziBrassList;
-
 replication
 {
 	reliable if (Role == ROLE_Authority)
@@ -276,6 +268,15 @@ simulated function SetStockRotation()
 	}
 }
 
+simulated function AnimEnded (int Channel, name anim, float frame, float rate)
+{
+	// melee swing over: the laser follows the aim again
+	if (Channel == 0 && (MeleeFireMode == None || Anim != MeleeFireMode.PreFireAnim))
+		bStriking = false;
+
+	Super.AnimEnded(Channel, anim, frame, rate);
+}
+
 simulated function PlayIdle()
 {
 	if (bStockExtended && !bStockBoneOpen)
@@ -350,6 +351,10 @@ simulated event PostNetReceive()
 
 function ServerSwitchLaser(bool bNewLaserOn)
 {
+	// the Combat Laser calls this on every shot, and the laser's aim change is not to be made again
+	if (bLaserOn == bNewLaserOn)
+		return;
+
 	bLaserOn = bNewLaserOn;
     
 	if (ThirdPersonActor!=None)
@@ -363,10 +368,9 @@ function ServerSwitchLaser(bool bNewLaserOn)
 		ClientSwitchLaser();
 }
 
+// The aim change is made by the callers (ServerSwitchLaser, PostNetReceive)
 simulated function ClientSwitchLaser()
 {
-	OnLaserSwitched();
-
 	if (bLaserOn)
 	{
 		SpawnLaserDot();
@@ -516,28 +520,9 @@ simulated function DrawLaserSight ( Canvas Canvas )
 
 simulated event RenderOverlays( Canvas Canvas )
 {
-	local int i;
-
 	super.RenderOverlays(Canvas);
 
 	DrawLaserSight(Canvas);
-
-	if (UziBrassList.length < 1)
-		return;
-
-    bDrawingFirstPerson = true;
-    for (i=UziBrassList.length-1;i>=0;i--)
-    {
-    	if (UziBrassList[i].Actor == None)
-    		continue;
-	    Canvas.DrawActor(UziBrassList[i].Actor, false, false, Instigator.Controller.FovAngle);
-    	if (UziBrassList[i].KillTime <= level.TimeSeconds)
-    	{
-    		UziBrassList[i].Actor.bHidden=false;
-    		UziBrassList.Remove(i,1);
-    	}
-    }
-    bDrawingFirstPerson = false;
 }
 
 simulated function PlayReload()
@@ -593,7 +578,7 @@ function float GetAIRating()
 
 	Dist = VSize(B.Enemy.Location - Instigator.Location);
 	
-	return class'BUtil'.static.DistanceAtten(Rating, 0.6, Dist, BallisticInstantFire(BFireMode[0]).DecayRange.Min, BallisticInstantFire(BFireMode[0]).DecayRange.Max); 
+	return class'BUtil'.static.DistanceAtten(Rating, 0.6, Dist, BallisticInstantFire(BFireMode[0]).DecayRange.Min, BallisticInstantFire(BFireMode[0]).DecayRange.Max - BallisticInstantFire(BFireMode[0]).DecayRange.Min); 
 }
 
 // tells bot whether to charge or back off while using this weapon
@@ -703,4 +688,6 @@ defaultproperties
 	DrawScale=0.300000
 	SoundPitch=56
 	SoundRadius=32.000000
+	AltFireHint="Blinding flash (hold)"
+	SpecialHint="Extend/fold stock"
 }

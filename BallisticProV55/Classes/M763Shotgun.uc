@@ -58,7 +58,8 @@ simulated function PostBeginPlay()
 	Super.PostBeginPlay();
 	
 	GC = Spawn(class'M763GasControl', self);
-	GC.InstigatorController = Instigator.Controller;
+	if (Instigator != None)
+		GC.InstigatorController = Instigator.Controller;
 }
 
 simulated function BringUp(optional Weapon PrevWeapon)
@@ -70,7 +71,8 @@ simulated function BringUp(optional Weapon PrevWeapon)
 simulated function Notify_CockStart()
 {
 	if (ReloadState == RS_None)	return;
-		ReloadState = RS_Cocking;
+	PlayPawnCockingInReload();
+	ReloadState = RS_Cocking;
 	PlayOwnedSound(CockSound.Sound,CockSound.Slot,CockSound.Volume,CockSound.bNoOverride,CockSound.Radius,CockSound.Pitch,CockSound.bAtten);
 }
 
@@ -109,13 +111,13 @@ simulated event AnimEnded (int Channel, name anim, float frame, float rate)
 		AnimBlendParams(1, 0);
 		AnimBlendParams(2, 0);
 		//Cut the basic fire anim if it's too long.
-		if (SightingState > FireAnimCutThreshold && SafePlayAnim(IdleAnim, 1.0))
+		if (SightingPhase > FireAnimCutThreshold && SafePlayAnim(IdleAnim, 1.0))
 			FreezeAnimAt(0.0);
 		bPreventReload=False;
 	}
 
 	// Modified stuff from Engine.Weapon
-	if ((ClientState == WS_ReadyToFire || (ClientState == WS_None && Instigator.Weapon == self)) && ReloadState == RS_None)
+	if ((ClientState == WS_ReadyToFire || (ClientState == WS_None && Instigator != None && Instigator.Weapon == self)) && ReloadState == RS_None)
     {
         if (anim == FireMode[0].FireAnim && HasAnim(FireMode[0].FireEndAnim)) // rocket hack
 			SafePlayAnim(FireMode[0].FireEndAnim, FireMode[0].FireEndAnimRate, 0.0);
@@ -142,7 +144,7 @@ simulated event AnimEnded (int Channel, name anim, float frame, float rate)
 	// Shovel loop ended, start it again
 	if (ReloadState == RS_PostShellIn)
 	{
-		if (MagAmmo - (int(!bNeedCock) * int(!bNonCocking) * int(bMagPlusOne))  >= WeaponParams.MagAmmo || Ammo[0].AmmoAmount < 1 )
+		if (MagAmmo - (int(!bNeedCock) * int(!bNonCocking) * int(bMagPlusOne))  >= GetMagCapacity() || Ammo[0].AmmoAmount < 1 )
 		{
 			PlayShovelEnd();
 			ReloadState = RS_EndShovel;
@@ -257,6 +259,9 @@ simulated function CommonLoadShell()
 
 function ServerLoadShell()
 {
+	// The client checks this before it asks, but the server must not load a shell it has no ammo for
+	if (bAltLoaded || !HasNonMagAmmo(1))
+		return;
 	CommonLoadShell();
 }
 
@@ -311,7 +316,7 @@ function float GetAIRating()
 
 	Dist = VSize(B.Enemy.Location - Instigator.Location);
 	
-	return class'BUtil'.static.DistanceAtten(Rating, 0.35, Dist, BallisticInstantFire(BFireMode[0]).DecayRange.Min, BallisticInstantFire(BFireMode[0]).DecayRange.Max); 
+	return class'BUtil'.static.DistanceAtten(Rating, 0.35, Dist, BallisticInstantFire(BFireMode[0]).DecayRange.Min, BallisticInstantFire(BFireMode[0]).DecayRange.Max - BallisticInstantFire(BFireMode[0]).DecayRange.Min); 
 }
 
 // tells bot whether to charge or back off while using this weapon
@@ -333,14 +338,10 @@ simulated function PlayCocking(optional byte Type)
 	local float Rand;
 	local float AdjustedCockAnimRate;
 
-    // Adjust cock animation rate only during reloading
-    if (ReloadState != RS_None && ReloadState != RS_Cocking)
-        AdjustedCockAnimRate = CockAnimRate * class'BallisticReplicationInfo'.default.ReloadScale;
-    else
-        AdjustedCockAnimRate = CockAnimRate; // Use default rate for firing
+	AdjustedCockAnimRate = GetCockAnimRate();
 	
 	if (Type == 2 && HasAnim(CockAnimPostReload))
-		SafePlayAnim(CockAnimPostReload, AdjustedCockAnimRate, 0.2, , "RELOAD");
+		SafePlayAnim(CockAnimPostReload, AdjustedCockAnimRate, GetCockTweenTime(), , "RELOAD");
 	else
 	{	
 		Rand = FRand();
@@ -354,7 +355,7 @@ simulated function PlayCocking(optional byte Type)
 			CockAnim = 'Cock4';
 		else
 			CockAnim = 'Cock5';
-		SafePlayAnim(CockAnim, AdjustedCockAnimRate, 0.2, , "RELOAD");
+		SafePlayAnim(CockAnim, AdjustedCockAnimRate, GetCockTweenTime(), , "RELOAD");
 	}
 }
 
@@ -375,8 +376,10 @@ simulated function PlayShovelLoop()
 		ReloadAnim = 'ReloadLoop5';
 	
 	SafePlayAnim(ReloadAnim, ReloadAnimRate, 0.0, , "RELOAD");
-	if (BallisticAttachment(ThirdPersonActor) != None && BallisticAttachment(ThirdPersonActor).ReloadAnim != '')
-		Instigator.SetAnimAction('Shovel');
+	// The server's, which goes to everybody: the player's own call here was the only one ever seen
+	if (Role == ROLE_Authority && BallisticAttachment(ThirdPersonActor) != None && BallisticAttachment(ThirdPersonActor).ReloadAnim != '')
+		if (Instigator.IsA('BallisticPawn'))
+			Instigator.SetAnimAction('Shovel');
 }
 
 // Animation notify for when cocking action starts. Used to time sounds
@@ -388,7 +391,7 @@ simulated function Notify_CockAimed()
 
 simulated function Destroyed()
 {
-	if (GC.Clouds.Length == 0)
+	if (GC != None && GC.Clouds.Length == 0)
 		GC.Destroy();
 	Super.Destroyed();
 }
@@ -466,4 +469,5 @@ defaultproperties
 	LightRadius=5.000000
 	Mesh=SkeletalMesh'BW_Core_WeaponAnim.M763_FPm'
 	DrawScale=0.3
+	AltFireHint="Gas shell"
 }

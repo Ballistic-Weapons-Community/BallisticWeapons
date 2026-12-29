@@ -36,7 +36,6 @@ function GiveTo(Pawn Other, optional Pickup Pickup)
 function InitWeaponFromTurret(BallisticTurret Turret)
 {
 	bNeedCock = false;
-	Ammo[0].AmmoAmount = Turret.AmmoAmount[0];
 	if (!Instigator.IsLocallyControlled())
 		ClientInitWeaponFromTurret(Turret);
 }
@@ -124,7 +123,7 @@ simulated event Timer()
         PlayIdle();
         ClientState = WS_ReadyToFire;
 		if (CrosshairMode != CHM_Unreal && PlayerController(Instigator.Controller) != None && PlayerController(Instigator.Controller).MyHud != None)
-			PlayerController(Instigator.Controller).MyHud.bCrosshairShow = false;
+			HideStockCrosshair(true);
 
 		if (bNeedCock)
 		{
@@ -304,4 +303,5 @@ defaultproperties
 	Mesh=SkeletalMesh'BW_Core_WeaponAnim.M353Turret_FPm'
 	DrawScale=0.600000
 	CollisionHeight=26.000000
+	AltFireHint="Undeploy"
 }

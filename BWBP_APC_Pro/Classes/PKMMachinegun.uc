@@ -171,7 +171,6 @@ function AttachToPawn(Pawn P)
 function InitWeaponFromTurret(BallisticTurret Turret)
 {
 	bNeedCock = false;
-	Ammo[0].AmmoAmount = Turret.AmmoAmount[0];
 	if (!Instigator.IsLocallyControlled())
 		ClientInitWeaponFromTurret(Turret);
 }
@@ -208,74 +207,6 @@ simulated function bool HasAmmo()
 	if (Ammo[0] != None && FireMode[0] != None && Ammo[0].AmmoAmount >= FireMode[0].AmmoPerFire)
 			return true;
 	return false;	//This weapon is empty
-}
-
-function GiveTo(Pawn Other, optional Pickup Pickup)
-{
-    local int m;
-    local weapon w;
-    local bool bPossiblySwitch, bJustSpawned;
-
-    Instigator = Other;
-    W = Weapon(Other.FindInventoryType(class));
-    if ( W == None || class != W.Class)
-    {
-		bJustSpawned = true;
-        Super(Inventory).GiveTo(Other);
-        bPossiblySwitch = true;
-        W = self;
-		if (Pickup != None && BallisticWeaponPickup(Pickup) != None)
-		{
-			GenerateLayout(BallisticWeaponPickup(Pickup).LayoutIndex);
-			GenerateCamo(BallisticWeaponPickup(Pickup).CamoIndex);
-			if (Role == ROLE_Authority)
-				ParamsClasses[GameStyleIndex].static.Initialize(self);
-			MagAmmo = BallisticWeaponPickup(Pickup).MagAmmo;
-		}
-		else
-		{
-			GenerateLayout(255);
-			GenerateCamo(255);
-			if (Role == ROLE_Authority)
-				ParamsClasses[GameStyleIndex].static.Initialize(self);
-            MagAmmo = MagAmmo + (int(!bNonCocking) *  int(bMagPlusOne) * int(!bNeedCock));
-		}
-    }
- 	
-   	else if ( !W.HasAmmo() )
-	    bPossiblySwitch = true;
-	    
-
-    if ( Pickup == None )
-        bPossiblySwitch = true;
-
-    for (m = 0; m < NUM_FIRE_MODES; m++)
-    {
-        if ( FireMode[m] != None )
-        {
-            FireMode[m].Instigator = Instigator;
-            W.GiveAmmo(m,WeaponPickup(Pickup),bJustSpawned);
-        }
-    }
-	
-	if (MeleeFireMode != None)
-		MeleeFireMode.Instigator = Instigator;
-
-	if ( (Instigator.Weapon != None) && Instigator.Weapon.IsFiring() )
-		bPossiblySwitch = false;
-
-	if ( Instigator.Weapon != W )
-		W.ClientWeaponSet(bPossiblySwitch);
-		
-	//Disable aim for weapons picked up by AI-controlled pawns
-	bAimDisabled = default.bAimDisabled || !Instigator.IsHumanControlled();
-
-    if ( !bJustSpawned )
-	{
-        for (m = 0; m < NUM_FIRE_MODES; m++)
-			Ammo[m] = None;
-		Destroy();
-	}
 }
 
 function float GetAIRating()
@@ -381,4 +312,5 @@ defaultproperties
 	 ParamsClasses(3)=Class'PKMMachinegunWeaponParamsTactical'
      Mesh=SkeletalMesh'BWBP_APC_Anim.PKMA_FPm'
      DrawScale=0.250000
+	AltFireHint="Launch knife (hold)"
 }

@@ -170,7 +170,7 @@ event ModeTick(float DT)
 	}
 	else
 	{
-		DesiredFireRate = (FMin(1.0 / (60*Minigun.BarrelSpeed), 1));
+		DesiredFireRate = (FMin(1.0 / (60*Minigun.BarrelSpeed * GetFireRateScale()), 1));
 		if (BW.CurrentWeaponMode == 0)
 			TraceCount = 1;
 		else
@@ -225,7 +225,7 @@ function DoFireEffect()
 	local int i;
 	local float Interval, ExtraTime;
 
-	if (!bAISilent)
+	if (!bAISilent && Instigator != None)
 		Instigator.MakeNoise(1.0);
 
 	if (TraceCount > 1)
@@ -324,7 +324,7 @@ function ApplyDamage(Actor Victim, int Damage, Pawn Instigator, vector HitLocati
 {
 	super.ApplyDamage (Victim, Damage, Instigator, HitLocation, MomentumDir, DamageType);
 	
-	if (Victim.bProjTarget)
+	if (Victim != None && Victim.bProjTarget)
 	{
 		BW.TargetedHurtRadius(SplashDamage, SplashDamageRadius, class'DT_AH104Pistol', 200, HitLocation, Pawn(Victim));
 	}
@@ -354,7 +354,6 @@ defaultproperties
 	bPenetrate=True
 	FlashScaleFactor=0.800000
 	BrassClass=Class'BallisticProV55.Brass_Minigun'
-	BrassOffset=(X=-50.000000,Y=-8.000000,Z=5.000000)
 	BallisticFireSound=(Sound=SoundGroup'BWBP_SKC_Sounds.550.Mini-Fire',Slot=SLOT_Interact,bNoOverride=False)
 	bPawnRapidFireAnim=True
 	TweenTime=0.000000

@@ -42,17 +42,13 @@ simulated state SpinUpFire
 			}
 		}
 
-		OldFireRate = FireRate;
-
 		if (MainGun.BarrelSpeed <= 0)
 		{
 			FireRate = 0.66;
 		}
 		else
 		{
-			FireRate = default.FireRate / (1 + 0.25*int(BW.bBerserk));
-			FireRate = FMin(0.66, FireRate / MainGun.BarrelSpeed);
-			NextFireTime += FireRate - OldFireRate;
+			FireRate = FMin(0.66, (ScaledFireInterval() / (1 + 0.25*int(BW.bBerserk))) / MainGun.BarrelSpeed);
 		}
 
 		super.ModeTick(DT);
@@ -126,9 +122,8 @@ simulated state Projectile
 	// Get aim then spawn projectile
 	function DoFireEffect()
 	{
-		local Vector StartTrace, X, Y, Z, Start, End, HitLocation, HitNormal;
+		local Vector StartTrace, X, Y, Z, Start;
 		local Rotator Aim;
-		local actor Other;
 
 	    Weapon.GetViewAxes(X,Y,Z);
     	// the to-hit trace always starts right in front of the eye
@@ -141,11 +136,7 @@ simulated state Projectile
 		Aim = GetFireAim(StartTrace);
 		Aim = Rotator(GetFireSpread() >> Aim);
 
-		End = Start + (Vector(Aim)*MaxRange());
-		Other = Trace (HitLocation, HitNormal, End, Start, true);
-
-		if (Other != None)
-			Aim = Rotator(HitLocation-StartTrace);
+		AimProjectile(Start, StartTrace, Aim);
 	    SpawnProjectile(StartTrace, Aim);
 
 		SendFireEffect(none, vect(0,0,0), StartTrace, 0);
@@ -156,7 +147,9 @@ simulated state Projectile
 	function SpawnProjectile (Vector Start, Rotator Dir)
 	{
 		Proj = Spawn (ProjectileClass,,, Start, Dir);
-		Proj.Instigator = Instigator;
+		// no projectile when the muzzle is inside something
+		if (Proj != None)
+			Proj.Instigator = Instigator;
 	}
 }
 
@@ -219,7 +212,6 @@ defaultproperties
      bCockAfterEmpty=True
      MuzzleFlashClass=Class'BallisticProV55.MRT6FlashEmitter'
      BrassClass=Class'BallisticProV55.Brass_MRS138Shotgun'
-     BrassOffset=(X=-1.000000,Z=-1.000000)
      FireRecoil=450.000000
      FirePushbackForce=180.000000
      FireChaos=0.300000

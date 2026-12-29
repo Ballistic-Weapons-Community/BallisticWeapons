@@ -99,7 +99,11 @@ function PostBeginPlay()
 		for (j=0;j<class'Mut_Loadout'.default.Items.Length;j++)
 		{
 			if (class'Mut_Loadout'.default.Items[j].ItemName ~= ConflictWeapons[i].ClassName)
+			{
 				FullRequirementsList[i] = class'Mut_Loadout'.default.Items[j].Requirements;
+				// without the break j always ran to the end, and the weapon's built in defaults replaced what was set up
+				break;
+			}
 		}
 
 		if (j >= class'Mut_Loadout'.default.Items.Length)
@@ -284,6 +288,9 @@ static function int GetSectionIndex(class<Inventory> Item)
 	if (class'BallisticGameStyles'.static.GetReplicatedStyle() == class'GameStyle_Classic')
 		return MAIN_SECTION_INDEX;
 
+    if (class<BallisticWeapon>(Item).default.bWT_Super)
+        return MAIN_SECTION_INDEX;
+
     switch (class<BallisticWeapon>(Item).default.InventoryGroup)
     {
         case 0:
@@ -302,6 +309,8 @@ static function int GetSectionIndex(class<Inventory> Item)
 function ModifyPlayer( pawn Other )
 {
 	local int i, Size;
+	local int InitialIndex;
+	local bool bInitialGiven;
 	local int SectionIndex;
 	local int SpaceUsed[2];
 	local int CamoIndex, LayoutIndex;
@@ -339,6 +348,18 @@ function ModifyPlayer( pawn Other )
 
 	CLRI.AppliedItems.length = 0;
 
+	// The weapon to come up with. Every other weapon is told not to bring itself up, so this one has to exist:
+	// a further copy of a weapon only adds ammo to the first, which makes the first the one to mark.
+	InitialIndex = CLRI.InitialWeaponIndex;
+	if (InitialIndex < 0 || InitialIndex >= CLRI.Loadout.length)
+		InitialIndex = 0;
+	for (i = 0; i < InitialIndex; i++)
+		if (CLRI.Loadout[i] ~= CLRI.Loadout[InitialIndex])
+		{
+			InitialIndex = i;
+			break;
+		}
+
 	if ( xPawn(Other) != None )
 	{
 		for (i = 0 ; i < Max(CLRI.Loadout.length,2); i++)
@@ -364,7 +385,10 @@ function ModifyPlayer( pawn Other )
 							LayoutIndex = int(CLRI.Layouts[i]);
 						if ( i < CLRI.Camos.length && CLRI.Camos[i] != "")
 							CamoIndex = int(CLRI.Camos[i]);						
-						SpawnConflictWeapon(class<BallisticWeapon>(InventoryClass), Other, 255, i == CLRI.InitialWeaponIndex, LayoutIndex, CamoIndex);
+						// if the marked entry could not be handed out, the next weapon takes its place
+						SpawnConflictWeapon(class<BallisticWeapon>(InventoryClass), Other, 255, i == InitialIndex || (i > InitialIndex && !bInitialGiven), LayoutIndex, CamoIndex);
+						if (i >= InitialIndex)
+							bInitialGiven = true;
 						LayoutIndex=0;
 						CamoIndex=0;
 					}
@@ -388,7 +412,7 @@ function ModifyPlayer( pawn Other )
 						CLRI.AppliedItems[CLRI.AppliedItems.length] = ItemClass;
 						if (ItemClass.default.bBonusAmmo)
 						{
-							if (ItemClass.static.AddAmmoBonus(Other, BonusAmmo));
+							if (ItemClass.static.AddAmmoBonus(Other, BonusAmmo))
 								SpaceUsed[SectionIndex] += Size;
 						}
 						else if (ItemClass.static.ApplyItem(Other))
@@ -467,7 +491,7 @@ function SpawnConflictWeapon(class<Weapon> WepClass, Pawn Other, int net_invento
 	GameStyleIndex = class'BallisticReplicationInfo'.default.GameStyle;
 	newWeapon = Weapon(Other.FindInventoryType(WepClass));
 
-	if (newWeapon == None || (BallisticHandgun(newWeapon) != None && !BallisticHandgun(newWeapon).default.ParamsClasses[GameStyleIndex].default.Layouts[LayoutIndex].bDualBlocked))/* && BallisticHandgun(newWeapon).bShouldDualInLoadout))*/
+	if (newWeapon == None || (BallisticHandgun(newWeapon) != None && BallisticHandgun(newWeapon).WeaponParams != None && !BallisticHandgun(newWeapon).WeaponParams.bDualBlocked))/* && BallisticHandgun(newWeapon).bShouldDualInLoadout))*/
 	{
 		newWeapon = Other.Spawn(WepClass,,,Other.Location);
 	
@@ -481,6 +505,8 @@ function SpawnConflictWeapon(class<Weapon> WepClass, Pawn Other, int net_invento
 				BallisticWeapon(newWeapon).GenerateCamo(CamoIndex);
             }
 			newWeapon.GiveTo(Other);
+			if (newWeapon == None)
+				return;
 			newWeapon.PickupFunction(Other);
 				
 			//Hack for bots - stops them complaining
@@ -494,8 +520,10 @@ function SpawnConflictWeapon(class<Weapon> WepClass, Pawn Other, int net_invento
 
 	else 
 	{
-		newWeapon.AddAmmo(WepClass.default.FireModeClass[0].default.AmmoClass.default.InitialAmount, 0);
-		newWeapon.AddAmmo(WepClass.default.FireModeClass[1].default.AmmoClass.default.InitialAmount, 1);
+		if (WepClass.default.FireModeClass[0] != None && WepClass.default.FireModeClass[0].default.AmmoClass != None)
+			newWeapon.AddAmmo(WepClass.default.FireModeClass[0].default.AmmoClass.default.InitialAmount, 0);
+		if (WepClass.default.FireModeClass[1] != None && WepClass.default.FireModeClass[1].default.AmmoClass != None)
+			newWeapon.AddAmmo(WepClass.default.FireModeClass[1].default.AmmoClass.default.InitialAmount, 1);
 	}
 }
 	
@@ -618,6 +646,15 @@ function Class<Inventory> GetInventoryClass(string InventoryClassName)
 	return None;
 }
 
+// Last Man Standing hands everybody its stock arsenal at each spawn. Players here carry what they chose, so that isn't
+// swapped for Ballistic weapons: as stock weapons it's turned down in CheckReplacement
+function string GetInventoryClassOverride(string InventoryClassName)
+{
+	if (Level.Game.IsA('xLastManStandingGame'))
+		return Super(Mutator).GetInventoryClassOverride(InventoryClassName);
+	return Super.GetInventoryClassOverride(InventoryClassName);
+}
+
 static function SpawnAmmo(class<Ammunition> newClass, Pawn P, optional float Multiplier)
 {
 	local Ammunition Ammo;
@@ -714,14 +751,17 @@ function bool CheckReplacement(Actor Other, out byte bSuperRelevant)
 		return true;
 	}
 
+	// Last Man Standing's stock arsenal: see GetInventoryClassOverride
+	else if (Weapon(Other) != None && (!Weapon(Other).bNoInstagibReplace) && Translauncher(Other)==None
+		&& Left(string(Other.Class), 9) ~= "XWeapons." && Level.Game.IsA('xLastManStandingGame'))
+		return false;
+
 	// No weapon pickups unless they are dropped. Dropped BWs are owned by the weapon that dropped them
 	else if (WeaponPickup(Other) != None && Other.Owner == None)
 		return false;
 	// No ammo pickups
 	else if (Ammo(Other) != None && IP_AmmoPack(Other) == None)
 	{
-        if (Pickup(Other).myMarker != None)
-            Pickup(Other).myMarker.bBlocked = True;
         return false;
 	}
 	// Lockers replaced with ammo packs
@@ -729,8 +769,6 @@ function bool CheckReplacement(Actor Other, out byte bSuperRelevant)
 	{
 		if (!SpawnNewItem(-1, Other, class'IP_AmmoPack'))
 		{
-			if (WeaponLocker(Other).myMarker != None)
-				WeaponLocker(Other).myMarker.bBlocked = True;
 			Other.GotoState('Disabled');
 			return false;
 		}
@@ -744,8 +782,6 @@ function bool CheckReplacement(Actor Other, out byte bSuperRelevant)
 	else if (xPickupBase(Other) != None)
 	{
 		Other.bHidden=true;
-		if (xPickupBase(Other).myMarker != None)
-			xPickupBase(Other).myMarker.bBlocked = True;
 		if (xPickupBase(Other).myEmitter != None)
 			xPickupBase(Other).myEmitter.Destroy();
 	}
@@ -825,7 +861,7 @@ defaultproperties
 	bHideLockers=True
 	LoadoutOptionText(0)="Standard"
 	LoadoutOptionText(1)="Evolution"
-	LoadoutOptionText(2)="Purchasing (NOT IMPLEMENTED)"
+	//LoadoutOptionText(2)="Purchasing (NOT IMPLEMENTED)"
 	ConfigMenuClassName="BallisticProV55.ConfigMenu_Inventory"
 	FriendlyName="BallisticPro: Conflict Loadout"
 	Description="Play Ballistic Weapons with an expanded loadout system supporting Evolution configuration and inventory space."

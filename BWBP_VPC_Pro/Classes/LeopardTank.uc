@@ -40,6 +40,14 @@ var(Sights)   		config float			MaxZoom; // Max ammount that you can zoom into.
 var(Sights)			Material				SightTex; // Texture for the sight.
 var					byte					ToggleCount; // Used to tell the smokers how many times you have alt fired.
 
+replication
+{
+	reliable if (bNetDirty && Role == ROLE_Authority)
+		ToggleCount;
+	reliable if (Role < ROLE_Authority)
+		ServerToggleSmokers;
+}
+
 /*
 // Enumerator: Its a way of giving fancy names to a number. Looks nicer than using an int or byte.
 enum EDustLevel
@@ -64,6 +72,33 @@ simulated function SpawnDust()
 	}
 }
 
+// The turret is not there yet when the tank has only just reached a client
+simulated function LeopardTurret GetTurret()
+{
+	local int i;
+
+	if (Weapons.Length > 0)
+		return LeopardTurret(Weapons[0]);
+	// Only the driver's machine gets the weapons list, other clients find the turret on the tank
+	for (i=0; i<Attached.Length; i++)
+		if (LeopardTurret(Attached[i]) != None)
+			return LeopardTurret(Attached[i]);
+	return None;
+}
+
+simulated function TurretSmokers(bool bOn)
+{
+	local LeopardTurret Turret;
+
+	Turret = GetTurret();
+	if (Turret == None)
+		return;
+	// The turret may have reached this client after the team did
+	if (bOn && Turret.LongSmoke[0] == None && Level.NetMode != NM_DedicatedServer)
+		Turret.SpawnSmokers(Team);
+	Turret.ToggleSmokers(bOn);
+}
+
 // Activates the function that spawns the smoke and gives it the team number of the driver.
 simulated event TeamChanged()
 {
@@ -71,9 +106,9 @@ simulated event TeamChanged()
 
     Super.TeamChanged();
 
-	Turret = LeopardTurret(Weapons[0]);
+	Turret = GetTurret();
 
-	if (Level.NetMode != NM_DedicatedServer)
+	if (Level.NetMode != NM_DedicatedServer && Turret != None)
 		Turret.SpawnSmokers(Team);
 }
 
@@ -111,10 +146,12 @@ simulated function PreBeginPlay()
     	SpawnDust();
 
 	for (i=0;i<DustEmittersCount;i++)
-		Dust[i].UpdateTrackDust(false);
+		if (Dust[i] != None)
+			Dust[i].UpdateTrackDust(false);
 
     for (i=0;i<DustEmittersCount;i++)
-        Dust[i].SetDustColor(Level.DustColor);
+        if (Dust[i] != None)
+        	Dust[i].SetDustColor(Level.DustColor);
 
 	if ( Level.NetMode != NM_DedicatedServer )
 		SetupTreads();
@@ -128,7 +165,7 @@ simulated function PostBeginPlay()
 {
 	Super.PostBeginPlay();
 
-	LeopardTurret(Weapons[0]).ToggleSmokers(false);
+	TurretSmokers(false);
 }
 // Destroys the Dust and activates the 'DestroyTreads' function.
 simulated function Destroyed()
@@ -232,10 +269,11 @@ simulated event DrivingStatusChanged()
     if (!bDriving)
     {
 		ToggleCount = 0;
-		LeopardTurret(Weapons[0]).ToggleSmokers(false);
+		TurretSmokers(false);
 
 		for (i=0;i<DustEmittersCount;i++)
-			Dust[i].UpdateTrackDust(false);
+			if (Dust[i] != None)
+				Dust[i].UpdateTrackDust(false);
 
         if ( LeftTreadPanner != None )
             LeftTreadPanner.PanRate = 0.0;
@@ -263,7 +301,8 @@ simulated function Tick(float DeltaTime)
 
 	CurrentVehicleSpeed = VSize(Velocity) * DeltaTime;
 
-	LeopardTurret(Weapons[0]).SetSpread(CurrentVehicleSpeed);
+	if (GetTurret() != None)
+		GetTurret().SetSpread(CurrentVehicleSpeed);
 
 	bOnGround = false;
 	for(i=0; i<KP.Repulsors.Length; i++)
@@ -306,21 +345,24 @@ simulated function Tick(float DeltaTime)
 			CurrentDustAmmount = 2.5;
 
     	for (i=0;i<DustEmittersCount;i++)
-        	Dust[i].DustScale(CurrentDustSize, CurrentDustVelocity, CurrentDustLife, CurrentDustFade, CurrentDustAmmount);
+        	if (Dust[i] != None)
+        		Dust[i].DustScale(CurrentDustSize, CurrentDustVelocity, CurrentDustLife, CurrentDustFade, CurrentDustAmmount);
 
 		for (i=0;i<DustEmittersCount;i++)
-			Dust[i].UpdateTrackDust(true);
+			if (Dust[i] != None)
+				Dust[i].UpdateTrackDust(true);
 
-        LeopardTurret(Weapons[0]).GetSmokeScale(CurrentDustSize);
+        if (GetTurret() != None)
+        	GetTurret().GetSmokeScale(CurrentDustSize);
 
 		if(ToggleCount == 2)
 			ToggleCount = 0; // Unsures that the variable loops, otherwise it would never go off.
 
 		if (ToggleCount >= 1)
-			LeopardTurret(Weapons[0]).ToggleSmokers(true); // If 1 it sets 'true'.
+			TurretSmokers(true); // If 1 it sets 'true'.
 
 		else if (ToggleCount < 1)
-			LeopardTurret(Weapons[0]).ToggleSmokers(false); // If 0 it sets 'false'.
+			TurretSmokers(false); // If 0 it sets 'false'.
 
 		if ( LeftTreadPanner != None )
 		{
@@ -414,7 +456,8 @@ simulated function DriverLeft()
 	ToggleCount = 0;
 
 	for (i=0;i<DustEmittersCount;i++)
-		Dust[i].UpdateTrackDust(false);
+		if (Dust[i] != None)
+			Dust[i].UpdateTrackDust(false);
 
     SVehicleUpdateParams();
 }
@@ -434,8 +477,15 @@ function AltFire(optional float F)
 		PC.ToggleZoomWithMax(MaxZoom);
 	}
 	if (PC.bBehindView)
-		ToggleCount ++; // Everytime you alt fire this adds a 1 to the 'ToggleCount' variable.
+		ServerToggleSmokers();
 
+}
+// Counts the alt fire on the server, which sends 'ToggleCount' to everybody.
+function ServerToggleSmokers()
+{
+	ToggleCount ++; // Everytime you alt fire this adds a 1 to the 'ToggleCount' variable.
+	if (ToggleCount == 2)
+		ToggleCount = 0;
 }
 // Stops zooming if you stop alt firing.
 function ClientVehicleCeaseFire(bool bWasAltFire)

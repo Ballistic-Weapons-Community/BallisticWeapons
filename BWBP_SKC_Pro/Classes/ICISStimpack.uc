@@ -34,7 +34,7 @@ simulated function Tick(float DT)
 {
 	super.Tick(DT);
 
-	if (!IsFiring() && Level.TimeSeconds >= LastRegenTick)
+	if (Ammo[0] != None && !IsFiring() && Level.TimeSeconds >= LastRegenTick)
     {
         Ammo[0].AddAmmo(1);
         LastRegenTick = level.TimeSeconds + 1;
@@ -100,6 +100,7 @@ simulated function CheckNoGrenades()
         		GW.MyWeaponClass = class;
 				GW.GiveTo(Instigator);
 			}
+			class'NullGun'.static.GiveToUnarmedBot(Instigator, self);
 		}
 
 		if (Instigator != None)
@@ -252,4 +253,5 @@ defaultproperties
 	 Skins(1)=Texture'BWBP_SKC_Tex.Stim.Stim-Main'
 	 Skins(2)=Texture'ONSstructureTextures.CoreGroup.Invisible'
 	 Skins(3)=Shader'XEffectMat.goop.GoopShader'
+	AltFireHint="Stab/heal ally (hold)"
 }

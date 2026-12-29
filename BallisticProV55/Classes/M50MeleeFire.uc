@@ -20,14 +20,14 @@ defaultproperties
      SwipePoints(7)=(Weight=2,offset=(Yaw=-3840))
      SwipePoints(8)=(Weight=1,offset=(Yaw=-5120))
 	 
-	 //DamageType=Class'BallisticProV55.DTM763Hit'
-     //DamageTypeHead=Class'BallisticProV55.DTM763HitHead'
-     //DamageTypeArm=Class'BallisticProV55.DTM763Hit'
+     DamageType=Class'BallisticProV55.DTM50Melee'
+     DamageTypeHead=Class'BallisticProV55.DTM50Melee'
+     DamageTypeArm=Class'BallisticProV55.DTM50Melee'
      bUseWeaponMag=False
      bReleaseFireOnDie=False
      bIgnoreReload=True
      ScopeDownOn=SDO_PreFire
-     BallisticFireSound=(Sound=Sound'BW_Core_WeaponSound.M763.M763Swing',Volume=0.5,Radius=12.000000,bAtten=True)
+     BallisticFireSound=(Sound=Sound'BW_Core_WeaponSound.M763.M763Swing',Volume=0.5,Radius=12.000000,batten=false)
      bAISilent=True
      bFireOnRelease=True
      PreFireAnim="MeleePrep"

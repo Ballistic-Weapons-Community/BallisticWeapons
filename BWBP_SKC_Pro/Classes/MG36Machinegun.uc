@@ -17,11 +17,8 @@ var() BUtil.FullSound	ThermalOnSound;	// Sound when activating thermal mode
 var() BUtil.FullSound	ThermalOffSound;// Sound when deactivating thermal mode
 var() BUtil.FullSound	NVOnSound;	// Sound when activating NV/Meat mode
 var() BUtil.FullSound	NVOffSound; // Sound when deactivating NV/Meat mode
-var   Array<Pawn>		PawnList;		// A list of all the potential pawns to view in thermal mode
 var() material			WallVisionSkin;	// Texture to assign to players when theyare viewed with Thermal mode
 var   bool				bThermal;		// Is thermal mode active?
-var   bool				bUpdatePawns;	// Should viewable pawn list be updated
-var   Pawn				UpdatedPawns[128];// List of pawns to view in thermal scope
 var() material			Flaretex;		// Texture to use to obscure vision when viewing enemies directly through the thermal scope
 var() float				ThermalRange;	// Maximum range at which it is possible to see enemies through walls
 var   bool				bMeatVision;
@@ -51,9 +48,9 @@ var() name		SilencerOffAnim;		//
 replication
 {
 	reliable if (Role == ROLE_Authority)
-		Target, bMeatVision, bThermal, bLowZoom;
+		Target, bMeatVision, bThermal, bLowZoom, ClientSetSilencer;
 	reliable if (Role < ROLE_Authority)
-		ServerAdjustThermal;
+		ServerSwitchSilencer;
 }
 
 simulated function OnWeaponParamsChanged()
@@ -72,8 +69,10 @@ simulated function OnWeaponParamsChanged()
 		bHasGauss=true;
 		bHasDrum=false;
 		AmmoClass[0]=class'Ammo_42HVG';
-		CoachGunPrimaryFire(FireMode[0]).AmmoClass=class'Ammo_42HVG';
-		CoachGunSecondaryFire(FireMode[1]).AmmoClass=class'Ammo_42HVG';
+		if (FireMode[0] != None)
+			MG36PrimaryFire(FireMode[0]).AmmoClass=class'Ammo_42HVG';
+		if (FireMode[1] != None)
+			MG36SecondaryFire(FireMode[1]).AmmoClass=class'Ammo_42HVG';
 		if ( ThirdPersonActor != None )
 		{
 			MG36Attachment(ThirdPersonActor).bHasGauss=true;
@@ -161,17 +160,14 @@ function ServerWeaponSpecial(optional byte i)
         case 0: // Standard 
             bThermal = false;
             bMeatVision = false;
-            ServerAdjustThermal(false);
             break;
         case 1: // NV
             bThermal = true;
             bMeatVision = false;
-            ServerAdjustThermal(true);
             break;
         case 2: // IR
             bThermal = false;
             bMeatVision = true;
-            ServerAdjustThermal(false);
             break;
     }
 }
@@ -195,10 +191,14 @@ simulated event WeaponTick(float DT)
 		if (T==None)
 			HitLoc = End;
 
-		if (VSize(HitLoc-Start) > 400)
-			NVLight.SetLocation(Start + (HitLoc-Start)*0.5);
-		else
-			NVLight.SetLocation(HitLoc + HitNorm*30);
+		// The light only exists for the player using the scope, not on the server
+		if (NVLight != None)
+		{
+			if (VSize(HitLoc-Start) > 400)
+				NVLight.SetLocation(Start + (HitLoc-Start)*0.5);
+			else
+				NVLight.SetLocation(HitLoc + HitNorm*30);
+		}
 	}
 	else
 		SetNVLight(false);
@@ -252,43 +252,6 @@ simulated event DrawScopeOverlays(Canvas C)
 		DrawMeatVisionMode(C);
 
 	Super.DrawScopeOverlays(C);
-}
-
-simulated event Timer()
-{
-	if (bUpdatePawns)
-		UpdatePawnList();
-	else
-		super.Timer();
-}
-
-simulated function UpdatePawnList()
-{
-
-	local Pawn P;
-	local int i;
-	local float Dist;
-
-	PawnList.Length=0;
-	ForEach DynamicActors( class 'Pawn', P)
-	{
-		if (P.PlayerReplicationInfo != None && P.PlayerReplicationInfo.Team != None && P.PlayerReplicationInfo.Team.TeamIndex == Instigator.PlayerReplicationInfo.Team.TeamIndex)
-			continue;
-		PawnList[PawnList.length] = P;
-		Dist = VSize(P.Location - Instigator.Location);
-		if (Dist <= ThermalRange &&
-			( Normal(P.Location-(Instigator.Location+Instigator.EyePosition())) Dot Vector(Instigator.GetViewRotation()) > 1-((Instigator.Controller.FovAngle*0.9)/180) ) &&
-			((Instigator.LineOfSightTo(P)) || Normal(P.Location - Instigator.Location) Dot Vector(Instigator.GetViewRotation()) > 0.985 + 0.015 * (Dist/ThermalRange)))
-		{
-			if (!Instigator.IsLocallyControlled())
-			{
-				P.NetUpdateTime = Level.TimeSeconds - 1;
-				P.bAlwaysRelevant = true;
-			}
-			UpdatedPawns[i]=P;
-			i++;
-		}
-	}
 }
 
 /*simulated function SetScopeView(bool bNewValue)
@@ -370,45 +333,6 @@ simulated event DrawThermalMode (Canvas C)
 	C.DrawTile(FinalBlend'BWBP_SKC_Tex.MARS.F2000IRNVFinal', C.SizeY, C.SizeY, 0, 0, 1024, 1024);
 }
 
-simulated function AdjustThermalView(bool bNewValue)
-{
-	if (AIController(Instigator.Controller) != None)
-		return;
-	if (!bNewValue)
-		bUpdatePawns = false;
-	else
-
-	{
-		bUpdatePawns = true;
-		UpdatePawnList();
-		SetTimer(1.0, true);
-	}
-	ServerAdjustThermal(bNewValue);
-}
-
-function ServerAdjustThermal(bool bNewValue)
-{
-
-	local int i;
-//	bThermal = bNewValue;
-	if (bNewValue)
-	{
-		bUpdatePawns = true;
-		UpdatePawnList();
-		SetTimer(1.0, true);
-	}
-	else
-	{
-		bUpdatePawns = false;
-//		SetTimer(0.0, false);
-		for (i=0;i<ArrayCount(UpdatedPawns);i++)
-		{
-			if (UpdatedPawns[i] != None)
-				UpdatedPawns[i].bAlwaysRelevant = UpdatedPawns[i].default.bAlwaysRelevant;
-		}
-	}
-}
-
 //simulated function DoWeaponSpecial(optional byte i)
 exec simulated function WeaponSpecial(optional byte i)
 {
@@ -423,7 +347,6 @@ exec simulated function WeaponSpecial(optional byte i)
         {
             bThermal = true;
             class'BUtil'.static.PlayFullSound(self, ThermalOnSound);
-            AdjustThermalView(true);
             if (!bScopeView)
                 PlayerController(InstigatorController).ClientMessage("Activated 4X nightvision scope.");
             ServerWeaponSpecial(1);
@@ -433,7 +356,6 @@ exec simulated function WeaponSpecial(optional byte i)
         {
             bThermal = false;
             class'BUtil'.static.PlayFullSound(self, ThermalOffSound);
-            AdjustThermalView(false);
             if (!bScopeView)
                 PlayerController(InstigatorController).ClientMessage("Activated 4X infrared targeting scope.");
             bMeatVision = true;
@@ -454,19 +376,11 @@ exec simulated function WeaponSpecial(optional byte i)
 }
 simulated event Destroyed()
 {
-	AdjustThermalView(false);
+	if (NVLight != None)
+		NVLight.Destroy();
 	super.Destroyed();
 }
 
-simulated function bool PutDown()
-{
-	if (Super.PutDown())
-	{
-		AdjustThermalView(false);
-		return true;
-	}
-	return false;
-}
 
 //=================================
 //Silencer Code
@@ -474,10 +388,17 @@ simulated function bool PutDown()
 
 function ServerSwitchSilencer(bool bNewValue)
 {
+	if (!bHasSuppressor)
+		return;
+	// The owner's own machine has already switched; a remote owner's repeat would stack the silencer figures
+	if (!Instigator.IsLocallyControlled() && bNewValue == bSilenced)
+		return;
+
 	if (!Instigator.IsLocallyControlled())
 		MG36PrimaryFire(FireMode[0]).SwitchSilencerMode(bNewValue);
 
-	MG36Attachment(ThirdPersonActor).bSilenced=bNewValue;	
+	if (MG36Attachment(ThirdPersonActor) != None)
+		MG36Attachment(ThirdPersonActor).bSilenced=bNewValue;	
 	PlaySuppressorAttachment(bNewValue);
 	bSilenced = bNewValue;
 	BFireMode[0].bAISilent = bSilenced;
@@ -485,6 +406,8 @@ function ServerSwitchSilencer(bool bNewValue)
 
 exec simulated function SwitchSilencer() 
 {
+	if (!bHasSuppressor)
+		return;
 	if (ReloadState != RS_None)
 		return;
 	if (Clientstate != WS_ReadyToFire)
@@ -549,13 +472,50 @@ simulated function BringUp(optional Weapon PrevWeapon)
 		SetBoneScale (0, 0.0, SilencerBone);
 }
 
+// Puts the silencer on or takes it off, without the animation
+simulated function SetSilencer(bool bNewValue)
+{
+	bSilenced = bNewValue;
+	MG36PrimaryFire(FireMode[0]).SwitchSilencerMode(bSilenced);
+	BFireMode[0].bAISilent = bSilenced;
+	if (Role == ROLE_Authority && MG36Attachment(ThirdPersonActor) != None)
+	{
+		MG36Attachment(ThirdPersonActor).bSilenced = bSilenced;
+		MG36Attachment(ThirdPersonActor).IAOverride(bSilenced);
+	}
+	if (bSilenced)
+		SetBoneScale (0, 1.0, SilencerBone);
+	else
+		SetBoneScale (0, 0.0, SilencerBone);
+}
+
+simulated function ClientSetSilencer(bool bNewValue)
+{
+	if (bSilenced != bNewValue)
+		SetSilencer(bNewValue);
+}
+
 //=================================
 //Mount Code
 //=================================
+// The silencer stays on the gun when it is deployed and when it is picked up again
+function int GetTurretData()
+{
+	return int(bSilenced);
+}
+
+function SetTurretData(int Data)
+{
+	if (!bHasSuppressor || bSilenced == (Data != 0))
+		return;
+	SetSilencer(Data != 0);
+	if (!Instigator.IsLocallyControlled())
+		ClientSetSilencer(bSilenced);
+}
+
 function InitWeaponFromTurret(BallisticTurret Turret)
 {
 	bNeedCock = false;
-	Ammo[0].AmmoAmount = Turret.AmmoAmount[0];
 	if (!Instigator.IsLocallyControlled())
 		ClientInitWeaponFromTurret(Turret);
 }
@@ -587,7 +547,11 @@ function Notify_Deploy()
 		End = Start + vector(Instigator.Rotation) * Forward;
 		T = Trace(HitLoc, HitNorm, End, Start, true, vect(6,6,6));
 		if (T != None && VSize(HitLoc - Start) < 30)
+		{
+			if (PlayerController(Instigator.Controller) != None)
+				PlayerController(Instigator.Controller).ClientMessage("Too close to deploy!");
 			return;
+		}
 		if (T == None)
 			HitLoc = End;
 		End = HitLoc - vect(0,0,100);
@@ -595,7 +559,11 @@ function Notify_Deploy()
 		if (T != None && HitLoc.Z <= Start.Z - class'BallisticTurret'.default.MinTurretEyeDepth - 4 && (T.bWorldGeometry && (Sandbag(T) == None || Sandbag(T).AttachedWeapon == None)) && HitNorm.Z >= 0.9 && FastTrace(HitLoc, Start))
 			break;
 		if (Forward <= 45)
+		{
+			if (PlayerController(Instigator.Controller) != None)
+				PlayerController(Instigator.Controller).ClientMessage("No suitable surface to deploy on!");
 			return;
+		}
 	}
 
 	FireMode[1].bIsFiring = false;
@@ -688,7 +656,7 @@ function float GetAIRating()
 
 	Dist = VSize(B.Enemy.Location - Instigator.Location);
 	
-	return class'BUtil'.static.DistanceAtten(Rating, 0.6, Dist, BallisticProInstantFire(BFireMode[0]).DecayRange.Min, BallisticProInstantFire(BFireMode[0]).DecayRange.Max); 
+	return class'BUtil'.static.DistanceAtten(Rating, 0.6, Dist, BallisticProInstantFire(BFireMode[0]).DecayRange.Min, BallisticProInstantFire(BFireMode[0]).DecayRange.Max - BallisticProInstantFire(BFireMode[0]).DecayRange.Min); 
 }
 
 // tells bot whether to charge or back off while using this weapon
@@ -786,4 +754,6 @@ defaultproperties
 	ParamsClasses(3)=Class'MG36WeaponParamsTactical'
 	Mesh=SkeletalMesh'BWBP_SKC_Anim.MG36_FPm'
 	DrawScale=0.3
+	AltFireHint="Deploy turret"
+	SpecialHint="Cycle scope vision"
 }

@@ -45,6 +45,18 @@ simulated function bool HasAmmo()
 
 function PlayPreFire()
 {
+	if (BW.MagAmmo == 0)
+		PreFireAnim = 'MeleePrepOpen';
+	else
+		PreFireAnim = 'MeleePrep';
+	// The mesh with the knife has them under other names
+	if (!Weapon.HasAnim(PreFireAnim))
+	{
+		if (BW.MagAmmo == 0)
+			PreFireAnim = 'PrepMeleeOpen';
+		else
+			PreFireAnim = 'PrepMelee';
+	}
 	super.PlayPreFire();
 
 	RS04Pistol(Weapon).bStriking = true;
@@ -86,7 +98,7 @@ defaultproperties
 	bReleaseFireOnDie=False
 	bIgnoreReload=True
 	ScopeDownOn=SDO_PreFire
-	BallisticFireSound=(Sound=Sound'BW_Core_WeaponSound.MD24.MD24_Melee',Volume=0.5,Radius=12.000000,bAtten=True)
+	BallisticFireSound=(Sound=Sound'BW_Core_WeaponSound.MD24.MD24_Melee',Volume=0.5,Radius=12.000000,batten=false)
 	bAISilent=True
 	bFireOnRelease=True
 	PreFireAnim="MeleePrep"

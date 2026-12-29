@@ -70,7 +70,8 @@ simulated function BringUp(optional Weapon PrevWeapon)
 simulated function Notify_CockStart()
 {
 	if (ReloadState == RS_None)	return;
-		ReloadState = RS_Cocking;
+	PlayPawnCockingInReload();
+	ReloadState = RS_Cocking;
 	PlayOwnedSound(CockSound.Sound,CockSound.Slot,CockSound.Volume,CockSound.bNoOverride,CockSound.Radius,CockSound.Pitch,CockSound.bAtten);
 }
 
@@ -96,6 +97,14 @@ simulated event AnimEnd (int Channel)
 		WeaponModes[0].ModeName=default.WeaponModes[0].ModeName;
 		Super.AnimEnd(Channel);
 	}
+}
+
+// Working the action takes a loaded grenade out. FirePressed said so on the owner's machine only: the server went on
+// thinking it was loaded and refused every shot from then on (blanks, "ClientForceAmmoUpdate" in the owner's log)
+simulated function CommonCockGun(optional byte Type)
+{
+	bAltLoaded = false;
+	super.CommonCockGun(Type);
 }
 
 //Triggered after Alt nade is shot or unloaded.
@@ -157,6 +166,10 @@ simulated function CommonLoadShell()
 
 function ServerLoadShell()
 {
+	// FirePressed checks this on the client only: a modified client could load shells it doesn't have.
+	// Its timing checks stay client side, a lagging server would refuse an honest client
+	if (!HasNonMagAmmo(1))
+		return;
 	CommonLoadShell();
 }
 
@@ -211,7 +224,7 @@ function float GetAIRating()
 
 	Dist = VSize(B.Enemy.Location - Instigator.Location);
 	
-	return class'BUtil'.static.DistanceAtten(Rating, 0.35, Dist, BallisticProShotgunFire(BFireMode[0]).DecayRange.Min, BallisticProShotgunFire(BFireMode[0]).DecayRange.Max); 
+	return class'BUtil'.static.DistanceAtten(Rating, 0.35, Dist, BallisticProShotgunFire(BFireMode[0]).DecayRange.Min, BallisticProShotgunFire(BFireMode[0]).DecayRange.Max - BallisticProShotgunFire(BFireMode[0]).DecayRange.Min); 
 }
 
 // tells bot whether to charge or back off while using this weapon
@@ -328,4 +341,5 @@ defaultproperties
 	LightRadius=5.000000
 	Mesh=SkeletalMesh'BWBP_OP_Anim.FM13_FPm'
 	DrawScale=0.500000
+	AltFireHint="Load/fire gas shell"
 }

@@ -82,9 +82,9 @@ simulated state Projectile
 	// Azarael edit: Wall code
 	function DoFireEffect()
 	{
-		local Vector Start, X, Y, Z, End, HitLocation, HitNormal, StartTrace;
+		local Vector Start, X, Y, Z, StartTrace;
 		local Rotator Aim;
-		local actor Other;
+		local bool bFromMuzzle;
 
 		Weapon.GetViewAxes(X,Y,Z);
 		// the to-hit trace always starts right in front of the eye
@@ -97,19 +97,11 @@ simulated state Projectile
 		Aim = GetFireAim(StartTrace);
 		Aim = Rotator(GetFireSpread() >> Aim);
 		
-		//wall check
-		End = Start + (Vector(Aim) * SpawnOffset.X);
-		Other = Weapon.Trace(HitLocation, HitNormal, End, Start, false);
-		if (Other != None)
-			StartTrace = HitLocation;
-		//end wall check
-
-		End = Start + (Vector(Aim)*MaxRange());
-		Other = Trace (HitLocation, HitNormal, End, Start, true);
-
-		if (Other != None)
-			Aim = Rotator(HitLocation-StartTrace);
-		if (Load == 2)
+		bFromMuzzle = AimProjectile(Start, StartTrace, Aim);
+		// the second barrel's, which goes with the first when the muzzle is no place to start from
+		if (Load == 2 && !bFromMuzzle)
+			SpawnProjectile(StartTrace, Aim);
+		else if (Load == 2)
 			SpawnProjectile(Start + X*(SpawnOffset.X+1) + Z*SpawnOffset.Z, Aim);
 		SpawnProjectile(StartTrace, Aim);
 
@@ -165,7 +157,7 @@ simulated state ShotgunZap
 			DoTrace(StartTrace, R);
 		}
 
-		if (Level.NetMode == NM_DedicatedServer)
+		if (Level.NetMode == NM_DedicatedServer && BW != None)
 			BW.RestoreCollisions();
 
 		ApplyHits();
@@ -222,7 +214,7 @@ simulated state ShotgunHE
 			DoTrace(StartTrace, R);
 		}
 
-		if (Level.NetMode == NM_DedicatedServer)
+		if (Level.NetMode == NM_DedicatedServer && BW != None)
 			BW.RestoreCollisions();
 
 
@@ -253,7 +245,7 @@ simulated state ShotgunHE
 	{
 		super.ApplyDamage (Target, Damage, Instigator, HitLocation, MomentumDir, DamageType);
 		
-		if (Target.bProjTarget)
+		if (Target != None && Target.bProjTarget)
 			BW.TargetedHurtRadius(Damage, 512, class'DT_CoachGunExplosive', 200, HitLocation, Pawn(Target));
 	}
 }
@@ -305,7 +297,7 @@ simulated state ShotgunIncendiary
 			DoTrace(Start, R);
 		}
 		
-		if (Level.NetMode == NM_DedicatedServer)
+		if (Level.NetMode == NM_DedicatedServer && BW != None)
 			BW.RestoreCollisions();
 		
 		ApplyHits();
@@ -503,7 +495,8 @@ simulated function bool ImpactEffect(vector HitLocation, vector HitNormal, Mater
 simulated function SwitchWeaponMode (byte newMode)
 {
 
-	CoachGunAttachment(Weapon.ThirdPersonActor).SwitchWeaponMode(newMode);
+	if (Weapon.ThirdPersonActor != None)
+		CoachGunAttachment(Weapon.ThirdPersonActor).SwitchWeaponMode(newMode);
 
     SwitchShotParams();
 }
@@ -640,6 +633,8 @@ simulated event ModeDoFire()
 
 	if (Load == 2)
 	{    
+		if (BW.bNoMag)
+			NextFireTime += 0.7;
 		Load = AmmoPerFire;
 		SwitchShotParams();
 	}
@@ -704,7 +699,7 @@ function DoFireEffect()
 		DoTrace(StartTrace, R);
 	}
 
-    if (Level.NetMode == NM_DedicatedServer)
+    if (Level.NetMode == NM_DedicatedServer && BW != None)
         BW.RestoreCollisions();
 
 	ApplyHits();
@@ -834,7 +829,6 @@ defaultproperties
 	MuzzleFlashClass=Class'BallisticProV55.MRT6FlashEmitter'
 	FlashScaleFactor=1.500000
 	BrassBone="EjectorR"
-	BrassOffset=(X=-30.000000,Y=-5.000000,Z=5.000000)
 	FireRecoil=768.000000
 	FirePushbackForce=250.000000
 	FireChaos=1.000000

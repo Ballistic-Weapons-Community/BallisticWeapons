@@ -6,7 +6,7 @@
 // by Nolan "Dark Carnivour" Richert.
 // Copyright(c) 2005 RuneStorm. All Rights Reserved.
 //=============================================================================
-class L8GIThrown extends BallisticGrenade;
+class L8GIThrown extends BallisticHandGrenadeProjectile;
 
 var() int HealingAmount;
 var() bool bSuperHeal;
@@ -16,7 +16,7 @@ var IP_L8GIAmmoPack AmmoPack1;
 replication
 {
 	reliable if (Role==ROLE_Authority)
-		SpawnPack, AmmoPack1;
+		AmmoPack1;
 }
 
 simulated event Timer()
@@ -52,14 +52,22 @@ simulated event Timer()
 }
 
 
+// Server only - the pickup replicates to clients. Spawning it on clients too (or basing it on this projectile,
+// which is destroyed straight after) left a client-side pack stuck where it hit, above the real one.
 function SpawnPack()
 {
 	if (AmmoPack1 == None)
 	{
 		AmmoPack1 = Spawn(class'IP_L8GIAmmoPack',,,Self.Location, Self.Rotation);
+		if (AmmoPack1 == None)
+			return;
 		AmmoPack1.SetPhysics(PHYS_Falling);
-		if (AmmoPack1 != None)
-			AmmoPack1.SetBase (self);
+		// As for any dropped pickup (Pickup.InitDroppedPickupFor): a pickup only tells clients where it is when it
+		// spawns. This one then falls, and clients kept seeing it where it hit the wall or player, above the real one.
+		AmmoPack1.bOnlyReplicateHidden = false;
+		AmmoPack1.bUpdateSimulatedPosition = true;
+		AmmoPack1.bIgnoreEncroachers = false;
+		AmmoPack1.NetUpdateFrequency = 8;
 		AmmoPack1.bDropped = true;
 		AmmoPack1.LifeSpan = 32;
 		//log("AmmoPick is: "$AmmoPack1);
@@ -68,7 +76,8 @@ function SpawnPack()
 
 simulated event HitWall(vector HitNormal, actor Wall)
 {
-	SpawnPack();
+	if (Role == ROLE_Authority)
+		SpawnPack();
 	
 	super.HitWall(HitNormal, Wall);
 	
@@ -79,6 +88,7 @@ simulated event ProcessTouch( actor Other, vector HitLocation )
 {
 	local float BoneDist;
 	local xPawn HitPawn;
+	local Vector VNorm;
 
 	if (Other == Instigator && (!bCanHitOwner))
 		return;
@@ -91,17 +101,19 @@ simulated event ProcessTouch( actor Other, vector HitLocation )
 		Other.SetDelayedDamageInstigatorController( InstigatorController );
 	if (PlayerImpactType == PIT_Detonate || DetonateOn == DT_Impact)
 	{
+		VNorm = Normal(HitLocation-Other.Location);
 		class'BallisticDamageType'.static.GenericHurt (Other, ImpactDamage, Instigator, HitLocation, MomentumTransfer * Normal(Velocity), ImpactDamageType);
 //		Other.TakeDamage(ImpactDamage, Instigator, HitLocation, MomentumTransfer * Normal(Velocity), ImpactDamageType);
 		HitActor = Other;
-		Explode(HitLocation, Normal(HitLocation-Other.Location));
+		Explode(HitLocation, VNorm);
 		return;
 	}
 	if ( PlayerImpactType == PIT_Bounce || (PlayerImpactType == PIT_Stick && (VSize (Velocity) < MinStickVelocity)) )
 	{
 		HitWall (Normal(HitLocation - Other.Location), Other);
 		//log("HitPawn health before: "$HitPawn.Health);
-		if (Instigator.GetTeamNum() == HitPawn.GetTeamNum() && level.Game.bTeamGame)
+		// Level.Game only exists on the server
+		if (Level.Game != None && Level.Game.bTeamGame && HitPawn != None && Instigator != None && Instigator.GetTeamNum() == HitPawn.GetTeamNum())
 		{
 
 			GiveAmmo(HitPawn);
@@ -134,10 +146,11 @@ simulated event ProcessTouch( actor Other, vector HitLocation )
 	}
 	if (PlayerImpactType == PIT_Detonate || DetonateOn == DT_Impact)
 	{
+		VNorm = Normal(HitLocation-Other.Location);
 		class'BallisticDamageType'.static.GenericHurt (Other, ImpactDamage, Instigator, HitLocation, MomentumTransfer * Normal(Velocity), ImpactDamageType);
 //		Other.TakeDamage(ImpactDamage, Instigator, HitLocation, MomentumTransfer * Normal(Velocity), ImpactDamageType);
 		HitActor = Other;
-		Explode(HitLocation, Normal(HitLocation-Other.Location));
+		Explode(HitLocation, VNorm);
 		return;
 	}
 }
@@ -172,6 +185,8 @@ function GiveAmmo( actor Other )
 			else
 				Inv=Inv.Inventory;
 		}
+		else
+			Inv=Inv.Inventory;
 	}
 	Count = 0;
 	// Now give all weapons some ammo
@@ -239,6 +254,7 @@ defaultproperties
 	Damage=0.000000
 	DamageRadius=250.000000
 	MyDamageType=Class'BWBP_OP_Pro.DTAmmoPack'
+	MyRadiusDamageType=Class'BWBP_OP_Pro.DTAmmoPack'
 	ImpactSound=SoundGroup'BW_Core_WeaponSound.NRP57.NRP57-Concrete'
 	StaticMesh=StaticMesh'BW_Core_WeaponStatic.Ammo.AmmoPackHi'
 	DrawScale=0.350000

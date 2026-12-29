@@ -33,7 +33,7 @@
 //=============================================================================
 class BallisticWeapon extends Weapon
 	abstract
- 	config(BallisticProV55)
+ 	config(BallisticPreferences)
 	DependsOn(BUtil)
     DependsOn(WeaponParams)
 	HideDropDown
@@ -98,6 +98,18 @@ enum ECrosshairMode
 	CHM_Unreal
 };
 
+const CROSSHAIR_NEAR = 150.0;			// Distances at which a crosshair has its largest and its smallest size
+const CROSSHAIR_FAR = 4000.0;
+const CROSSHAIR_NEAR_SIZE = 1.3;
+const CROSSHAIR_FAR_SIZE = 0.55;
+
+enum ECrosshairAim
+{
+	CHA_Off,			// Read as CHA_ThirdPerson: third person always follows the aim (the menu no longer offers it)
+	CHA_ThirdPerson,	// The crosshair goes where a shot would land in third person, and stays in the middle in first person
+	CHA_Always			// It goes there in first person as well, following sway, recoil and the sprint offset (Pro and Classic only)
+};
+
 //=============================================================================
 // STRUCTS
 //=============================================================================
@@ -154,6 +166,11 @@ var() globalconfig	byte			MaxInventoryCapacity;   // total InventorySize player 
 // END GLOBALLY CONFIGURABLE SETTINGS
 //=============================================================================
 
+var	float						CrosshairAimTime;				// When CrosshairAimEnd was last worked out
+var	vector						CrosshairAimEnd;				// Where a shot fired now would land (see GetCrosshairHit)
+var	float						CrosshairSize;					// What the crosshair's size is now for how far off that is
+var	float						CrosshairSizeTime;				// When CrosshairSize was last worked out
+
 //=============================================================================
 // CONFIGURABLE SETTINGS
 //=============================================================================
@@ -170,14 +187,30 @@ var() config array<SpecialInfoEntry> SpecialInfo; 			// A list of special info s
 //=============================================================================
 // STATIC DEFINITIONS
 //=============================================================================
-var Object.Color  					MagEmptyColor;			//used by Simple XHairs if mag is empty
-var Object.Color					CockingColor;			//used by Simple XHairs when weapon needs cocking
-var Object.Color  					CrosshairColor;			//used by Simple XHairs
 //=============================================================================
 // END STATIC DEFINITIONS
 //=============================================================================
 var     RewindCollisionManager      RwColMgr;                       // Used for rewind-based instant fire tracing
 var     bool                        RewindActive;                   // True if currently in rewind mode (for cleanup)
+const   REWIND_TRIM                 = 0.025;                        // Game seconds the connection's round trip runs longer than a shot's view of the past (see GetRewindLatency)
+var     float                       RewindLatency, RewindLatencyTime; // GetRewindLatency's last answer and when it was worked out
+
+struct FireRotSample
+{
+	var float	Time;
+	var Rotator	Rot;		// aim
+	var Rotator	Esc;		// the part of the recoil not bound to the view
+};
+var     array<FireRotSample>        FireRotHistory;                 // Server: the weapon's offset over the last second, while a remote player holds it (see GetFireDir)
+
+struct ShotViewReport
+{
+	var int		Count;		// the owner's number for the shot (RecoilComponent's shot count)
+	var int		View;		// the view it was fired with, packed as ServerMove packs it
+	var float	Time;		// when the report came
+};
+var     ShotViewReport              ShotViews[4];                   // Server: the views the owner's machine fired its last predicted shots with (see ServerShotView)
+var     int                         NextShotView;                   // Server: where in ShotViews the next report goes
 
 //=============================================================================
 // WEAPON STATE VARIABLES
@@ -187,6 +220,9 @@ var		WeaponCamo					WeaponCamo;
 var		bool						bPendingBringupTimer;
 var     int                         NetInventoryGroup;
 var     bool                        bDeferInitialSwitch, bServerDeferInitialSwitch;
+var     float                       NetHurryEnd;            // Server: until then this new weapon and its ammunition go ahead of other traffic (StartNetHurry)
+var     bool                        bServerScopeChange;     // Client: ClientDisplaceAim is running (SetScopeView)
+var     bool                        bScopeViewUnsent;       // Client: the server is told of the scope view in the next tick (ClientDisplaceAim)
 //-----------------------------------------------------------------------------
 // AI
 //-----------------------------------------------------------------------------
@@ -202,6 +238,7 @@ var		BallisticFire   			BFireMode[NUM_FIRE_MODES];		// BallisticFire FireModes. 
 var		byte 						PendingMode;
 var		int							FireCount;						// How many shots have been fired since trigger was pulled
 var     float						LastFireTime;					// Time of last fire
+var     float						LastTurretDeployTime;			// Time when weapon was given back from turret undeploy
 //-----------------------------------------------------------------------------
 // Sights
 //-----------------------------------------------------------------------------
@@ -215,6 +252,9 @@ var   	float						NextCheckScopeTime;				// Used to prevent CheckScope() from ex
 var  	float						LogZoomLevel;					// Separate from PC.ZoomLevel because of bZooming code for Anti TCC
 var   	ESightingState				SightingState;					// State of non anim, sight related gun movement
 var		bool						bStandardCrosshairOff;			// True if ScopeView has hidden the UT2004 crosshair.
+// The two below are only ever used as class'BallisticWeapon'.default.X: one state for the local player, whatever the weapon
+var		bool						bStockCrosshairHidden;			// The UT2004 crosshair is not to be drawn with the weapon that is up
+var		bool						bStockCrosshairApplied;			// HUD.bCrosshairShow is switched off for the frame being drawn
 
 // HACK. Used to deal with sight fire animations with incorrect amplitude by blending them with the Idle.
 // Please don't rely on this - if you see it defined in the default properties, the weapon needs looking at.
@@ -227,6 +267,8 @@ var	  bool							PlayerSpeedUp;					// Player speed has been altered by this wea
 // this class should now be made sprint-agnostic where possible
 // broadcasting owner event on weapon change should do it
 var   BCSprintControl				SprintControl;					// A low, poor sort of hack to draw Sprint info on the HUD
+var   byte							SprintQueuedFire[NUM_FIRE_MODES];	// Local player: fire was pressed while the gun was coming back from a sprint, and let go before it was there. It goes off when it is
+var   bool							bNoSprintHold;					// Fire is being stopped by something other than the trigger: the gun coming back from a sprint is not waited for
 //-----------------------------------------------------------------------------
 // Melee
 //-----------------------------------------------------------------------------
@@ -239,14 +281,18 @@ var	float							MeleeFatigue;
 //-----------------------------------------------------------------------------
 var   bool							bNeedReload;					// Gun needs to be reloaded. When on, pressing fire will start a reload
 var   bool							bNeedCock;						// Gun needs to be cocked. Will be cocked when reload ends
+var   bool							bReloadCocking;					// The cocking under way ends a reload, and goes at the reload's speed
+var   bool							bFireCocking;					// The cocking under way follows a shot (pump, bolt), and goes at the fire rate's
 var   bool							bPreventReload;					// Reload will not start. Used to prevent reloading while fire anim plays
 var   EReloadState					ReloadState;					// State of the gun during reloading or cocking. Set seperately on client and server
 var   bool							bServerReloading;				// Used to let clients know that server side is still reloading
 var   bool     						bMagPlusOne;              		// A true value means weapon can store an extra round in chamber.
+var   float							NextEmptyReloadTime;			// Fire on an empty magazine asks for a reload no sooner than this. See RequestEmptyReload
 //-----------------------------------------------------------------------------
 // Recoil
 //-----------------------------------------------------------------------------
 var() editinline RecoilComponent	RcComponent;					// Object which handles recoil
+var int							RecoilSeed;						// Picked by the server: with a shot's number it gives that shot's random recoil, the same on the owner's machine (see RecoilComponent)
 //-----------------------------------------------------------------------------
 // Aim
 //-----------------------------------------------------------------------------
@@ -284,9 +330,12 @@ var() array<BallisticGunAugment>	GunAugments;				// Actor to spawn if the layout
 // Cached canvas variables for FOV calc (to correct for vert-)
 var private int				CachedCanvasX;
 var private int				CachedCanvasY;
+// The engine's own widescreen correction (UT2004 3374, see BUtil.GetHorizPlusScale) the FOVs were worked out for
+var private float			CachedHorizPlus;
+var private float			NextHorizPlusCheck;
 
 // The default is changed when using vert- correction
-var() int					BaseDisplayFOV;
+var() float					BaseDisplayFOV;
 //-----------------------------------------------------------------------------
 // Sound
 //-----------------------------------------------------------------------------
@@ -300,6 +349,12 @@ var() array<WeaponModeType> WeaponModes;				//A list of the available weapon fir
 var() travel byte			CurrentWeaponMode;			// The index of the firing mode currently active
 var	bool					bRedirectSwitchToFiremode;  // Compatibility for Ballistic UI - implemented in later weapons
 //-----------------------------------------------------------------------------
+// Brass
+//-----------------------------------------------------------------------------
+var   array<BallisticBrass>	GunBrass;				// First person brass that is in this gun's picture (see SpawnBrass)
+var() float					GunBrassTime;			// For how long at most. 0: brass is the world's from the start
+var   float					GunBrassDrawn;			// When this gun and its brass were last drawn
+//-----------------------------------------------------------------------------
 // Sighting
 //-----------------------------------------------------------------------------
 var   Actor					SightFX;				// SightFX actor
@@ -311,7 +366,6 @@ var() float 				ScopeXScale;			// Corrects for legacy scopes made for full-scree
 var() float					ScopeScale;				// General scaler for scope texture draw
 var() name					ZoomInAnim;				// Anim to play for raising weapon to view through Scope or sights
 var() name					ZoomOutAnim;			// Anim to play when lowering weapon after viewing through scope or sights
-var() globalconfig float 	ZoomTimeMod;			// Multiplier for sighting/zooming
 var() BUtil.FullSound		ZoomInSound;			// Sound when zooming in
 var() BUtil.FullSound		ZoomOutSound;			// Sound when zooming out
 var() float					SightDisplayFOV;		// DisplayFOV for drawing gun in scope/sight view. Default property setting is now ignored.
@@ -353,15 +407,13 @@ var() Name					EndShovelAnim;				// Anim to play after shovel loop ends
 var() Name					EndShovelEmptyAnim;			// Played if the weapon needs cocking at the end of the shovel loop
 var() int					ShovelIncrement;			// Amount of ammo to stick in gun each time
 var   bool					bPlayThirdPersonReload; 	// Play an anim on the Pawn for reloading.
-var	  float					FireAnimCutThreshold;   	// Cuts the fire anim if the SightingState is higher than this.
+var	  float					FireAnimCutThreshold;   	// Cuts the fire anim if the SightingPhase is higher than this.
 //-----------------------------------------------------------------------------
 // Crosshair Info
 //-----------------------------------------------------------------------------
-var() globalconfig bool		bGlobalCrosshair;			// All Ballistic Weapons use the universal crosshair instead of weapon specific ones
 var() globalconfig bool		bDrawCrosshairDot;			// Add a dot to the center of the dynamic crosshair
 var() config NonDefCrosshairCfg NDCrosshairCfg;			// Configurable crosshair settings
 var() config NonDefCrosshairInfo NDCrosshairInfo;		// Weapon specific Crosshair settings
-var   float					NDCrosshairScale;			// HUD scales crosshair by this
 var() float					NDCrosshairChaosFactor;		//How much crosshair size is affected by chaos. 0=none, 1=full chaos is max crosshairsize
 var() globalconfig float   	NDCrosshairScaleFactor;		// Adjusts how much crosshair is scaled up by recoil and chaos
 //-----------------------------------------------------------------------------
@@ -395,6 +447,18 @@ var() bool		bWT_Heal;							// Has the ability to heal in some fashion.
 var() bool		bWT_Spam;							// Is unusually powerful relative to other weapons in the hands of bad players who refuse to use the Aimed key.
 													// Loadout will refuse to give spammers this weapon.
 var() localized array<String>	ManualLines;		// String array containing usage information.
+var() localized string			AltFireHint;		// What alt fire does on this gun, in a few words, for the key hints. Empty: no line
+var() localized string			SpecialHint;		// What Weapon Special does on this gun, in a few words. Empty: it does nothing
+struct AltStateHint									// Key hints: alt fire in this state does something else
+{
+	var() name		State;									// state of FireMode[1], e.g. one a fire mode switches it to
+	var() string	Hint;
+};
+var() array<AltStateHint>		AltStateHints;		// Checked before the layout's and the gun's AltFireHint
+var() globalconfig bool			bShowKeyHints;		// The player's choice: show what the keys do for a gun for a few seconds when it is drawn
+var float						KeyHintStart;		// Level.TimeSeconds when the key hints started showing; 0 when they are not
+var string						KeyHintLines[3];
+var string						KeyHintAlt;			// The alt fire text the hints were made with	// The lines, with the player's keys in them, made when the gun is drawn
 var	Object.Color	HeaderColor, TextColor;
 //=============================================================================
 // END GENERAL WEAPON VARIABLES
@@ -414,6 +478,7 @@ var() byte                      LayoutIndex;            // Index of layout param
 var() bool						bLayoutSet;				// Do we have our layout chosen already
 var() byte                      CamoIndex;            	// Index of camo sets to use for this weapon
 var() bool						bCamoSet;				// Do we have our camo chosen already
+var bool						bPlainCamo;				// Server: no random camo, the layout's plain one (game types that give no camos, GunGame). Set before GiveTo
 //-----------------------------------------------------------------------------
 // Move speed
 //-----------------------------------------------------------------------------
@@ -461,7 +526,7 @@ replication
 {
 	// Things the server should send to the owning client
 	reliable if (bNetOwner && Role == ROLE_Authority)
-		MagAmmo, bServerReloading, NetInventoryGroup, GameStyleIndex, LayoutIndex, CamoIndex, bServerDeferInitialSwitch;
+		MagAmmo, bServerReloading, NetInventoryGroup, GameStyleIndex, LayoutIndex, CamoIndex, bServerDeferInitialSwitch, RecoilSeed;
 
 	// functions on server, called by client
    	reliable if (Role < ROLE_Authority)
@@ -470,7 +535,8 @@ replication
 		ServerWeaponSpecial, ServerWeaponSpecialRelease, // weapon special ability
 		ServerSwitchWeaponMode, // weapon mode
 		ServerMeleeHold, ServerMeleeRelease, // melee integration
-		ServerSetScopeView; // ADS
+		ServerSetScopeView, // ADS
+		ServerShotView; // recoil system
 
 
 	// functions on client, called by server
@@ -489,12 +555,13 @@ replication
 //The Core -------------------------------------------------------------------------------------------------------------
 
 // These functions can be used to safely play anims and avoid disrupting anims that are essential to timing or reload state
+// A sequence the mesh doesn't have is skipped (turret meshes have no Idle, for example), instead of logging a warning every time
 simulated final function bool SafePlayAnim (name Sequence, optional float Rate, optional float TweenTime, optional int Channel, optional string AnimID)
-{ if (!CanPlayAnim(Sequence, Channel, AnimID)) return false; return PlayAnim (Sequence, Rate, TweenTime, Channel); }
+{ if (!HasAnim(Sequence) || !CanPlayAnim(Sequence, Channel, AnimID)) return false; return PlayAnim (Sequence, Rate, TweenTime, Channel); }
 simulated final function bool SafeLoopAnim (name Sequence, optional float Rate, optional float TweenTime, optional int Channel, optional string AnimID)
-{ if (!CanPlayAnim(Sequence, Channel, AnimID)) return false; return LoopAnim (Sequence, Rate, TweenTime, Channel); }
+{ if (!HasAnim(Sequence) || !CanPlayAnim(Sequence, Channel, AnimID)) return false; return LoopAnim (Sequence, Rate, TweenTime, Channel); }
 simulated final function bool SafeTweenAnim (name Sequence, float Time, optional int Channel, optional string AnimID)
-{ if (!CanPlayAnim(Sequence, Channel, AnimID)) return false; return TweenAnim (Sequence, Time, Channel); }
+{ if (!HasAnim(Sequence) || !CanPlayAnim(Sequence, Channel, AnimID)) return false; return TweenAnim (Sequence, Time, Channel); }
 
 // This should be expanded in subclasses if needed
 simulated function bool CanPlayAnim (name Sequence, optional int Channel, optional string AnimID)
@@ -538,8 +605,10 @@ simulated function PostBeginPlay()
 
     if (Role == ROLE_Authority)
     {
-        if (ParamsClasses[int(class'BallisticReplicationInfo'.default.GameStyle)] != None)
+        if (int(class'BallisticReplicationInfo'.default.GameStyle) < ParamsClasses.Length && ParamsClasses[int(class'BallisticReplicationInfo'.default.GameStyle)] != None)
             GameStyleIndex = int(class'BallisticReplicationInfo'.default.GameStyle);
+
+        RecoilSeed = Rand(65536);
     }
 
 	// this is used to deal with weapons clipping into the view
@@ -605,7 +674,7 @@ simulated function OnMeshChanged()
 simulated function CalcDisplayFOVs(int CanvasSizeX, int CanvasSizeY)
 {
 	local float ResScaleX, ResScaleY;
-	local float AspectRatio;
+	local float AspectRatio, WantedFOV;
 
 	CachedCanvasX = CanvasSizeX;
 	CachedCanvasY = CanvasSizeY;
@@ -616,12 +685,19 @@ simulated function CalcDisplayFOVs(int CanvasSizeX, int CanvasSizeY)
 	AspectRatio = FClamp(ResScaleX/ResScaleY, 1f, 3f);
 
 	// basic FOV is set for 4:3. Adjust FOVs for 16:9 if we have it
-	BaseDisplayFOV = class'BUtil'.static.CalcZoomFOV(default.DisplayFOV, 1/AspectRatio);
+	// (a whole number, as it was while BaseDisplayFOV was an int)
+	WantedFOV = int(class'BUtil'.static.CalcZoomFOV(default.DisplayFOV, 1/AspectRatio));
+
+	// UT2004 3374 with its Horizontal+ option on widens what it is handed once more. Hand it that much less, so
+	// that the gun is drawn with the same angle on every version and with the option on or off
+	if (Instigator != None)
+		CachedHorizPlus = class'BUtil'.static.GetHorizPlusScale(PlayerController(Instigator.Controller));
+	BaseDisplayFOV = class'BUtil'.static.UndoHorizPlus(WantedFOV, ResScaleX/ResScaleY, CachedHorizPlus);
 	DisplayFOV = BaseDisplayFOV;
 
 	// adjust sight display FOV automatically
 	//if (class'BallisticReplicationInfo'.static.IsTactical())
-		SightDisplayFOV = class'BUtil'.static.CalcZoomFOV(BaseDisplayFOV, SightZoomFactor);
+		SightDisplayFOV = class'BUtil'.static.UndoHorizPlus(class'BUtil'.static.CalcZoomFOV(WantedFOV, SightZoomFactor), ResScaleX/ResScaleY, CachedHorizPlus);
 	//else 
 	//	SightDisplayFOV = class'BUtil'.static.CalcZoomFOV(default.SightDisplayFOV, 1/AspectRatio);
 }
@@ -746,7 +822,8 @@ simulated function GenerateCamo(byte Index)
 	local array<WeaponCamo> Camos;
 	local array<WeaponCamo> CamoSublist;
 	local array<int> AllowedCamos;
-	
+	local int Plain;
+
 	Camos = ParamsClasses[GameStyleIndex].default.Camos;
 	AllowedCamos = ParamsClasses[GameStyleIndex].default.Layouts[LayoutIndex].AllowedCamos;
 	
@@ -769,6 +846,18 @@ simulated function GenerateCamo(byte Index)
 	//Build an allowed list of camos based on layout, then randomize
 	if (!bCamoSet)
 	{
+		//The plain camo is the first one the layout allows
+		if (bPlainCamo)
+		{
+			if (AllowedCamos.length > 0)
+				Plain = AllowedCamos[0];
+			if (Plain >= 0 && Plain < Camos.length && Camos[Plain] != None)
+				SetCamoIndex(Camos[Plain].Index);
+			else
+				SetCamoIndex(255);
+			return;
+		}
+
 		//Create a sublist of allowed camos
 		if (AllowedCamos.length == 0) //default, all are allowed
 		{
@@ -808,12 +897,23 @@ simulated function GenerateCamo(byte Index)
 			//log("set index to -1, our sublist length is 0");
 			SetCamoIndex(255);
 		}
+		else if (AllowedCamos.length > 0)
+		{
+			//Randomizer disabled: the first camo this layout allows (spot 0 may belong to another layout's look)
+			SetCamoIndex(Camos[AllowedCamos[0]].Index);
+		}
 		else
 		{
 			//log("set index to 0, the randomizer is off");
 			SetCamoIndex(0); //Randomizer disabled, load spot 0
 		}
 	}
+}
+
+// What this weapon's magazine holds under the server's Magazine Scale
+simulated final function int GetMagCapacity()
+{
+	return class'BallisticReplicationInfo'.static.ScaleMagAmmo(WeaponParams.MagAmmo);
 }
 
 simulated function OnWeaponParamsChanged()
@@ -823,23 +923,27 @@ simulated function OnWeaponParamsChanged()
 	
     assert(WeaponParams != None);
 
-	SightingTime 				= WeaponParams.SightingTime / ZoomTimeMod;
-	default.SightingTime 		= WeaponParams.SightingTime / ZoomTimeMod;
+	// How fast sights go up is the server's rule (Aim Speed Scale). It was each player's own setting, and a
+	// server takes a client's word for when its sights are up
+	SightingTime 				= class'BallisticReplicationInfo'.static.ScaleTime(WeaponParams.SightingTime, class'BallisticReplicationInfo'.default.AimSpeedScale);
+	default.SightingTime 		= SightingTime;
 
     // Only the SERVER initializes live MagAmmo.
-    // Clients use the replicated value coming from the server.
-
-	MagAmmo = WeaponParams.MagAmmo;
+    // Clients use the replicated value coming from the server via ClientSetMagAmmo.
+    // Without this guard, client PostNetBeginPlay.Initialize resets MagAmmo to full,
+    // overwriting the replicated value from a dropped weapon pickup.
+	if (Role == ROLE_Authority)
+		MagAmmo = GetMagCapacity();
 	//log("OnWeaponParamsChanged MagAmmo set to " $MagAmmo$ " for "$GetHumanReadableName());
-	default.MagAmmo				= WeaponParams.MagAmmo;
+	default.MagAmmo				= GetMagCapacity();
 	
 	bMagPlusOne					= WeaponParams.bMagPlusOne;
 	default.bMagPlusOne			= WeaponParams.bMagPlusOne;
 
-	PlayerSpeedFactor 			= WeaponParams.PlayerSpeedFactor;
-	default.PlayerSpeedFactor	= WeaponParams.PlayerSpeedFactor;
+	PlayerSpeedFactor 			= class'BallisticReplicationInfo'.static.GetMovementFactor(WeaponParams.PlayerSpeedFactor);
+	default.PlayerSpeedFactor	= PlayerSpeedFactor;
 
-	PlayerJumpFactor 			= WeaponParams.PlayerJumpFactor;
+	PlayerJumpFactor 			= class'BallisticReplicationInfo'.static.GetMovementFactor(WeaponParams.PlayerJumpFactor);
 	//default.PlayerJumpFactor	= WeaponParams.PlayerJumpFactor;
 	
 	ReloadAnimRate 					= WeaponParams.ReloadAnimRate;
@@ -852,6 +956,8 @@ simulated function OnWeaponParamsChanged()
 
 	CockAnimRate = WeaponParams.CockAnimRate;
 	default.CockAnimRate = WeaponParams.CockAnimRate;
+
+	default.MaxInventoryCapacity = class'BallisticReplicationInfo'.default.MaxInventoryCapacity;
 
 	if (Level.GRI != None && Level.GRI.bFastWeaponSwitching)
 	{
@@ -1060,9 +1166,17 @@ static final operator(34) XYRange /= (out XYRange A, float B)
 	return A;
 }
 
+// Params for the current game style. Falls back to the first params class when the weapon has none for this style,
+// matching the weapon itself (GameStyleIndex is left at 0 in PostBeginPlay).
 static simulated final function class<BallisticWeaponParams> GetParams()
 {
-	return default.ParamsClasses[class'BallisticReplicationInfo'.default.GameStyle];
+	local int i;
+
+	i = int(class'BallisticReplicationInfo'.default.GameStyle);
+
+	if (i < default.ParamsClasses.Length && default.ParamsClasses[i] != None)
+		return default.ParamsClasses[i];
+	return default.ParamsClasses[0];
 }
 //===========================================================================
 // BlendFire
@@ -1108,6 +1222,14 @@ simulated function AnimEnded (int Channel, name anim, float frame, float rate)
 		return;
 	}
 
+	if (anim == 'Deploy')
+	{
+		if (Role == ROLE_Authority)
+			Notify_Deploy();
+		PlayIdle();
+		return;
+	}
+
 	if (anim == FireMode[0].FireAnim || (FireMode[1] != None && anim == FireMode[1].FireAnim) )
 		bPreventReload=false;
 		
@@ -1128,13 +1250,13 @@ simulated function AnimEnded (int Channel, name anim, float frame, float rate)
 		AnimBlendParams(1, 0);
 		AnimBlendParams(2, 0);
 		//Cut the basic fire anim if it's too long.
-		if (SightingState > FireAnimCutThreshold && SafePlayAnim(IdleAnim, 1.0))
+		if (SightingPhase > FireAnimCutThreshold && SafePlayAnim(IdleAnim, 1.0))
 			FreezeAnimAt(0.0);
 		bPreventReload=False;
 	}
 
 	// Modified stuff from Engine.Weapon
-	if ((ClientState == WS_ReadyToFire || (ClientState == WS_None && Instigator.Weapon == self)) && ReloadState == RS_None)
+	if ((ClientState == WS_ReadyToFire || (ClientState == WS_None && Instigator != None && Instigator.Weapon == self)) && ReloadState == RS_None)
     {
         if (anim == FireMode[0].FireAnim && HasAnim(FireMode[0].FireEndAnim)) // rocket hack
 			SafePlayAnim(FireMode[0].FireEndAnim, FireMode[0].FireEndAnimRate, 0.0);
@@ -1161,7 +1283,7 @@ simulated function AnimEnded (int Channel, name anim, float frame, float rate)
 	// Shovel loop ended, start it again
 	if (ReloadState == RS_PostShellIn)
 	{
-		if (MagAmmo - (int(!bNeedCock) * int(!bNonCocking) * int(bMagPlusOne))  >= WeaponParams.MagAmmo || Ammo[0].AmmoAmount < 1 )
+		if (MagAmmo - (int(!bNeedCock) * int(!bNonCocking) * int(bMagPlusOne))  >= GetMagCapacity() || Ammo[0].AmmoAmount < 1 )
 		{
 			PlayShovelEnd();
 			ReloadState = RS_EndShovel;
@@ -1174,7 +1296,9 @@ simulated function AnimEnded (int Channel, name anim, float frame, float rate)
 	// End of reloading, either cock the gun or go to idle
 	if (ReloadState == RS_PostClipIn || ReloadState == RS_EndShovel)
 	{
-		if (bNeedCock && MagAmmo > 0)
+		// A gun that does not cock (bNonCocking) finishes here: CommonCockGun does nothing for it, and the reload waited
+		// forever, e.g. a CoachGun picked up empty in Pro, whose layouts draw it with bNeedCock
+		if (bNeedCock && MagAmmo > 0 && !bNonCocking)
 			CommonCockGun();
 		else
 		{
@@ -1254,17 +1378,23 @@ simulated function StopBerserk()
         FireMode[1].StopBerserk();
 }
 
+// Recoil settles a quarter faster while berserk. Worked out from the weapon's own times on every call: this
+// used to multiply what it found, and the calls do not come in pairs. StartBerserk comes again with every
+// change to the weapon during one combo, and StopBerserk comes once for every weapon carried when the combo
+// ends, whether it was in the hands during it or not
 simulated function UpdateBerserkRecoil()
 {
-	local float factor;
+	if (RcComponent == None || RcComponent.Params == None)
+		return;
 
-	factor = 0.75f;
+	RcComponent.DeclineTime = RcComponent.Params.DeclineTime;
+	RcComponent.DeclineDelay = RcComponent.Params.DeclineDelay;
 
-	if (!bBerserk)
-		factor = 1f / factor;
-
-	RcComponent.DeclineTime *= factor;
-	RcComponent.DeclineDelay *= factor;
+	if (bBerserk)
+	{
+		RcComponent.DeclineTime *= 0.75f;
+		RcComponent.DeclineDelay *= 0.75f;
+	}
 }
 
 //==================================================================
@@ -1277,22 +1407,31 @@ simulated function PlayerEnteredVehicle(Vehicle V)
 	ReloadState = RS_None;
 	PlayIdle();
 
-	if (CrosshairMode == CHM_Unreal)
+	if (class'BallisticWeapon'.default.CrosshairMode == CHM_Unreal)
 		return;
 	if (PlayerController(InstigatorController)!=None && PlayerController(InstigatorController).MyHud != None)
-		PlayerController(InstigatorController).MyHud.bCrosshairShow = PlayerController(InstigatorController).MyHud.default.bCrosshairShow;
+		HideStockCrosshair(false);
 }
 simulated function PlayerLeftVehicle(Vehicle V)
 {
-	if (CrosshairMode == CHM_Unreal)
+	if (class'BallisticWeapon'.default.CrosshairMode == CHM_Unreal)
 		return;
 	if (PlayerController(InstigatorController)!=None && PlayerController(InstigatorController).MyHud != None/* && (CrosshairPic1 != None || CrosshairPic2 != None)*/)
-		PlayerController(InstigatorController).MyHud.bCrosshairShow = false;
+		HideStockCrosshair(true);
 }
 
 simulated event Tick(float DT)
 {
 	super.Tick(DT);
+
+	if (NetHurryEnd > 0 && Role == ROLE_Authority)
+		TickNetHurry();
+
+	if (bScopeViewUnsent)
+	{
+		bScopeViewUnsent = false;
+		ServerSetScopeView(bScopeView);
+	}
 
 	if (Instigator != None && Instigator.Weapon == self && OwnerLastVehicle != Instigator.DrivenVehicle )
 	{
@@ -1317,13 +1456,22 @@ simulated event WeaponTick(float DT)
 
 	AimComponent.UpdateDisplacements(DT);
 
+	if (Role == ROLE_Authority)
+		SaveFireRot();
+
 	if(AIController(Instigator.Controller) == None)
 		TickSighting(DT);
 	TickFireCounter(DT);
+	TickSprintFire();
 
 	// Ensure SprintControl is linked
     if (SprintControl == None)
+	{
         LinkSprintControl();
+		// Online it can show up after the sprint started
+		if (SprintControl != None && SprintControl.bSprinting)
+			PlayerSprint(true);
+	}
 	
 	//FIXME. This shouldn't be necessary at all.
 	if (bPreventReload && !IsFiring())
@@ -1359,6 +1507,10 @@ simulated final function bool CheckFireAnim()
 
 simulated function TickFireCounter (float DT)
 {
+	// Bots sometimes let go and pull again right away. Keep counting so that doesn't skip the wait after a burst
+	if (BFireMode[0] != None && BFireMode[0].BotBurstPause())
+		return;
+
 	if (((!FireMode[1].bModeExclusive && !FireMode[0].bIsFiring) || !IsFiring()) && FireCount > 0) //afaik no alts use burst, this fixes hold to zoom scopes + semi weapons
 		FireCount = 0;
 }
@@ -1368,9 +1520,54 @@ simulated function TickFireCounter (float DT)
 //
 // Rewind functions
 //================================================================================
+
+event ServerStartFire(byte Mode)
+{
+	if ( (Instigator != None) && (Instigator.Weapon != self) )
+	{
+		if ( Instigator.Weapon == None )
+			Instigator.ServerChangedWeapon(None, self);
+		else
+			Instigator.Weapon.SynchronizeWeapon(self);
+		return;
+	}
+
+	if (!FireMode[Mode].bIsFiring)
+		FireCount = 0;
+
+	if ( (FireMode[Mode].NextFireTime <= Level.TimeSeconds + FireMode[Mode].PreFireTime)
+		&& StartFire(Mode) )
+	{
+		FireMode[Mode].ServerStartFireTime = Level.TimeSeconds;
+		FireMode[Mode].bServerDelayStartFire = false;
+	}
+	else if ( FireMode[Mode].AllowFire() || OnlyWaitsForAim(Mode) )
+	{
+		FireMode[Mode].bServerDelayStartFire = true;
+	}
+	else
+		ClientForceAmmoUpdate(Mode, AmmoAmount(Mode));
+}
+
+// With a low ping the owner can press fire again just before the tick that ends the aim displacement here. The shot waits
+// for that tick, because the owner only asks once and would keep firing blanks until they let go.
+final function bool OnlyWaitsForAim(byte Mode)
+{
+	local bool bCanFire;
+
+	if (!bServerReloading || ReloadState != RS_None || !AimComponent.DisplacementEndsWithin(0.1))
+		return false;
+
+	bServerReloading = false;
+	bCanFire = FireMode[Mode].AllowFire();
+	bServerReloading = true;
+	return bCanFire;
+}
+
 final function RewindCollisions()
 {
     local PlayerController PC;
+    local float Latency;
 
     if (RwColMgr == None)
     {
@@ -1386,11 +1583,129 @@ final function RewindCollisions()
         return;
     }
 
-    //Log("BallisticWeapon::RewindCollisions: Rewinding: Ping:" $ PC.PlayerReplicationInfo.Ping * 0.004f);
-        
+    Latency = GetRewindLatency(PC);
+
+    // a listen server's own player sees everyone where they are
+    if (Latency <= 0)
+        return;
+
+    //Log("BallisticWeapon::RewindCollisions: Rewinding: Latency:" $ Latency);
+
     RewindActive = True;
 
-    RwColMgr.RewindCollisions(Instigator, PC.PlayerReplicationInfo.Ping * 0.004f);    
+    RwColMgr.RewindCollisions(Instigator, Latency);
+}
+
+//================================================================================
+// GetRewindLatency
+//
+// How far back in game time the holder's machine showed the other players, when
+// it fired the shot the server is tracing now.
+//
+// This is the round trip of the holder's connection, which the engine measures
+// from packet acknowledgements. It used to be PlayerReplicationInfo.Ping, which
+// doesn't fit:
+// - the client sends that value itself (ServerUpdatePing), so a modified client
+//   could have every shot rewound by a whole second
+// - it starts out at the hitch of loading the map and only comes down by 1% per
+//   position update, so for the first minute or so after joining shots were
+//   rewound too far, up to twice the real ping
+// - once settled it reads 80% of the round trip on purpose (the engine's
+//   "placebo effect"), so from then on shots were rewound too little
+//
+// The round trip comes in real milliseconds and the rewind works in game time.
+// Measured against what clients drew when they fired, it runs REWIND_TRIM long
+// (servers at 30 and 60 Hz, clients at 60 to 250 fps, pings up to 300 ms).
+//================================================================================
+final function float GetRewindLatency(PlayerController PC)
+{
+    // a listen server's own player has no connection
+    if (PC == None || Viewport(PC.Player) != None)
+        return 0;
+
+    // once per tick is plenty
+    if (RewindLatencyTime != Level.TimeSeconds)
+    {
+        RewindLatencyTime = Level.TimeSeconds;
+        RewindLatency = FMax(0, float(PC.ConsoleCommand("GETPING")) * 0.001f * Level.TimeDilation - REWIND_TRIM);
+    }
+    return RewindLatency;
+}
+
+//================================================================================
+// SaveFireRot, GetPastFireRot
+//
+// The server decides the weapon's aim sway and recoil and sends them to its
+// owner, whose screen shows them a round trip after the server had them. A
+// shot from a remote player is aimed with the offset that player saw, so the
+// server keeps the offset of the last second and looks it up as far back as
+// collisions are rewound. With the current offset, shots went where the gun
+// pointed a ping later: with quickly resetting recoil, tens of units off at
+// range even at a standing target.
+//
+// Recoil of a shot the owner's machine predicted is on its screen when the
+// shot is fired there, as it is on the server when the shot arrives here, so
+// that part is taken as it is now (see RecoilComponent).
+//================================================================================
+final function SaveFireRot()
+{
+	local int i;
+
+	if (Instigator == None || Instigator.IsLocallyControlled() || PlayerController(Instigator.Controller) == None)
+	{
+		FireRotHistory.Length = 0;
+		return;
+	}
+
+	// a gap means the weapon wasn't held in between: start again
+	if (FireRotHistory.Length > 0 && Level.TimeSeconds - FireRotHistory[FireRotHistory.Length - 1].Time > 0.25)
+		FireRotHistory.Length = 0;
+
+	// keep one sample from before the furthest a shot looks back
+	while (FireRotHistory.Length > 1 && FireRotHistory[1].Time < Level.TimeSeconds - class'UnlaggedPawnCollision'.default.MaxUnlagTime)
+		FireRotHistory.Remove(0, 1);
+
+	i = FireRotHistory.Length;
+	if (i > 0 && FireRotHistory[i - 1].Time == Level.TimeSeconds)
+		i--;
+	FireRotHistory.Length = i + 1;
+	FireRotHistory[i].Time = Level.TimeSeconds;
+	FireRotHistory[i].Rot = GetAimPivot();
+	FireRotHistory[i].Esc = RcComponent.GetEscapePivot();
+}
+
+final function Rotator GetPastFireRot()
+{
+	local float T, Latency, Alpha;
+	local int i;
+	local Rotator A, B, AEsc, BEsc;
+
+	Latency = GetRewindLatency(PlayerController(InstigatorController));
+	if (Latency <= 0 || FireRotHistory.Length == 0)
+		return GetFireRot();
+
+	T = Level.TimeSeconds - Latency;
+
+	// newest sample at or before that time
+	for (i = FireRotHistory.Length - 1; i > 0 && FireRotHistory[i].Time > T; i--);
+
+	A = FireRotHistory[i].Rot;
+	AEsc = FireRotHistory[i].Esc;
+	if (i < FireRotHistory.Length - 1 && FireRotHistory[i].Time < T)
+	{
+		B = FireRotHistory[i + 1].Rot;
+		BEsc = FireRotHistory[i + 1].Esc;
+		Alpha = (T - FireRotHistory[i].Time) / (FireRotHistory[i + 1].Time - FireRotHistory[i].Time);
+		// small offsets from the view, nothing wraps
+		A.Pitch += int((B.Pitch - A.Pitch) * Alpha);
+		A.Yaw += int((B.Yaw - A.Yaw) * Alpha);
+		AEsc.Pitch += int((BEsc.Pitch - AEsc.Pitch) * Alpha);
+		AEsc.Yaw += int((BEsc.Yaw - AEsc.Yaw) * Alpha);
+	}
+
+	if (RcComponent.OwnerPredicts())
+		return A + RcComponent.GetEscapePivot();
+	return A + AEsc;
 }
 
 final function RestoreCollisions()
@@ -1422,7 +1737,7 @@ simulated function Notify_ShellIn()
 		ReloadState = RS_PostShellIn;
 		if (Role == ROLE_Authority)
 		{
-			AmmoNeeded = Min(ShovelIncrement, WeaponParams.MagAmmo - MagAmmo + (int(!bNeedCock) * int(bMagPlusOne) * int(!bNonCocking) * int(MagAmmo > 0)));
+			AmmoNeeded = Min(ShovelIncrement, GetMagCapacity() - MagAmmo + (int(!bNeedCock) * int(bMagPlusOne) * int(!bNonCocking) * int(MagAmmo > 0)));
 
 			if (AmmoNeeded > Ammo[0].AmmoAmount)
 				MagAmmo+=Ammo[0].AmmoAmount;
@@ -1452,7 +1767,7 @@ simulated function Notify_ClipIn()
 	class'BUtil'.static.PlayFullSound(self, ClipInSound, true);
 	if (level.NetMode != NM_Client)
 	{
-		AmmoNeeded = WeaponParams.MagAmmo - MagAmmo + (int(!bNeedCock) * int(bMagPlusOne) * int(!bNonCocking) * int(MagAmmo > 0));
+		AmmoNeeded = GetMagCapacity() - MagAmmo + (int(!bNeedCock) * int(bMagPlusOne) * int(!bNonCocking) * int(MagAmmo > 0));
 		if (AmmoNeeded > Ammo[0].AmmoAmount)
 			MagAmmo+=Ammo[0].AmmoAmount;
 		else
@@ -1474,6 +1789,7 @@ simulated function Notify_ClipOut()
 simulated function Notify_CockStart()
 {
 	if (ReloadState == RS_None && !bNeedCock)	return;
+	PlayPawnCockingInReload();
 	ReloadState = RS_Cocking;
 	class'BUtil'.static.PlayFullSound(self, CockSound, true);
 }
@@ -1578,24 +1894,43 @@ simulated function PlayShovelEnd()
 simulated function PlayShovelLoop()
 {
 	SafePlayAnim(ReloadAnim, ReloadAnimRate, 0.0, , "RELOAD");
-	if (BallisticAttachment(ThirdPersonActor) != None && BallisticAttachment(ThirdPersonActor).ReloadAnim != '')
-		Instigator.SetAnimAction('Shovel');
+	// The server's, which goes to everybody: the player's own call here was the only one ever seen
+	if (Role == ROLE_Authority && BallisticAttachment(ThirdPersonActor) != None && BallisticAttachment(ThirdPersonActor).ReloadAnim != '')
+		if (Instigator.IsA('BallisticPawn'))
+			Instigator.SetAnimAction('Shovel');
+}
+
+// The rate of the cocking animation. Cocking that ends a reload follows the server's Reload Scale like the rest
+// of the reload, cocking after each shot (pump, bolt) is part of how fast the gun fires and follows the Fire
+// Rate scale; any other cocking goes at the weapon's own rate
+simulated final function float GetCockAnimRate()
+{
+	if (bReloadCocking)
+		return CockAnimRate * class'BallisticReplicationInfo'.default.ReloadScale;
+	if (bFireCocking)
+		return CockAnimRate * FMax(class'BallisticReplicationInfo'.default.FireRateScale, 0.1);
+	return CockAnimRate;
+}
+
+// The blend into the cocking animation: a fifth of a second, shortened or stretched with the animation where a
+// scale changes its rate (at a rate three times as high the fixed blend was a third of the whole cocking)
+simulated final function float GetCockTweenTime()
+{
+	if (CockAnimRate <= 0 || GetCockAnimRate() <= 0)
+		return 0.2;
+	return 0.2 * CockAnimRate / GetCockAnimRate();
 }
 
 simulated function PlayCocking(optional byte Type)
 {
     local float AdjustedCockAnimRate;
 
-    // Adjust cock animation rate only during reloading
-    if (ReloadState != RS_None && ReloadState != RS_Cocking)
-        AdjustedCockAnimRate = CockAnimRate * class'BallisticReplicationInfo'.default.ReloadScale;
-    else
-        AdjustedCockAnimRate = CockAnimRate; // Use default rate for firing
+    AdjustedCockAnimRate = GetCockAnimRate();
 
     if (Type == 2 && HasAnim(CockAnimPostReload))
-        SafePlayAnim(CockAnimPostReload, AdjustedCockAnimRate, 0.2, , "RELOAD");
+        SafePlayAnim(CockAnimPostReload, AdjustedCockAnimRate, GetCockTweenTime(), , "RELOAD");
     else
-        SafePlayAnim(CockAnim, AdjustedCockAnimRate, 0.2, , "RELOAD");
+        SafePlayAnim(CockAnim, AdjustedCockAnimRate, GetCockTweenTime(), , "RELOAD");
 
     if (SightingState != SS_None)
         TemporaryScopeDown(default.SightingTime);
@@ -1633,7 +1968,19 @@ simulated function bool MayNeedReload(byte Mode, float Load)
 simulated function EmptyFire (byte Mode)
 {
 	if (/*bNeedReload && */ClientState == WS_ReadyToFire && FireCount < 1 && Instigator.IsLocallyControlled())
-		ServerStartReload(Mode);
+		RequestEmptyReload(Mode);
+}
+
+// The engine asks the held fire mode to start every tick while it can't, and each of those asks lands in EmptyFire.
+// ServerStartReload is reliable, so one request is enough: it is sent again only after a while, for when the server
+// turned it down (still busy, or a gun that never reloads). A client sent one each frame until the server's reload
+// came back, and for as long as the button was held when it never did
+simulated final function RequestEmptyReload(byte Mode)
+{
+	if (Level.TimeSeconds < NextEmptyReloadTime)
+		return;
+	NextEmptyReloadTime = Level.TimeSeconds + 0.25;
+	ServerStartReload(Mode);
 }
 
 // Fire pressed. Change weapon if out of ammo, reload if empty mag or skip reloading if possible
@@ -1751,8 +2098,8 @@ exec simulated function ScopeView()
 	if (!bUseSights)
 		return;
 
-	// can't use ADS right now
-	if (!CanUseSights())
+	// can't use ADS right now. A sprint alone is not in the way: the sight key ends it, as a shot does
+	if (!SightsEndSprint())
 		return;
 
     switch (ScopeHandling)
@@ -1908,8 +2255,14 @@ simulated final function SetScopeView(bool bNewValue)
 	if (bScopeView == bNewValue)
 		return;
 
+	// A change made while this machine handles ClientDisplaceAim is sent from the next tick (see there)
 	if (Level.NetMode == NM_Client)
-		ServerSetScopeView(bNewValue);
+	{
+		if (bServerScopeChange)
+			bScopeViewUnsent = true;
+		else
+			ServerSetScopeView(bNewValue);
+	}
 
 	if (Role == ROLE_Authority && ThirdPersonActor != None)
 		BallisticAttachment(ThirdPersonActor).SetAimed(bNewValue);
@@ -1919,7 +2272,12 @@ simulated final function SetScopeView(bool bNewValue)
 	if (Role == ROLE_Authority)
 	{
 		if (!Instigator.IsLocallyControlled())
+		{
 			BindScopeViewFactors();
+			// Whether the aim is bound to the view is this player's own doing, and was so on its machine before word
+			// of it got here. A shot that comes in now is not aimed with where the gun pointed before that
+			FireRotHistory.Length = 0;
+		}
 	}
 
 	OnScopeViewChanged();
@@ -1961,7 +2319,7 @@ simulated final function StopScopeView(optional bool bNoAnim)
 simulated function PlayScopeDown(optional bool bNoAnim)
 {
 	if (!bNoAnim && HasAnim(ZoomOutAnim))
-	    SafePlayAnim(ZoomOutAnim, ZoomTimeMod);
+	    SafePlayAnim(ZoomOutAnim, class'BallisticReplicationInfo'.default.AimSpeedScale);
 	else if (SightingState == SS_Active || SightingState == SS_Raising)
 		SightingState = SS_Lowering;
 
@@ -1975,10 +2333,14 @@ simulated function PlayScopeDown(optional bool bNoAnim)
 simulated function PlayScopeUp()
 {
 	if (HasAnim(ZoomInAnim))
-	    SafePlayAnim(ZoomInAnim, ZoomTimeMod);
+	    SafePlayAnim(ZoomInAnim, class'BallisticReplicationInfo'.default.AimSpeedScale);
 	else
 		SightingState = SS_Raising;
-	if(ZoomType == ZT_Irons)
+
+	if (InstigatorController == None)
+		return;
+
+	if(ZoomType == ZT_Irons && PlayerController(InstigatorController) != None)
 		PlayerController(InstigatorController).bZooming = True;
 
 	InstigatorController.bRun = 1;
@@ -2143,7 +2505,7 @@ simulated function StartScopeZoom()
 	if (ZoomInSound.Sound != None)	
 		class'BUtil'.static.PlayFullSound(self, ZoomInSound);
 
-	if(!CanUseSights())
+	if (PC == None || !CanUseSights())
 		return;
 
     PlayerZoom(PC);
@@ -2185,15 +2547,26 @@ simulated final function PlayerZoom(PlayerController PC)
 simulated final function EndScopeZoom()
 {	
 	local PlayerController PC;
+	local float RestoreFOV;
 
 	PC = PlayerController(InstigatorController);
 
 	if (ZoomOutSound.Sound != None)	
 		class'BUtil'.static.PlayFullSound(self, ZoomOutSound);
 	
+	// Only a player's view zooms (a bot has no PlayerController)
+	if (PC == None)
+		return;
+
 	OldZoomFOV = PC.FovAngle;
 
-	PC.SetFOV(PC.DefaultFOV);
+	// On turrets, restore to TurretFOV instead of DefaultFOV
+	if (BallisticTurret(Instigator) != None && BallisticTurret(Instigator).TurretFOV > 0)
+		RestoreFOV = BallisticTurret(Instigator).TurretFOV;
+	else
+		RestoreFOV = PC.DefaultFOV;
+
+	PC.SetFOV(RestoreFOV);
 	PC.bZooming = False;
 }
 
@@ -2228,9 +2601,13 @@ simulated function ChangeZoom (float Value)
 			NewZoomLevel = (90 - SoughtFOV) / 88;
 	}
 	if (NewZoomLevel > OldZoomLevel)
+	{
 		if (ZoomInSound.Sound != None)	class'BUtil'.static.PlayFullSound(self, ZoomInSound);
+	}
 	else if (NewZoomLevel < OldZoomLevel)
+	{
 		if (ZoomOutSound.Sound != None)	class'BUtil'.static.PlayFullSound(self, ZoomOutSound);
+	}
 	
 	PC.bZooming = true;
 	
@@ -2254,6 +2631,10 @@ simulated final function ScopeModifyCrosshair()
 
 	PC = PlayerController(InstigatorController);
 
+	// In third person the sights leave the view as it is, and a Ballistic crosshair stays up (see DrawCrosshairs)
+	if (PC.bBehindView && class'BallisticWeapon'.default.CrosshairMode != CHM_Unreal)
+		return;
+
 	if ( PC.bBehindView )
 		bNoCrosshairInScope = False;
 	else
@@ -2262,32 +2643,76 @@ simulated final function ScopeModifyCrosshair()
 	//Take down normal crosshairs if the weapon has none in scope view
 	if (bNoCrosshairInScope)
 	{
-		if (CrosshairMode == CHM_Unreal && PC.myHud.bCrosshairShow)
+		if (class'BallisticWeapon'.default.CrosshairMode == CHM_Unreal && !StockCrosshairHidden())
 		{
 			bStandardCrosshairOff = True;
-			PC.myHud.bCrosshairShow = False;
+			HideStockCrosshair(true);
 		}
 	}
 
 	// Show standard UT2004 crosshairs for any weapon without one in scope view
-	else if (!PC.myHud.bCrosshairShow)
-		PC.myHud.bCrosshairShow = True;
+	else if (StockCrosshairHidden())
+		HideStockCrosshair(false);
+}
+
+// Hiding the UT2004 crosshair.
+// HUD.bCrosshairShow is the player's saved setting. It used to be left switched off for as long as a Ballistic weapon
+// with its own crosshair was up, and anything that saved the HUD in that time (the HUD size keys, the HUD settings
+// page) wrote it to User.ini as off. Now the wish is kept here and the HUD flag is only off while a frame is drawn:
+// ApplyStockCrosshair before the HUD draws, RestoreStockCrosshair (from BallisticInteraction) after it.
+simulated final function HideStockCrosshair(bool bHide)
+{
+	// only the local player's weapon has a say
+	if (Instigator == None || !Instigator.IsLocallyControlled() || PlayerController(Instigator.Controller) == None)
+		return;
+	class'BallisticWeapon'.default.bStockCrosshairHidden = bHide;
+	if (!bHide)
+		RestoreStockCrosshair(PlayerController(Instigator.Controller).MyHud);
+}
+
+simulated final function bool StockCrosshairHidden()
+{
+	return class'BallisticWeapon'.default.bStockCrosshairHidden;
+}
+
+simulated final function ApplyStockCrosshair()
+{
+	local PlayerController PC;
+
+	if (!class'BallisticWeapon'.default.bStockCrosshairHidden || Instigator == None)
+		return;
+	PC = PlayerController(Instigator.Controller);
+	if (PC == None || PC.MyHud == None || !PC.MyHud.bCrosshairShow || PC.MyHud.PawnOwner != Instigator)
+		return;
+	PC.MyHud.bCrosshairShow = false;
+	class'BallisticWeapon'.default.bStockCrosshairApplied = true;
+}
+
+static final function RestoreStockCrosshair(HUD H)
+{
+	if (!default.bStockCrosshairApplied)
+		return;
+	class'BallisticWeapon'.default.bStockCrosshairApplied = false;
+	if (H != None)
+		H.bCrosshairShow = true;
 }
 
 simulated final function ScopeRestoreCrosshair()
 {
 	if (bStandardCrosshairOff)
 	{
-		if (CrosshairMode == CHM_Unreal)
+		if (class'BallisticWeapon'.default.CrosshairMode == CHM_Unreal)
 		{
 			bStandardCrosshairOff = False;
-			PlayerController(InstigatorController).myHud.bCrosshairShow = True;	
+			if (PlayerController(InstigatorController) != None && PlayerController(InstigatorController).myHud != None)
+				HideStockCrosshair(false);
 		}
 	}
 	// Ballistic crosshair users: Hide crosshair if weapon has crosshair in scope
-	else if (CrosshairMode != CHM_Unreal)
+	else if (class'BallisticWeapon'.default.CrosshairMode != CHM_Unreal)
 	{
-		PlayerController(InstigatorController).myHud.bCrosshairShow = False;
+		if (PlayerController(InstigatorController) != None && PlayerController(InstigatorController).myHud != None)
+			HideStockCrosshair(true);
 	}
 }
 
@@ -2335,6 +2760,29 @@ simulated function RenderSightFX(Canvas Canvas)
 	}
 }
 
+// The engine turns an actor on a bone by reading a rotation off the bone's axes. On the mirrored left hand mesh those
+// axes are mirrored too, and what it reads is rolled the wrong way round. Roll each augment by as much as that is off.
+simulated function MirrorGunAugments()
+{
+	local int i;
+	local coords C;
+	local vector X, Y, Z;
+	local rotator R;
+
+	for (i = 0; i < GunAugments.Length && i < WeaponParams.GunAugments.Length; i++)
+	{
+		if (GunAugments[i] == None)
+			continue;
+		R = WeaponParams.GunAugments[i].AugmentRot;
+		C = GetBoneCoords(WeaponParams.GunAugments[i].BoneName);
+		GetAxes(R, X, Y, Z);
+		// the roll the engine reads for the augment as its layout turns it
+		R.Roll += 32768 - 2 * OrthoRotation(C.XAxis * X.X + C.YAxis * X.Y + C.ZAxis * X.Z,
+			C.XAxis * Y.X + C.YAxis * Y.Y + C.ZAxis * Y.Z, C.XAxis * Z.X + C.YAxis * Z.Y + C.ZAxis * Z.Z).Roll;
+		GunAugments[i].SetRelativeRotation(R);
+	}
+}
+
 simulated function DrawFPWeapon( Canvas Canvas )
 {
     local int m;
@@ -2349,7 +2797,13 @@ simulated function DrawFPWeapon( Canvas Canvas )
 	if ( InstigatorController != None )
 		Hand = Clamp(InstigatorController.Handedness, -1, 1);
 
-	// update display FOVs if changed resolution
+	// update display FOVs if changed resolution, or if the engine's own widescreen correction was switched
+	if (Level.TimeSeconds >= NextHorizPlusCheck)
+	{
+		NextHorizPlusCheck = Level.TimeSeconds + 0.5;
+		if (class'BUtil'.static.GetHorizPlusScale(PlayerController(Instigator.Controller)) != CachedHorizPlus)
+			CachedCanvasX = 0;
+	}
 	if (Canvas.SizeX != CachedCanvasX || Canvas.SizeY != CachedCanvasY)
 		CalcDisplayFOVs(Canvas.SizeX, Canvas.SizeY);
 
@@ -2380,6 +2834,18 @@ simulated function DrawFPWeapon( Canvas Canvas )
 		if ( Hand != 0 )
 			newScale3D.Y *= Hand;
 		SetDrawScale3D(newScale3D);
+		for (m = 0; m < GunAugments.Length; m++)
+		{
+			if (GunAugments[m] != None)
+			{
+				NewScale3D = GunAugments[m].Default.DrawScale3D;
+				if (Hand < 0)
+					NewScale3D.Y *= -1;
+				else if (m < WeaponParams.GunAugments.Length)
+					GunAugments[m].SetRelativeRotation(WeaponParams.GunAugments[m].AugmentRot);
+				GunAugments[m].SetDrawScale3D(NewScale3D);
+			}
+		}
 		SetDrawScale(Default.DrawScale);
 		CenteredRoll = Default.CenteredRoll;
 		CenteredYaw = Default.CenteredYaw;
@@ -2448,8 +2914,11 @@ simulated function DrawFPWeapon( Canvas Canvas )
 	PreDrawFPWeapon();	// Laurent -- Hook to override things before render (like rotation if using a staticmesh)
 
     bDrawingFirstPerson = true;
+	if (RenderedHand < 0)
+		MirrorGunAugments();
     Canvas.DrawActor(self, false, false, DisplayFOV);
     bDrawingFirstPerson = false;
+	DrawGunBrass(Canvas);
 	if ( Hand == 0 )
 		PlayerViewOffset.Y = 0;
 
@@ -2463,8 +2932,7 @@ simulated event RenderOverlays (Canvas C)
 	if ( (Instigator == None) || (Instigator.Controller == None))
 		return;
 
-	if (SprintControl != None)
-		SprintControl.RenderOverlays(C);
+	ApplyStockCrosshair();
 
 	if (!bScopeView || ZoomType == ZT_Irons)
 		DrawFPWeapon(C);
@@ -2476,6 +2944,12 @@ simulated event RenderOverlays (Canvas C)
 		DrawScopeMuzzleFlash(C);
 		DrawScopeOverlays(C);
 	}
+
+	// The crosshairs are drawn with the weapon info (NewDrawWeaponInfo). With that switched off, or the whole HUD,
+	// nothing drew them, and the UT2004 one is hidden: no crosshair at all.
+	if (PlayerController(Instigator.Controller) != None && PlayerController(Instigator.Controller).MyHud != None
+		&& (PlayerController(Instigator.Controller).MyHud.bHideHud || !PlayerController(Instigator.Controller).MyHud.bShowWeaponInfo))
+		DrawCrosshairs(C);
 }
 
 simulated function DrawScopeMuzzleFlash(Canvas C)
@@ -2570,12 +3044,19 @@ simulated function PositionSights()
 {
 	local Vector SightPos, Offset, NewLoc, OldLoc;//, X,Y,Z;
 	local PlayerController PC;
+	local float BaseFOV;
 
 	//bots can't use sights
 	PC=PlayerController(InstigatorController);
 
 	if (PC == None)
 		return;
+
+	// On turrets, use TurretFOV as the base instead of DefaultFOV
+	if (BallisticTurret(Instigator) != None && BallisticTurret(Instigator).TurretFOV > 0)
+		BaseFOV = BallisticTurret(Instigator).TurretFOV;
+	else
+		BaseFOV = PC.DefaultFOV;
 
 	if (SightBone != '')
 		SightPos = GetBoneCoords(SightBone).Origin - Location;
@@ -2600,7 +3081,7 @@ simulated function PositionSights()
 		}
 
 		if (ZoomType == ZT_Irons)
-			PC.DesiredFOV = class'BUtil'.static.CalcZoomFOV(PC.DefaultFOV, SightZoomFactor); // FIXME: don't want to do tan/arctan on every tick
+			PC.DesiredFOV = class'BUtil'.static.CalcZoomFOV(BaseFOV, SightZoomFactor); // FIXME: don't want to do tan/arctan on every tick
 	}
 	
 	else if (SightingPhase <= 0.0)
@@ -2618,9 +3099,9 @@ simulated function PositionSights()
 
 		if(ZoomType == ZT_Irons)
 		{
-	        PC.DesiredFOV = PC.DefaultFOV;
-			PlayerController(InstigatorController).SetFOV(PlayerController(InstigatorController).DefaultFOV);
-			PlayerController(InstigatorController).bZooming = False;
+	        PC.DesiredFOV = BaseFOV;
+			PC.SetFOV(BaseFOV);
+			PC.bZooming = False;
 		}
 	}
 	else
@@ -2633,7 +3114,7 @@ simulated function PositionSights()
 		RcComponent.UpdateADSTransition(SightingPhase);
 
 		if (ZoomType == ZT_Irons)
-	        PC.DesiredFOV = class'BUtil'.static.CalcZoomFOV(PC.DefaultFOV, Lerp(SightingPhase, 1, SightZoomFactor));
+	        PC.DesiredFOV = class'BUtil'.static.CalcZoomFOV(BaseFOV, Lerp(SightingPhase, 1, SightZoomFactor));
 	}
 }
 
@@ -2643,7 +3124,10 @@ simulated function PositionSights()
 // Interpolate our generated 'sighting anims' (the gun's movement to and from the sight view position)
 simulated function TickSighting (float DT)
 {
-	if (bScopeView)
+	// The owner's machine decides when the sights have to come down and tells the server (SetScopeView).
+	// The server used to check for network clients as well and could leave the sights without the client knowing,
+	// e.g. a hit lifting the player off the ground for a moment in Realism. It then stayed out until the client lowered them
+	if (bScopeView && Instigator.IsLocallyControlled())
 		CheckScope();
 
 	if (!Instigator.IsFirstPerson() && SightingState != SS_None)
@@ -2706,6 +3190,8 @@ simulated function bool WeaponCentered()
 simulated function SetHand(float InHand)
 {
 	super.SetHand(InHand);
+	if (WeaponParams == None)
+		return;
 	if (Hand < 0)
 	{
 		SightOffset.Y = WeaponParams.SightOffset.Y * -1;
@@ -2800,16 +3286,45 @@ simulated function CommonCockGun(optional byte Type)
 	if (bNonCocking || ReloadState == RS_Cocking || bPreventReload) //Azarael - G5 fix
 		return;
 	if (Role == ROLE_Authority)
-	{
 		bServerReloading=true;
-		if (BallisticAttachment(ThirdPersonActor) != None && BallisticAttachment(ThirdPersonActor).CockingAnim != '')
-			Instigator.SetAnimAction('CockGun');
-	}
+	PlayPawnCocking();
+	// Asked here, before the state says nothing but "cocking": PlayCocking looked at the state for this and
+	// so never found a reload
+	bReloadCocking = (Type == 2 || ReloadState != RS_None);
+	bFireCocking = (Type == 1 && !bReloadCocking);
 	ReloadState = RS_Cocking;
 	PlayCocking(Type);
 	for (m=0; m < NUM_FIRE_MODES; m++)
 		if (BFireMode[m] != None)
 			BFireMode[m].CockingGun(Type);
+}
+
+// The cocking in third person. The server tells the pawn, whose AnimAction goes to everybody, the gun's own player
+// included
+simulated final function PlayPawnCocking()
+{
+	if (Role == ROLE_Authority && Instigator != None && Instigator.IsA('BallisticPawn')
+		&& BallisticAttachment(ThirdPersonActor) != None && BallisticAttachment(ThirdPersonActor).CockingAnim != '')
+		Instigator.SetAnimAction('CockGun');
+}
+
+// A reload animation that works the action itself (most ReloadEmpty animations, a shovel end with the pump) cocks
+// the gun at its Notify_CockStart, without CommonCockGun: third person showed the reload and never the cocking.
+// Called by the notify before the state turns to cocking. Not for a cocking already under way, nor for a pullout
+// or a fire animation with the cocking in it (the pullout plays only on the player's own machine, the fire
+// animations have third person fire animations of their own)
+simulated final function PlayPawnCockingInReload()
+{
+	if (ReloadState != RS_None && ReloadState != RS_Cocking && ReloadState != RS_GearSwitch)
+		PlayPawnCocking();
+}
+
+// Whether this bring up plays the pullout with the cocking in it (CockSelectAnim), which cocks the gun. Asked by
+// BringUp, and by the pawn on the server when it plays the third person weapon switch: that pullout plays only on
+// the player's own machine, so its cocking notify never tells the pawn
+simulated function bool CocksInBringUp()
+{
+	return bNeedCock && MagAmmo > 0 && HasAnim(CockSelectAnim);
 }
 //---------------------------------------------------------------------------
 // END WEAPON COCKING
@@ -2820,7 +3335,9 @@ simulated function CommonCockGun(optional byte Type)
 //---------------------------------------------------------------------------
 final simulated function SetMeleeGunLength()
 {
-	AimComponent.GunLength = 1;
+	// A weapon without a gun length stays without one. Giving it one for the hold switched the wall check on,
+	// and the offset the check found then stayed when the length went back to 0 and the check stopped
+	AimComponent.GunLength = FMin(1, default.GunLength);
 }
 
 final simulated function SetDefaultGunLength()
@@ -2835,7 +3352,7 @@ exec simulated function MeleeHold()
 
 simulated function MeleeHoldImpl()
 {
-	if (MeleeFireMode == None || (ClientState != WS_ReadyToFire && ClientState != WS_Bringup) || (MeleeState != MS_None && MeleeState != MS_Strike))
+	if (MeleeFireMode == None || !HasAnim(MeleeFireMode.FireAnim) || (ClientState != WS_ReadyToFire && ClientState != WS_Bringup) || (MeleeState != MS_None && MeleeState != MS_Strike))
 		return;
 		
 	if (MeleeState == MS_Strike)
@@ -2888,11 +3405,15 @@ function UpdateSpeed()
 		return;
 	}
 
+	// Turret weapons have no Instigator when deployed
+	if (Instigator == None)
+		return;
+
 	// fallback if sprint control isn't in use
 	NewSpeed = class'BallisticReplicationInfo'.default.PlayerGroundSpeed * PlayerSpeedFactor;
     //log("BW UpdateSpeed: "$class'BallisticReplicationInfo'.default.PlayerGroundSpeed$" * "$PlayerSpeedFactor);
 
-	if (ComboSpeed(xPawn(Instigator).CurrentCombo) != None)
+	if (xPawn(Instigator) != None && ComboSpeed(xPawn(Instigator).CurrentCombo) != None)
     {
         //log("BW UpdateSpeed: "$NewSpeed$" * 1.4");
 		NewSpeed *= 1.4;
@@ -2906,6 +3427,21 @@ function UpdateSpeed()
 
 function ServerMeleeHold()
 {
+	local name Anim;
+	local float Frame, Rate;
+
+	if (MeleeFireMode == None || !HasAnim(MeleeFireMode.FireAnim))
+		return;
+	if (Instigator == None || Instigator.Weapon != self)
+		return;
+	// The client holds again once its own strike has ended: refuse a hold while this strike has barely started,
+	// or a modified client could strike as fast as it sends hold and release
+	if (MeleeState == MS_Strike)
+	{
+		GetAnimParams(0, Anim, Frame, Rate);
+		if (Anim == MeleeFireMode.FireAnim && Frame < 0.5)
+			return;
+	}
 	//PlayerController(InstigatorController).ClientMessage("ServerMeleeHold");
 	MeleeState = MS_Held;
 	ReloadState = RS_None;
@@ -2949,6 +3485,9 @@ simulated function MeleeReleaseImpl()
 
 final function ServerMeleeRelease()
 {
+	// A strike only follows a hold the server accepted
+	if (MeleeFireMode == None || MeleeState != MS_Held)
+		return;
 	//PlayerController(InstigatorController).ClientMessage("ServerMeleeRelease");
 	MeleeState = MS_Strike;
 	if (Instigator.IsLocallyControlled())
@@ -2964,9 +3503,15 @@ final function ApplyAttackFatigue()
 {
 	local float Penalty;
 	
-	if (BallisticMeleeFire(FireMode[1]) != None && (FireMode[1].IsFiring() || BallisticMeleeFire(FireMode[0]) == None))
+	// a gun's own melee strike (MeleeFireClass): neither fire mode is a melee one
+	if (MeleeFireMode != None && MeleeState > MS_Pending)
+		Penalty = MeleeFireMode.FatiguePerStrike * 2.5;
+	else if (BallisticMeleeFire(FireMode[1]) != None && (FireMode[1].IsFiring() || BallisticMeleeFire(FireMode[0]) == None))
 		Penalty = BallisticMeleeFire(BFireMode[1]).FatiguePerStrike * 2.5;
-	else Penalty = BallisticMeleeFire(BFireMode[0]).FatiguePerStrike * 2.5;
+	else if (BallisticMeleeFire(BFireMode[0]) != None)
+		Penalty = BallisticMeleeFire(BFireMode[0]).FatiguePerStrike * 2.5;
+	else if (MeleeFireMode != None)
+		Penalty = MeleeFireMode.FatiguePerStrike * 2.5;
 	
 	ApplyBlockFatigue(Penalty);
 }
@@ -2980,6 +3525,8 @@ final function ApplyBlockFatigue(float value)
 
 simulated final function ClientApplyBlockFatigue(float value)
 {
+	if (Level.NetMode != NM_Client)
+		return;
 	MeleeFatigue = FMin(1, MeleeFatigue + value);
 }
 
@@ -3000,6 +3547,225 @@ simulated final function bool IsHoldingMelee()
 simulated final function bool SprintActive()
 {
 	return class'BallisticReplicationInfo'.default.bWeaponJumpOffsetting && SprintControl != None && SprintControl.bSprinting;
+}
+
+//===========================================================================
+// SPRINT AND FIRE
+//
+// A sprint turns the gun away, and a gun that is turned away is not fired. Pressing fire ends the sprint, the gun
+// comes back quickly and then shoots. The sight key ends it too, and the sights rise meanwhile (ScopeView).
+//
+// The machine of the player holding the gun decides all of it. It holds the press back until its gun is there, so
+// what the server hears of is a sprint that ended and, a moment later, fire that starts. The server's own part is
+// to see that the two never run together.
+//
+// Both are rules of the game style, bFireEndsSprint and bSightsEndSprint, and off unless a server switches them on:
+// then a gun fires from where a sprint holds it and the sight key waits for the sprint to be over, as they used to.
+//---------------------------------------------------------------------------
+// Sprinting, by the key or by what the sprint control has made of it
+simulated final function bool HolderSprints()
+{
+	return SprintControl != None && (SprintControl.bSprinting || SprintControl.IsSprintActive());
+}
+
+// Whether a fire mode needs the gun pointed where its holder looks: the ones that shoot something.
+// With the rule switched off none does, and a gun fires from where the sprint holds it
+simulated function bool FireEndsSprint(int Mode)
+{
+	if (!class'BallisticReplicationInfo'.default.bFireEndsSprint)
+		return false;
+	if (bAimDisabled || FireMode[Mode] == None || !class'BallisticReplicationInfo'.default.bWeaponJumpOffsetting || !AimComponent.HasSprintOffset())
+		return false;
+	if (BallisticMeleeFire(FireMode[Mode]) != None)
+		return false;
+	return BallisticInstantFire(FireMode[Mode]) != None || BallisticProjectileFire(FireMode[Mode]) != None;
+}
+
+// Whether the key of a fire mode is down or, with bStale, has been since before the sprint under way began
+simulated final function bool FireKeyDown(int Mode, optional bool bStale)
+{
+	local bool bAlt;
+
+	if (Instigator == None || Instigator.Controller == None)
+		return false;
+
+	bAlt = (Mode == 1);
+	if (default.ExchangeFireModes != 0)
+		bAlt = !bAlt;
+
+	if (bStale)
+	{
+		if (SprintControl == None)
+			return false;
+		if (bAlt)
+			return SprintControl.bStaleAltFire;
+		return SprintControl.bStaleFire;
+	}
+
+	if (bAlt)
+		return Instigator.Controller.bAltFire != 0;
+	return Instigator.Controller.bFire != 0;
+}
+
+// The gun is wanted: a sprint ends, and the gun comes back from where the sprint put it within MaxTime
+simulated function EndSprintPose(float MaxTime)
+{
+	if (SprintControl != None)
+		SprintControl.CancelSprint(MaxTime);
+	if (!bAimDisabled)
+		AimComponent.CancelSprintOffset(MaxTime);
+}
+
+// Fire can start. True if a sprint, or the gun not being back from one, keeps it from starting just yet. This is asked
+// again on every tick the trigger stays down, and TickSprintFire sees to a trigger that does not
+simulated function bool SprintHoldsFire(int Mode)
+{
+	if (Instigator == None || PlayerController(Instigator.Controller) == None || !FireEndsSprint(Mode))
+		return false;
+
+	if (!Instigator.IsLocallyControlled())
+	{
+		EndRemoteSprint(Mode);
+		return false;
+	}
+
+	// down since before the sprint began: sprinting was the later wish
+	if (HolderSprints() && FireKeyDown(Mode, true))
+		return true;
+
+	// The sprint ends here. One that is over already may have left the gun on its way back at its own pace
+	if (HolderSprints() || AimComponent.InSprintOffset())
+		EndSprintPose(AimComponent.Params.SprintCancelTime);
+	if (!AimComponent.InSprintOffset())
+		return false;
+
+	SprintQueuedFire[Mode] = 1;
+	return true;
+}
+
+// A mode that fires when it is let go is being let go. That is its shot: it ends a sprint and waits for the gun as any
+// other does. Only the trigger going up is held back, not a weapon being put away or one that stops by itself
+simulated function bool SprintHoldsRelease(int Mode)
+{
+	if (Instigator == None || !Instigator.IsLocallyControlled() || PlayerController(Instigator.Controller) == None)
+		return false;
+	if (bNoSprintHold || ClientState != WS_ReadyToFire || Instigator.PendingWeapon != None || FireKeyDown(Mode) || !FireEndsSprint(Mode))
+		return false;
+
+	if (HolderSprints() || AimComponent.InSprintOffset())
+		EndSprintPose(AimComponent.Params.SprintCancelTime);
+	return AimComponent.InSprintOffset();
+}
+
+// Server: the owner's machine has ended the sprint for a shot or its sights and its gun is coming back within MaxTime.
+// Where this server keeps a copy of the gun's sprint offset, that does the same
+function HurrySprintOffset(float MaxTime)
+{
+	if (!bAimDisabled)
+		AimComponent.CancelSprintOffset(FClamp(MaxTime, 0, AimComponent.Params.SprintCancelTime));
+}
+
+// Server: a remote player's fire mode is about to shoot. That player's machine has held it back until its gun was
+// there and has ended the sprint. This ends a sprint the word of which has not got here first
+function EndRemoteSprint(int Mode)
+{
+	if (Role == ROLE_Authority && Instigator != None && !Instigator.IsLocallyControlled() && PlayerController(Instigator.Controller) != None
+		&& SprintControl != None && SprintControl.bSprintActive && FireEndsSprint(Mode))
+		SprintControl.StopSprint();
+}
+
+// The holder has begun to sprint. With the trigger down that was the later of the two wishes: the gun stops firing
+// and the trigger does nothing until it is pressed again or the sprint is over. A mode that fires when it is let go
+// stays held, and letting it go is what ends the sprint (SprintHoldsRelease)
+simulated function SprintStarted()
+{
+	local int m;
+
+	if (Instigator == None || PlayerController(Instigator.Controller) == None)
+		return;
+
+	for (m = 0; m < NUM_FIRE_MODES; m++)
+	{
+		SprintQueuedFire[m] = 0;
+		if (FireMode[m] == None || !FireMode[m].bIsFiring || FireMode[m].bFireOnRelease || !FireEndsSprint(m))
+			continue;
+		if (Instigator.IsLocallyControlled())
+			ClientStopFire(m);
+		// the owner's machine does that for itself: this is for one that does not
+		else if (Role == ROLE_Authority)
+			StopFire(m);
+	}
+}
+
+// Local player: fire was pressed while the gun was coming back from a sprint and let go again before it was there.
+// The press is not lost, the shot goes when the gun is back. With the trigger down the engine asks by itself
+simulated function TickSprintFire()
+{
+	local int m;
+
+	if (Instigator == None || !Instigator.IsLocallyControlled() || PlayerController(Instigator.Controller) == None)
+		return;
+
+	for (m = 0; m < NUM_FIRE_MODES; m++)
+	{
+		if (SprintQueuedFire[m] == 0 || FireKeyDown(m))
+			continue;
+		if (FireMode[m] == None || FireMode[m].bIsFiring || ClientState != WS_ReadyToFire || HolderSprints())
+		{
+			SprintQueuedFire[m] = 0;
+			continue;
+		}
+		if (AimComponent.InSprintOffset())
+			continue;
+
+		SprintQueuedFire[m] = 0;
+		ClientStartFire(m);
+		// With the trigger up the engine stops it again on this tick, before the shot it would fire on the next.
+		// A mode that fires when it is let go fires then anyway
+		if (FireMode[m].bIsFiring && !FireMode[m].bFireOnRelease && FireMode[m].PreFireTime <= 0)
+			FireMode[m].ModeDoFire();
+	}
+}
+
+simulated event ClientStopFire(int Mode)
+{
+	// The engine comes back with this on every tick the trigger is up
+	if (FireMode[Mode] != None && FireMode[Mode].bFireOnRelease && FireMode[Mode].bIsFiring && SprintHoldsRelease(Mode))
+		return;
+
+	Super.ClientStopFire(Mode);
+}
+
+// Stops all fire on the spot, for getting into a vehicle
+simulated function ImmediateStopFire()
+{
+	bNoSprintHold = true;
+	Super.ImmediateStopFire();
+	bNoSprintHold = false;
+}
+
+// The sight key was pressed. True if the sights can come up, which they can out of a sprint: it ends here, and the
+// gun comes back from where the sprint put it while the sights rise
+simulated function bool SightsEndSprint()
+{
+	local bool bWasSprinting, bCan;
+
+	if (!class'BallisticReplicationInfo'.default.bSightsEndSprint)
+		return CanUseSights();
+	if (!HolderSprints() && (bAimDisabled || !AimComponent.InSprintOffset()))
+		return CanUseSights();
+
+	// would they come up but for the sprint?
+	bWasSprinting = SprintControl != None && SprintControl.bSprinting;
+	if (bWasSprinting)
+		SprintControl.bSprinting = false;
+	bCan = CanUseSights();
+	if (bWasSprinting)
+		SprintControl.bSprinting = true;
+
+	if (bCan)
+		EndSprintPose(FMin(AimComponent.Params.SprintCancelTime, SightingTime));
+	return bCan;
 }
 
 //===========================================================================
@@ -3024,7 +3790,7 @@ function ServerStartReload (optional byte i)
 	if (ReloadState != RS_None)
 		return;
 		
-	if (MagAmmo >= WeaponParams.MagAmmo + (int(!bNeedCock) * int(bMagPlusOne) * int(!bNonCocking)))
+	if (MagAmmo >= GetMagCapacity() + (int(!bNeedCock) * int(bMagPlusOne) * int(!bNonCocking)))
 	{
 		if (bNeedCock)
 			ServerCockGun(0);
@@ -3041,7 +3807,8 @@ function ServerStartReload (optional byte i)
 	bServerReloading = true;
 	
 	if (BallisticAttachment(ThirdPersonActor) != None && BallisticAttachment(ThirdPersonActor).ReloadAnim != '')
-		Instigator.SetAnimAction('ReloadGun');
+		if (Instigator.IsA('BallisticPawn'))
+			Instigator.SetAnimAction('ReloadGun');
 		
 	CommonStartReload(i);	//Server animation
 	ClientStartReload(i);	//Client animation
@@ -3148,10 +3915,15 @@ simulated function CommonSwitchWeaponMode(byte NewMode)
 
 	CheckBurstMode();
 
-	if (ModeHandling == MR_Last && Instigator.IsLocallyControlled())
+	// a bot's switch (local on a server) is not the player's choice
+	if (ModeHandling == MR_Last && Instigator.IsLocallyControlled() && Instigator.IsHumanControlled())
     {
         default.LastWeaponMode = CurrentWeaponMode;
     }
+
+	// A mode that changes what alt fire does shows the key hints again, with the new alt fire
+	if (Instigator.IsLocallyControlled() && bShowKeyHints && GetAltFireHint() != KeyHintAlt)
+		StartKeyHints();
 }
 
 simulated function ClientSwitchWeaponMode (byte NewMode)
@@ -3293,9 +4065,10 @@ simulated function bool HasMagAmmo(byte Mode)
 {
 	if (!bNoMag)
 	{
-		if ((Mode == 255 || Mode == 0) && BFireMode[0] != None && BFireMode[0].bUseWeaponMag && MagAmmo >= FireMode[0].AmmoPerFire)
+		// AmmoPerFire > 0 check stops bots from continuing to use up empty guns
+		if ((Mode == 255 || Mode == 0) && BFireMode[0] != None && BFireMode[0].bUseWeaponMag && (FireMode[0].AmmoPerFire == 0 || MagAmmo >= FireMode[0].AmmoPerFire))
 			return true;
-		if ((Mode == 255 || Mode == 1) && BFireMode[1] != None && BFireMode[1].bUseWeaponMag && MagAmmo >= FireMode[1].AmmoPerFire)
+		if ((Mode == 255 || Mode == 1) && BFireMode[1] != None && BFireMode[1].bUseWeaponMag && (FireMode[1].AmmoPerFire == 0 || MagAmmo >= FireMode[1].AmmoPerFire))
 			return true;
 	}
 	return false;
@@ -3303,9 +4076,10 @@ simulated function bool HasMagAmmo(byte Mode)
 
 simulated function bool HasNonMagAmmo(byte Mode)
 {
-	if ((Mode == 255 || Mode == 0) && Ammo[0] != None && FireMode[0] != None && Ammo[0].AmmoAmount >= FireMode[0].AmmoPerFire)
+	// AmmoPerFire > 0 check stops bots from continuing to use up empty guns
+	if ((Mode == 255 || Mode == 0) && Ammo[0] != None && FireMode[0] != None && (FireMode[0].AmmoPerFire == 0 || Ammo[0].AmmoAmount >= FireMode[0].AmmoPerFire))
 		return true;
-	if ((Mode == 255 || Mode == 1) && Ammo[1] != None && FireMode[1] != None && Ammo[1].AmmoAmount >= FireMode[1].AmmoPerFire)
+	if ((Mode == 255 || Mode == 1) && Ammo[1] != None && FireMode[1] != None && (FireMode[1].AmmoPerFire == 0 || Ammo[1].AmmoAmount >= FireMode[1].AmmoPerFire))
 		return true;
 	return false;
 }
@@ -3320,8 +4094,11 @@ simulated function bool HasAmmoLoaded(byte Mode)
 // Consume ammo from one of the possible sources depending on various factors
 simulated function bool ConsumeMagAmmo(int Mode, float Load, optional bool bAmountNeededIsMax)
 {
-	if (bNoMag || (BFireMode[Mode] != None && BFireMode[Mode].bUseWeaponMag == false))
+	if (BFireMode[Mode] != None && !BFireMode[Mode].bUseWeaponMag)
 		ConsumeAmmo(Mode, Load, bAmountNeededIsMax);
+	// with reloading off, from what a reload would fill the magazine from (see BallisticFire.AllowFire)
+	else if (bNoMag)
+		ConsumeAmmo(0, Load, bAmountNeededIsMax);
 	else
 	{
 		if (MagAmmo < Load)
@@ -3398,11 +4175,13 @@ simulated function BringUp(optional Weapon PrevWeapon)
 	if (PlayerSpeedFactor != default.PlayerSpeedFactor)
 		PlayerSpeedFactor = default.PlayerSpeedFactor;
 
-	//LinkSprintControl();
+	// WeaponTick is too late for this. GunGame and pickup guns didn't know their holder was already sprinting
+	LinkSprintControl();
 
 	AimComponent.OnWeaponSelected();
 
-	Instigator.WalkingPct = WeaponParams.SightMoveSpeedFactor;
+	if (WeaponParams != None)
+		Instigator.WalkingPct = class'BallisticReplicationInfo'.static.GetAimMoveFactor(WeaponParams.SightMoveSpeedFactor);
 
 	if (Role == ROLE_Authority)
 	{
@@ -3420,10 +4199,6 @@ simulated function BringUp(optional Weapon PrevWeapon)
 	
 	if (BallisticWeapon(PrevWeapon) != None)
 		AimComponent.DisplaceEndTime = BallisticWeapon(PrevWeapon).AimComponent.DisplaceEndTime;
-	
-	// Dumber bots take longer to change weapons
-	if (AIController(InstigatorController) != None && AIController(InstigatorController).Skill <= 4)
-		BringUpTime = default.BringUpTime*(2-(AIController(InstigatorController).Skill/4));
 
 	// Change certain skins to show team colors
 	if (Instigator.PlayerReplicationInfo != None && Instigator.PlayerReplicationInfo.Team != None)
@@ -3441,10 +4216,10 @@ simulated function BringUp(optional Weapon PrevWeapon)
 	}
 	if (PlayerController(Instigator.Controller) != None && PlayerController(Instigator.Controller).MyHud != None)
 	{
-		if (CrosshairMode == CHM_Unreal)
-			PlayerController(Instigator.Controller).MyHud.bCrosshairShow = PlayerController(Instigator.Controller).MyHud.default.bCrosshairShow;
+		if (class'BallisticWeapon'.default.CrosshairMode == CHM_Unreal)
+			HideStockCrosshair(false);
 		else
-			PlayerController(Instigator.Controller).MyHud.bCrosshairShow = false;
+			HideStockCrosshair(true);
 	}
 
 	// Old Stuff from weapon.uc
@@ -3456,16 +4231,23 @@ simulated function BringUp(optional Weapon PrevWeapon)
 
         if (Instigator.IsLocallyControlled())
         {
-			if (bNeedCock && MagAmmo > 0 && HasAnim(CockSelectAnim)) 
+			StartKeyHints();
+			if (CocksInBringUp())
 				PlayAnim(CockSelectAnim, CockSelectAnimRate, 0.0);
             else if (HasAnim(SelectAnim))
                 PlayAnim(SelectAnim, SelectAnimRate, 0.0);
 		}
         ClientState = WS_BringUp;
 	}
-	if (bNeedCock && MagAmmo > 0 && HasAnim(CockSelectAnim)) 
+	if (CocksInBringUp())
 		BringUpTime = CockingBringUpTime;
-	else BringUpTime = default.BringUpTime;
+	else
+	{
+		BringUpTime = default.BringUpTime;
+		// Dumber bots take longer to change weapons (not a cocking pullout: Timer tells one by its BringUpTime)
+		if (AIController(InstigatorController) != None && AIController(InstigatorController).Skill <= 4)
+			BringUpTime *= 2 - AIController(InstigatorController).Skill / 4;
+	}
 	
 	if (!IsInState('PendingClientWeaponSet'))
 		SetTimer(BringUpTime, false);
@@ -3486,6 +4268,24 @@ simulated function BringUp(optional Weapon PrevWeapon)
 	else
 		OldWeapon = None;
 
+}
+
+// Runs fire mode timers still waiting when the weapon leaves the hand (see BallisticFire.FlushTimer)
+simulated function FlushFireTimers()
+{
+	local int m;
+
+	for (m = 0; m < NUM_FIRE_MODES; m++)
+		if (BFireMode[m] != None)
+			BFireMode[m].FlushTimer();
+}
+
+// Server side this is where a switch or a throw takes the weapon out of the hand. A thrown gun's pickup copies its ammo
+// right after, so the last shot's ammo has to be taken first
+function DetachFromPawn(Pawn P)
+{
+	FlushFireTimers();
+	Super.DetachFromPawn(P);
 }
 
 //Azarael - Anti TCC compatible weapon zoom.
@@ -3530,8 +4330,8 @@ simulated function bool PutDown()
 			MeleeState = MS_None;
 		bPendingSightUp=false;
 //		if (PlayerController(Instigator.Controller) != None && PlayerController(Instigator.Controller).MyHud != None)
-		if (CrosshairMode != CHM_Unreal && (Instigator.PendingWeapon == None || BallisticWeapon(Instigator.PendingWeapon) == None) && PlayerController(Instigator.Controller) != None && PlayerController(Instigator.Controller).MyHud != None)
-			PlayerController(Instigator.Controller).MyHud.bCrosshairShow = PlayerController(Instigator.Controller).MyHud.default.bCrosshairShow;
+		if (class'BallisticWeapon'.default.CrosshairMode != CHM_Unreal && (Instigator.PendingWeapon == None || BallisticWeapon(Instigator.PendingWeapon) == None) && PlayerController(Instigator.Controller) != None && PlayerController(Instigator.Controller).MyHud != None)
+			HideStockCrosshair(false);
 		if (PutDownSound.Sound != None)
 			class'BUtil'.static.PlayFullSound(self, PutDownSound);
 		SetTimer(PutDownTime, false);
@@ -3582,6 +4382,15 @@ simulated function Weapon WeaponChange( byte F, bool bSilent )
 // need to figure out modified rating based on enemy/tactical situation
 simulated function float RateSelf()
 {
+	// A weapon that is used up and about to go (the last grenade thrown, a mine or sandbags laid) says so with an
+	// AIRating of -999. A player's rating is its class's Priority, which never sees that (the Priority = -999 written
+	// beside it is a byte: it reads 25), and on its owner's machine the weapon stays in the inventory until the server
+	// takes it away (a client cannot destroy it): the best weapon switch picked it again
+	if (AIRating <= -999)
+	{
+		CurrentRating = -999;
+		return CurrentRating;
+	}
     if ( !HasAmmo() )
         CurrentRating = -2;
 	else if ( Instigator.Controller == None )
@@ -3590,13 +4399,15 @@ simulated function float RateSelf()
 	{
 		CurrentRating = Instigator.Controller.RateWeapon(self);
 		if (!bNoMag){
-			if(!HasNonMagAmmo(255) && MagAmmo < WeaponParams.MagAmmo / 4)
+			if(!HasNonMagAmmo(255) && MagAmmo < GetMagCapacity() / 4)
 				CurrentRating /= (1+AIReloadTime);
 //				CurrentRating = CurrentRating * 0.25;
 			else if (MagAmmo <= 0)
 				CurrentRating /= (2+AIReloadTime);
 //				CurrentRating = FClamp(CurrentRating / (1+AIReloadTime), 2, CurrentRating);
 		}
+		else if (!HasNonMagAmmo(255))
+			CurrentRating /= (2+AIReloadTime);
 	}
 	return CurrentRating;
 }
@@ -3610,6 +4421,28 @@ function float GetAIRating()
 	return AIRating;
 }
 
+simulated function float DesireAmmo(class<Inventory> NewAmmoClass, bool bDetour)
+{
+	local int i;
+	local float curr, max , result;
+
+	for ( i=0; i<2; i++ )
+	{
+		if ( NewAmmoClass == AmmoClass[i] )
+		{
+			if ( AmmoMaxed(i) )
+				return -100;
+			curr = AmmoAmount(i);
+			if ( curr == 0 )
+				return 1;
+			max = MaxAmmo(i);
+			result = 2.0 * (max - curr) / max;
+			return result; //Thanks Epic for breaking this function in the first place
+		}
+	}
+	return 0;
+}
+
 function bool DiscourageReload()
 {
 	return MagAmmo < 1 && AIController(Instigator.Controller).Enemy != None && (Level.TimeSeconds - AIController(Instigator.Controller).LastSeenTime < AIReloadTime || AmmoAmount(0) < 1);
@@ -3619,6 +4452,9 @@ function bool DiscourageReload()
 // Allows clever bots to reload when they get the chance and dumb ones only when they have to
 function bool BotReload(optional bool bForced)
 {
+	// Bots ask CanAttack about the players they fight too, and this is not the place to touch a player's gun
+	if (AIController(Instigator.Controller) == None)
+		return false;
 	if (bForced || AIController(Instigator.Controller).Skill > Rand(5))
 	{
 		ServerStartReload();
@@ -3630,7 +4466,9 @@ function bool BotReload(optional bool bForced)
 // Is reloading a good idea???
 function bool BotShouldReload ()
 {
-	if ( (Level.TimeSeconds - AIController(Instigator.Controller).LastSeenTime > AIReloadTime + AIReloadTime * (MagAmmo/WeaponParams.MagAmmo)) &&
+	if (AIController(Instigator.Controller) == None)
+		return false;
+	if ( (Level.TimeSeconds - AIController(Instigator.Controller).LastSeenTime > AIReloadTime + AIReloadTime * (float(MagAmmo) / Max(1, GetMagCapacity()))) &&
 		 (Level.TimeSeconds - Instigator.LastPainTime > AIReloadTime) )
 		return true;
 	return false;
@@ -3659,7 +4497,8 @@ function bool CanAttack(Actor Other)
 	
 	if (!bNonCocking && bNeedCock && !bNeedReload && MagAmmo > 0)
 	{
-		CommonCockGun();
+		if (AIController(Instigator.Controller) != None)
+			CommonCockGun();
 		return false;
 	}
 
@@ -3780,7 +4619,9 @@ function bool BotFire(bool bFinished, optional name FiringMode)
 	if (!bNoMag && (bNeedReload || MagAmmo < 1))
 		BotReload(true);
 	else
-		Super.BotFire(bFinished, FiringMode);
+		return Super.BotFire(bFinished, FiringMode);
+
+	return false;
 }
 
 simulated function bool StartFire(int Mode)
@@ -3789,6 +4630,11 @@ simulated function bool StartFire(int Mode)
 
     if (!ReadyToFire(Mode))
         return false;
+
+	// not out of a sprint, and not before the gun is back from one
+	if (SprintHoldsFire(Mode))
+		return false;
+	SprintQueuedFire[Mode] = 0;
 
     if (Mode == 0)
         alt = 1;
@@ -3831,6 +4677,9 @@ function GiveTo(Pawn Other, optional Pickup Pickup)
         Super(Inventory).GiveTo(Other);
         bPossiblySwitch = true;
         W = self;
+		// whoever made the weapon said so after PostNetBeginPlay had read it: a remote owner gets it with the weapon,
+		// the player on this machine needs it here
+		bDeferInitialSwitch = bServerDeferInitialSwitch;
 		if (Pickup != None && BallisticWeaponPickup(Pickup) != None)
 		{
 			//log("gun received with Layout "$BallisticWeaponPickup(Pickup).LayoutIndex$" and Camo "$BallisticWeaponPickup(Pickup).CamoIndex); 
@@ -3869,6 +4718,9 @@ function GiveTo(Pawn Other, optional Pickup Pickup)
 	if (MeleeFireMode != None)
 		MeleeFireMode.Instigator = Instigator;
 
+	if (bJustSpawned)
+		StartNetHurry();
+
 	if ( (Instigator.Weapon != None) && Instigator.Weapon.IsFiring() )
 		bPossiblySwitch = false;
 
@@ -3889,9 +4741,55 @@ function GiveTo(Pawn Other, optional Pickup Pickup)
 	}
 }
 
+// A loadout handed out at once reaches its owner as a dozen new actors whose links to each other (the inventory chain,
+// a weapon's link to its ammunition) can only be sent once the other end has arrived. On a busy connection inventory
+// waits behind everything else, ammunition most of all, and those links came seconds late: the weapons were there
+// but could not be picked, or did not come up at all for want of their ammunition. For two seconds a new weapon and
+// its ammunition are looked at every tick, ahead of the rest
+function StartNetHurry()
+{
+	if (Level.NetMode == NM_Standalone || Instigator == None || Instigator.IsLocallyControlled())
+		return;
+	NetHurryEnd = Level.TimeSeconds + 2.0;
+	TickNetHurry();
+}
+
+function TickNetHurry()
+{
+	local int m;
+	local bool bOn;
+
+	bOn = Level.TimeSeconds < NetHurryEnd;
+	if (bOn)
+	{
+		NetPriority = FMax(default.NetPriority, 4.0);
+		NetUpdateTime = Level.TimeSeconds - 1;
+	}
+	else
+	{
+		NetPriority = default.NetPriority;
+		NetHurryEnd = 0;
+	}
+	for (m = 0; m < NUM_FIRE_MODES; m++)
+	{
+		if (Ammo[m] == None)
+			continue;
+		if (bOn)
+		{
+			Ammo[m].NetPriority = FMax(Ammo[m].default.NetPriority, 4.0);
+			Ammo[m].NetUpdateTime = Level.TimeSeconds - 1;
+		}
+		else
+			Ammo[m].NetPriority = Ammo[m].default.NetPriority;
+	}
+}
+
 //Now adds initial ammo in all cases
 function GiveAmmo(int m, WeaponPickup WP, bool bJustSpawned)
 {
+	// also here: pistols and a dozen other weapons have hand-out code of their own, which calls this
+	if (bJustSpawned)
+		StartNetHurry();
     if ( FireMode[m] != None && FireMode[m].AmmoClass != None )
     {
 		Ammo[m] = Ammunition(Instigator.FindInventoryType(FireMode[m].AmmoClass));
@@ -3900,6 +4798,7 @@ function GiveAmmo(int m, WeaponPickup WP, bool bJustSpawned)
             Ammo[m] = Spawn(FireMode[m].AmmoClass, instigator);
             Instigator.AddInventory(Ammo[m]);
         }
+		RaiseNoMagCap(m);
 		//Dropped pickup, just add ammo
         if ((WP != None) && (WP.bDropped || WP.AmmoAmount[m] > 0))
 			Ammo[m].AddAmmo(WP.AmmoAmount[m]);
@@ -3907,9 +4806,51 @@ function GiveAmmo(int m, WeaponPickup WP, bool bJustSpawned)
 
 		else if (bJustSpawned && (WP==None || !WP.bDropped) && (m == 0 || FireMode[m].AmmoClass != FireMode[0].AmmoClass))
 			Ammo[m].AddAmmo(Ammo[m].InitialAmount);
+		GiveNoMagRounds(m, bJustSpawned && (WP == None || !WP.bDropped));
         Ammo[m].GotoState('');
 		//log(GetHumanReadableName()@" given ammo: mode "$m$" now has "$Ammo[m].AmmoAmount$" ammo.");
 	}
+}
+
+// With reloading off there is no magazine to keep rounds in: the most of the weapon's first ammo a player can carry grows
+// by the magazine they would have carried loaded (once for that ammo). Before any rounds go in: a dropped weapon can hold
+// that many. Weapons with a GiveAmmo of their own call this too
+function RaiseNoMagCap(int m)
+{
+	if (m == 0 && Ammo[0] != None && Ammo[0].MaxAmmo == GetBaseMaxAmmo())
+		Ammo[0].MaxAmmo += NoMagAllowance();
+}
+
+// A new weapon comes with its loaded rounds among the rest. A dropped weapon hands on only what its owner had left.
+// Weapons with a GiveAmmo of their own call this too
+function GiveNoMagRounds(int m, bool bNewWeapon)
+{
+	if (m == 0 && bNewWeapon && Ammo[0] != None && NoMagAllowance() != 0)
+		Ammo[0].AddAmmo(MagAmmo);
+}
+
+// The engine's reads the class's cap, which Magazine Size Scale and reloading being off don't change
+simulated function int MaxAmmo(int mode)
+{
+	if (Ammo[mode] != None)
+		return Ammo[mode].MaxAmmo;
+	return Super.MaxAmmo(mode);
+}
+
+// The most a player can carry of the weapon's first ammo, with no magazine on top
+simulated final function int GetBaseMaxAmmo()
+{
+	if (BallisticAmmo(Ammo[0]) != None)
+		return BallisticAmmo(Ammo[0]).static.GetScaledMaxAmmo();
+	return Ammo[0].default.MaxAmmo;
+}
+
+// With reloading off (a weapon that has a magazine but may not use it), what its magazine holds; else 0
+simulated final function int NoMagAllowance()
+{
+	if (bNoMag && !default.bNoMag)
+		return GetMagCapacity();
+	return 0;
 }
 
 //Azarael - used in BallisticTurrets and by Loadout
@@ -3934,6 +4875,15 @@ simulated function ClientWeaponSet(bool bPossiblySwitch)
         GotoState('PendingClientWeaponSet');
         return;
     }
+
+	// Clients only get their params in PostNetBeginPlay, which can run after this call arrives
+	// (e.g. reclaimed sandbags or an undeployed turret weapon whose ammo already exists on the client).
+	// Wait for them, or BringUp/SetHand run without params and the client never gets the right WalkingPct.
+	if (WeaponParams == None && Level.NetMode == NM_Client && ParamsClasses[GameStyleIndex] != None)
+	{
+		GotoState('PendingClientWeaponSet');
+		return;
+	}
 
     for( Mode = 0; Mode < NUM_FIRE_MODES; Mode++ )
     {
@@ -3994,16 +4944,17 @@ simulated function ClientWeaponSet(bool bPossiblySwitch)
     if( Instigator.PendingWeapon != None && Instigator.PendingWeapon.bForceSwitch ) 
         return;
 
+    // we don't want to do this in loadout - we want to set our desired weapon only:
+    // the others neither come up when nothing is held nor take over from it by their priority
+    if (bDeferInitialSwitch)
+    {
+        bDeferInitialSwitch = false;
+        return;
+    }
+
     // if there is no active weapon, use this one
-    // we don't want to do this in loadout - we want to set our desired weapon only
     if( Instigator.Weapon == None ) 
     {
-        if (bDeferInitialSwitch)
-        {
-            bDeferInitialSwitch = false;
-            return;
-        }
-
         Instigator.PendingWeapon = self;
         Instigator.ChangedWeapon();
     }
@@ -4047,7 +4998,17 @@ state PendingClientWeaponSet
         if ( Pawn(Owner) != None )
             ClientWeaponSet(bPendingSwitch);
         if ( IsInState('PendingClientWeaponSet') )
+		{
+			// Still waiting, but it was switched to and is being put down again (the engine marks a held weapon that never
+			// came up as ready to fire): finish the switch, or the player is stuck with it. It comes up the normal way
+			// once what it waits for arrives
+			if (ClientState == WS_PutDown && Instigator != None && Instigator.Weapon == self && Instigator.PendingWeapon != None)
+			{
+				ClientState = WS_Hidden;
+				Instigator.ChangedWeapon();
+			}
 			SetTimer(0.05, false);
+		}
 		if (bPendingBringupTimer)
 		{
 			SetTimer(BringUpTime, false);
@@ -4069,6 +5030,8 @@ function bool HandlePickupQuery( pickup Item )
 {
     local WeaponPickup wpu;
 	local BallisticWeaponPickup BWP;
+	local Inventory Inv;
+	local int TotalSize;
 
 	if (class == Item.InventoryType)
     {
@@ -4082,7 +5045,7 @@ function bool HandlePickupQuery( pickup Item )
 	// prevent pickup of a weapon if we don't have enough space for it
 	if (
             default.MaxInventoryCapacity > 0 && 
-            AIController(InstigatorController) == None && 
+            //AIController(InstigatorController) == None && 
             class<BallisticWeapon>(Item.InventoryType) != None && 
             (!bWT_Super && !class<BallisticWeapon>(Item.InventoryType).default.bWT_Super)
         )
@@ -4098,6 +5061,20 @@ function bool HandlePickupQuery( pickup Item )
 				BWP.DetectedInventorySize = 0;
 				return true;
 			}
+		}
+		else if (Instigator != None)
+		{
+			//For weapon lockers
+			TotalSize = class<BallisticWeapon>(Item.InventoryType).static.GetInventorySize();
+
+			for (Inv = Instigator.Inventory; Inv != None; Inv = Inv.Inventory)
+			{
+				if (BallisticWeapon(Inv) != None && !BallisticWeapon(Inv).bWT_Super)
+					TotalSize += BallisticWeapon(Inv).ParamsClasses[BallisticWeapon(Inv).GameStyleIndex].default.Layouts[0].InventorySize;
+			}
+
+			if (TotalSize >= default.MaxInventoryCapacity)
+				return true;
 		}
 	}
 
@@ -4124,7 +5101,9 @@ simulated function Destroyed()
 			PlayerSpeedUp=false;
 		}
 		
-		if(Instigator.Controller != None && PlayerController(Instigator.Controller) != None)
+		// Not while another weapon is in hand: its zoom and crosshair are not this one's to reset. A copy that is picked up
+		// and merged into the one already carried is destroyed too, and put the UT2004 crosshair under that weapon's own
+		if((Instigator.Weapon == self || Instigator.Weapon == None) && Instigator.Controller != None && PlayerController(Instigator.Controller) != None)
 		{
 			PlayerController(Instigator.Controller).bZooming = False;
 			PlayerController(Instigator.Controller).DesiredZoomLevel=0.0;
@@ -4132,8 +5111,8 @@ simulated function Destroyed()
 			if (PlayerController(Instigator.Controller).MyHud != None)
 			{
 				if (bStandardCrosshairOff)
-					PlayerController(Instigator.Controller).MyHud.bCrosshairShow = True;
-				else PlayerController(Instigator.Controller).MyHud.bCrosshairShow = PlayerController(Instigator.Controller).MyHud.default.bCrosshairShow;
+					HideStockCrosshair(false);
+				else HideStockCrosshair(false);
 				Instigator.Controller.bRun = 0;
 			}
 		}
@@ -4196,6 +5175,9 @@ simulated function Destroyed()
     }
     
 	Super(Inventory).Destroyed();
+
+	if (Role == ROLE_Authority && Instigator != None)
+		class'NullGun'.static.RearmBot(Instigator, self);
 }
 
 function HolderDied()
@@ -4219,6 +5201,10 @@ function HolderDied()
 
 simulated event StopFire(int Mode)
 {
+	// a mode that fires when it is let go shoots now
+	if (FireMode[Mode].bFireOnRelease && FireMode[Mode].bIsFiring)
+		EndRemoteSprint(Mode);
+
 	if ( FireMode[Mode].bIsFiring )
 	    FireMode[Mode].bInstantStop = true;
     if (Instigator.IsLocallyControlled() && !FireMode[Mode].bFireOnRelease)
@@ -4266,7 +5252,7 @@ function DropFrom(vector StartLocation)
 			BallisticWeaponPickup(Pickup).LayoutIndex = LayoutIndex;
 			BallisticWeaponPickup(Pickup).CamoIndex = CamoIndex;
 			//Change mesh if layout dictates it
-			if (WeaponParams.PickupMesh != None)
+			if (WeaponParams != None && WeaponParams.PickupMesh != None)
 			{
 				BallisticWeaponPickup(Pickup).SetStaticMesh(WeaponParams.PickupMesh);
 				BallisticWeaponPickup(Pickup).NewStaticMesh = WeaponParams.PickupMesh;
@@ -4348,8 +5334,8 @@ simulated event Timer()
 				FireMode[Mode].InitEffects();
         PlayIdle();
         ClientState = WS_ReadyToFire;
-		if (CrosshairMode != CHM_Unreal && PlayerController(Instigator.Controller) != None && PlayerController(Instigator.Controller).MyHud != None)
-			PlayerController(Instigator.Controller).MyHud.bCrosshairShow = false;
+		if (class'BallisticWeapon'.default.CrosshairMode != CHM_Unreal && PlayerController(Instigator.Controller) != None && PlayerController(Instigator.Controller).MyHud != None)
+			HideStockCrosshair(true);
 		if (bNeedCock)
 		{
 			if (BringUpTime == CockingBringUpTime)
@@ -4374,6 +5360,7 @@ simulated event Timer()
 		else
 		{
 			ClientState = WS_Hidden;
+			FlushFireTimers();
 			Instigator.ChangedWeapon();
 			for( Mode = 0; Mode < NUM_FIRE_MODES; Mode++ )
 				if (FireMode[Mode] != None)
@@ -4547,7 +5534,8 @@ simulated function Weapon PrevWeapon(Weapon CurrentChoice, Weapon CurrentWeapon)
     	//First Weapon
         if ( (CurrentChoice == None) )
         {
-            if ( CurrentWeapon != self )
+			// not a second gun of the weapon in hand: nothing replaces a choice that sorts the same as the weapon in hand
+            if ( CurrentWeapon != self && Class != CurrentWeapon.Class )
                 CurrentChoice = self;
 			if ( Inventory == None )
 				return CurrentChoice;
@@ -4622,7 +5610,8 @@ simulated function Weapon NextWeapon(Weapon CurrentChoice, Weapon CurrentWeapon)
     	// - First Weapon Selected
         if ( (CurrentChoice == None) )
         {
-            if ( CurrentWeapon != self )
+			// not a second gun of the weapon in hand: nothing replaces a choice that sorts the same as the weapon in hand
+            if ( CurrentWeapon != self && Class != CurrentWeapon.Class )
                 CurrentChoice = self;
 			if ( Inventory == None )
 				return CurrentChoice;
@@ -4694,19 +5683,19 @@ simulated final function ReceiveNetAim(float Yaw, float Pitch, float Time, float
 }
 
 // Compress and send recoil data from server
-final function SendNetRecoil(int pitch, int yaw, float shift_time)
+final function SendNetRecoil(int count, int recoil, int pitch, int yaw, float shift_time)
 {
 	if (Level.NetMode == NM_DedicatedServer || Level.NetMode == NM_ListenServer && !Instigator.IsLocallyControlled())
-		ReceiveNetRecoil(pitch, yaw, int(shift_time * 100) );
+		ReceiveNetRecoil(count, recoil, pitch, yaw, int(shift_time * 100) );
 }
 
 // Apply recoil from server.
-simulated final function ReceiveNetRecoil(int pitch, int yaw, int shift_time)
+simulated final function ReceiveNetRecoil(int count, int recoil, int pitch, int yaw, int shift_time)
 {
 	if (Role == ROLE_Authority)
 		return;
 
-	RcComponent.ReceiveNetRecoil(pitch, yaw, shift_time * 0.01f);
+	RcComponent.ReceiveNetRecoil(count, recoil, pitch, yaw, shift_time * 0.01f);
 }
 
 // End Net Stuff <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -4724,7 +5713,9 @@ simulated final function bool IsDisplaced()
 
 simulated final function OnDisplaceStart()
 {
-	if (bScopeView)
+	// As in TickSighting: the owner's machine runs the same check and reports its sights to the server. The server's own
+	// check can differ at the edge of the gun's length, and it would lower the sights with nobody to raise them again
+	if (bScopeView && Instigator.IsLocallyControlled())
 		TemporaryScopeDown();
 }
 
@@ -4734,9 +5725,10 @@ simulated final function OnDisplaceEnd()
 		ScopeBackUp();
 }
 
+// The client always asks for 0.1; its number is not used, as it divides the turn chaos
 final function ServerReaim(float deltaTime)
 {
-	AimComponent.Reaim(deltaTime);
+	AimComponent.Reaim(0.1);
 	AimComponent.ForceReaim();
 }
 
@@ -4750,9 +5742,10 @@ simulated final function ZeroAim (float TimeMod)
 	ServerZeroAim(TimeMod);
 }
 
+// The client sends its SightingTime: never zero faster than that, or the aim would snap to the middle at once
 final function ServerZeroAim (float TimeMod)
 {
-	AimComponent.ZeroAim(TimeMod);
+	AimComponent.ZeroAim(FMax(TimeMod, SightingTime));
 }
 
 simulated final function Rotator GetAimPivot()
@@ -4787,6 +5780,9 @@ simulated final function Rotator GetFireRot()
 
 simulated final function Vector GetFireDir()
 {
+	// a remote player's shot goes where that player saw the gun pointing (see SaveFireRot)
+	if (Role == ROLE_Authority && FireRotHistory.Length > 0)
+		return Vector(GetPastFireRot());
 	return Vector(GetFireRot());
 }
 
@@ -4885,11 +5881,20 @@ function AdjustPlayerDamage( out int Damage, Pawn InstigatedBy, Vector HitLocati
 	AimComponent.ApplyDamageFactor(Damage);
 }
 
+// The server has displaced the aim already and ended the scope view on its side (AimComponent.DisplaceAim). It sends this
+// in the packet of the hit, and when the hit kills, the same packet goes on to throw the weapon away and close its channel.
+// A machine acknowledges a packet before it reads it, so a call this machine sends on the weapon while it reads that
+// packet reaches a server that has already deleted the channel. The engine refuses it as a channel opened by a client,
+// and that refusal leaves the server's next channel on the same slot unable to reach this machine: the weapon handed out
+// first in the next life (or the next pawn, or whatever came next) never arrived, and nothing was logged (#474).
+// So the scope view going down is sent from the next tick, which a weapon thrown away in this packet does not get
 final simulated final function ClientDisplaceAim(float Duration)
 {
 	if (Level.NetMode != NM_Client)
 		return;
-	AimComponent.DisplaceAim(Duration);
+	bServerScopeChange = true;
+	AimComponent.StartDisplacement(Duration);
+	bServerScopeChange = false;
 }
 
 simulated function ClientPlayerDamaged(int Damage)
@@ -4910,10 +5915,14 @@ simulated function OnWeaponDisplaced()
 	{
 		if (FireMode[m].bIsFiring)
 			StopFire(m);
+		// a shot still waiting to start would go off on its own after the stagger
+		FireMode[m].bServerDelayStartFire = false;
+		FireMode[m].bServerDelayStopFire = false;
 	}
 
 	if (BallisticAttachment(ThirdPersonActor) != None && BallisticAttachment(ThirdPersonActor).StaggerAnim != '')
-        Instigator.SetAnimAction('Stagger');
+        if (Instigator.IsA('BallisticPawn'))
+        	Instigator.SetAnimAction('Stagger');
 }
 
 // Do stuff when player sprints or jumps
@@ -5002,19 +6011,99 @@ simulated function AddRecoil(float Recoil, float FireChaos, optional byte Mode)
 {
 	RcComponent.AddRecoil(Recoil, Mode);
 	AimComponent.AddFireChaos(FireChaos);
-
-	/*
-	// Set crosshair size
-	if (bReaiming)
-		NDCrosshairInfo.CurrentScale = FMin(1, Lerp(ReaimPhase/ReaimTime, OldChaos, NewChaos)*NDCrosshairChaosFactor*class'BallisticReplicationInfo'.default.AccuracyScale + (Recoil/RecoilMax)*class'BallisticReplicationInfo'.default.RecoilScale) * NDCrosshairInfo.MaxScale * NDCrosshairScaleFactor;
-	else
-		NDCrosshairInfo.CurrentScale = FMin(1, NewChaos*NDCrosshairChaosFactor*class'BallisticReplicationInfo'.default.AccuracyScale + (Recoil/RecoilMax)*class'BallisticReplicationInfo'.default.RecoilScale) * NDCrosshairInfo.MaxScale * NDCrosshairScaleFactor;
-	*/
 }
 
 simulated function float GetFireChaos()
 {
 	return AimComponent.GetFireChaos();
+}
+
+// The owner's machine, for a shot of its own (see RecoilComponent: prediction). The server is told the view the
+// shot was fired with (see ServerShotView)
+simulated final function PredictRecoil(float Recoil)
+{
+	local Rotator V;
+
+	if (Role == ROLE_Authority || RcComponent == None || Instigator == None || !Instigator.IsLocallyControlled() || Instigator.Controller == None)
+		return;
+
+	V = Instigator.Controller.Rotation;
+	if (RcComponent.PredictRecoil(Recoil))
+		ServerShotView(RcComponent.GetShotCount(), ((V.Yaw & 65535) << 16) + (V.Pitch & 65535));
+}
+
+//================================================================================
+// ServerShotView, ShotViewAim
+//
+// The owner's machine kicks its view with the recoil of a shot it predicted as
+// it fires the shot. The kicked view comes here with its next moves, and often
+// before the server fires the shot, a tick after it is told the trigger is
+// down: the whole kick of a recoil that climbs at once (M99) went into the shot
+// it came from about every second time. So the owner's machine sends the view
+// it fired with, and the shot is aimed from that view.
+// A report is used for the shot about to add recoil with its number, and only
+// when it came after the last shot that added recoil here: when the counts of
+// the two machines part (a shot one of them fired and the other did not) the
+// view of an older shot is not taken.
+//================================================================================
+function ServerShotView(int Count, int View)
+{
+	ShotViews[NextShotView].Count = Count;
+	ShotViews[NextShotView].View = View;
+	ShotViews[NextShotView].Time = Level.TimeSeconds;
+	NextShotView = (NextShotView + 1) & 3;
+}
+
+// Server: Aim, worked out from the remote shooter's view as it is here now, turned to the view the shot was fired with
+final function Rotator ShotViewAim(Rotator Aim)
+{
+	local int i, j, Count, DP, DY;
+
+	if (Instigator == None || Instigator.IsLocallyControlled() || PlayerController(Instigator.Controller) == None || RcComponent == None)
+		return Aim;
+
+	Count = RcComponent.GetShotCount() + 1;
+	for (j = 1; j <= 4; j++)
+	{
+		i = (NextShotView - j) & 3;
+		if (ShotViews[i].Count == Count && ShotViews[i].Time >= RcComponent.GetLastRecoilTime() && Level.TimeSeconds - ShotViews[i].Time <= 0.5)
+			break;
+	}
+	if (j > 4)
+		return Aim;
+
+	DP = ((ShotViews[i].View & 65535) - Instigator.Controller.Rotation.Pitch) & 65535;
+	DY = (((ShotViews[i].View >> 16) & 65535) - Instigator.Controller.Rotation.Yaw) & 65535;
+	if (DP > 32767)
+		DP -= 65536;
+	if (DY > 32767)
+		DY -= 65536;
+	// never more than a quarter turn
+	if (Abs(DP) > 16384 || Abs(DY) > 16384)
+		return Aim;
+
+	Aim.Pitch += DP;
+	Aim.Yaw += DY;
+	return Aim;
+}
+
+// Whether the owner's machine predicts the recoil of this fire mode
+final function bool ModePredictsRecoil(byte Mode)
+{
+	return Mode < NUM_FIRE_MODES && BFireMode[Mode] != None && BFireMode[Mode].bPredictRecoil;
+}
+
+// Owner's machine: the trigger of a fire mode that predicts its recoil is down here
+simulated final function bool OwnShotDue()
+{
+	local int m;
+
+	for (m = 0; m < NUM_FIRE_MODES; m++)
+	{
+		if (BFireMode[m] != None && BFireMode[m].bPredictRecoil && BFireMode[m].bIsFiring)
+			return true;
+	}
+	return false;
 }
 
 simulated function AddFireChaos(float chaos)
@@ -5062,8 +6151,16 @@ simulated function OnRecoilParamsChanged()
 
 // These can be called when a turret undeploys and gives this weapon. Override in sub-classes to add some functionality
 // Used to set weapon modes in case the turret had different modes
+
+
+function Notify_Deploy() {}
+
+function Notify_Undeploy() {}
+
 function InitWeaponFromTurret(BallisticTurret Turret)
 {
+	LastTurretDeployTime = Level.TimeSeconds;
+
 	while (CurrentWeaponMode >= WeaponModes.length || WeaponModes[CurrentWeaponMode].bUnavailable )
 	{
 		if (CurrentWeaponMode >= WeaponModes.length)
@@ -5082,8 +6179,15 @@ function InitWeaponFromTurret(BallisticTurret Turret)
 }
 simulated function ClientInitWeaponFromTurret(BallisticTurret Turret);
 function InitTurretWeapon(BallisticTurret Turret);
+// Whatever else a weapon keeps when it is deployed and when it is picked up again (a silencer...): the turret holds on to
+// what GetTurretData gives and hands it to SetTurretData of its turret weapon and of the weapon it gives back
+function int GetTurretData()	{	return 0;	}
+function SetTurretData(int Data);
 //same for automated turrets
-function InitWeaponFromAutoTurret(BallisticAutoTurret AutoTurret);
+function InitWeaponFromAutoTurret(BallisticAutoTurret AutoTurret)
+{
+	LastTurretDeployTime = Level.TimeSeconds;
+}
 simulated function ClientInitWeaponFromAutoTurret(BallisticAutoTurret AutoTurret);
 function InitAutoTurretWeapon(BallisticAutoTurret AutoTurret);
 
@@ -5101,12 +6205,13 @@ simulated function GetAmmoCount(out float MaxAmmoPrimary, out float CurAmmoPrima
 
 	if (bNoMag)
 	{
-		MaxAmmoPrimary = Ammo[0].MaxAmmo;
+		// a client's ammo keeps its class's cap: the server's has the magazine on top (GiveAmmo)
+		MaxAmmoPrimary = Max(Ammo[0].MaxAmmo, GetBaseMaxAmmo() + NoMagAllowance());
 		CurAmmoPrimary = Ammo[0].AmmoAmount;
 	}
 	else
 	{
-		MaxAmmoPrimary = WeaponParams.MagAmmo;
+		MaxAmmoPrimary = GetMagCapacity();
 		CurAmmoPrimary = MagAmmo;
 	}
 }
@@ -5143,9 +6248,11 @@ simulated function NewDrawWeaponInfo(Canvas C, float YPos)
 	local string	Temp;
 
 	Super.NewDrawWeaponInfo (C, YPos);
-	
+
 	DrawCrosshairs(C);
 	
+	DrawKeyHints(C);
+
 	if (bSkipDrawWeaponInfo)
 		return;
 
@@ -5186,72 +6293,237 @@ simulated function NewDrawWeaponInfo(Canvas C, float YPos)
 	}
 }
 
+//===========================================================================
+// KEY HINTS
+//
+// For a few seconds after a gun is drawn, the HUD says what alt fire, Weapon Special and Switch Fire Mode do on it, with
+// the player's own keys: "[F] Special: Laser sight". Only keys that do something on this gun get a line.
+//---------------------------------------------------------------------------
+const KEY_HINT_TIME = 4.0;		// seconds the hints are shown in full
+const KEY_HINT_FADE = 1.0;		// then the seconds they take to fade out
+
+simulated final function StartKeyHints()
+{
+	local int i, n;
+	local string Modes, Hint;
+
+	KeyHintStart = 0;
+	if (!bShowKeyHints || PlayerController(Instigator.Controller) == None)
+		return;
+
+	for (i = 0; i < ArrayCount(KeyHintLines); i++)
+		KeyHintLines[i] = "";
+
+	Hint = GetAltFireHint();
+	KeyHintAlt = Hint;
+	if (Hint != "")
+		KeyHintLines[n++] = KeyHintKey("AltFire", "Alt Fire") @ "Alt:" @ Hint;
+	Hint = GetSpecialHint();
+	if (Hint != "")
+		KeyHintLines[n++] = KeyHintKey("WeaponSpecial|OnRelease WeaponSpecialRelease", "Weapon Special") @ "Special:" @ Hint;
+
+	// The fire modes the gun can switch between, when there are two or more
+	for (i = 0; i < WeaponModes.Length; i++)
+	{
+		if (WeaponModes[i].bUnavailable || WeaponModes[i].ModeName == "")
+			continue;
+		if (Modes != "")
+			Modes $= " / ";
+		Modes $= WeaponModes[i].ModeName;
+	}
+	if (InStr(Modes, " / ") != -1)
+		KeyHintLines[n++] = KeyHintKey("SwitchWeaponMode|OnRelease WeaponModeRelease", "Switch Fire Mode") @ "Mode:" @ Modes;
+
+	if (n > 0)
+		KeyHintStart = Level.TimeSeconds;
+}
+
+// What alt fire does on this gun as it is now. A layout or game style can make alt fire raise the scope or sights
+// (BallisticScopeFire, or a fire mode in its Scope state): that is found here, not written per gun
+simulated function string GetAltFireHint()
+{
+	local name AltState;
+	local int i;
+
+	if (FireMode[1] != None && (BallisticScopeFire(FireMode[1]) != None || FireMode[1].IsInState('Scope')))
+	{
+		if (ZoomType == ZT_Irons)
+			return "Aim down sights";
+		return "Scope";
+	}
+	if (FireMode[1] != None)
+	{
+		AltState = FireMode[1].GetStateName();
+		for (i = 0; i < AltStateHints.Length; i++)
+			if (AltStateHints[i].State == AltState)
+				return AltStateHints[i].Hint;
+	}
+	return LayoutHint(AltFireHint, true);
+}
+
+simulated function string GetSpecialHint()
+{
+	return LayoutHint(SpecialHint, false);
+}
+
+// The gun's hint, or the one its layout in this game style has in its place ("-" there: none)
+simulated final function string LayoutHint(string GunHint, bool bAltFire)
+{
+	local WeaponParams Layout;
+	local string Hint;
+
+	if (GameStyleIndex < ParamsClasses.Length && ParamsClasses[GameStyleIndex] != None
+		&& LayoutIndex < ParamsClasses[GameStyleIndex].default.Layouts.Length)
+		Layout = ParamsClasses[GameStyleIndex].default.Layouts[LayoutIndex];
+
+	if (Layout != None)
+	{
+		if (bAltFire)
+			Hint = Layout.AltFireHint;
+		else
+			Hint = Layout.SpecialHint;
+	}
+	if (Hint == "-")
+		return "";
+	if (Hint != "")
+		return Hint;
+	return GunHint;
+}
+
+// "[F]" for the key the player has bound to Command (a binding as the Ballistic key binding page writes it), or
+// "[Weapon Special]" when nothing is bound to it
+simulated final function string KeyHintKey(string Command, string Unbound)
+{
+	local PlayerController PC;
+	local string Key;
+	local int i;
+
+	PC = PlayerController(Instigator.Controller);
+	Key = class'GameInfo'.static.GetKeyBindName(Command, PC);
+	// GetKeyBindName picks among mouse buttons, letters, numbers, arrows and the like only: a key such as Mouse4 or F1
+	// comes back as the command. Then the first key bound to it, by its own name
+	if (Key == "" || Key == Command)
+	{
+		Key = PC.ConsoleCommand("BINDINGTOKEY" @ "\"" $ Command $ "\"");
+		i = InStr(Key, ",");
+		if (i != -1)
+			Key = Left(Key, i);
+	}
+	if (Key == "")
+		Key = Unbound;
+	return "[" $ Key $ "]";
+}
+
+simulated final function DrawKeyHints(Canvas C)
+{
+	local float Age, Fade, ScaleFactor, XL, YL, YLAmmo, Y;
+	local int i;
+
+	if (KeyHintStart == 0)
+		return;
+
+	Age = Level.TimeSeconds - KeyHintStart;
+	if (Age < 0 || Age > KEY_HINT_TIME + KEY_HINT_FADE || Instigator == None || Instigator.Weapon != self)
+	{
+		KeyHintStart = 0;
+		return;
+	}
+	Fade = FClamp((KEY_HINT_TIME + KEY_HINT_FADE - Age) / KEY_HINT_FADE, 0, 1);
+
+	ScaleFactor = C.ClipX / 1600;
+	// The spare ammo's line height, in its font (NewDrawWeaponInfo)
+	C.Font = GetFontSizeIndex(C, -2 + int(2 * class'HUD'.default.HudScale));
+	C.TextSize("0", XL, YLAmmo);
+	// The fire mode name's font
+	C.Font = GetFontSizeIndex(C, -3 + int(2 * class'HUD'.default.HudScale));
+	C.TextSize("0", XL, YL);
+	C.DrawColor = class'HUD'.default.WhiteColor;
+	C.DrawColor.A = byte(230 * Fade);
+	C.Style = ERenderStyle.STY_Alpha;
+
+	// Right aligned, the last line just above where the fire mode name goes (above the spare ammo)
+	Y = C.ClipY - 130 * ScaleFactor * class'HUD'.default.HudScale - YLAmmo - YL - 4 * ScaleFactor;
+	for (i = ArrayCount(KeyHintLines) - 1; i >= 0; i--)
+	{
+		if (KeyHintLines[i] == "")
+			continue;
+		C.TextSize(KeyHintLines[i], XL, YL);
+		Y -= YL;
+		C.CurX = C.ClipX - 15 * ScaleFactor * class'HUD'.default.HudScale - XL;
+		C.CurY = Y;
+		C.DrawText(KeyHintLines[i], false);
+	}
+	C.DrawColor = class'HUD'.default.WhiteColor;
+}
+
+// What a crosshair has to warn of, if the player wants warnings: an empty magazine, then a gun that needs cocking
+simulated final function bool GetCrosshairWarning(out Color Warning)
+{
+	if (!class'BC_CrosshairSettings'.default.bWarningColours)
+		return false;
+
+	if (!bNoMag && MagAmmo == 0)
+		Warning = class'BC_CrosshairSettings'.default.MagEmptyColor;
+	else if (bNeedCock)
+		Warning = class'BC_CrosshairSettings'.default.CockingColor;
+	else
+		return false;
+
+	return true;
+}
+
+// The Simple crosshair round a point of the canvas. Size is 1 at 1080p with the default Global Size, where the bars are 10
+// by 2. The gaps show an angle and stay as they are given. BarScale changes the bars alone (GetCrosshairDistanceScale).
+// DrawTile and not DrawTileStretched, which takes no notice of the canvas's origin (see DrawCrosshairs)
+static final function DrawCrosshairBars(Canvas C, float X, float Y, int XGap, int YGap, Color Col, float Size, float BarScale, bool bDot)
+{
+	local int LongBound, ShortBound, Odd;
+
+	LongBound = Max(2, int(10 * Size * BarScale + 0.5));
+	ShortBound = Max(1, int(2 * Size * BarScale + 0.5));
+
+	// Bars of an odd thickness have their middle in a pixel, half a pixel past X and Y, so the far bars move out one to match
+	Odd = ShortBound & 1;
+
+	C.DrawColor = Col;
+
+	//hor
+	C.SetPos(X - (LongBound + XGap), Y - (ShortBound/2));
+	C.DrawTile(Texture'Engine.WhiteTexture', LongBound, ShortBound, 0, 0, 1, 1);
+
+	C.SetPos(X + XGap + Odd, Y - (ShortBound/2));
+	C.DrawTile(Texture'Engine.WhiteTexture', LongBound, ShortBound, 0, 0, 1, 1);
+
+	//ver
+	C.SetPos(X - (ShortBound/2), Y - (LongBound + YGap));
+	C.DrawTile(Texture'Engine.WhiteTexture', ShortBound, LongBound, 0, 0, 1, 1);
+
+	C.SetPos(X - (ShortBound/2), Y + YGap + Odd);
+	C.DrawTile(Texture'Engine.WhiteTexture', ShortBound, LongBound, 0, 0, 1, 1);
+
+	if (bDot)
+	{
+		// As thick as the bars and in line with them, but stronger: solid at the default opacity
+		C.DrawColor.A = Min(255, int(Col.A * 1.7));
+		C.SetPos(X - (ShortBound/2), Y - (ShortBound/2));
+		C.DrawTile(Texture'Engine.WhiteTexture', ShortBound, ShortBound, 0, 0, 1, 1);
+	}
+}
+
 simulated final function DrawSimpleCrosshairBars(Canvas C, int XOffset, int YOffset)
 {
-	local int 	ShortBound, LongBound;
-	local Color SavedDrawColor;
+	local Color Col, Warning, SavedDrawColor;
 
 	SavedDrawColor = C.DrawColor;
 
-	ShortBound = 2;
-	LongBound = 10;
-
-	// outer black
-
-	/*
-	C.SetDrawColor(0,0,0,C.DrawColor.A);
-
-	// hor
-	C.SetPos((C.ClipX / 2) - (LongBound + XOffset+1), (C.ClipY/2) - (ShortBound/2+1));
-	C.DrawTileStretched(Texture'Engine.WhiteTexture', LongBound+2, ShortBound+2);
-
-	C.SetPos((C.ClipX / 2) + XOffset -1, (C.ClipY/2) - (ShortBound/2+1));
-	C.DrawTileStretched(Texture'Engine.WhiteTexture', LongBound+2, ShortBound+2);
-
-	//ver
-	C.SetPos((C.ClipX / 2) - (ShortBound/2+1), (C.ClipY/2) - (LongBound + YOffset+1));
-	C.DrawTileStretched(Texture'Engine.WhiteTexture', ShortBound+2, LongBound+2);
-
-	C.SetPos((C.ClipX / 2) - (ShortBound/2+1), (C.ClipY/2) + YOffset-1);
-	C.DrawTileStretched(Texture'Engine.WhiteTexture', ShortBound+2, LongBound+2);
-
-	if (bDrawCrosshairDot)
+	Col = class'BC_CrosshairSettings'.default.CrosshairColor;
+	if (GetCrosshairWarning(Warning))
 	{
-		C.SetPos(C.ClipX / 2 - 1, C.ClipY/2 - 1);
-		C.DrawTileStretched(Texture'Engine.WhiteTexture', 2, 2);
+		Warning.A = Col.A;
+		Col = Warning;
 	}
-	*/
-
-	// inner
-	if (!bNoMag && MagAmmo == 0)
-		C.DrawColor = MagEmptyColor;
-	else if (bNeedCock)
-		C.DrawColor = CockingColor;
-	else 
-		C.DrawColor = CrosshairColor;
-
-	//hor
-	C.SetPos((C.ClipX / 2) - (LongBound + XOffset), (C.ClipY/2) - (ShortBound/2));
-	C.DrawTileStretched(Texture'Engine.WhiteTexture', LongBound, ShortBound);
-
-	C.SetPos((C.ClipX / 2) + XOffset, (C.ClipY/2) - (ShortBound/2));
-	C.DrawTileStretched(Texture'Engine.WhiteTexture', LongBound, ShortBound);
-
-	//ver
-	C.SetPos((C.ClipX / 2) - (ShortBound/2), (C.ClipY/2) - (LongBound + YOffset));
-	C.DrawTileStretched(Texture'Engine.WhiteTexture', ShortBound, LongBound);
-
-	C.SetPos((C.ClipX / 2) - (ShortBound/2), (C.ClipY/2) + YOffset);
-	C.DrawTileStretched(Texture'Engine.WhiteTexture', ShortBound, LongBound);
-
-	
-	if (bDrawCrosshairDot)
-	{
-		C.DrawColor.A = SavedDrawColor.A;
-		C.SetPos(C.ClipX / 2 - 1, C.ClipY/2 - 1);
-		C.DrawTileStretched(Texture'Engine.WhiteTexture', 2, 2);
-	}
-	
+	DrawCrosshairBars(C, C.ClipX / 2, C.ClipY / 2, XOffset, YOffset, Col, C.ClipY / 1080 * class'HUD'.default.CrosshairScale,
+		GetCrosshairDistanceScale(), class'BallisticWeapon'.default.bDrawCrosshairDot);
 
 	C.DrawColor = SavedDrawColor;
 }
@@ -5260,10 +6532,25 @@ simulated function DrawSimpleCrosshairs(Canvas C)
 {
 	local float 		OffsetAdjustment;
 
-	if (!bScopeView)
+	OffsetAdjustment = AimComponent.CalcCrosshairOffset(C);
+	DrawSimpleCrosshairBars(C, OffsetAdjustment, OffsetAdjustment);
+}
+
+// A graphical crosshair's two images round a point of the canvas
+static final function DrawCrosshairImages(Canvas C, float X, float Y, NonDefCrosshairCfg CHCfg, IntBox Size)
+{
+	if (CHCfg.Pic1 != None)
 	{
-		OffsetAdjustment = AimComponent.CalcCrosshairOffset(C);
-		DrawSimpleCrosshairBars(C, OffsetAdjustment, OffsetAdjustment);
+		C.DrawColor = CHCfg.Color1;
+		C.SetPos(X - (Size.X1/2), Y - (Size.Y1/2));
+		C.DrawTile(CHCfg.Pic1, Size.X1, Size.Y1, 0, 0, CHCfg.USize1, CHCfg.VSize1);
+	}
+
+	if (CHCfg.Pic2 != None)
+	{
+		C.DrawColor = CHCfg.Color2;
+		C.SetPos(X - (Size.X2/2), Y - (Size.Y2/2));
+		C.DrawTile(CHCfg.Pic2, Size.X2, Size.Y2, 0, 0, CHCfg.USize2, CHCfg.VSize2);
 	}
 }
 
@@ -5272,50 +6559,74 @@ simulated function DrawGraphicalCrosshairs(Canvas C)
 	local IntBox				Size;
 	local NonDefCrosshairCfg 	CHCfg;
 	local float					ScaleFactor;
+	local Color					Warning;
 
-	ScaleFactor = C.ClipX / 1600;
+	ScaleFactor = C.ClipX / 1600 * class'HUD'.default.CrosshairScale * GetCrosshairDistanceScale();
 
-	if (bGlobalCrosshair)
-		CHCfg = class'BallisticWeapon'.default.NDCrosshairCfg;
-	else
-		CHCfg = NDCrosshairCfg;
-	
+	CHCfg = NDCrosshairCfg;
+
+	if (class'BC_CrosshairSettings'.default.bOneColour)
+	{
+		CHCfg.Color1 = class'BC_CrosshairSettings'.default.CrosshairColor;
+		CHCfg.Color2 = CHCfg.Color1;
+	}
+
+	if (GetCrosshairWarning(Warning))
+	{
+		Warning.A = CHCfg.Color1.A;
+		CHCfg.Color1 = Warning;
+		Warning.A = CHCfg.Color2.A;
+		CHCfg.Color2 = Warning;
+	}
+
+	if (bScopeView)
+	{
+		CHCfg.Color1.A = float(CHCfg.Color1.A) / 1.3;
+		CHCfg.Color2.A = float(CHCfg.Color2.A) / 1.5;
+	}
+
+	// Inaccuracy and recoil spread it out
+	NDCrosshairInfo.CurrentScale = FMin(1, AimComponent.GetCrosshairChaos() * NDCrosshairChaosFactor * class'BallisticReplicationInfo'.default.AccuracyScale
+		+ RcComponent.GetRecoilFactor() * class'BallisticReplicationInfo'.default.RecoilScale) * NDCrosshairInfo.MaxScale * class'BallisticWeapon'.default.NDCrosshairScaleFactor;
+
 	//Work out the exact size of the crosshair
-	Size.X1 = CHCfg.StartSize1 * NDCrosshairInfo.SizeFactors.X1 * (1 + (NDCrosshairInfo.CurrentScale * NDCrosshairInfo.SpreadRatios.X1)) * ScaleFactor * class'HUD'.default.CrosshairScale;
-	Size.Y1 = CHCfg.StartSize1 * NDCrosshairInfo.SizeFactors.Y1 * (1 + (NDCrosshairInfo.CurrentScale * NDCrosshairInfo.SpreadRatios.Y1)) * ScaleFactor * class'HUD'.default.CrosshairScale;
-	Size.X2 = CHCfg.StartSize2 * NDCrosshairInfo.SizeFactors.X2 * (1 + (NDCrosshairInfo.CurrentScale * NDCrosshairInfo.SpreadRatios.X2)) * ScaleFactor * class'HUD'.default.CrosshairScale;
-	Size.Y2 = CHCfg.StartSize2 * NDCrosshairInfo.SizeFactors.Y2 * (1 + (NDCrosshairInfo.CurrentScale * NDCrosshairInfo.SpreadRatios.Y2)) * ScaleFactor * class'HUD'.default.CrosshairScale;
+	Size.X1 = CHCfg.StartSize1 * NDCrosshairInfo.SizeFactors.X1 * (1 + (NDCrosshairInfo.CurrentScale * NDCrosshairInfo.SpreadRatios.X1)) * ScaleFactor;
+	Size.Y1 = CHCfg.StartSize1 * NDCrosshairInfo.SizeFactors.Y1 * (1 + (NDCrosshairInfo.CurrentScale * NDCrosshairInfo.SpreadRatios.Y1)) * ScaleFactor;
+	Size.X2 = CHCfg.StartSize2 * NDCrosshairInfo.SizeFactors.X2 * (1 + (NDCrosshairInfo.CurrentScale * NDCrosshairInfo.SpreadRatios.X2)) * ScaleFactor;
+	Size.Y2 = CHCfg.StartSize2 * NDCrosshairInfo.SizeFactors.Y2 * (1 + (NDCrosshairInfo.CurrentScale * NDCrosshairInfo.SpreadRatios.Y2)) * ScaleFactor;
 
-	// Draw primary
-	if (CHCfg.Pic1 != None)
-	{
-
-		C.DrawColor = CHCfg.Color1;
-		if (bScopeView)    C.DrawColor.A = float(C.DrawColor.A) / 1.3;
-		C.SetPos((C.ClipX / 2) - (Size.X1/2), (C.ClipY / 2) - (Size.Y1/2));
-
-		C.DrawTile (CHCfg.Pic1, Size.X1, Size.Y1, 0, 0, CHCfg.USize1, CHCfg.VSize1);
-	}
-	
-	// Draw secondary
-	if (CHCfg.Pic2 != None)
-	{
-		C.DrawColor = CHCfg.Color2;
-		if (bScopeView)    C.DrawColor.A = float(C.DrawColor.A) / 1.5;
-		C.SetPos((C.ClipX / 2) - (Size.X2/2), (C.ClipY / 2) - (Size.Y2/2));
-
-		C.DrawTile (CHCfg.Pic2, Size.X2, Size.Y2, 0, 0, CHCfg.USize2, CHCfg.VSize2);
-	}
+	DrawCrosshairImages(C, C.ClipX / 2, C.ClipY / 2, CHCfg, Size);
 }
 
 //Draws simple crosshairs to accurately describe hipfire at any FOV and resolution.
 simulated function DrawCrosshairs(Canvas C)
 {
+	local float X, Y, OldX, OldY;
+	local bool bMoved;
+	local byte OldStyle;
+
+	// Hide the UT2004 crosshair here, the R9A1 and a few others have their own NewDrawWeaponInfo
+	ApplyStockCrosshair();
+
 	// Draw weapon specific Crosshairs
 	if (PlayerController(Instigator.Controller) == None || (Instigator.IsFirstPerson() && bScopeView))
 		return;
 
-	switch (CrosshairMode)
+	// round where the shot will land, if that is wanted: the crosshairs are drawn round the middle of the canvas
+	if (class'BallisticWeapon'.default.CrosshairMode != CHM_Unreal && GetCrosshairAim(C, X, Y))
+	{
+		OldX = C.OrgX;
+		OldY = C.OrgY;
+		C.SetOrigin(int(X - C.ClipX / 2), int(Y - C.ClipY / 2));
+		bMoved = true;
+	}
+
+	// The canvas has the style of what the HUD drew last: a team HUD's score leaves alpha, but a Deathmatch HUD leaves the
+	// plain style, which takes no notice of a crosshair's opacity
+	OldStyle = C.Style;
+	C.Style = ERenderStyle.STY_Alpha;
+
+	switch (class'BallisticWeapon'.default.CrosshairMode)
 	{
 		case CHM_Simple:
 			DrawSimpleCrosshairs(C);
@@ -5326,11 +6637,124 @@ simulated function DrawCrosshairs(Canvas C)
 		case CHM_Unreal:
 			break;
 	}
+
+	C.Style = OldStyle;
+
+	if (bMoved)
+		C.SetOrigin(OldX, OldY);
+}
+
+// Where a shot fired now would land: the line of fire from the eyes, with the gun's aim and recoil, to what it meets
+// first. Worked out once a frame
+simulated final function vector GetCrosshairHit()
+{
+	local vector Start, HitLocation, HitNormal;
+
+	if (CrosshairAimTime != Level.TimeSeconds)
+	{
+		CrosshairAimTime = Level.TimeSeconds;
+		Start = Instigator.Location + Instigator.EyePosition();
+		CrosshairAimEnd = Start + 20000 * (Vector(GetFireRot()) >> GetPlayerAim());
+		if (Instigator.Trace(HitLocation, HitNormal, CrosshairAimEnd, Start, true) != None)
+			CrosshairAimEnd = HitLocation;
+	}
+	return CrosshairAimEnd;
+}
+
+// Where on the screen (X, Y) the crosshair goes, if it is to go where the shot lands. Always in third person: the camera is
+// beside the eyes, so the middle of the screen is only right far off. In first person, where the gun moves off the
+// middle, if the player wants it (BC_CrosshairSettings, Crosshair Follows Aim In First Person) and the game style allows
+// it (Pro and Classic). The HUD's own crosshair uses it too (BallisticPawn)
+simulated final function bool GetCrosshairAim(Canvas C, out float X, out float Y)
+{
+	local PlayerController PC;
+	local vector P;
+
+	if (Instigator == None)
+		return false;
+	PC = PlayerController(Instigator.Controller);
+	if (PC == None || PC.ViewTarget != Instigator)
+		return false;
+	if (!PC.bBehindView && (class'BC_CrosshairSettings'.default.CrosshairAim != ECrosshairAim.CHA_Always
+		|| !class'BallisticReplicationInfo'.static.AllowsFirstPersonCrosshairAim()))
+		return false;
+
+	P = C.WorldToScreen(GetCrosshairHit());
+	X = P.X;
+	Y = P.Y;
+	return true;
+}
+
+// How large a crosshair is drawn on something this far off: a little larger up close, down to about half far away, and
+// evenly per doubling of the distance, as what is further off changes less
+static final function float CrosshairDistanceScale(float Distance)
+{
+	return Lerp(FClamp(Loge(FMax(Distance, CROSSHAIR_NEAR) / CROSSHAIR_NEAR) / Loge(CROSSHAIR_FAR / CROSSHAIR_NEAR), 0, 1), CROSSHAIR_NEAR_SIZE, CROSSHAIR_FAR_SIZE);
+}
+
+// The size for what the shot would hit now, if the player wants that (BC_CrosshairSettings). It eases there, as the distance
+// jumps when the aim crosses an edge. The first frame after a while starts where it should be
+simulated final function float GetCrosshairDistanceScale()
+{
+	local float Wanted;
+
+	if (!class'BC_CrosshairSettings'.default.bDistanceSize || Instigator == None)
+		return 1;
+
+	if (CrosshairSizeTime != Level.TimeSeconds)
+	{
+		Wanted = CrosshairDistanceScale(VSize(GetCrosshairHit() - (Instigator.Location + Instigator.EyePosition())));
+		CrosshairSize += (Wanted - CrosshairSize) * (1 - Exp((CrosshairSizeTime - Level.TimeSeconds) * 15));
+		CrosshairSizeTime = Level.TimeSeconds;
+	}
+	return CrosshairSize;
 }
 
 // End render stuff ----------------------------------------------------------------------------------------------------
 
 // Targeted hurt radius moved here to avoid crashing
+
+// During a rewind a blast of a shot (an explosive round, a beam's end) is to meet the players where the shot saw them:
+// their rewound collisions, which hand the damage on to them, and not their pawns as well
+final function bool StoodInByRewind(Actor Other)
+{
+	return RwColMgr != None && Pawn(Other) != None && RwColMgr.IsStoodIn(Pawn(Other));
+}
+
+// Actor's HurtRadius, but a pawn its rewound collision stands in for is left to the collision
+simulated function HurtRadius( float DamageAmount, float DamageRadius, class<DamageType> DamageType, float Momentum, vector HitLocation )
+{
+	local actor Victims;
+	local float damageScale, dist;
+	local vector dir;
+
+	if( bHurtEntry )
+		return;
+
+	bHurtEntry = true;
+	foreach VisibleCollidingActors( class 'Actor', Victims, DamageRadius, HitLocation )
+	{
+		// don't let blast damage affect fluid - VisibleCollisingActors doesn't really work for them - jag
+		if( (Victims != self) && (Victims.Role == ROLE_Authority) && (!Victims.IsA('FluidSurfaceInfo')) && !StoodInByRewind(Victims) )
+		{
+			dir = Victims.Location - HitLocation;
+			dist = FMax(1,VSize(dir));
+			dir = dir/dist;
+			damageScale = 1 - FMax(0,(dist - Victims.CollisionRadius)/DamageRadius);
+			Victims.TakeDamage
+			(
+				damageScale * DamageAmount,
+				Instigator,
+				Victims.Location - 0.5 * (Victims.CollisionHeight + Victims.CollisionRadius) * dir,
+				(damageScale * Momentum * dir),
+				DamageType
+			);
+			if (Instigator != None && Vehicle(Victims) != None && Vehicle(Victims).Health > 0)
+				Vehicle(Victims).DriverRadiusDamage(DamageAmount, DamageRadius, Instigator.Controller, DamageType, Momentum, HitLocation);
+		}
+	}
+	bHurtEntry = false;
+}
 
 simulated function TargetedHurtRadius( float DamageAmount, float DamageRadius, class<DamageType> DamageType, float Momentum, vector HitLocation, optional Pawn ExcludedPawn )
 {
@@ -5360,6 +6784,9 @@ simulated function TargetedHurtRadius( float DamageAmount, float DamageRadius, c
             if (col != None && col.UnlaggedPawn == ExcludedPawn)
                 continue;
 
+            if (StoodInByRewind(target))
+                continue;
+
 			dir = target.Location - HitLocation;
 			dist = FMax(1,VSize(dir));
 			dir = dir/dist;
@@ -5387,7 +6814,7 @@ exec simulated final function SetDefaultMode()
 
 exec simulated final function ClearDefaultMode()
 {
-	SavedWeaponMode = default.CurrentWeaponMode;
+	SavedWeaponMode = 255; // none saved
 	Instigator.ClientMessage("Cleared default mode for"@ItemName$".");
 	SaveConfig();
 }
@@ -5415,6 +6842,192 @@ simulated function vector ConvertFOVs (vector InVec, float InFOV, float OutFOV, 
     OutVec = OutVec >> ViewRot;
 
 	return OutVec + ViewLoc;
+}
+
+// Brass is a thing in the world and is drawn with the player's field of view. The first person gun it comes out of
+// is drawn with a field of view of its own (DisplayFOV), so the same place is somewhere else on screen for the two,
+// and how far apart depends on both angles. GunLocation is a place on the first person gun; this gives the place in
+// the world that is seen in the same spot, and where a thing is drawn as large as it would be as a part of the gun:
+// as far to the side of the line of sight and above it as on the gun, and along it nearer or farther by
+// GetBrassDepthScale. So brass sits against the gun, and is as large against it, whatever field of view the player
+// has set, from the hip and in the sights
+simulated function vector GetBrassStart(vector GunLocation)
+{
+	local vector Eye, X, Y, Z, Dir;
+	local float DepthScale;
+
+	DepthScale = GetBrassDepthScale();
+	if (DepthScale == 1)
+		return GunLocation;
+	Eye = Instigator.Location + Instigator.EyePosition();
+	GetAxes(Instigator.GetViewRotation(), X, Y, Z);
+	Dir = GunLocation - Eye;
+	// the place is not in front of the eye
+	if ((Dir dot X) < 1)
+		return GunLocation;
+	return Eye + X * ((Dir dot X) * DepthScale) + Y * (Dir dot Y) + Z * (Dir dot Z);
+}
+
+// The gun's field of view against the player's: how much nearer to the eye (below 1) or farther from it a thing in
+// the world has to be to look like a part of the first person gun. 1 when nobody looks through this player's eyes
+simulated function float GetBrassDepthScale()
+{
+	local PlayerController PC;
+
+	if (Instigator != None)
+		PC = PlayerController(Instigator.Controller);
+	if (PC == None)
+		return 1;
+	return tan(DisplayFOV * PI / 360) / tan(PC.FOVAngle * PI / 360);
+}
+
+// A piece of brass for the first person gun, thrown out at GunLocation on it.
+// Where the world shows that place (GetBrassStart) a casing is in the right spot and as large across as on the gun,
+// but that is all. What it measures along the line of sight the world draws longer than the gun would, by as much as
+// the depth was scaled (1.4 times with a field of view of 95, 2.3 times with 120), so a casing that points at the
+// player grows with the field of view. And when a shot shoves the player back or kicks the view, a thing in the world
+// moves against the gun by more or less than a part of the gun would, again by the field of view.
+// So while this gun is being drawn the casing is made at its place on the gun and is a part of the gun's picture: it
+// flies in the gun's space, this weapon draws it with the gun's field of view (DrawGunBrass), and it is behind or in
+// front of the gun's parts as it should be. It becomes the world's when the place the world's picture has it at meets
+// something (TickGunBrass, BrassToWorld). Else it is made at that place in the world to begin with, and the speed it
+// has along the line of sight is scaled as the place was.
+// Pushback is what the shot has just taken off the player's speed, where it has (BallisticFire.GetBrassPushback).
+// The casing has that from its owner like the rest, and gives it back here: the player loses the push again within a
+// few steps, the casing would keep it, fly back with him and on past the camera
+simulated function Actor SpawnBrass(class<Actor> BrassClass, vector GunLocation, rotator Dir, optional vector Pushback)
+{
+	local Actor Made;
+	local BallisticBrass Brass;
+	local vector Start, Eye, X, Own, HitLoc, HitNorm;
+	local bool bWithGun;
+
+	Start = GetBrassStart(GunLocation);
+	if (Instigator != None)
+	{
+		// no room for it at its place in the world (the player has his nose to a wall): as far along the line from
+		// the eye as there is room, which is the same spot on screen. Not when that is at the eye itself
+		Eye = Instigator.Location + Instigator.EyePosition();
+		if (Trace(HitLoc, HitNorm, Start, Eye, false, GetBrassSize(BrassClass)) == None)
+			// in the gun's picture: the gun is being drawn, and the casing's place on it is not beyond a wall
+			bWithGun = GunBrassTime > 0 && Level.TimeSeconds - GunBrassDrawn < 0.2 && class<BallisticBrass>(BrassClass) != None
+				&& (Start == GunLocation || FastTrace(GunLocation, Start));
+		else if (VSize(HitLoc - Eye) > 8)
+			Start = HitLoc + HitNorm;
+	}
+	if (bWithGun)
+	{
+		Made = Spawn(BrassClass, self,, GunLocation, Dir);
+		bWithGun = Made != None;
+	}
+	if (Made == None)
+		Made = Spawn(BrassClass, self,, Start, Dir);
+	Brass = BallisticBrass(Made);
+	if (Brass == None || Instigator == None)
+		return Made;
+	if (Brass.bAddOwnerVelocity)
+	{
+		Brass.Velocity = Brass.Velocity + Pushback;
+		Own = Instigator.Velocity + Pushback;
+	}
+	if (bWithGun)
+	{
+		// each is a draw of its own: no more than these at a time, the oldest goes
+		if (GunBrass.Length >= 16)
+		{
+			if (GunBrass[0] != None && GunBrass[0].bGunView)
+				BrassToWorld(GunBrass[0], GunBrass[0].GunViewPlace);
+			GunBrass.Remove(0, 1);
+		}
+		Brass.StartGunView(GunBrassTime, Start);
+		GunBrass[GunBrass.Length] = Brass;
+	}
+	else if (Start != GunLocation)
+	{
+		X = vector(Instigator.GetViewRotation());
+		Brass.Velocity = Brass.Velocity + X * (((Brass.Velocity - Own) dot X) * (GetBrassDepthScale() - 1));
+	}
+	return Made;
+}
+
+// The brass in this gun's picture, drawn as the gun has just been
+simulated function DrawGunBrass(Canvas Canvas)
+{
+	local BallisticBrass Brass;
+	local int i, j;
+
+	GunBrassDrawn = Level.TimeSeconds;
+	for (i = GunBrass.Length - 1; i >= 0; i--)
+	{
+		Brass = GunBrass[i];
+		if (Brass == None || !Brass.bGunView)
+		{
+			GunBrass.Remove(i, 1);
+			continue;
+		}
+		Brass.GunViewSeen = Level.TimeSeconds;
+		Canvas.DrawActor(Brass, false, false, DisplayFOV);
+		for (j = 0; j < Brass.Attached.Length; j++)
+			if (Brass.Attached[j] != None)
+				Canvas.DrawActor(Brass.Attached[j], false, false, DisplayFOV);
+	}
+}
+
+// Every tick for a piece of brass in this gun's picture: is it still a part of it? The world does not stop it there,
+// so this moves the place the world's picture has it at as the engine would move a casing, from where that was to
+// where it is now. When that runs into something the casing is put there, to bounce off it as any brass would. It
+// also goes to the world when something of the world hides that place, when the casing itself is beyond a wall, when
+// its time is up and when the gun has stopped drawing it (put away, third person, a scope raised)
+simulated function TickGunBrass(BallisticBrass Brass)
+{
+	local vector Eye, Place, HitLoc, HitNorm;
+
+	if (Instigator == None)
+	{
+		Brass.EndGunView();
+		return;
+	}
+	Eye = Instigator.Location + Instigator.EyePosition();
+	// left behind (its player has been taken somewhere else): the world's where it is
+	if (VSize(Brass.Location - Eye) > 400)
+	{
+		Brass.EndGunView();
+		return;
+	}
+	Place = GetBrassStart(Brass.Location);
+	if (Trace(HitLoc, HitNorm, Place, Brass.GunViewPlace, false, GetBrassSize(Brass.Class)) != None)
+		BrassToWorld(Brass, HitLoc + HitNorm);
+	else if (Level.TimeSeconds >= Brass.GunViewEnd || Level.TimeSeconds - Brass.GunViewSeen > 0.2
+		|| !FastTrace(Place, Eye) || (Place != Brass.Location && !FastTrace(Brass.Location, Place)))
+		BrassToWorld(Brass, Place);
+	else
+		Brass.GunViewPlace = Place;
+}
+
+// A piece of brass leaves the gun's picture for the world's: to Place, where the world shows it in the spot it was
+// seen in, and with the speed it has along the line of sight scaled as that place is. Place has been looked at: it
+// is moved there before the world stops it again, which would refuse a place close to the floor
+simulated function BrassToWorld(BallisticBrass Brass, vector Place)
+{
+	local vector X;
+
+	if (Instigator != None && Place != Brass.Location && Brass.SetLocation(Place))
+	{
+		X = vector(Instigator.GetViewRotation());
+		Brass.Velocity = Brass.Velocity + X * (((Brass.Velocity - Instigator.Velocity) dot X) * (GetBrassDepthScale() - 1));
+	}
+	Brass.EndGunView();
+}
+
+// The box the engine moves a piece of brass as
+simulated function vector GetBrassSize(class<Actor> BrassClass)
+{
+	local vector Size;
+
+	Size.X = BrassClass.default.CollisionRadius;
+	Size.Y = Size.X;
+	Size.Z = BrassClass.default.CollisionHeight;
+	return Size;
 }
 
 simulated function vector GetEffectStart()
@@ -5683,7 +7296,7 @@ static simulated final function int GetPickupMagAmmo()
 
     i = int(class'BallisticReplicationInfo'.default.GameStyle);
 
-    if (default.ParamsClasses[i] == None)
+    if (i >= default.ParamsClasses.Length || default.ParamsClasses[i] == None)
     {
         Log(default.ItemName $ "::GetPickupMagAmmo: No params found for game style " $ class'BallisticReplicationInfo'.default.GameStyle $": Falling back");
         i = 0;
@@ -5698,7 +7311,7 @@ static simulated final function int GetInventorySize()
 
     i = int(class'BallisticReplicationInfo'.default.GameStyle);
 
-    if (default.ParamsClasses[i] == None)
+    if (i >= default.ParamsClasses.Length || default.ParamsClasses[i] == None)
     {
         Log(default.ItemName $ "::GetInventorySize: No params found for game style " $ class'BallisticReplicationInfo'.default.GameStyle $": Falling back");
         i = 0;
@@ -5735,9 +7348,10 @@ static function String GetShortManual(optional int layoutIndex)
 	S $= class'GUIComponent'.static.MakeColorCode(default.HeaderColor)$"Basic Stats"$class'GUIComponent'.static.MakeColorCode(default.TextColor)$"|";
 
 	// iterate and calculate damage and basic fire rate
-	S $= default.ParamsClasses[class'BallisticReplicationInfo'.default.GameStyle].default.Layouts[layoutIndex].FireParams[0].BuildShortManualString();
+	if (static.GetParams().default.Layouts[layoutIndex].FireParams.Length > 0)
+		S $= static.GetParams().default.Layouts[layoutIndex].FireParams[0].BuildShortManualString();
 	// iterate and get basic gun stats
-	S $= default.ParamsClasses[class'BallisticReplicationInfo'.default.GameStyle].default.Layouts[layoutIndex].BuildShortManualString();
+	S $= static.GetParams().default.Layouts[layoutIndex].BuildShortManualString();
 
 	S $= "||";
 
@@ -5764,13 +7378,14 @@ defaultproperties
      BigIconCoords=(Y1=48,X2=511,Y2=212)
      bAllowWeaponInfoOverride=True
      IdleTweenTime=0.200000
+     GunBrassTime=2.000000
      SightFXBone="tip"
      HeaderColor=(B=50,G=50,R=255)
      TextColor=(G=175,R=255)
      SpecialInfo(0)=(Id="EvoDefs",Info="0.0;10.0;0.5;50.0;0.2;0.2;0.1")
 	 
-     BringUpSound=(Volume=0.500000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-     PutDownSound=(Volume=0.500000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+     BringUpSound=(Volume=0.500000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,batten=false)
+     PutDownSound=(Volume=0.500000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,batten=false)
 	 
 	 MagAmmo=30
 	 
@@ -5779,8 +7394,8 @@ defaultproperties
 	 CockAnimRate=1.000000
      CockSelectAnim="PulloutFancy"
 	 CockSelectAnimRate=1.000000
-     CockSound=(Volume=0.500000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-	 CockSelectSound=(Volume=0.500000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+     CockSound=(Volume=0.500000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,batten=false)
+	 CockSelectSound=(Volume=0.500000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,batten=false)
 	 
      ReloadAnim="Reload"
      ReloadAnimRate=1.000000
@@ -5789,9 +7404,9 @@ defaultproperties
 	 StartShovelAnimRate=1.000000
 	 EndShovelAnimRate=1.000000
 	 
-     ClipHitSound=(Volume=0.500000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-     ClipOutSound=(Volume=0.500000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-     ClipInSound=(Volume=0.500000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+     ClipHitSound=(Volume=0.500000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,batten=false)
+     ClipOutSound=(Volume=0.500000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,batten=false)
+     ClipInSound=(Volume=0.500000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,batten=false)
      ClipInFrame=0.900000
      ShovelIncrement=1
      bPlayThirdPersonReload=True
@@ -5826,17 +7441,14 @@ defaultproperties
      MaxZoom=2.000000
      ZoomStages=2
 	 SightBobScale=0.15f
-	 ZoomTimeMod=1.000000
 	 
      SMuzzleFlashOffset=(X=25.000000,Z=-15.000000)
-     MagEmptyColor=(B=50,G=50,R=255,A=150)
-     CockingColor=(B=50,G=175,R=255,A=150)
-	 CrosshairColor=(B=255,G=225,R=255,A=150)
      GunLength=64.000000
      LongGunPivot=(Pitch=-4000,Yaw=-12000)
      LongGunOffset=(X=5.000000,Y=10.000000,Z=-11.000000)
 	 
-	 ScopeHandling=SH_Default
+	 ScopeHandling=SH_Hold
+	 bShowKeyHints=False
      SelectAnim="Pullout"
      PutDownAnim="putaway"
      SelectAnimRate=1.000000
@@ -5853,6 +7465,7 @@ defaultproperties
      ItemName="BallisticWeapon"
      LightPeriod=3
      AmbientGlow=12
+     bAcceptsProjectors=False
      TransientSoundVolume=0.500000
 	 Skins(0)=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny'
 }

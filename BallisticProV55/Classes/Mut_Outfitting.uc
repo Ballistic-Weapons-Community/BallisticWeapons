@@ -149,7 +149,12 @@ function ModifyPlayer(Pawn Other)
 	if (Other.Controller != None && Bot(Other.Controller) != None)
 	{
 		for (i=0; i < NUM_GROUPS; i++)
-			Stuff[i] = GetGroup(i)[Rand(GetGroup(i).length)];
+		{
+			if (GetGroup(i).length > 0)
+				Stuff[i] = GetGroup(i)[Rand(GetGroup(i).length)];
+			else
+				Stuff[i] = "";
+		}
 		ChangeLoadout(Other, Stuff);		
 		for (i=2;i<NUM_GROUPS;i+=0)
 		{
@@ -164,7 +169,12 @@ function ModifyPlayer(Pawn Other)
 				continue;
 			}
 			if (Right(Stuff[i], 5) ~= "Dummy")
-				Stuff[i] = GetGroup(i)[0];
+		{
+				if (GetGroup(i).length > 0)
+					Stuff[i] = GetGroup(i)[0];
+				else
+					Stuff[i] = "";
+		}
 			W = class<weapon>(DynamicLoadObject(Stuff[i],class'Class'));
 			if (W == None)
 			{
@@ -189,7 +199,7 @@ function ModifyPlayer(Pawn Other)
 	else if (Other.Controller != None && PlayerController(Other.Controller) != None)
 		for (i=0;i<COIPond.length;i++)
 			if (COIPond[i].PC == Other.Controller)
-			{	COIPond[i].ClientStartLoadout();	return;	}
+			{	COIPond[i].StartLoadout();	return;	}
 }
 	
 // Use the console command "Mutate Loadout" to open the loadout menu
@@ -408,8 +418,10 @@ function ChangeLoadout (Pawn P, out string Stuff[NUM_GROUPS], optional string Ol
 }
 
 // Makes sure client loadout is allowed, then cleans stuff out the inventory and adds the new weapons
-function OutfitPlayer(Pawn Other, string Stuff[NUM_GROUPS], optional string OldStuff[NUM_GROUPS], optional int Layouts[NUM_GROUPS], optional int Camos[NUM_GROUPS])
+function OutfitPlayer(Pawn Other, out string Stuff[NUM_GROUPS], optional string OldStuff[NUM_GROUPS], optional int Layouts[NUM_GROUPS], optional int Camos[NUM_GROUPS])
 {
+	local string Granted[NUM_GROUPS];
+	local int g;
 	local byte i, j, k, m;
 	local bool bMatch;
 	local class<weapon> W;
@@ -420,6 +432,12 @@ function OutfitPlayer(Pawn Other, string Stuff[NUM_GROUPS], optional string OldS
 	// Make sure everything is legit
 	for (i=0;i<NUM_GROUPS;i++)
 	{
+		if (GetGroup(i).length == 0)
+		{
+			Stuff[i] = "";
+			continue;
+		}
+
 		// Random weapon handling
 		// Tries ten times to pick a weapon which isn't a dummy
 		// (i.e. itself) and doesn't match any previous weapon
@@ -461,6 +479,9 @@ function OutfitPlayer(Pawn Other, string Stuff[NUM_GROUPS], optional string OldS
 		if (j >= GetGroup(i).length)
 			Stuff[i] = GetGroup(i)[Rand(GetGroup(i).length)];
 	}
+	// What the player gets. The caller wants it back: ChangeLoadout blanks the entries of weapons that stay.
+	for (g=0;g<NUM_GROUPS;g++)
+		Granted[g] = Stuff[g];
 	// Clean out other weapons...
 	ChangeLoadout(Other, Stuff, OldStuff);
 	// Now spawn it all
@@ -488,6 +509,8 @@ function OutfitPlayer(Pawn Other, string Stuff[NUM_GROUPS], optional string OldS
 		else
 			i--;
 	}
+	for (g=0;g<NUM_GROUPS;g++)
+		Stuff[g] = Granted[g];
 }
 
 static function Weapon SpawnWeapon(class<weapon> newClass, Pawn P)
@@ -573,8 +596,10 @@ static function Weapon SpawnWeaponLayout(class<weapon> newClass, Pawn P, int Lay
 		}
 		else //we already have this gun
 		{
-			newWeapon.AddAmmo(newClass.default.AmmoClass[0].default.InitialAmount, 0);
-			newWeapon.AddAmmo(newClass.default.AmmoClass[1].default.InitialAmount, 1);
+			if (newClass.default.AmmoClass[0] != None)
+				newWeapon.AddAmmo(newClass.default.AmmoClass[0].default.InitialAmount, 0);
+			if (newClass.default.AmmoClass[1] != None)
+				newWeapon.AddAmmo(newClass.default.AmmoClass[1].default.InitialAmount, 1);
 			if (BallisticWeapon(newWeapon) != None)
 			{
 				BallisticWeapon(newWeapon).MagAmmo = BallisticWeapon(newWeapon).default.MagAmmo;
@@ -597,6 +622,15 @@ function class<Weapon> MyDefaultWeapon()
 function Class<Inventory> GetInventoryClass(string InventoryClassName)
 {
 	return None;
+}
+
+// Last Man Standing hands everybody its stock arsenal at each spawn. Players here carry what they chose, so that isn't
+// swapped for Ballistic weapons: as stock weapons it's turned down in CheckReplacement
+function string GetInventoryClassOverride(string InventoryClassName)
+{
+	if (Level.Game.IsA('xLastManStandingGame'))
+		return Super(Mutator).GetInventoryClassOverride(InventoryClassName);
+	return Super.GetInventoryClassOverride(InventoryClassName);
 }
 
 simulated event Timer()
@@ -646,7 +680,6 @@ function bool CheckReplacement(Actor Other, out byte bSuperRelevant)
 	// No ammo pickups
 	else if (Ammo(Other) != None && IP_AmmoPack(Other) == None)
 	{
-		Pickup(Other).myMarker.bBlocked = True;
 		return false;
 	}
 	// Lockers replaced with ammo packs
@@ -654,7 +687,6 @@ function bool CheckReplacement(Actor Other, out byte bSuperRelevant)
 	{
 		if (!SpawnNewItem(-1, Other, class'IP_AmmoPack'))
 		{
-			WeaponLocker(Other).myMarker.bBlocked = True;
 			Other.GotoState('Disabled');
 			return false;
 		}
@@ -668,8 +700,6 @@ function bool CheckReplacement(Actor Other, out byte bSuperRelevant)
 	else if (xPickupBase(Other) != None)
 	{
 		Other.bHidden=true;
-		if (xPickupBase(Other).myMarker != None)
-			xPickupBase(Other).myMarker.bBlocked = True;
 		if (xPickupBase(Other).myEmitter != None)
 			xPickupBase(Other).myEmitter.Destroy();
 	}

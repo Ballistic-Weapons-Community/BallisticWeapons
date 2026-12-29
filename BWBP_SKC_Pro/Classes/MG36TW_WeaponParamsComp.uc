@@ -114,16 +114,14 @@ defaultproperties
 	//=================================================================
 
 	Begin Object Class=AimParams Name=ProAimParams //Heavy Rifle
-		AimSpread=(Min=32,Max=2560)
-		CrouchMultiplier=0.500000
-		ADSMultiplier=0.700000
+		// Deployed: fully stable like the other turrets in this style (was a copy of the handheld aim, which swayed)
+		AimSpread=(Min=0,Max=0)
+		AimAdjustTime=0.800000
+		ADSMultiplier=0.350000
 		ViewBindFactor=1.000000
-		SprintChaos=0.450000
-		SprintOffset=(Pitch=-3000,Yaw=-5000)
-		JumpChaos=0.450000
-		JumpOffset=(Pitch=-4000,Yaw=-3000)
-		FallingChaos=0.450000
-		ChaosDeclineTime=1.500000
+		AimDamageThreshold=2000.000000
+		ChaosDeclineTime=0.320000
+		ChaosSpeedThreshold=300
 	End Object
     
 	//=================================================================
@@ -143,7 +141,6 @@ defaultproperties
 		PlayerSpeedFactor=0.900000
 		InventorySize=9
 		SightMoveSpeedFactor=0.500000
-		bNeedCock=True
 		MagAmmo=100
 		//SightOffset=(X=-15.000000,Y=-0.350000,Z=12.300000)
 		ZoomType=ZT_Logarithmic
@@ -156,6 +153,7 @@ defaultproperties
 		//Layout
 		Weight=10
 		LayoutName="Assault Rifle"
+		SpecialHint="Suppressor on/off"
 		LayoutTags="ar"
 		//Visual
 		WeaponBoneScales(0)=(BoneName="MagSmall",Slot=30,Scale=1f)
@@ -166,7 +164,6 @@ defaultproperties
 		PlayerSpeedFactor=0.900000
 		InventorySize=9
 		SightMoveSpeedFactor=0.500000
-		bNeedCock=True
 		MagAmmo=30
 		//SightOffset=(X=-15.000000,Y=-0.350000,Z=12.300000)
 		ZoomType=ZT_Irons
@@ -190,7 +187,6 @@ defaultproperties
 		PlayerSpeedFactor=0.900000
 		InventorySize=9
 		SightMoveSpeedFactor=0.500000
-		bNeedCock=True
 		MagAmmo=20
 		//SightOffset=(X=-15.000000,Y=-0.350000,Z=12.300000)
 		ZoomType=ZT_Logarithmic

@@ -39,7 +39,7 @@ const ChargeInterval = 0.5;
 replication
 {
 	reliable if (Role < ROLE_Authority)
-		ServerSwitchSilencer;
+		ServerSwitchSilencer, ServerSwitchScopeType;
 }
 
 simulated function PostNetBeginPlay()
@@ -86,6 +86,8 @@ simulated function SwitchScopeType(bool bNewScope)
 	
 	bScopeAnimEnded = False;
 	bScopeOn = bNewScope;
+	if (Role == ROLE_Authority && MDKAttachment(ThirdPersonActor) != None)
+		MDKAttachment(ThirdPersonActor).SetScope(bScopeOn);
 	
 	SetBoneScale(2, 1.0, ScopeBone);
 	
@@ -101,11 +103,14 @@ simulated function SetScopeProperties()
 	{
 		ZoomType = ZT_Fixed;
 		ScopeViewTex = ScopeScopeViewTex;
+		// The scope picture has no gun in it to show recoil the view doesn't take, so the view takes all of it
+		RcComponent.SetADSViewBindOverride(true, 1);
 	}
 	else
 	{
 		ZoomType = ZT_Irons;
 		ScopeViewTex = None;
+		RcComponent.SetADSViewBindOverride(false);
 	}
 }
 
@@ -134,6 +139,9 @@ simulated function WeaponTick(float DT)
 
 function ServerSwitchSilencer(bool bNewValue)
 {
+	if (MDKAttachment(ThirdPersonActor) != None)
+		MDKAttachment(ThirdPersonActor).SetSilenced(bNewValue);
+
 	if (bNewValue == bSilenced)
 		return;
 		
@@ -254,7 +262,11 @@ simulated function BringUp(optional Weapon PrevWeapon)
 	Super.BringUp(PrevWeapon);
 
 	if (AIController(Instigator.Controller) != None)
+	{
 		bSilenced = (FRand() > 0.5);
+		if (MDKAttachment(ThirdPersonActor) != None)
+			MDKAttachment(ThirdPersonActor).SetSilenced(bSilenced);
+	}
 
 	if (bSilenced)
 		SetBoneScale (0, 1.0, SilencerBone);
@@ -328,7 +340,7 @@ function float GetAIRating()
 
 	Dist = VSize(B.Enemy.Location - Instigator.Location);
 	
-	return class'BUtil'.static.DistanceAtten(Rating, 0.5, Dist, BallisticProInstantFire(BFireMode[0]).DecayRange.Min, BallisticProInstantFire(BFireMode[0]).DecayRange.Max); 
+	return class'BUtil'.static.DistanceAtten(Rating, 0.5, Dist, BallisticProInstantFire(BFireMode[0]).DecayRange.Min, BallisticProInstantFire(BFireMode[0]).DecayRange.Max - BallisticProInstantFire(BFireMode[0]).DecayRange.Min); 
 }
 
 // tells bot whether to charge or back off while using this weapon
@@ -414,4 +426,6 @@ defaultproperties
 	LightRadius=3.000000
 	Mesh=SkeletalMesh'BWBP_SWC_Anims.MDK_FPm'
 	DrawScale=0.400000
+	AltFireHint="Scope on/off"
+	SpecialHint="Suppressor on/off"
 }

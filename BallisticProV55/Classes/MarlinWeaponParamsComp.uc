@@ -31,6 +31,7 @@ defaultproperties
 		FireInterval=0.80000
 		bCockAfterFire=True
 		FireEndAnim=
+		AimedFireAnim="SightFire"
 		FireAnimRate=1.150000	
 		FireEffectParams(0)=InstantEffectParams'ArenaPrimaryEffectParams'
 	End Object
@@ -125,13 +126,14 @@ defaultproperties
 		WarnTargetPct=0.5
 		MuzzleFlashClass=Class'BallisticProV55.XK2SilencedFlash'
 		FlashScaleFactor=0.800000
-		FireSound=(Sound=SoundGroup'BW_Core_WeaponSound.Marlin.Mar-SFire',Volume=1.100000,Radius=192.000000,bAtten=True) //
+		FireSound=(Sound=SoundGroup'BW_Core_WeaponSound.Marlin.Mar-SFire',Volume=1.100000,Radius=192.000000,batten=false) //
 	End Object
 
 	Begin Object Class=FireParams Name=ArenaPrimaryFireParams_Supp
 		FireInterval=0.80000
 		bCockAfterFire=True
 		FireEndAnim=
+		AimedFireAnim="SightFire"
 		FireAnimRate=1.150000	
 		FireEffectParams(0)=InstantEffectParams'ArenaPrimaryEffectParams_Supp'
 	End Object
@@ -173,6 +175,7 @@ defaultproperties
 	Begin Object Class=WeaponParams Name=ArenaParams
 		//Layout core
 		LayoutName="Quick Lever"
+		SpecialHint="-"
 		Weight=30
 		AllowedCamos(0)=0
 		AllowedCamos(1)=1
@@ -201,6 +204,7 @@ defaultproperties
 	Begin Object Class=WeaponParams Name=ArenaParams_Gauss
 		//Layout core
 		LayoutName="Gauss Mod"
+		SpecialHint="-"
 		LayoutTags="gauss"
 		Weight=5
 		AllowedCamos(0)=0

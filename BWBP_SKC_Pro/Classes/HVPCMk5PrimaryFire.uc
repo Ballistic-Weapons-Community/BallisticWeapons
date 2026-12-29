@@ -21,6 +21,9 @@ simulated function float GetCrosshairInaccAngle()
 
 simulated function bool AllowFire()
 {
+	// A bot holds the shot that would blow the cannon up
+	if (!HVPCMk5PlasmaCannon(BW).bMilSpec && AIController(Instigator.Controller) != None && HVPCMk5PlasmaCannon(BW).HeatLevel >= 9.5)
+		return false;
 	if ((HVPCMk5PlasmaCannon(BW).HeatLevel >= 11.5) || HVPCMk5PlasmaCannon(BW).bIsVenting || !super.AllowFire())
 		return false;
 	return true;
@@ -47,7 +50,7 @@ simulated state SingleShot
 	function DoFireEffect()
 	{
 		Super.DoFireEffect();
-		if (level.Netmode == NM_DedicatedServer && !HVPCMk5PlasmaCannon(BW).bMilSpec)
+		if (!Instigator.IsLocallyControlled() && !HVPCMk5PlasmaCannon(BW).bMilSpec)
 			HVPCMk5PlasmaCannon(BW).AddHeat(HeatPerShot);
 	}
 }
@@ -57,9 +60,8 @@ simulated state SpreadShot
 	// Get aim then spawn projectile
 	function DoFireEffect()
 	{
-		local Vector StartTrace, X, Y, Z, Start, End, HitLocation, HitNormal;
+		local Vector StartTrace, X, Y, Z, Start;
 		local Rotator Aim;
-		local actor Other;
 		local int i;
 
 		Weapon.GetViewAxes(X,Y,Z);
@@ -75,17 +77,16 @@ simulated state SpreadShot
 			Aim = GetFireAim(StartTrace);
 			Aim = Rotator(GetFireSpread() >> Aim);
 
-			End = Start + (Vector(Aim)*MaxRange());
-			Other = Trace (HitLocation, HitNormal, End, Start, true);
-
-			if (Other != None)
-				Aim = Rotator(HitLocation-StartTrace);
+			AimProjectile(Start, StartTrace, Aim);
 			SpawnProjectile(StartTrace, Aim);
+			// a projectile that goes off at once can kill its own shooter: the weapon and this fire mode are gone then
+			if (Weapon == None)
+				return;
 		}
 
 		SendFireEffect(none, vect(0,0,0), StartTrace, 0);
 		Super(BallisticFire).DoFireEffect();
-		if (level.Netmode == NM_DedicatedServer && !HVPCMk5PlasmaCannon(BW).bMilSpec)
+		if (!Instigator.IsLocallyControlled() && !HVPCMk5PlasmaCannon(BW).bMilSpec)
 			HVPCMk5PlasmaCannon(BW).AddHeat(HeatPerShot);
 	}
 

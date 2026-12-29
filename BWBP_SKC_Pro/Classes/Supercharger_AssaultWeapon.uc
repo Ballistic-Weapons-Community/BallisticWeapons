@@ -42,7 +42,7 @@ var bool		bLatchedOn;
 replication
 {
 	reliable if (Role==ROLE_Authority)
-		ChargeControl, ClientOverCharge, ClientSetHeat, bLatchedOn, ClientScreenStart;
+		ClientOverCharge, ClientSetHeat, bLatchedOn, ClientScreenStart;
 }
 
 
@@ -116,8 +116,10 @@ simulated event RenderOverlays( Canvas Canvas )
 simulated function bool ConsumeMagAmmo(int Mode, float Load, optional bool bAmountNeededIsMax)
 {
 
-	if (bNoMag || (BFireMode[Mode] != None && BFireMode[Mode].bUseWeaponMag == false))
+	if (BFireMode[Mode] != None && !BFireMode[Mode].bUseWeaponMag)
 		ConsumeAmmo(Mode, Load, bAmountNeededIsMax);
+	else if (bNoMag)
+		ConsumeAmmo(0, Load, bAmountNeededIsMax);
 	else
 	{
 		if (MagAmmo < Load)
@@ -165,7 +167,9 @@ simulated function AddHeat(float Amount)
 	{
 		Heatlevel = 12;
 		class'BallisticDamageType'.static.GenericHurt (Instigator, 20+Rand(40), Instigator, Instigator.Location, -vector(Instigator.GetViewRotation()) * 30000 + vect(0,0,10000), class'DT_SuperchargeOverheat');
-		ChargeControl.FireSinge(Instigator, Instigator, 1, 5);
+		// ChargeControl is the server's alone
+		if (Instigator != None && ChargeControl != None)
+			ChargeControl.FireSinge(Instigator, Instigator, 1, 5);
 	}
 }
 
@@ -229,6 +233,10 @@ function GiveTo(Pawn Other, optional Pickup Pickup)
 
 	if ( Instigator.Weapon != W )
 		W.ClientWeaponSet(bPossiblySwitch);
+
+	// MagAmmo is only replicated when it changes, so the owner needs it now, as in BallisticWeapon.GiveTo
+	if (Role == ROLE_Authority)
+		ClientSetMagAmmo(MagAmmo);
 		
 	//Disable aim for weapons picked up by AI-controlled pawns
 	bAimDisabled = default.bAimDisabled || !Instigator.IsHumanControlled();
@@ -439,11 +447,11 @@ function ServerReloadRelease(optional byte i)
 
 simulated function Destroyed()
 {
-	if (Instigator != None && AIController(Instigator.Controller) == None)
-		WeaponScreen.client=None;
+	if (WeaponScreen.Client == self)
+		WeaponScreen.Client = None;
 	if (ClawSpark1 != None)
 		ClawSpark1.Destroy();
-	if (Instigator.AmbientSound == UsedAmbientSound || Instigator.AmbientSound == VentingSound)
+	if (Instigator != None && (Instigator.AmbientSound == UsedAmbientSound || Instigator.AmbientSound == VentingSound))
 	{
 		Instigator.AmbientSound = None;
 		Instigator.SoundVolume = Instigator.default.SoundVolume;
@@ -520,7 +528,7 @@ function bool CanAttack(Actor Other)
 					Dist = VSize(Victims.location - Instigator.location);
 					if (Dist > 1900)
 						continue;
-					if (level.Game.bTeamGame && Instigator.Controller.SameTeamAs(Pawn(HitActor).Controller))
+					if (level.Game.bTeamGame && Instigator.Controller.SameTeamAs(Pawn(Victims).Controller))
 					{
 						if (B.Skill >= Rand(4) && TeamGame(level.Game) != None && TeamGame(level.Game).FriendlyFireScale > 0.1)
 							return false;
@@ -658,10 +666,9 @@ defaultproperties
     CustomCrossHairTextureName="Crosshairs.HUD.Crosshair_Cross1"
     InventoryGroup=5
     PickupClass=Class'BWBP_SKC_Pro.Supercharger_Pickup'
-
+	bNoCrosshairInScope=True
     PlayerViewOffset=(X=8.00,Y=6.50,Z=-3.50)
 	SightOffset=(X=27.50,Y=0.00,Z=4.30)
-
     AttachmentClass=Class'BWBP_SKC_Pro.Supercharger_Attachment'
     IconMaterial=Texture'BWBP_SKC_Tex.SuperCharger.SmallIcon_Super'
     IconCoords=(X2=127,Y2=31)
@@ -678,4 +685,5 @@ defaultproperties
     Skins(1)=Combiner'BW_Core_WeaponTex.M50.NoiseComb'
     Skins(2)=Combiner'BW_Core_WeaponTex.M50.NoiseComb'
     Skins(3)=Texture'BWBP_SKC_Tex.SuperCharger.Supercharger-Main'
+	AltFireHint="Melee saw (hold)"
 }

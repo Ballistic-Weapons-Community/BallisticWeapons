@@ -163,7 +163,7 @@ event ModeTick(float DT)
 	}
 	else
 	{
-		DesiredFireRate = (FMin(1.0 / (30 * (1 + 0.25*int(BW.bBerserk)) * Minigun.BarrelSpeed), 1));
+		DesiredFireRate = (FMin(1.0 / (30 * (1 + 0.25*int(BW.bBerserk)) * Minigun.BarrelSpeed * GetFireRateScale()), 1));
 		if (BW.CurrentWeaponMode == 0)
 			TraceCount = 1;
 		else
@@ -264,9 +264,10 @@ function DoTrace (Vector InitialStart, Rotator Dir)
 			
 				LastOther = Other;
 
-				if (Pawn(Other) != None)
+				// a server's rewound collision is the player it stands for
+				if (class'UnlaggedPawnCollision'.static.PawnOf(Other) != None)
 				{
-					bHitWall = ImpactEffect (HitLocation, HitNormal, HitMaterial, Other, WaterHitLoc);
+					bHitWall = ImpactEffect (HitLocation, HitNormal, HitMaterial, class'UnlaggedPawnCollision'.static.PawnOf(Other), WaterHitLoc);
 					break;
 				}
 				else if (Mover(Other) == None)
@@ -322,7 +323,7 @@ simulated function bool ImpactEffect(vector HitLocation, vector HitNormal, Mater
 
 	// Tell the attachment to spawn effects and so on
 	SendFireEffect(Other, HitLocation, HitNormal, Surf, WaterHitLoc);
-	if (!bAISilent)
+	if (!bAISilent && Instigator != None)
 		Instigator.MakeNoise(1.0);
 	return true;
 }
@@ -330,7 +331,7 @@ simulated function bool ImpactEffect(vector HitLocation, vector HitNormal, Mater
 simulated function SendFireEffect(Actor Other, vector HitLocation, vector HitNormal, int Surf, optional vector WaterHitLoc)
 {
 	super.SendFireEffect(Other, HitLocation, HitNormal, Surf, WaterHitLoc);
-	if (level.NetMode != NM_StandAlone)
+	if (level.NetMode != NM_StandAlone && Weapon != None && Weapon.ThirdPersonActor != None)
 		Z250Attachment(Weapon.ThirdPersonActor).UpdateTurnVelocity(TurnVelocity);
 }
 
@@ -342,7 +343,7 @@ function DoFireEffect()
 	local int i;
 	local float Interval, ExtraTime;
 
-	if (!bAISilent)
+	if (!bAISilent && Instigator != None)
 		Instigator.MakeNoise(1.0);
 
 	if (TraceCount > 1)
@@ -361,6 +362,9 @@ function DoFireEffect()
 		Aim += ExtraAim;
 		R = Rotator(GetFireSpread() >> Aim);
 		DoTrace(StartTrace, R);
+		// The explosive rounds can kill the shooter, which destroys the weapon
+		if (BW == None)
+			return;
 		ApplyRecoil();
 		if (i == 1)
 			MuzzleBTime = Level.TimeSeconds + ExtraTime;
@@ -370,7 +374,7 @@ function DoFireEffect()
 		ExtraAim += AimInterval;
 	}
 
-    if (Level.NetMode == NM_DedicatedServer)
+    if (Level.NetMode == NM_DedicatedServer && BW != None)
         BW.RestoreCollisions();
 
 	SetTimer(FMin(0.1, FireRate/2), false);
@@ -460,7 +464,6 @@ defaultproperties
 	MuzzleFlashClass=Class'BallisticProV55.XMV850FlashEmitter'
 	FlashScaleFactor=0.800000
 	BrassClass=Class'BWBP_OP_Pro.Brass_Z250Shell'
-	BrassOffset=(X=-50.000000,Y=-8.000000,Z=5.000000)
 	FireRecoil=64.000000
 	FirePushbackForce=150.000000
 	FireChaos=0.120000

@@ -199,7 +199,7 @@ function DoFireEffect()
 		}
 
 		HealVehicle = Vehicle(Target);
-		if ( HealVehicle != None && HealVehicle.TeamLink(Instigator.GetTeamNum()) )
+		if ( HealVehicle != None && Instigator != None && HealVehicle.TeamLink(Instigator.GetTeamNum()) )
 		{
 			AdjustedDamage = Damage * Instigator.DamageScaling * 4;
 			if (Instigator.HasUDamage())
@@ -357,6 +357,7 @@ function FlashMuzzleFlash();
 
 defaultproperties
 {
+	bPredictRecoil=False
      Damage=3
      DamageType=Class'BWBP_OP_Pro.DTProtonStreamer'
      MuzzleFlashClass=Class'BWBP_APC_Pro.ParticleFlashEmitter'

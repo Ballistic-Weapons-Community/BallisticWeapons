@@ -92,7 +92,8 @@ event ModeTick(float DT)
 		RocketsToFire = WaitTime * RocketMultiplier; //A:13 C:60
 		if (RocketsToFire > 0)
 		{
-			WaitTime = 0;
+			// keep the part of a rocket left over, or the rate depends on the tick rate
+			WaitTime -= RocketsToFire / float(RocketMultiplier);
 			FireRockets(RocketsToFire);
 		}
 	}
@@ -112,9 +113,8 @@ function DoFireEffect()
 
 function FireRockets(int RocketsToFire)
 {
-    local Vector StartTrace, X, Y, Z, Start, End, HitLocation, HitNormal;
+    local Vector StartTrace, X, Y, Z, Start;
     local Rotator Aim, R;
-	local actor Other;
 	local int i, L1, L2;
 
     Weapon.GetViewAxes(X,Y,Z);
@@ -127,11 +127,7 @@ function FireRockets(int RocketsToFire)
 
 	Aim = GetFireAim(StartTrace);
 
-	End = Start + (Vector(Aim)*MaxRange());
-	Other = Trace (HitLocation, HitNormal, End, Start, true);
-
-	if (Other != None)
-		Aim = Rotator(HitLocation-StartTrace);
+	AimProjectile(Start, StartTrace, Aim);
 
 
 	for (i=0; i<RocketsToFire && i<MRL.LoadedFrontBarrels+MRL.LoadedBackBarrels && i<BW.MagAmmo+MRL.BigMagAmmo; i++)

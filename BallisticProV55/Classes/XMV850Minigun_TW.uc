@@ -77,7 +77,7 @@ simulated event Timer()
         PlayIdle();
         ClientState = WS_ReadyToFire;
 		if (CrosshairMode != CHM_Unreal && PlayerController(Instigator.Controller) != None && PlayerController(Instigator.Controller).MyHud != None)
-			PlayerController(Instigator.Controller).MyHud.bCrosshairShow = false;
+			HideStockCrosshair(true);
 
 		if (bNeedCock)
 		{
@@ -179,4 +179,5 @@ defaultproperties
 	ItemName="XMV-850 Minigun Turret"
 	Mesh=SkeletalMesh'BW_Core_WeaponAnim.XMV850Turret_FPm'
 	DrawScale=0.350000
+	AltFireHint="Undeploy"
 }

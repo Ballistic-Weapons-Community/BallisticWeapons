@@ -55,7 +55,8 @@ event PostBeginPlay()
 	{
 		SetTimer(RegenRate, true);
 
-		if(!bDeleteMe)
+		// The game style already gives a kill reward. This bonus would go on top and ignore its max
+		if (!bDeleteMe && !class'BallisticReplicationInfo'.default.bHealthRegeneration)
 			Level.Game.AddGameModifier(Spawn(class'Rules_Regen'));
 	}
 }

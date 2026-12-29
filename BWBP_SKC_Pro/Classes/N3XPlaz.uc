@@ -55,6 +55,10 @@ simulated function bool PutDown()
 	{
 		if (bMagnetOpen)
 		{
+			// The server doesn't run PutDown for a network client's weapon, so the client has to tell it.
+			// Otherwise the magnet stays open there, with the weapon in its charged mode
+			if (Level.NetMode == NM_Client)
+				ServerWeaponSpecial(0);
 			bMagnetOpen=false;
 			AdjustMagnetProperties();
 		}
@@ -337,7 +341,7 @@ function float SuggestDefenseStyle()
 
 defaultproperties
 {
-	 ToggleSound=(Sound=Sound'BW_Core_WeaponSound.DarkStar.Dark-Close',Volume=0.500000,Radius=64.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+	 ToggleSound=(Sound=Sound'BW_Core_WeaponSound.DarkStar.Dark-Close',Volume=0.500000,Radius=64.000000,Slot=SLOT_Interact,Pitch=1.000000,batten=false)
 	 OverheatSound=Sound'BWBP_SKC_Sounds.XavPlas.Xav-Overload'
 	 VentingSound=Sound'BWBP_SKC_Sounds.M2020.M2020-IdleShield'
 	 ShieldHitSound=ProceduralSound'WeaponSounds.ShieldGun.ShieldReflection'
@@ -395,4 +399,6 @@ defaultproperties
 	 Skins(2)=Shader'BWBP_SKC_Tex.PlasAxe.PlasEdge_Shield_S1'
 	 Skins(3)=Texture'BW_Core_WeaponTex.Misc.Glass'
 	 Skins(4)=Texture'BW_Core_WeaponTex.Misc.Invisible'
+	AltFireHint="Heavy strike (hold)"
+	SpecialHint="Magnet shield on/off"
 }

@@ -71,9 +71,10 @@ simulated state HEAmmo //Explodes on human targets
 				
 					LastOther = Other;
 
-					if (Pawn(Other) != None)
+					// a server's rewound collision is the player it stands for
+					if (class'UnlaggedPawnCollision'.static.PawnOf(Other) != None)
 					{
-						bHitWall = ImpactEffect (HitLocation, HitNormal, HitMaterial, Other, WaterHitLoc);
+						bHitWall = ImpactEffect (HitLocation, HitNormal, HitMaterial, class'UnlaggedPawnCollision'.static.PawnOf(Other), WaterHitLoc);
 						break;
 					}
 					else if (Mover(Other) == None)
@@ -126,7 +127,7 @@ simulated state HEAmmo //Explodes on human targets
 
 		// Tell the attachment to spawn effects and so on
 		SendFireEffect(Other, HitLocation, HitNormal, Surf, WaterHitLoc);
-		if (!bAISilent)
+		if (!bAISilent && Instigator != None)
 			Instigator.MakeNoise(1.0);
 		return true;
 	}
@@ -134,7 +135,10 @@ simulated state HEAmmo //Explodes on human targets
 	function ApplyDamage(Actor Victim, int Damage, Pawn Instigator, vector HitLocation, vector MomentumDir, class<DamageType> DamageType)
 	{
 		super.ApplyDamage (Victim, Damage, Instigator, HitLocation, MomentumDir, DamageType);
-		
+
+		if (Victim == None)
+			return;
+
 		if (Victim.bProjTarget)
 		{
 			if (BallisticShield(Victim) != None)
@@ -159,7 +163,7 @@ simulated state IncAmmo //Radius damage on world, adds heat
 	function DoFireEffect()
 	{
 		Super.DoFireEffect();
-		if (Level.NetMode == NM_DedicatedServer)
+		if (Level.NetMode == NM_DedicatedServer && !Instigator.IsLocallyControlled())
 			FG50Machinegun(BW).AddHeat(HeatPerShot);
 	}
 	// Does something to make the effects appear
@@ -182,7 +186,7 @@ simulated state IncAmmo //Radius damage on world, adds heat
 
 		// Tell the attachment to spawn effects and so on
 		SendFireEffect(Other, HitLocation, HitNormal, Surf, WaterHitLoc);
-		if (!bAISilent)
+		if (!bAISilent && Instigator != None)
 			Instigator.MakeNoise(1.0);
 		return true;
 	}
@@ -210,7 +214,7 @@ simulated state APAmmo //No special func currently
 	function DoFireEffect()
 	{
 		Super.DoFireEffect();
-		if (Level.NetMode == NM_DedicatedServer)
+		if (Level.NetMode == NM_DedicatedServer && !Instigator.IsLocallyControlled())
 			FG50Machinegun(BW).AddHeat(HeatPerShot);
 	}
 
@@ -242,8 +246,7 @@ defaultproperties
      MuzzleFlashClass=Class'BWBP_SKC_Pro.FG50FlashEmitter'
      FlashScaleFactor=1.000000
      BrassClass=Class'BWBP_SKC_Pro.Brass_BMGInc'
-     BrassBone="tip"
-     BrassOffset=(X=-80.000000,Y=1.000000)
+     BrassBone="ejector"
 	 FireAnim="Fire"
      AimedFireAnim="SGCFireAimed"
      FireRecoil=512.000000

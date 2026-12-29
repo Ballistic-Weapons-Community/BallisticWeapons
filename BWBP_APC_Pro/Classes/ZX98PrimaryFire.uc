@@ -174,7 +174,7 @@ event ModeTick(float DT)
 	}
 	else
 	{
-		DesiredFireRate = (FMin(1.0 / (60*ZX98Weapon.BarrelSpeed), 1));
+		DesiredFireRate = (FMin(1.0 / (60*ZX98Weapon.BarrelSpeed * GetFireRateScale()), 1));
 		if (BW.CurrentWeaponMode == 0)
 			TraceCount = 1;
 		else
@@ -254,6 +254,11 @@ function DoFireEffect()
 		ExtraTime += Interval;
 		ExtraAim += AimInterval;
 	}
+
+	// Every rewind needs its restore. Without one the rewound collisions stayed where this shot put them, for everyone's shots
+    if (Level.NetMode == NM_DedicatedServer && BW != None)
+        BW.RestoreCollisions();
+
 	SetTimer(FMin(0.1, FireRate/2), false);
 
 //	SendFireEffect(none, Vector(Aim)*TraceRange.Max, StartTrace, 0);
@@ -339,7 +344,7 @@ defaultproperties
      PenetrateForce=180
      bPenetrate=True
      RunningSpeedThresh=1000.000000
-     ClipFinishSound=(Sound=Sound'BW_Core_WeaponSound.Misc.ClipEnd-1',Volume=0.800000,Radius=48.000000,bAtten=True)
+     ClipFinishSound=(Sound=Sound'BW_Core_WeaponSound.Misc.ClipEnd-1',Volume=0.800000,Radius=48.000000,batten=false)
      DryFireSound=(Sound=Sound'BW_Core_WeaponSound.Misc.DryRifle',Volume=0.700000)
      bCockAfterEmpty=True
      MuzzleFlashClass=Class'BWBP_APC_Pro.ZX98FlashEmitter'

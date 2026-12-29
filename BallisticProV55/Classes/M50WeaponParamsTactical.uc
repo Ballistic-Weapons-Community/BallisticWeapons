@@ -90,7 +90,7 @@ defaultproperties
 		Inaccuracy=(X=20,Y=20) //
 		MuzzleFlashClass=Class'BallisticProV55.XK2SilencedFlash' //
 		FlashScaleFactor=1.25
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.M50.M50FireSil',Volume=1.100000,Radius=192.000000,bAtten=True) //
+		FireSound=(Sound=Sound'BW_Core_WeaponSound.M50.M50FireSil',Volume=1.100000,Radius=192.000000,batten=false) //
 		Recoil=160.000000 //
 		Chaos=0.02 //
 		WarnTargetPct=0.200000
@@ -240,6 +240,7 @@ defaultproperties
     Begin Object Class=WeaponParams Name=TacticalParams_AdvSupp
 		//Layout core
 		LayoutName="A3 Suppressed"
+		SpecialHint="-"
 		LayoutTags="no_grenade, suppressed"
 		Weight=5
 		AllowedCamos(0)=4
@@ -268,6 +269,7 @@ defaultproperties
     Begin Object Class=WeaponParams Name=TacticalParams_AdvHolo
 		//Layout core
 		LayoutName="A3 Holo"
+		SpecialHint="Cycle laser/flashlight"
 		LayoutTags="no_grenade, lam"
 		Weight=5
 		AllowedCamos(0)=4

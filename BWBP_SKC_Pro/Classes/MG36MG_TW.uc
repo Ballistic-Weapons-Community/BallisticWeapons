@@ -15,7 +15,6 @@ var() sound		MountFireSound;
 function InitWeaponFromTurret(BallisticTurret Turret)
 {
 	bNeedCock = false;
-	Ammo[0].AmmoAmount = Turret.AmmoAmount[0];
 	if (!Instigator.IsLocallyControlled())
 		ClientInitWeaponFromTurret(Turret);
 }
@@ -34,7 +33,7 @@ simulated function PostBeginPlay()
 {
 	super.PostBeginPlay();
 	BFireMode[0].FirePushbackForce = 0;
-	BFireMode[0].BrassOffset = vect(-120,0,0);
+	BFireMode[0].BrassOffset = vect(0,0,0);
 }
 
 simulated function Notify_Undeploy ()
@@ -70,7 +69,7 @@ simulated event Timer()
         PlayIdle();
         ClientState = WS_ReadyToFire;
 		if (CrosshairMode != CHM_Unreal && PlayerController(Instigator.Controller) != None && PlayerController(Instigator.Controller).MyHud != None)
-			PlayerController(Instigator.Controller).MyHud.bCrosshairShow = false;
+			HideStockCrosshair(true);
 
 		if (bNeedCock)
 		{
@@ -247,4 +246,6 @@ defaultproperties
 	Mesh=SkeletalMesh'BWBP_SKC_Anim.MG36Turret_FPm'
 	DrawScale=0.50000
 	CollisionHeight=24.000000
+	AltFireHint="Undeploy"
+	SpecialHint="Cycle scope vision"
 }

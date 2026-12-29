@@ -178,7 +178,7 @@ simulated function Notify_HAMRShellCycle()
 		bPendingShellLoad=true;
 }
 
-function PlayFiring()
+simulated function PlayFiring()
 {
 	local int i;
 	for (i=0;i<3;i++)
@@ -212,6 +212,8 @@ simulated function Notify_Deploy ()
 		T = Trace(HitLoc, HitNorm, End, Start, true, vect(6,6,6));
 		if (T != None && VSize(HitLoc - Start) < 30)
 		{
+			if (PlayerController(Instigator.Controller) != None)
+				PlayerController(Instigator.Controller).ClientMessage("Too close to deploy!");
 			PlayIdle();
 			return;
 		}
@@ -223,6 +225,8 @@ simulated function Notify_Deploy ()
 			break;
 		if (Forward <= 45)
 		{
+			if (PlayerController(Instigator.Controller) != None)
+				PlayerController(Instigator.Controller).ClientMessage("No suitable surface to deploy on!");
 			PlayIdle();
 			return;
 		}
@@ -273,7 +277,7 @@ simulated event DrawHAMRScope (Canvas C)
 	ScaleFactor = C.SizeX/1024.0;
 	VP = Instigator.GetViewRotation().Pitch;
 	if (VP > 32768)
-		VP -= 65546;
+		VP -= 65536;
 	RefPoint = 1280 - VP * 0.0625;
 	YS = (float(C.SizeY)/C.SizeX)*512;
 
@@ -313,7 +317,7 @@ simulated event DrawHAMRScope (Canvas C)
 
 			VP = Beacons[i].Aim.Pitch;
 			if (VP > 32768)
-				VP -= 65546;
+				VP -= 65536;
 			VP *= 0.0054931640625;
 			s = VP $ "�";
 			C.TextSize(s, XL, YL);
@@ -383,6 +387,23 @@ function AttachToPawn(Pawn P)
 // AI Interface =====
 function byte BestMode()	{	return 0;	}
 
+// Fired from the shoulder the HAMR hurts its user. True when the next shot would kill a bot
+function bool BotRecoilKills()
+{
+	if (Instigator == None || Vehicle(Instigator) != None)
+		return false;
+	if (Instigator.Physics == PHYS_Falling)
+		return Instigator.Health <= 80;
+	return Instigator.Health <= 50;
+}
+
+function bool CanAttack(Actor Other)
+{
+	if (BotRecoilKills())
+		return false;
+	return Super.CanAttack(Other);
+}
+
 function float GetAIRating()
 {
 	local Bot B;
@@ -394,6 +415,9 @@ function float GetAIRating()
 	
 	if ( B == None )
 		return AIRating;
+
+	if (BotRecoilKills())
+		return 0;
 
 	Rating = Super.GetAIRating();
 
@@ -503,4 +527,6 @@ defaultproperties
 	Skins(0)=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny'
 	Skins(1)=Texture'BW_Core_WeaponTex.Artillery.Artillery_Main'
 	Skins(2)=Texture'BW_Core_WeaponTex.Artillery.Artillery_Glass'
+	AltFireHint="Deploy HAMR"
+	SpecialHint="Trajectory beacon"
 }

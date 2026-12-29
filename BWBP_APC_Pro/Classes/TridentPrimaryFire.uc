@@ -53,7 +53,7 @@ event ModeTick(float DT)
 	}
 	else
 	{
-		DesiredFireRate = (FMin(1.0 / (60*TridentWeapon.BarrelSpeed), 1));
+		DesiredFireRate = (FMin(1.0 / (60*TridentWeapon.BarrelSpeed * GetFireRateScale()), 1));
 		if (BW.CurrentWeaponMode == 0)
 			TraceCount = 1;
 		else
@@ -133,6 +133,11 @@ function DoFireEffect()
 		ExtraTime += Interval;
 		ExtraAim += AimInterval;
 	}
+
+	// Every rewind needs its restore. Without one the rewound collisions stayed where this shot put them, for everyone's shots
+    if (Level.NetMode == NM_DedicatedServer && BW != None)
+        BW.RestoreCollisions();
+
 	SetTimer(FMin(0.1, FireRate/2), false);
 
 //	SendFireEffect(none, Vector(Aim)*TraceRange.Max, StartTrace, 0);
@@ -250,7 +255,6 @@ defaultproperties
      MuzzleFlashClass=Class'BallisticProV55.M353FlashEmitter'
      FlashScaleFactor=0.700000
      BrassClass=Class'BallisticProV55.Brass_MG'
-     BrassOffset=(X=6.000000,Y=10.000000)
      AimedFireAnim="SightFire"
      FireRecoil=96.000000
      FireChaosCurve=(Points=((InVal=0,OutVal=1),(InVal=0.240000,OutVal=1),(InVal=0.350000,OutVal=1.500000),(InVal=0.660000,OutVal=2.250000),(InVal=1.000000,OutVal=3.500000)))

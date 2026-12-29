@@ -1,5 +1,5 @@
 //=============================================================================
-// CYLOAttachment.
+// ZX98Attachment
 //
 // 3rd person weapon attachment for the Crucible ZX98, M30A2's younger bro
 //
@@ -148,6 +148,7 @@ simulated function SpawnTracer(byte Mode, Vector V)
 	if ( Instigator != None && Instigator.PhysicsVolume.bWaterVolume && level.DetailMode == DM_SuperHigh && WaterTracerClass != None &&
 		 WaterTracerMode != MU_None && (WaterTracerMode == MU_Both || (WaterTracerMode == MU_Secondary && Mode != 0) || (WaterTracerMode == MU_Primary && Mode == 0)))
 	{
+		Tracer = None;
 		if (!Instigator.PhysicsVolume.TraceThisActor(WLoc, WNorm, TipLoc, V))
 			Tracer = Spawn(WaterTracerClass, self, , TipLoc, Rotator(WLoc - TipLoc));
 		if (Tracer != None)
@@ -178,8 +179,7 @@ defaultproperties
 	ReloadAnimRate=1.075000
 	CockAnimRate=1.100000
     Mesh=SkeletalMesh'BWBP_APC_Anim.ZX98_TPm'
-    RelativeLocation=(Z=1.000000)
+    RelativeLocation=(X=-13.000000,Z=6.500000)
     RelativeRotation=(Pitch=32768)
-	PrePivot=(z=-3)
-    DrawScale=0.200000
+    DrawScale=0.180000
 }

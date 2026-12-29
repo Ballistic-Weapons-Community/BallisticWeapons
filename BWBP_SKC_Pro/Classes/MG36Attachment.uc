@@ -29,9 +29,31 @@ replication
 
 simulated Event PostNetBeginPlay()
 {
+	local string Tags;
+
 	super.PostNetBeginPlay();
 	if (BallisticTurret(Instigator) != None)
 		bHidden=true;
+
+	// InitFor takes the parts a layout has from the weapon, which only the server can. A client has the layout to go by
+	if (Role < ROLE_Authority && WeaponClass != None && LayoutIndex < WeaponClass.static.GetParams().default.Layouts.Length)
+	{
+		Tags = WeaponClass.static.GetParams().default.Layouts[LayoutIndex].LayoutTags;
+		if (InStr(Tags, "gauss") == -1)
+			SetBoneScale (1, 0.0, 'Reciever');
+		if (InStr(Tags, "ar") != -1)
+			SetBoneScale (2, 0.0, 'Scope');
+		if (InStr(Tags, "gauss") != -1 || InStr(Tags, "ar") != -1)
+		{
+			SetBoneScale (3, 0.0, 'MagDrum');
+			SetBoneScale (4, 1.0, 'MagSmall');
+		}
+		else
+		{
+			SetBoneScale (3, 1.0, 'MagDrum');
+			SetBoneScale (4, 0.0, 'MagSmall');
+		}
+	}
 }
 
 simulated event PostNetReceive()
@@ -78,6 +100,12 @@ function InitFor(Inventory I)
 		myWeap = BallisticWeapon(I);
 	if (MG36Machinegun(I) != None)
 	{
+		// A new attachment of a gun that has its silencer on: after a weapon switch, or when it comes back from its turret
+		if (MG36Machinegun(I).bSilenced)
+		{
+			bSilenced=True;
+			SetBoneScale (0, 1.0, 'Silencer');
+		}
 		if (MG36Machinegun(I).bHasGauss)
 		{
 			bHasGauss=True;
@@ -189,8 +217,9 @@ simulated function SpawnTracer(byte Mode, Vector V)
 			bThisShot=true;					}
 	}
 	// Spawn a tracer
-	if (TracerClass != None && TracerMode != MU_None && (TracerMode == MU_Both && Mode == 0) &&
-		bThisShot && (TracerChance >= 1 || FRand() < TracerChance) && !bHasGauss)
+	if (TracerClass != None && TracerMode != MU_None &&
+		(TracerMode == MU_Both || (TracerMode == MU_Secondary && Mode != 0) || (TracerMode == MU_Primary && Mode == 0)) &&
+		bThisShot && (TracerChance >= 1 || FRand() < TracerChance) && !bHasGauss && !bSilenced)
 	{
 		if (Dist > 200)
 			Tracer = Spawn(TracerClass, self, , TipLoc, Rotator(V - TipLoc));
@@ -198,7 +227,7 @@ simulated function SpawnTracer(byte Mode, Vector V)
 			Tracer.Initialize(Dist);
 	}
 	// Spawn an alt tracer
-	if (TracerClassAlt != None && TracerMode != MU_None && bHasGauss)
+	if (TracerClassAlt != None && TracerMode != MU_None && bHasGauss && !bSilenced)
 	{
 		if (Dist > 200)
 			Tracer = Spawn(TracerClassAlt, self, , TipLoc, Rotator(V - TipLoc));
@@ -209,6 +238,7 @@ simulated function SpawnTracer(byte Mode, Vector V)
 	if ( Instigator != None && Instigator.PhysicsVolume.bWaterVolume && level.DetailMode == DM_SuperHigh && WaterTracerClass != None &&
 		 WaterTracerMode != MU_None && (WaterTracerMode == MU_Both || (WaterTracerMode == MU_Secondary && Mode != 0) || (WaterTracerMode == MU_Primary && Mode == 0)))
 	{
+		Tracer = None;
 		if (!Instigator.PhysicsVolume.TraceThisActor(WLoc, WNorm, TipLoc, V))
 			Tracer = Spawn(WaterTracerClass, self, , TipLoc, Rotator(WLoc - TipLoc));
 		if (Tracer != None)
@@ -228,6 +258,7 @@ defaultproperties
 	InstantMode=MU_Both
 	FlashMode=MU_Both
 	LightMode=MU_Both
+	TracerMode=MU_Both
 	TracerClass=class'BWBP_SKC_Pro.TraceEmitter_MG36Bullet'
 	TracerClassAlt=class'TraceEmitter_Gauss'
 	WaterTracerClass=class'TraceEmitter_WaterBullet'

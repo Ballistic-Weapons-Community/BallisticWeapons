@@ -66,6 +66,8 @@ var() byte							LoadoutIndex;//Which saved inventory are we on [5]
 
 var() array<int> 					LayoutIndexList;
 var() array<int> 					CamoIndexList;
+var array<string>					RowExtra;		// each row's extra string (FullInventoryList index), by its place in the whole list
+var BC_ListSearch					Search;			// the search row over the weapon list: hides rows, so the arrays above go by FullRow()
 var() bool 							bUpdatingWeapon; //dont change layout unless we click the box
 	
 var() Material 						BoxTex;
@@ -73,6 +75,9 @@ var() Material 						BoxTex;
 var ConflictLoadoutLRI 				CLRI;
 
 var bool 							bWaitingWeaps, bWaitingSkill;
+var bool							bInventoryChanged;	// The player changed something here: save and send it when the menu closes
+var bool							bUserAdd;			// AddInventory is adding what the player double clicked, not loading
+var bool							bFillingPresets;
 
 var GUIStyles 						ConflictListStyle;
 
@@ -87,6 +92,15 @@ function InitPanel()
 function ShowPanel(bool bShow)	
 {
 	super.ShowPanel(bShow);
+
+	// the in-game menu opens on this tab next time if it was the last one used
+	if (MyButton != None)
+	{
+		if (bShow)
+			class'BC_MenuMemory'.static.SetLastInGameTab(MyButton.Caption);
+		else if (class'BC_MenuMemory'.default.LastInGameTab ~= MyButton.Caption)
+			class'BC_MenuMemory'.static.SetLastInGameTab("");
+	}
 	
 	if (li_Weapons != None && li_Weapons.IsSection())
 	{
@@ -95,8 +109,13 @@ function ShowPanel(bool bShow)
 	}
 	
 	//Update menu if we're in evolution loadout
-	if (CLRI != None && CLRI.LoadoutOption == 1 && CLRI.bHasSkillInfo)
+	if (bShow && CLRI != None && CLRI.LoadoutOption == 1 && CLRI.bHasSkillInfo)
+	{
+		// The lists are rebuilt from the saved inventory: keep what has been set up since
+		if (!bWaitingWeaps && !bWaitingSkill)
+			class'ConflictLoadoutConfig'.static.UpdateSavedInventory(Inventory);
 		OnLRIAcquired();
+	}
 }
 
 function Initialize()
@@ -127,6 +146,9 @@ function Initialize()
     li_Weapons.OnDrawItem = OnDrawConflictItem;
 	li_Weapons.OnChange = InternalOnChange;
 	li_Weapons.OnDblClick = InternalOnDblClick;
+
+	if (Search == None)
+		Search = class'BC_ListSearch'.static.Create(self, lb_Weapons, li_Weapons);
 	
 	CLRI = ConflictLoadoutLRI(class'Mut_Ballistic'.static.GetBPRI(PlayerOwner().PlayerReplicationInfo));
 	
@@ -139,8 +161,14 @@ function Initialize()
 	ConfigList = new(None, game_style.default.StyleName) class'WeaponList_ConflictInventory';
 
 	//Load presets
+	// The first item added gets selected, which would load that preset over the inventory
+	bFillingPresets = true;
 	for(i=0;i<5;i++) //fixme
 	    cb_Presets.AddItem(ConfigList.PresetName[i] ,,string(i));
+	// Nothing is picked yet. With the first one shown as picked, picking it would not load it.
+	cb_Presets.MyComboBox.List.SilentSetIndex(-1);
+	cb_Presets.SetText("");
+	bFillingPresets = false;
 
 	/*M = Material(DynamicLoadObject("BWBP_Camos_Tex.SARCamos.AAS-Circle", class'Material')); //Todo, replace with a canary
 	if (M != None)
@@ -271,9 +299,12 @@ simulated function InitWeaponLists ()
 	l_Loading.Caption = "";
 	l_Loading.Hide();
 
+	if (Search != None)
+		Search.Reset();
 	li_Weapons.Clear();
 	LayoutIndexList.length = 0;
 	CamoIndexList.length = 0;
+	RowExtra.length = 0;
 	cb_WeapLayoutIndex.Clear();
 	cb_WeapCamoIndex.Clear();
 
@@ -319,6 +350,7 @@ simulated function InitWeaponLists ()
 				li_Weapons.Add("Misc",,"Mc",true);
 				LayoutIndexList.Insert(LayoutIndexList.Length, 1);
 				CamoIndexList.Insert(CamoIndexList.Length, 1);
+				RowExtra[RowExtra.Length] = li_Weapons.GetExtraAtIndex(li_Weapons.ItemCount - 1);
 			}
 			
 			CI = class<ConflictItem>(DynamicLoadObject(CLRI.FullInventoryList[i].ClassName, class'Class'));
@@ -328,6 +360,7 @@ simulated function InitWeaponLists ()
 				li_Weapons.Add(CI.default.ItemName, , string(i));
 				LayoutIndexList.Insert(LayoutIndexList.Length, 1);
 				CamoIndexList.Insert(CamoIndexList.Length, 1);
+				RowExtra[RowExtra.Length] = li_Weapons.GetExtraAtIndex(li_Weapons.ItemCount - 1);
 			}
 		}
 		
@@ -340,11 +373,13 @@ simulated function InitWeaponLists ()
                 li_Weapons.Add(class'BallisticWeaponClassInfo'.static.GetHeading(lastIndex),, "Weapon Category", true);
 				LayoutIndexList.Insert(LayoutIndexList.Length, 1);
 				CamoIndexList.Insert(CamoIndexList.Length, 1);
+				RowExtra[RowExtra.Length] = li_Weapons.GetExtraAtIndex(li_Weapons.ItemCount - 1);
             }
             
             li_Weapons.Add(CLRI.FullInventoryList[i].ItemName, , string(i));
 			LayoutIndexList.Insert(LayoutIndexList.Length, 1);
 			CamoIndexList.Insert(CamoIndexList.Length, 1);
+				RowExtra[RowExtra.Length] = li_Weapons.GetExtraAtIndex(li_Weapons.ItemCount - 1);
 			for (j=0; j < Inventory.length; j++)
 			{
 				//if (Inventory[j].ListIndex != 0)
@@ -355,11 +390,14 @@ simulated function InitWeaponLists ()
 			}
 		}
 	}
+
+	if (Search != None)
+		Search.Refresh();
 }
 
 function SaveSettings()
 {
-	local int i;
+	local int i, Slot;
 	local string iw, ic, il;
 	local class<BC_GameStyle> game_style;
 	local WeaponList_ConflictInventory ConfigList;
@@ -373,7 +411,22 @@ function SaveSettings()
 	}
 
 	ConfigList = new(None, game_style.default.StyleName) class'WeaponList_ConflictInventory';
-    ConfigList.PresetName[cb_Presets.GetIndex()] = cb_Presets.GetText();
+
+	// The slot to save to: the preset with the name in the box, else the slot picked in the box, else the last one loaded.
+	// The box has no slot picked (-1, which as an array index is the first preset) once a new name is typed into it.
+	Slot = -1;
+	for (i = 0; i < 5; i++)
+		if (ConfigList.PresetName[i] ~= cb_Presets.GetText())
+		{
+			Slot = i;
+			break;
+		}
+	if (Slot < 0)
+		Slot = cb_Presets.GetIndex();
+	if (Slot < 0 || Slot > 4)
+		Slot = Min(LoadoutIndex, 4);
+	if (cb_Presets.GetText() != "")
+		ConfigList.PresetName[Slot] = cb_Presets.GetText();
 
 	//Convert our inv into a string to store
 	for (i = 0; i < Inventory.length; i++)
@@ -391,11 +444,19 @@ function SaveSettings()
 		else
 			ic = ic $ "|" $ string(Inventory[i].CamoIndex);
 	}
-	ConfigList.SavedInventory[cb_Presets.GetIndex()] = iw;
-	ConfigList.SavedLayout[cb_Presets.GetIndex()] = il;
-	ConfigList.SavedCamo[cb_Presets.GetIndex()] = ic;
-	
+	ConfigList.SavedInventory[Slot] = iw;
+	ConfigList.SavedLayout[Slot] = il;
+	ConfigList.SavedCamo[Slot] = ic;
+
 	ConfigList.SaveConfig();
+
+	// The box shows the slot under its new name
+	LoadoutIndex = Slot;
+	bFillingPresets = true;
+	cb_Presets.MyComboBox.List.SetItemAtIndex(Slot, ConfigList.PresetName[Slot]);
+	cb_Presets.MyComboBox.List.SilentSetIndex(Slot);
+	cb_Presets.SetText(ConfigList.PresetName[Slot]);
+	bFillingPresets = false;
 }
 
 //give this function a gun, grab an array of layouts from cache, add each value to the combobox
@@ -403,30 +464,28 @@ function SaveSettings()
 // leaving the signature as it is because I'm not sure of your future intent
 function bool LoadLIFromBW(class<BallisticWeapon> BW)
 {
-	local byte GameStyleIndex;
 	local int i;
 		
 	//clear old layouts
 	cb_WeapLayoutIndex.Clear();
 	
-	GameStyleIndex = class'BallisticReplicationInfo'.default.GameStyle;
-	if (BW.default.ParamsClasses.length < GameStyleIndex)
+	if (BW.static.GetParams() == None)
 	{
 		log("Error loading item for outfitting: "$BW, 'Warning');
 		return false;
 	}
 	
-	for (i=0; i < BW.default.ParamsClasses[GameStyleIndex].default.Layouts.length; i++)
+	for (i=0; i < BW.static.GetParams().default.Layouts.length; i++)
 	{
-		if (BW.default.ParamsClasses[GameStyleIndex].default.Layouts[i].LayoutName == "")
+		if (BW.static.GetParams().default.Layouts[i].LayoutName == "")
 		{
-			if (BW.default.ParamsClasses[GameStyleIndex].default.Layouts.length == 1)
+			if (BW.static.GetParams().default.Layouts.length == 1)
 				cb_WeapLayoutIndex.AddItem("Default");
 			else
 				cb_WeapLayoutIndex.AddItem("Layout: "$string(i));
 		}
 		else
-			cb_WeapLayoutIndex.AddItem(BW.default.ParamsClasses[GameStyleIndex].default.Layouts[i].LayoutName);
+			cb_WeapLayoutIndex.AddItem(BW.static.GetParams().default.Layouts[i].LayoutName);
 	}
 	
 	return true;
@@ -436,12 +495,11 @@ function bool LoadLIFromBW(class<BallisticWeapon> BW)
 
 function bool LoadCIFromBW(class<BallisticWeapon> BW, int LayoutIndex)
 {
-	local byte GameStyleIndex;
 	local int i;
 	local array<int> AllowedCamos;
 	local byte oldCamoIndex; //oldLength
 	
-	oldCamoIndex = CamoIndexList[lb_Weapons.List.Index];
+	oldCamoIndex = CamoIndexList[FullRow()];
 	
 	//clear old layouts
 	cb_WeapCamoIndex.Clear();
@@ -455,41 +513,40 @@ function bool LoadCIFromBW(class<BallisticWeapon> BW, int LayoutIndex)
 		return true;
 	}*/
 	
-	GameStyleIndex = class'BallisticReplicationInfo'.default.GameStyle;
 
 	// weapon has no parameters for this index
-	if (BW.default.ParamsClasses.length < GameStyleIndex)
+	if (BW.static.GetParams() == None)
 	{
 		log("Error loading item for outfitting: "$BW, 'Warning');
 		return false;
 	}
 
-	AllowedCamos = BW.default.ParamsClasses[GameStyleIndex].default.Layouts[LayoutIndex].AllowedCamos;
+	AllowedCamos = BW.static.GetParams().default.Layouts[LayoutIndex].AllowedCamos;
 
 	if (AllowedCamos.Length == 0 )
 	{
-		for (i=0; i < BW.default.ParamsClasses[GameStyleIndex].default.Camos.length; i++)
+		for (i=0; i < BW.static.GetParams().default.Camos.length; i++)
 		{
-			if (BW.default.ParamsClasses[GameStyleIndex].default.Camos[i].CamoName == "")
+			if (BW.static.GetParams().default.Camos[i].CamoName == "")
 			{
-				if (BW.default.ParamsClasses[GameStyleIndex].default.Camos.length == 1)
+				if (BW.static.GetParams().default.Camos.length == 1)
 					cb_WeapCamoIndex.AddItem("None",, "0");
 				else
-					cb_WeapCamoIndex.AddItem("Camo: "$string(i),, String(BW.default.ParamsClasses[GameStyleIndex].default.Camos[i].Index));
+					cb_WeapCamoIndex.AddItem("Camo: "$string(i),, String(BW.static.GetParams().default.Camos[i].Index));
 			}
-			cb_WeapCamoIndex.AddItem(BW.default.ParamsClasses[GameStyleIndex].default.Camos[i].CamoName,, String(BW.default.ParamsClasses[GameStyleIndex].default.Camos[i].Index));
+			cb_WeapCamoIndex.AddItem(BW.static.GetParams().default.Camos[i].CamoName,, String(BW.static.GetParams().default.Camos[i].Index));
 		}
-		//cb_WeapCamoIndex.setIndex(CamoIndexList[lb_Weapons.List.Index]);
+		//cb_WeapCamoIndex.setIndex(CamoIndexList[FullRow()]);
 		cb_WeapCamoIndex.setIndex(oldCamoIndex);
 	}
 	else
 	{
 		for (i = 0; i < AllowedCamos.Length; i++)
 		{
-			cb_WeapCamoIndex.AddItem(BW.default.ParamsClasses[GameStyleIndex].default.Camos[AllowedCamos[i]].CamoName,, String(BW.default.ParamsClasses[GameStyleIndex].default.Camos[AllowedCamos[i]].Index));
-			if (oldCamoIndex == BW.default.ParamsClasses[GameStyleIndex].default.Camos[AllowedCamos[i]].Index) //these damn boxes changing sizes
+			cb_WeapCamoIndex.AddItem(BW.static.GetParams().default.Camos[AllowedCamos[i]].CamoName,, String(BW.static.GetParams().default.Camos[AllowedCamos[i]].Index));
+			if (oldCamoIndex == BW.static.GetParams().default.Camos[AllowedCamos[i]].Index) //these damn boxes changing sizes
 				cb_WeapCamoIndex.setIndex(i);			
-			//if (CamoIndexList[lb_Weapons.List.Index] == BW.default.ParamsClasses[GameStyleIndex].default.Camos[AllowedCamos[i]].Index) //these damn boxes changing sizes
+			//if (CamoIndexList[FullRow()] == BW.static.GetParams().default.Camos[AllowedCamos[i]].Index) //these damn boxes changing sizes
 			//	cb_WeapCamoIndex.setIndex(i);
 		}
 	}
@@ -500,7 +557,7 @@ function bool LoadCIFromBW(class<BallisticWeapon> BW, int LayoutIndex)
 	if (cb_WeapCamoIndex.ItemCount() > 1 && !class'BallisticReplicationInfo'.default.bNoRandomCamo)
 	{
 		cb_WeapCamoIndex.AddItem("Random",, "255");
-		if (CamoIndexList[lb_Weapons.List.Index] == 255) //these damn boxes changing sizes
+		if (CamoIndexList[FullRow()] == 255) //these damn boxes changing sizes
 			cb_WeapCamoIndex.setIndex(cb_WeapCamoIndex.ItemCount()-1);
 	}
 	
@@ -527,13 +584,11 @@ function int CountExisting(string weapon_name)
 function int GetMaxCount(class<BallisticWeapon> weapon, int LayoutIndex)
 {
 	local int base_ammo, max_ammo;
-	local byte GameStyleIndex;
 	
-	GameStyleIndex = class'BallisticReplicationInfo'.default.GameStyle;
 
 	// may have 2 of any dual wieldable handgun
 	//if (class<BallisticHandgun>(weapon) != None && class<BallisticHandgun>(weapon).default.bShouldDualInLoadout)
-	if (class<BallisticHandgun>(weapon) != None && !weapon.default.ParamsClasses[GameStyleIndex].default.Layouts[LayoutIndex].bDualBlocked)
+	if (class<BallisticHandgun>(weapon) != None && !weapon.static.GetParams().default.Layouts[LayoutIndex].bDualBlocked)
 		return 2;
 
 	// allow game styles to limit the maximum count of some weapons (used for grenades)
@@ -664,8 +719,12 @@ function bool AddInventory(string ClassName, class<actor> InvClass, string Frien
 	SpaceUsed[SectionIndex] += Size;
 	
 	i = GetInsertionPoint(WeaponClass);
-	
+
 	Inventory.Insert(i, 1);
+
+	// The initial weapon is kept as a position in this list
+	if (bUserAdd && Inventory.length > 1 && i <= class'ConflictLoadoutConfig'.static.GetSavedInitialWeaponIndex())
+		class'ConflictLoadoutConfig'.static.UpdateSavedInitialIndex(class'ConflictLoadoutConfig'.static.GetSavedInitialWeaponIndex() + 1);
 	
 	Inventory[i].ClassName = string(WeaponClass);
 	Inventory[i].Size = Size;
@@ -674,7 +733,7 @@ function bool AddInventory(string ClassName, class<actor> InvClass, string Frien
 	Inventory[i].CamoIndex = PassedCamoIndex;
 	Inventory[i].LayoutIndex = PassedLayoutIndex;
     Inventory[i].SectionIndex = SectionIndex;
-	Inventory[i].ListIndex = li_Weapons.Index;
+	Inventory[i].ListIndex = FullRow();
 	
 	A = WeaponClass.default.FireModeClass[0].default.AmmoClass.default.InitialAmount;
 
@@ -692,10 +751,38 @@ function bool AddInventory(string ClassName, class<actor> InvClass, string Frien
 		Inventory[i].Ammo = WeaponClass.default.FireModeClass[1].default.AmmoClass.default.InitialAmount $ " / " $ Inventory[i].Ammo;
 	}
 	
-	if (!CLRI.ValidateWeapon(ClassName))
+	// The saved loadout is added before the loadout info has arrived (CLRI is found on a timer), and without it
+	// every weapon came out as not allowed
+	if (CLRI != None && !CLRI.ValidateWeapon(ClassName))
 		Inventory[i].bBad = true;
 	
 	return true;
+}
+
+
+// The selected row's place in the whole list (the search hides rows): LayoutIndexList, CamoIndexList and
+// Inventory[].ListIndex go by it
+function int FullRow()
+{
+	if (Search != None)
+		return Search.FullIndex(li_Weapons.Index);
+	return li_Weapons.Index;
+}
+
+// Where a row of the whole list is shown. A row the search hides is shown again: the search is cleared
+function int ShownRow(int Full)
+{
+	local int i;
+
+	if (Search == None)
+		return Full;
+	i = Search.ShownIndex(Full);
+	if (i < 0 && Full >= 0)
+	{
+		Search.Clear();
+		i = Search.ShownIndex(Full);
+	}
+	return i;
 }
 
 // called when camo or layout index changes. presumably we're setting this for a weapon we already have
@@ -703,13 +790,18 @@ function UpdateExistingInventory(int weapon_list_index)
 {
 	local int i, clri_inv_offset;
 
-	clri_inv_offset = int(li_Weapons.GetExtraAtIndex(weapon_list_index));
+	// a place in the whole list: the row can be hidden by the search
+	if (weapon_list_index < 0 || weapon_list_index >= RowExtra.Length)
+		return;
+	clri_inv_offset = int(RowExtra[weapon_list_index]);
 
 	for (i = 0; i < Inventory.Length; ++i)
 	{
 		if (Inventory[i].ClassName != CLRI.FullInventoryList[clri_inv_offset].ClassName)
 			continue;
 
+		if (Inventory[i].CamoIndex != CamoIndexList[weapon_list_index] || Inventory[i].LayoutIndex != LayoutIndexList[weapon_list_index])
+			bInventoryChanged = true;
 		Inventory[i].CamoIndex = CamoIndexList[weapon_list_index];
 		Inventory[i].LayoutIndex = LayoutIndexList[weapon_list_index];
 
@@ -750,7 +842,13 @@ function bool InternalOnDblClick(GUIComponent Sender)
 {
 	if (Sender==li_Weapons)
 	{
-		AddInventory(string(li_Weapons.GetObject()), class<Actor>(li_Weapons.GetObject()), li_Weapons.Get(), LayoutIndexList[li_Weapons.Index], int(cb_WeapCamoIndex.getExtra()));
+		// Rows drawn as disabled are weapons the other team gets: the server would take them out again
+		if (li_Weapons.Index < 0 || li_Weapons.IsSection() || (CLRI != None && !CLRI.CanUseWeaponAtIndex(int(li_Weapons.GetExtra()))))
+			return true;
+		bUserAdd = true;
+		if (AddInventory(string(li_Weapons.GetObject()), class<Actor>(li_Weapons.GetObject()), li_Weapons.Get(), LayoutIndexList[FullRow()], int(cb_WeapCamoIndex.getExtra())))
+			bInventoryChanged = true;
+		bUserAdd = false;
 	}
 
 	return true;
@@ -758,14 +856,20 @@ function bool InternalOnDblClick(GUIComponent Sender)
 
 function int GetClickedInventoryIndex()
 {
-    local int i, X, ItemSize;
+    local int i, X, ItemSize, MyX, SlotWidth;
+    local float ScaleFactor;
 
-    X = Box_Inventory.Bounds[0];
+    // The items are drawn inside a border, see DrawInventory
+    ScaleFactor = float(Controller.ResX)/1600;
+    MyX = Box_Inventory.Bounds[0] + 24*ScaleFactor;
+    SlotWidth = (Box_Inventory.ActualWidth() - 48*ScaleFactor) / MaxInventorySize;
+
+    X = MyX;
 
     // main items
     for (i = 0; i < Inventory.length && Inventory[i].SectionIndex == MAIN_SECTION_INDEX; i++)
     {
-        ItemSize = (Box_Inventory.ActualWidth()/MaxInventorySize) * Inventory[i].Size;
+        ItemSize = SlotWidth * Inventory[i].Size;
 
         if (Controller.MouseX > X && Controller.MouseX < X + ItemSize)
         {
@@ -774,12 +878,12 @@ function int GetClickedInventoryIndex()
         X += ItemSize;
     }
 
-    X = Box_Inventory.Bounds[0] + (Box_Inventory.ActualWidth() / MaxInventorySize) * SectionSizes[MAIN_SECTION_INDEX];
+    X = MyX + SlotWidth * SectionSizes[MAIN_SECTION_INDEX];
 
     // sub items - use offset
     while (i < Inventory.Length) // unrealscript won't handle a for loop with an empty initializer, lol
     {
-        ItemSize = (Box_Inventory.ActualWidth()/MaxInventorySize) * Inventory[i].Size;
+        ItemSize = SlotWidth * Inventory[i].Size;
 
         if (Controller.MouseX > X && Controller.MouseX < X + ItemSize)
             return i;
@@ -803,11 +907,12 @@ function bool InternalOnClick(GUIComponent Sender)
         if (i < Inventory.Length)
 		{
 		    class'ConflictLoadoutConfig'.static.UpdateSavedInitialIndex(i);
+			bInventoryChanged = true;
 			if (Inventory[i].ListIndex != 0) //Open this item in the list
 			{
 				LayoutIndexList[Inventory[i].ListIndex] = Inventory[i].LayoutIndex;
 				CamoIndexList[Inventory[i].ListIndex] = Inventory[i].CamoIndex;
-				li_Weapons.setIndex(Inventory[i].ListIndex); 
+				li_Weapons.setIndex(ShownRow(Inventory[i].ListIndex));
 			}
 		}
 		return true;
@@ -830,6 +935,9 @@ function bool InternalOnClick(GUIComponent Sender)
 		SpaceUsed[MAIN_SECTION_INDEX] = 0;
         SpaceUsed[SUB_SECTION_INDEX] = 0;
 
+		class'ConflictLoadoutConfig'.static.UpdateSavedInitialIndex(0);
+		bInventoryChanged = true;
+
         return true;
 	}
 	
@@ -844,7 +952,7 @@ function bool InternalOnClick(GUIComponent Sender)
 
 function bool InternalOnRightClick(GUIComponent Sender)
 {
-	local int i;
+	local int i, j;
 
 	//Figure out which currently existing item the player clicked on and then remove it.
 	if (Sender == Box_Inventory)
@@ -855,6 +963,14 @@ function bool InternalOnRightClick(GUIComponent Sender)
         {
 			SpaceUsed[Inventory[i].SectionIndex] -= Inventory[i].Size;
 			Inventory.Remove(i, 1);
+
+			// The initial weapon is kept as a position in this list
+			j = class'ConflictLoadoutConfig'.static.GetSavedInitialWeaponIndex();
+			if (i < j)
+				class'ConflictLoadoutConfig'.static.UpdateSavedInitialIndex(j - 1);
+			else if (i == j)
+				class'ConflictLoadoutConfig'.static.UpdateSavedInitialIndex(0);
+			bInventoryChanged = true;
         }
 
         return true;
@@ -921,12 +1037,12 @@ function InternalOnChange(GUIComponent Sender)
 				bUpdatingWeapon=true;
 				BW = class<BallisticWeapon>(li_Weapons.GetObject());
 				Pic_Weapon.Image = BW.default.BigIconMaterial;
-				tb_Desc.SetContent(BW.static.GetShortManual(LayoutIndexList[lb_Weapons.List.Index]));
-				//log("Loading layout of gun at loc "$lb_Weapons.List.Index$" with "$LayoutIndexList[lb_Weapons.List.Index]); 
+				tb_Desc.SetContent(BW.static.GetShortManual(LayoutIndexList[FullRow()]));
+				//log("Loading layout of gun at loc "$lb_Weapons.List.Index$" with "$LayoutIndexList[FullRow()]); 
 				LoadLIFromBW(BW);
-				cb_WeapLayoutIndex.setIndex(LayoutIndexList[lb_Weapons.List.Index]);
-				LoadCIFromBW(BW, LayoutIndexList[lb_Weapons.List.Index]);
-				//cb_WeapCamoIndex.setIndex(CamoIndexList[lb_Weapons.List.Index]);
+				cb_WeapLayoutIndex.setIndex(LayoutIndexList[FullRow()]);
+				LoadCIFromBW(BW, LayoutIndexList[FullRow()]);
+				//cb_WeapCamoIndex.setIndex(CamoIndexList[FullRow()]);
 				cb_WeapLayoutIndex.SetVisibility(true);
 				cb_WeapCamoIndex.SetVisibility(true);
 				bUpdatingWeapon=false;
@@ -956,19 +1072,19 @@ function InternalOnChange(GUIComponent Sender)
 					Pic_Weapon.Image = BW.default.BigIconMaterial;
 					tb_Desc.SetContent(BW.static.GetShortManual());
 					li_Weapons.SetObjectAtIndex(li_Weapons.Index, BW);
-					if (LayoutIndexList[li_Weapons.Index] == 0 && CamoIndexList[li_Weapons.Index] == 0) //check if initial load came with set layout
+					if (LayoutIndexList[FullRow()] == 0 && CamoIndexList[FullRow()] == 0) //check if initial load came with set layout
 					{
 						LoadLIFromBW(BW);
-						LayoutIndexList[li_Weapons.Index] = cb_WeapLayoutIndex.getIndex();
+						LayoutIndexList[FullRow()] = cb_WeapLayoutIndex.getIndex();
 						LoadCIFromBW(BW, cb_WeapLayoutIndex.getIndex());
 					}
 					else
 					{
 						LoadLIFromBW(BW);
-						cb_WeapLayoutIndex.setIndex(LayoutIndexList[li_Weapons.Index]);
-						LoadCIFromBW(BW, LayoutIndexList[li_Weapons.Index]);
+						cb_WeapLayoutIndex.setIndex(LayoutIndexList[FullRow()]);
+						LoadCIFromBW(BW, LayoutIndexList[FullRow()]);
 					}
-					CamoIndexList[li_Weapons.Index] = cb_WeapCamoIndex.getIndex();
+					CamoIndexList[FullRow()] = cb_WeapCamoIndex.getIndex();
 					cb_WeapLayoutIndex.SetVisibility(true);
 					cb_WeapCamoIndex.SetVisibility(true);
 					bUpdatingWeapon=false;
@@ -980,30 +1096,30 @@ function InternalOnChange(GUIComponent Sender)
 	{
 		if (li_Weapons.GetObject() != None && class<BallisticWeapon>(li_Weapons.GetObject()) != None && !bUpdatingWeapon)
 		{
-			LayoutIndexList[li_Weapons.Index] = cb_WeapLayoutIndex.getIndex();
+			LayoutIndexList[FullRow()] = cb_WeapLayoutIndex.getIndex();
 			if (class<BallisticWeapon>(li_Weapons.GetObject()) != None)
 			{
 				BW = class<BallisticWeapon>(li_Weapons.GetObject());
-				LoadCIFromBW(BW, LayoutIndexList[li_Weapons.Index]);
+				LoadCIFromBW(BW, LayoutIndexList[FullRow()]);
 				tb_Desc.SetContent(BW.static.GetShortManual(cb_WeapLayoutIndex.getIndex()));
 			}
 			//log("Setting layout index of gun at loc "$li_Weapons.Index$" to "$cb_WeapLayoutIndex.getIndex()); 
 
-			UpdateExistingInventory(li_Weapons.Index);
+			UpdateExistingInventory(FullRow());
 		}
 	}	
 	else if (Sender == cb_WeapCamoIndex )
 	{
 		if (li_Weapons.GetObject() != None && class<BallisticWeapon>(li_Weapons.GetObject()) != None && !bUpdatingWeapon)
 		{
-			CamoIndexList[li_Weapons.Index] = int(cb_WeapCamoIndex.getExtra());
+			CamoIndexList[FullRow()] = int(cb_WeapCamoIndex.getExtra());
 			//log("Setting camo index of gun at loc "$li_Weapons.Index$" to "$cb_WeapCamoIndex.getExtra()); 
 
-			UpdateExistingInventory(li_Weapons.Index);
+			UpdateExistingInventory(FullRow());
 		}
 	}
 	//Grab the preset data, parse it, try and shove it in our inventory
-	else if (Sender == cb_Presets && cb_Presets.GetExtra() != "") 
+	else if (Sender == cb_Presets && !bFillingPresets && cb_Presets.GetExtra() != "")
 	{
 		game_style = class'BallisticGameStyles'.static.GetReplicatedStyle();
 
@@ -1040,10 +1156,18 @@ function InternalOnChange(GUIComponent Sender)
 				AddInventory(string(CI), CI, CI.default.ItemName, 0, 0);
 			}
 		}
+		// rows by their place in the whole list
+		if (Search != None)
+			Search.ShowAll();
 		for (j=0; j < Inventory.length; j++)
 		{
 			Inventory[j].ListIndex=li_Weapons.FindIndex(Inventory[j].Title);
 		}
+		if (Search != None)
+			Search.Refresh();
+		// A preset has no initial weapon of its own
+		class'ConflictLoadoutConfig'.static.UpdateSavedInitialIndex(0);
+		bInventoryChanged = true;
 		//Tie our inventory to the list if possible
 		/*for (i=0; i < li_Weapons.length; i++)
 		{
@@ -1060,8 +1184,15 @@ function InternalOnChange(GUIComponent Sender)
 event Closed( GUIComponent Sender, bool bCancelled )
 {
 	Super.Closed(Sender, bCancelled);
-	
-	UpdateInventory();
+
+	// Only save and send what the player changed here. The inventory on show is the saved one as far as it fits this
+	// server's style and lists, or nothing at all before the lists have arrived: saving that on every close of the
+	// ESC menu loses weapons from the saved loadout.
+	if (bInventoryChanged && !bWaitingWeaps && !bWaitingSkill)
+	{
+		bInventoryChanged = false;
+		UpdateInventory();
+	}
 }
 
 function UpdateInventory()
@@ -1071,7 +1202,8 @@ function UpdateInventory()
 
 	class'ConflictLoadoutConfig'.static.UpdateSavedInventory(Inventory);
 
-	CLRI.OnInventoryUpdated();
+	if (CLRI != None)
+		CLRI.OnInventoryUpdated();
 }
 
 //=========================================================
@@ -1454,7 +1586,7 @@ defaultproperties
          WinWidth=0.180000
          TabOrder=1
          OnClick=MidGameTab_Conflict.InternalOnClick
-         OnKeyEvent=CancelButton.InternalOnKeyEvent
+         OnKeyEvent=BSaveButton.InternalOnKeyEvent
      End Object
      bSave=GUIButton'BallisticProV55.MidGameTab_Conflict.BSaveButton'
 	 
@@ -1465,7 +1597,7 @@ defaultproperties
          WinWidth=0.180000
          TabOrder=1
          OnClick=MidGameTab_Conflict.InternalOnClick
-         OnKeyEvent=CancelButton.InternalOnKeyEvent
+         OnKeyEvent=BClearButton.InternalOnKeyEvent
      End Object
      bClear=GUIButton'BallisticProV55.MidGameTab_Conflict.BClearButton'
 	 
@@ -1476,7 +1608,7 @@ defaultproperties
          WinWidth=0.180000
          TabOrder=1
          OnClick=MidGameTab_Conflict.InternalOnClick
-         OnKeyEvent=CancelButton.InternalOnKeyEvent
+         OnKeyEvent=BStatButton.InternalOnKeyEvent
      End Object
      bStats=GUIButton'BallisticProV55.MidGameTab_Conflict.BStatButton'
 

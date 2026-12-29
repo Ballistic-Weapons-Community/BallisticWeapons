@@ -27,7 +27,7 @@ defaultproperties
 	Begin Object Class=FireParams Name=ArenaPrimaryFireParams
 		FireInterval=0.210000
 		FireEndAnim=
-		AimedFireAnim='SightFire'
+		AimedFireAnim="SightFire"
 		FireAnimRate=1.8	
 		FireEffectParams(0)=InstantEffectParams'ArenaPrimaryEffectParams'
 	End Object
@@ -63,7 +63,7 @@ defaultproperties
 		FireInterval=0.700000
 		AmmoPerFire=0
 		FireAnim="FireAlt"
-		AimedFireAnim='FireAlt'
+		AimedFireAnim="FireAlt"
 		FireEndAnim=	
 		FireEffectParams(0)=ShotgunEffectParams'ArenaSecondaryEffectParams'
 	End Object	

@@ -16,7 +16,7 @@ defaultproperties
 		HookStopFactor=1.700000
 		BotRefireRate=0.99
 		WarnTargetPct=0.3
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.M763.M763Swing',Volume=0.5,Radius=12.000000,bAtten=True)
+		FireSound=(Sound=Sound'BW_Core_WeaponSound.M763.M763Swing',Volume=0.5,Radius=12.000000,batten=false)
 	End Object
 	
 	Begin Object Class=FireParams Name=ArenaPrimaryFireParams
@@ -41,7 +41,7 @@ defaultproperties
 		HookPullForce=100.000000
 		BotRefireRate=0.99
 		WarnTargetPct=0.5
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.M763.M763Swing',Volume=0.5,Radius=12.000000,bAtten=True)
+		FireSound=(Sound=Sound'BW_Core_WeaponSound.M763.M763Swing',Volume=0.5,Radius=12.000000,batten=false)
 	End Object
 	
 	Begin Object Class=FireParams Name=ArenaSecondaryFireParams
@@ -99,6 +99,7 @@ defaultproperties
 		Weight=10
 		//Visual
 		LayoutMesh=SkeletalMesh'BWBP_OP_Anim.CivShield_FPm'
+		AttachmentMesh=SkeletalMesh'BWBP_OP_Anim.CivShield_TPm'
 		//Stats
 		PlayerSpeedFactor=0.95
         MagAmmo=1
@@ -116,6 +117,7 @@ defaultproperties
 		Weight=10
 		//Visual
 		LayoutMesh=SkeletalMesh'BWBP_OP_Anim.JunkShield_FPm'
+		AttachmentMesh=SkeletalMesh'BWBP_OP_Anim.JunkShield_TPm'
 		//Stats
 		PlayerSpeedFactor=0.95
         MagAmmo=1

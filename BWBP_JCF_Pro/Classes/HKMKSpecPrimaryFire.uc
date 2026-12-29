@@ -151,17 +151,16 @@ defaultproperties
      bPenetrate=True
      MuzzleFlashClass=Class'BallisticProV55.XK2FlashEmitter'
      BrassClass=Class'BallisticProV55.Brass_Pistol'
-     BrassOffset=(X=-14.000000,Z=-5.000000)
      FireRecoil=192.000000
      FireChaos=0.250000
      XInaccuracy=96.000000
      YInaccuracy=96.000000
-     //SilencedFireSound=(Sound=Sound'BWBP_JCF_Sounds.MK23.MkFire_2',Volume=1.500000,Radius=24.000000,bAtten=True)
+     //SilencedFireSound=(Sound=Sound'BWBP_JCF_Sounds.MK23.MkFire_2',Volume=1.500000,Radius=24.000000,batten=false)
      //BallisticFireSound=(Sound=Sound'BWBP_JCF_Sounds.MK23.MkFire_1',Volume=1.000000)
      bPawnRapidFireAnim=True
 	 FireEndAnim=
      FireAnimRate=2
-	 AimedFireAnim='SightFire'
+	 AimedFireAnim="SightFire"
      FireRate=0.20000
      AmmoClass=Class'BWBP_JCF_Pro.Ammo_HKMKSpecBullets'
      ShakeRotMag=(X=64.000000,Y=32.000000)

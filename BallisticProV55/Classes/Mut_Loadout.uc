@@ -172,11 +172,15 @@ function ModifyPlayer(Pawn Other)
 					SpawnAmmo(W.default.FireModeClass[1].default.AmmoClass, Other);
 			}
 		}
+		// Nothing puts a weapon in a bot's hands when it is given one: it takes the best of these now, as it does
+		// after the game's own default inventory. Otherwise its first decision is made without one.
+		if (Other.Weapon == None && Other.PendingWeapon == None)
+			Other.Controller.ClientSwitchToBestWeapon();
 	}
 	else if (Other.Controller != None && PlayerController(Other.Controller) != None)
 		for (i=0;i<COIPond.length;i++)
 			if (COIPond[i].PC == Other.Controller)
-			{	COIPond[i].ClientStartLoadout();	return;	}
+			{	COIPond[i].StartLoadout();	return;	}
 }
 // Use the console command "Mutate Loadout" to open the loadout menu
 function Mutate(string MutateString, PlayerController Sender)
@@ -235,8 +239,10 @@ function ChangeLoadout (Pawn P, out string Stuff[5], optional string OldStuff[5]
 	}
 }
 // Makes sure client loadout is allowed, then cleans stuff out the inventory and adds the new weapons
-function OutfitPlayer(Pawn Other, string Stuff[5], optional string OldStuff[5])
+function OutfitPlayer(Pawn Other, out string Stuff[5], optional string OldStuff[5])
 {
+	local string Granted[5];
+	local int g;
 	local int i;
 	local class<weapon> W;
 
@@ -246,6 +252,9 @@ function OutfitPlayer(Pawn Other, string Stuff[5], optional string OldStuff[5])
 	for (i=0;i<5;i++)
 		if (!ValidateWeapon(Stuff[i], i, Other.PlayerReplicationInfo))
 			Stuff[i] = GetValidWeapon(i, Other.PlayerReplicationInfo);
+	// What the player gets. The caller wants it back: ChangeLoadout blanks the entries of weapons that stay.
+	for (g=0;g<5;g++)
+		Granted[g] = Stuff[g];
 	// Clean out other weapons...
 	ChangeLoadout(Other, Stuff, OldStuff);
 	// Now spawn it all
@@ -282,6 +291,8 @@ function OutfitPlayer(Pawn Other, string Stuff[5], optional string OldStuff[5])
 		else
 			i--;
 	}
+	for (g=0;g<5;g++)
+		Stuff[g] = Granted[g];
 }
 static function Weapon SpawnWeapon(class<weapon> newClass, Pawn P)
 {
@@ -307,6 +318,15 @@ function class<Weapon> MyDefaultWeapon()
 function Class<Inventory> GetInventoryClass(string InventoryClassName)
 {
 	return None;
+}
+
+// Last Man Standing hands everybody its stock arsenal at each spawn. Players here carry what they chose, so that isn't
+// swapped for Ballistic weapons: as stock weapons it's turned down in CheckReplacement
+function string GetInventoryClassOverride(string InventoryClassName)
+{
+	if (Level.Game.IsA('xLastManStandingGame'))
+		return Super(Mutator).GetInventoryClassOverride(InventoryClassName);
+	return Super.GetInventoryClassOverride(InventoryClassName);
 }
 
 function PostBeginPlay()

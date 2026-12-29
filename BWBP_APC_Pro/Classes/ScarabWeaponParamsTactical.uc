@@ -17,7 +17,7 @@ defaultproperties
 		LimbMult=1.0
         BotRefireRate=0.4
         WarnTargetPct=0.75	
-        FireSound=(Sound=Sound'BWBP_APC_Sounds.CruGren.CruGren-Throw',Radius=32.000000,bAtten=True)
+        FireSound=(Sound=Sound'BWBP_APC_Sounds.CruGren.CruGren-Throw',Radius=32.000000,batten=false)
     End Object
 
     Begin Object Class=FireParams Name=TacticalPrimaryFireParams
@@ -40,7 +40,7 @@ defaultproperties
 		HeadMult=1.0
 		LimbMult=1.0
 		WarnTargetPct=0.500000
-		FireSound=(Sound=Sound'BWBP_APC_Sounds.CruGren.CruGren-Throw',Radius=32.000000,bAtten=True)
+		FireSound=(Sound=Sound'BWBP_APC_Sounds.CruGren.CruGren-Throw',Radius=32.000000,batten=false)
     End Object
     
     Begin Object Class=FireParams Name=TacticalSecondaryFireParams
@@ -80,6 +80,10 @@ defaultproperties
 		PlayerSpeedFactor=1.000000
         MagAmmo=1
         InventorySize=1
+		// Same throw modes as the other Tactical grenades
+		WeaponModes(0)=(ModeName="Fixed Throw",ModeID="WM_None",Value=1.00)
+		WeaponModes(1)=(ModeName="Charged Throw",ModeID="WM_None",Value=0.00)
+		WeaponModes(2)=(bUnavailable=True)
         RecoilParams(0)=RecoilParams'UniversalRecoilParams'
         AimParams(0)=AimParams'UniversalAimParams'
 		FireParams(0)=FireParams'TacticalPrimaryFireParams'

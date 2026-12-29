@@ -13,7 +13,7 @@ var   bool			bHitPlayer;
 
 simulated function InitParams()
 {
-    WeaponClass.default.ParamsClasses[class'BallisticReplicationInfo'.default.GameStyle].static.OverrideProjectileParams(self, 1);
+    WeaponClass.static.GetParams().static.OverrideProjectileParams(self, 1);
 }
 
 simulated function InitProjectile ()
@@ -57,7 +57,8 @@ simulated function ProcessTouch (Actor Other, vector HitLocation)
 	bHitPlayer = true;
 
 	SetLocation(HitLocation);
-	Velocity = Normal(HitLocation-Other.Location)*100;
+	if (Other != None)
+		Velocity = Normal(HitLocation-Other.Location)*100;
 }
 
 function TakeBack(Pawn Other)

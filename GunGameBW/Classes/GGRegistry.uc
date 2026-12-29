@@ -98,15 +98,41 @@ function Timer()
                          NoAmmoSwitch = None;
                     }
 
+                    //A level weapon that removes itself when it is used up (hand grenades) was gone from the inventory, so there was
+                    //nothing to give ammo to and the player was left without it for the rest of the level: give it again and switch
+                    //back to it at the next call. Not in a turret or vehicle, which has its own inventory
+                    if ( NewWeaponClass != None && xPawn(User.Pawn) != None && User.Pawn.FindInventoryType(NewWeaponClass) == None )
+                    {
+                         User.Pawn.CreateInventory( string(NewWeaponClass) );
+                         if ( User.Pawn.FindInventoryType(NewWeaponClass) != None )
+                         {
+                              SetGrenades( Weapon(User.Pawn.FindInventoryType(NewWeaponClass)) );
+                              NoAmmoSwitch = NewWeaponClass;
+                         }
+                    }
+
                     if ( !bUpdateAmmo )
                     {
                          for (Inv=User.Pawn.Inventory; Inv!= None; Inv=Inv.Inventory)
                          {
                               if ( Weapon(Inv) != None && ( Inv.Class == NewWeaponClass || Inv.Class == StandardWeapon ) )  //Supply new weapon and stad weapon only
                               {
+                                   //A used up hand grenade stays in the inventory until its throw is over. Filling it up here put a second
+                                   //grenade in the same hand, so leave it alone, it gets handed out again once it's gone
+                                   if ( BallisticHandGrenade(Inv) != None && !Weapon(Inv).HasAmmo()
+                                        && Level.TimeSeconds < BallisticHandGrenade(Inv).LastFireTime + 2.0 )
+                                        continue;
+
                                    //If a weapon has gone out of ammo, rather unlikely but possible (Redeemer), then auto-switch back to it after maxing out ammo
                                    if ( !Weapon(Inv).HasAmmo() )
                                         NoAmmoSwitch = Weapon(Inv).Class;
+
+                                   if ( BallisticHandGrenade(Inv) != None )
+                                   {
+                                        if ( !Weapon(Inv).HasAmmo() )
+                                             SetGrenades( Weapon(Inv) );
+                                        continue;
+                                   }
 
                                    for ( FireMode=0; FireMode<Weapon(Inv).NUM_FIRE_MODES; FireMode++  )
                                    {
@@ -128,6 +154,19 @@ function Timer()
                               ClientSetWeapon(NoAmmoSwitch);
 
                          NoAmmoSwitch = None;
+                    }
+
+                    //A level weapon that removed itself when it was used up (hand grenades) is out of ammo too
+                    if ( NewWeaponClass != None && NewWeaponClass != StandardWeapon && PlayerPRI.GunLevel != 1 && xPawn(User.Pawn) != None
+                         && User.Pawn.FindInventoryType(NewWeaponClass) == None && NoProjectiles(NewWeaponClass) )
+                    {
+                         PlayerPRI.AdjustLevel( -1 );
+
+                         if ( GG != None )
+                              GG.SetEquipment(PlayerPRI, User.Pawn);
+                         else
+                              TGG.SetEquipment(PlayerPRI, User.Pawn);
+                         return;
                     }
 
                     for (Inv=User.Pawn.Inventory; Inv!= None; Inv=Inv.Inventory)
@@ -186,6 +225,23 @@ function Timer()
           bUpdateAmmo = false;
 
      bBlocked = false;  //Unblock AmmoCheck, set by (Team)GunGameInfo
+}
+
+//Every spawn, level up and resupply gives a hand grenade the starting amount of its ammo class, whatever was left over
+function SetGrenades(Weapon W)
+{
+     local Ammunition A;
+
+     if ( BallisticHandGrenade(W) == None || W.Instigator == None )
+          return;
+
+     A = Ammunition( W.Instigator.FindInventoryType(W.GetAmmoClass(0)) );
+
+     if ( A != None )
+     {
+          A.AmmoAmount = A.InitialAmount;
+          A.NetUpdateTime = Level.TimeSeconds - 1;
+     }
 }
 
 //This function decides whether to downgrade player's GunLevel by checking if there are any projectiles alive fired by this player.
@@ -290,6 +346,18 @@ function ClientSetWeapon(class<Weapon> W)
           User.ClientSetWeapon(W);
 }
 
+//Weapon switch for a player who has just spawned.
+//A remote player's client has neither the new pawn nor its weapons yet when this is sent, so Controller.ClientSetWeapon
+//would read a None Pawn there (Accessed None warning) and do nothing. The new weapon's own ClientWeaponSet brings it up
+//on that client once it arrives. Bots and a listen server's own player have their pawn already and still get the switch.
+function SpawnSetWeapon(class<Weapon> W)
+{
+     if ( PlayerController(User) != None && Viewport(PlayerController(User).Player) == None )
+          return;
+
+     ClientSetWeapon(W);
+}
+
 function DisposeOfWeapon(Weapon Trash, class<Weapon> W)
 {
      GunSwitchTime = Level.TimeSeconds;
@@ -326,7 +394,7 @@ function TimerPop(VolumeTimer T)
           if ( VT.TimerFrequency != 0.1 )  //Reset timer frequency
                VT.TimerFrequency = 0.1;
 
-          if ( User.Pawn.Weapon.Class != NewWeaponTPop )
+          if ( User.Pawn.Weapon == None || User.Pawn.Weapon.Class != NewWeaponTPop )
           {
                if ( OldWeapons[OldWeaponsLengthTPop-1] != None )
                     OldWeapons[OldWeaponsLengthTPop-1].HolderDied();  //Release last shot

@@ -107,10 +107,48 @@ if all recoil is bound to the view, the server will simply use the player's look
 and thus will be updated at the same time as the request to shoot is received by the server
 */
 var private float               ViewBindFactor;            	// Amount to bind recoil offsetting to view.
+var private bool                bOverrideADSViewBind;       // Use ADSViewBindOverride instead of Params.ADSViewBindFactor.
+var private float               ADSViewBindOverride;        // Per weapon ADS view bind (e.g. an alternate scope). Params are shared by every weapon, so don't write to them.
 
 // State
 var private float               LastRecoilTime;             // Last time at which recoil was added
 var private ERecoilState		MoveState;
+
+//=============================================================================
+// PREDICTION
+//
+// The owner's machine adds the recoil of its own shots as it fires them, the way the server will a moment later.
+// It used to wait for the server's numbers, so the kick of a shot came a round trip after it: 60 ms at 60 ping,
+// 200 ms at 200. The random part of a shot comes from the weapon's RecoilSeed and the shot's number, so both
+// machines draw the same. The server still sends its numbers for every shot. Where they differ from what was
+// predicted the difference is eased in, and shots that were not predicted are taken from them as before.
+// Without view decline the difference goes on the gun only. The view got its kick already, and moving it again
+// pulled the player's aim down in the middle of a burst.
+//
+// A fire mode is predicted when its bPredictRecoil is set (BallisticFire.ShakeView). The server then aims the
+// unbound part of the recoil as it is now, not as it was a round trip ago (BallisticWeapon.GetPastFireRot).
+//=============================================================================
+struct PredictedShot
+{
+	var int			Count;
+	var int			Recoil;
+	var Rotator		Pivot;
+	var float		Time;
+};
+var private int					ShotCount;					// Shots that added recoil. The owner's machine counts its own, and takes the server's when they part
+var private bool				bPredicting;				// Owner's machine: running the recoil itself, since a shot it predicted
+var private PredictedShot		Predicted[16];				// Owner's machine: where its last predicted shots took the recoil, at ShotCount & 15
+var private bool				bOwnerPredicts;				// Server: the owner's machine predicted the last shot that added recoil
+var private int					ServerCount;				// Owner's machine: the shot the server's last numbers were for
+var private float				RoundTrip;					// Owner's machine: how long the server's numbers for a predicted shot took
+var private bool				bEarlyShot;					// Owner's machine: the server's numbers for a shot came before the shot itself (low ping). They wait for it here
+var private int					EarlyRecoil;
+var private Rotator				EarlyPivot;
+var private float				EarlyShiftTime;
+var private float				EarlyTime;					// When they came
+const EARLY_SHOT_WAIT			= 0.2;						// How long they wait before the shot is taken as one only the server fired
+const RECOIL_TOLERANCE_DIV		= 64;						// Predicted and server's recoil amounts within MaxRecoil / this agree
+const PIVOT_TOLERANCE			= 16;						// Predicted and server's pivots within this agree (0.09 degrees)
 
 // Replication
 // var private bool                bForceUpdate;               // Forces ApplyAimToView call to recalculate recoil (set after ReceiveNetRecoil)
@@ -162,6 +200,8 @@ final function bool ShouldUpdateView()
 
 final function Cleanup()
 {
+	local int i;
+
 	BW = None;
 	Level = None;
 
@@ -180,6 +220,8 @@ final function Cleanup()
 	Target.YRand = 0;
 
 	ViewBindFactor = 0;
+	bOverrideADSViewBind = false;
+	ADSViewBindOverride = 0;
 
 	LastRecoilTime = 0;
 
@@ -192,6 +234,15 @@ final function Cleanup()
 
 	AdjustmentPhase = 0;
 	AdjustmentTime = 0;
+
+	ShotCount = 0;
+	bPredicting = false;
+	bOwnerPredicts = false;
+	ServerCount = 0;
+	RoundTrip = 0;
+	bEarlyShot = false;
+	for (i = 0; i < ArrayCount(Predicted); i++)
+		Predicted[i].Count = 0;
 
 	//bForceUpdate = false;
 }
@@ -247,6 +298,10 @@ final function UpdateRecoil(float dt)
 {
 	LastPivot = CurrentPivot;
 
+	// this machine never fired the shot the server told it about
+	if (bEarlyShot && (Level.TimeSeconds - EarlyTime > EARLY_SHOT_WAIT || !BW.OwnShotDue()))
+		TakeServerRecoil(ServerCount, EarlyRecoil, EarlyPivot, EarlyShiftTime);
+
 	// update shift to desired target value
 	if (ShouldShift())
 	{
@@ -261,30 +316,31 @@ final function UpdateRecoil(float dt)
 		// x64 fix for bad Lerp handling
 		if (AdjustmentPhase < 1f)
 		{
-			if (BW.Role == ROLE_Authority)
-			{
-				Current.Recoil = Lerp(AdjustmentPhase, Start.Recoil, Target.Recoil);
-				Current.XRand = Lerp(AdjustmentPhase, Start.XRand, Target.XRand);
-				Current.YRand = Lerp(AdjustmentPhase, Start.YRand, Target.YRand);
-			}
+			Current.Recoil = Lerp(AdjustmentPhase, Start.Recoil, Target.Recoil);
+			Current.XRand = Lerp(AdjustmentPhase, Start.XRand, Target.XRand);
+			Current.YRand = Lerp(AdjustmentPhase, Start.YRand, Target.YRand);
 
 			CurrentPivot.Pitch = Lerp(AdjustmentPhase, StartPivot.Pitch, TargetPivot.Pitch);
 			CurrentPivot.Yaw = Lerp(AdjustmentPhase, StartPivot.Yaw, TargetPivot.Yaw);
 		}
 
-		else 
+		else
 		{
-			if (BW.Role == ROLE_Authority)
-				Current = Target;
+			Current = Target;
 
 			CurrentPivot = TargetPivot;
+
+			// Without view decline the last step of the decline has to stay off the view too.
+			// It used to drop the view a little after each shot.
+			if (MoveState == ERecoilState.Declining && !bViewDecline)
+				LastPivot = CurrentPivot;
 
 			MoveState = ERecoilState.Holding;
 		}
 	}
 
 	// initiate view decline if past recoil decline delay
-	else if (BW.Role == ROLE_Authority && Current.Recoil > 0 && CanDeclineRecoil())
+	else if (RunsRecoil() && Current.Recoil > 0 && CanDeclineRecoil())
 	{
 		StartRecoilDecline();
 	}
@@ -297,13 +353,66 @@ final function UpdateRecoil(float dt)
 //===========================================================
 final function AddRecoil (float Amount, optional byte Mode)
 {
-	local StateData NewTarget;
-	local Rotator NewTargetDeltaPivot;
-
 	if (BW.bAimDisabled || Amount == 0 || BW.Role < ROLE_Authority)
 		return;
 
+	ShotRecoil(Amount);
+
+	bOwnerPredicts = BW.ModePredictsRecoil(Mode);
+	BW.SendNetRecoil(ShotCount, Target.Recoil, TargetPivot.Pitch, TargetPivot.Yaw, Params.ClimbTime);
+}
+
+//===========================================================
+// PredictRecoil
+//
+// Called on the owner's machine for a shot of its own,
+// ahead of the server's numbers for it. False if it adds no
+// recoil
+//===========================================================
+final function bool PredictRecoil(float Amount)
+{
+	local int i;
+
+	if (BW.bAimDisabled || Amount == 0 || BW.Role == ROLE_Authority)
+		return false;
+
+	// Every earlier shot of this machine has been answered by now. One the server never fired (it can happen with
+	// the last of a burst) leaves the server's count behind: go on from it
+	if (ShotCount > ServerCount && RoundTrip > 0 && MoveState != ERecoilState.Climbing && Level.TimeSeconds - LastRecoilTime > RoundTrip + 0.1)
+		ShotCount = ServerCount;
+
+	ShotRecoil(Amount);
+	bPredicting = true;
+
+	i = ShotCount & 15;
+	Predicted[i].Count = ShotCount;
+	Predicted[i].Recoil = Target.Recoil;
+	Predicted[i].Pivot = TargetPivot;
+	Predicted[i].Time = Level.TimeSeconds;
+
+	if (bEarlyShot)
+	{
+		bEarlyShot = false;
+		if (RoundTrip == 0)
+			RoundTrip = 0.02;
+		ComparePrediction(ShotCount, EarlyRecoil, EarlyPivot, EarlyShiftTime);
+	}
+	return true;
+}
+
+//===========================================================
+// ShotRecoil
+//
+// One shot's recoil, the same on the server and the owner's
+// machine
+//===========================================================
+private final function ShotRecoil(float Amount)
+{
+	local StateData NewTarget;
+	local Rotator NewTargetDeltaPivot;
+
 	Amount = ScaleRecoilAmount(Amount);
+	ShotCount++;
 
 	// always interpolate from our current position on the path when the shot was fired
 	Start = Current;
@@ -318,8 +427,8 @@ final function AddRecoil (float Amount, optional byte Mode)
 
 	// create new recoil state for this shot
 	NewTarget.Recoil = FMin(MaxRecoil, Target.Recoil + Amount);
-	NewTarget.XRand = FRand();
-	NewTarget.YRand = FRand();
+	NewTarget.XRand = ShotRand(1);
+	NewTarget.YRand = ShotRand(2);
 	
 	if (NewTarget.Recoil == MaxRecoil)
 	{
@@ -348,9 +457,64 @@ final function AddRecoil (float Amount, optional byte Mode)
 	MoveState = ERecoilState.Climbing;
 
 	LastRecoilTime = BW.Level.TimeSeconds;
+}
 
-	if (BW.Role == ROLE_Authority)
-		BW.SendNetRecoil(TargetPivot.Pitch, TargetPivot.Yaw, Params.ClimbTime);
+//===========================================================
+// ShotRand
+//
+// The random factor of this shot's recoil, from the weapon's
+// seed and the shot's number: both machines draw the same
+//===========================================================
+private final function float ShotRand(int Salt)
+{
+	local int X, i;
+
+	X = BW.RecoilSeed + ShotCount * 7919 + Salt * 104729;
+	for (i = 0; i < 3; i++)
+	{
+		X = X ^ (X << 13);
+		X = X ^ (X >>> 17);
+		X = X ^ (X << 5);
+	}
+	return float(X & 16777215) / 16777216.0;
+}
+
+//===========================================================
+// RunsRecoil
+//
+// The machine that moves the recoil on: the server, and the
+// owner's machine while it predicts
+//===========================================================
+final function bool RunsRecoil()
+{
+	return BW.Role == ROLE_Authority || bPredicting;
+}
+
+//===========================================================
+// OwnerPredicts
+//
+// Server: the owner's machine predicted the last shot that
+// added recoil, so it shows the recoil as it is here now
+//===========================================================
+final function bool OwnerPredicts()
+{
+	return bOwnerPredicts;
+}
+
+//===========================================================
+// GetShotCount, GetLastRecoilTime
+//
+// The shots that added recoil so far, and when the last one
+// did
+//===========================================================
+final function int GetShotCount()
+{
+	return ShotCount;
+}
+
+final function float GetLastRecoilTime()
+{
+	return LastRecoilTime;
 }
 
 final function StartRecoilDecline()
@@ -368,7 +532,8 @@ final function StartRecoilDecline()
 	AdjustmentPhase = 0;
 	AdjustmentTime = DeclineTime * (float(Current.Recoil) / float(MaxRecoil));
 
-	BW.SendNetRecoil(0, 0, AdjustmentTime);
+	if (BW.Role == ROLE_Authority)
+		BW.SendNetRecoil(ShotCount, -1, 0, 0, AdjustmentTime);
 }
 
 final function float ScaleRecoilAmount(float amount)
@@ -400,14 +565,27 @@ final function float ScaleRecoilAmount(float amount)
 // Display
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+final function SetADSViewBindOverride(bool bOverride, optional float Value)
+{
+	bOverrideADSViewBind = bOverride;
+	ADSViewBindOverride = Value;
+}
+
+final function float GetADSViewBindFactor()
+{
+	if (bOverrideADSViewBind)
+		return ADSViewBindOverride;
+	return Params.ADSViewBindFactor;
+}
+
 final function UpdateADSTransition(float delta)
 {
-    ViewBindFactor = Smerp(delta, Params.ViewBindFactor, Params.ADSViewBindFactor);
+    ViewBindFactor = Smerp(delta, Params.ViewBindFactor, GetADSViewBindFactor());
 }
 
 final function OnADSViewStart()
 {
-    ViewBindFactor = Params.ADSViewBindFactor;
+    ViewBindFactor = GetADSViewBindFactor();
 }
 
 final function OnADSViewEnd()
@@ -468,6 +646,20 @@ final function Rotator GetViewEscapePivot()
 }
 
 //===========================================================
+// GetRecoilFactor
+//
+// How far along its recoil the gun is, from 0 to 1. The
+// graphical crosshairs grow with it.
+//===========================================================
+final function float GetRecoilFactor()
+{
+	if (MaxRecoil <= 0)
+		return 0;
+
+	return float(Current.Recoil) / MaxRecoil;
+}
+
+//===========================================================
 // CalculateRecoil
 //
 // Calculates the offset for the current recoil state by 
@@ -479,16 +671,16 @@ private final function Rotator CalculateRecoil(StateData state)
 	local float AdjustedRecoil;
 
 	// Randomness
-    if (Params.MinRandFactor > 0)
+    if (MinRandFactor > 0)
 	{
-		AdjustedRecoil = Params.MaxRecoil * Params.MinRandFactor + state.Recoil * (1 - Params.MinRandFactor);
-		R.Yaw = ((-AdjustedRecoil * Params.XRandFactor + AdjustedRecoil * Params.XRandFactor *2 * state.XRand) * 0.3);
-		R.Pitch = ((-AdjustedRecoil * Params.YRandFactor + AdjustedRecoil * Params.YRandFactor * 2 * state.YRand) * 0.3);
+		AdjustedRecoil = Params.MaxRecoil * MinRandFactor + state.Recoil * (1 - MinRandFactor);
+		R.Yaw = ((-AdjustedRecoil * XRandFactor + AdjustedRecoil * XRandFactor *2 * state.XRand) * 0.3);
+		R.Pitch = ((-AdjustedRecoil * YRandFactor + AdjustedRecoil * YRandFactor * 2 * state.YRand) * 0.3);
 	}
 	else
 	{
-		R.Yaw = ((-state.Recoil * Params.XRandFactor + state.Recoil * Params.XRandFactor * 2 * state.XRand) * 0.3);
-		R.Pitch = ((-state.Recoil * Params.YRandFactor + state.Recoil * Params.YRandFactor * 2 * state.YRand) * 0.3);
+		R.Yaw = ((-state.Recoil * XRandFactor + state.Recoil * XRandFactor * 2 * state.XRand) * 0.3);
+		R.Pitch = ((-state.Recoil * YRandFactor + state.Recoil * YRandFactor * 2 * state.YRand) * 0.3);
     }
         
 	// Pitching/Yawing
@@ -498,13 +690,13 @@ private final function Rotator CalculateRecoil(StateData state)
 	// If there is any escape factor, you will get a visual jump where the evaluation of the two curves differs.
 	if (BW.bScopeView && bUseAltSightCurve)
 	{
-		R.Yaw += Params.EvaluateXRecoilAlt(state.Recoil);
-		R.Pitch += Params.EvaluateYRecoilAlt(state.Recoil);
+		R.Yaw += Params.EvaluateXRecoilAlt(state.Recoil, YawFactor);
+		R.Pitch += Params.EvaluateYRecoilAlt(state.Recoil, PitchFactor);
 	}
 	else
 	{
-		R.Yaw += Params.EvaluateXRecoil(state.Recoil);
-		R.Pitch += Params.EvaluateYRecoil(state.Recoil);
+		R.Yaw += Params.EvaluateXRecoil(state.Recoil, YawFactor);
+		R.Pitch += Params.EvaluateYRecoil(state.Recoil, PitchFactor);
 	}
 
 	if (BW.Handedness() < 0) // held in left hand - reverse recoil curve
@@ -520,7 +712,7 @@ private final function Rotator CalculateRecoil(StateData state)
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 final function bool BotShouldFire(float Dist)
 {
-    if (Current.Recoil * Params.YawFactor > 100 * (1+4000/Dist) || (Current.Recoil * Params.PitchFactor > 100 * (1+4000/Dist)))
+    if (Current.Recoil * YawFactor > 100 * (1+4000/Dist) || (Current.Recoil * PitchFactor > 100 * (1+4000/Dist)))
         return false;
 
     return true;
@@ -529,20 +721,162 @@ final function bool BotShouldFire(float Dist)
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Replication
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-final function ReceiveNetRecoil(int pitch, int yaw, float shift_time)
+//===========================================================
+// ReceiveNetRecoil
+//
+// The server's recoil after shot Count, on the owner's
+// machine. Recoil < 0: the server started to decline it
+//===========================================================
+final function ReceiveNetRecoil(int Count, int Recoil, int Pitch, int Yaw, float ShiftTime)
 {
+	local int i;
+	local Rotator Pivot;
+
+	ServerCount = Count;
+	Pivot.Pitch = Pitch;
+	Pivot.Yaw = Yaw;
+
+	// a shot this machine predicted, or the decline after one
+	if (bPredicting && Count <= ShotCount)
+	{
+		if (Recoil < 0)
+		{
+			// If this machine's last shot was more than a round trip ago, the server never fired the ones it is behind
+			// by. Go on from its count, or every later shot draws a different random part and the server's next shot
+			// gets compared with an old one that had the same number
+			if (Level.TimeSeconds - LastRecoilTime > RoundTrip && (RoundTrip > 0 || MoveState == ERecoilState.Declining || Current.Recoil == 0))
+				ShotCount = Count;
+			return;
+		}
+
+		i = Count & 15;
+		if (Predicted[i].Count != Count)
+			return;
+		RoundTrip = Level.TimeSeconds - Predicted[i].Time;
+		ComparePrediction(Count, Recoil, Pivot, ShiftTime);
+		return;
+	}
+
+	// The server fired first and this machine is about to fire the same shot. Taking the server's kick now would
+	// kick the view twice
+	if (Recoil >= 0 && BW.OwnShotDue())
+	{
+		bEarlyShot = true;
+		EarlyRecoil = Recoil;
+		EarlyPivot = Pivot;
+		EarlyShiftTime = ShiftTime;
+		EarlyTime = Level.TimeSeconds;
+		ShotCount = Count - 1;
+		return;
+	}
+
+	TakeServerRecoil(Count, Recoil, Pivot, ShiftTime);
+}
+
+//===========================================================
+// TakeServerRecoil
+//
+// Shots this machine did not predict: as the server has them,
+// a round trip after it
+//===========================================================
+private final function TakeServerRecoil(int Count, int Recoil, Rotator Pivot, float ShiftTime)
+{
+	ShotCount = Count;
+	bPredicting = false;
+	bEarlyShot = false;
+
+	Start = Current;
 	StartPivot = CurrentPivot;
 
-	TargetPivot.Pitch = pitch;
-	TargetPivot.Yaw = yaw;
+	TargetPivot = Pivot;
 
 	AdjustmentPhase = 0;
-	AdjustmentTime = shift_time;
+	AdjustmentTime = ShiftTime;
 
-	if (TargetPivot != rot(0,0,0))
+	if (Recoil >= 0)
+	{
+		Target.Recoil = Recoil;
 		MoveState = ERecoilState.Climbing;
+		LastRecoilTime = Level.TimeSeconds;
+	}
 	else
+	{
+		Target.Recoil = 0;
+		Target.XRand = 0;
+		Target.YRand = 0;
 		MoveState = ERecoilState.Declining;
+	}
+}
+
+//===========================================================
+// ComparePrediction
+//
+// Corrects the recoil if the server's numbers for shot Count
+// are not what this machine predicted for it
+//===========================================================
+private final function ComparePrediction(int Count, int Recoil, Rotator Pivot, float ShiftTime)
+{
+	local int i;
+	local Rotator Diff;
+
+	i = Count & 15;
+	Diff.Pitch = Pivot.Pitch - Predicted[i].Pivot.Pitch;
+	Diff.Yaw = Pivot.Yaw - Predicted[i].Pivot.Yaw;
+	if (Abs(Recoil - Predicted[i].Recoil) > Max(4, MaxRecoil / RECOIL_TOLERANCE_DIV) || Abs(Diff.Pitch) > PIVOT_TOLERANCE || Abs(Diff.Yaw) > PIVOT_TOLERANCE)
+		CorrectPrediction(Count, Recoil - Predicted[i].Recoil, Diff, ShiftTime);
+}
+
+//===========================================================
+// CorrectPrediction
+//
+// Puts right where a predicted shot took the recoil, from
+// the server's numbers for it. The shots predicted after it
+// built on it, so they move with it
+//===========================================================
+private final function CorrectPrediction(int Count, int RecoilDiff, Rotator Diff, float ShiftTime)
+{
+	local int i;
+
+	for (i = Count + 1; i <= ShotCount && i <= Count + 15; i++)
+	{
+		if (Predicted[i & 15].Count != i)
+			continue;
+		Predicted[i & 15].Recoil += RecoilDiff;
+		Predicted[i & 15].Pivot += Diff;
+	}
+
+	// back at rest since, nothing left to correct
+	if (MoveState == ERecoilState.Holding && Current.Recoil == 0)
+		return;
+
+	Current.Recoil = Clamp(Current.Recoil + RecoilDiff, 0, MaxRecoil);
+
+	// on the way back to rest already, and that goes to nothing whatever the shot did
+	if (MoveState == ERecoilState.Declining)
+	{
+		Start.Recoil = Clamp(Start.Recoil + RecoilDiff, 0, MaxRecoil);
+		return;
+	}
+
+	Target.Recoil = Clamp(Target.Recoil + RecoilDiff, 0, MaxRecoil);
+	TargetPivot += Diff;
+
+	// LastPivot moves along, so none of it gets to the view
+	if (!bViewDecline)
+	{
+		Start.Recoil = Clamp(Start.Recoil + RecoilDiff, 0, MaxRecoil);
+		StartPivot += Diff;
+		CurrentPivot += Diff;
+		LastPivot += Diff;
+		return;
+	}
+
+	Start = Current;
+	StartPivot = CurrentPivot;
+
+	AdjustmentPhase = 0;
+	AdjustmentTime = ShiftTime;
+	MoveState = ERecoilState.Climbing;
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -556,7 +890,7 @@ final function int DrawDebug(Canvas Canvas, int YPos, int YL)
 	Canvas.DrawText("Pivot: ("$ CurrentPivot.Pitch $", "$ CurrentPivot.Yaw $"), Start: ("$ StartPivot.Pitch $", "$ StartPivot.Yaw $"), Target: ("$ TargetPivot.Pitch $", "$ TargetPivot.Yaw $"), Last: ("$ LastPivot.Pitch $", "$ LastPivot.Yaw $")");
 	YPos += YL;
 	Canvas.SetPos(4, YPos);
-	Canvas.DrawText("State: "$ GetEnum(enum'ERecoilState', MoveState) $", Should Shift: "$ ShouldShift() $", ViewBindFactor: Cur " $ ViewBindFactor $ ", Hip "$ Params.ViewBindFactor $ ", ADS " $ Params.ADSViewBindFactor);
+	Canvas.DrawText("State: "$ GetEnum(enum'ERecoilState', MoveState) $", Should Shift: "$ ShouldShift() $", ViewBindFactor: Cur " $ ViewBindFactor $ ", Hip "$ Params.ViewBindFactor $ ", ADS " $ Params.ADSViewBindFactor $ ", Shots: " $ ShotCount $ ", Predicting: " $ bPredicting);
 
 	return YPos;
 }

@@ -84,102 +84,6 @@ function bool IsValidHealTarget(Pawn Target)
 	return (Target.Controller!=None&&Instigator.Controller.SameTeamAs(Target.Controller));
 }
 
-function MeleeDoTrace (Vector InitialStart, Rotator Dir, bool bWallHitter, int Weight)
-{
-	local int						i;
-	local Vector					End, X, HitLocation, HitNormal, Start, WaterHitLoc, LastHitLocation;
-	local Material					HitMaterial;
-	local float						Dist;
-	local Actor						Other, LastOther;
-	local bool						bHitWall;
-
-	// Work out the range
-	Dist = TraceRange.Min + FRand() * (TraceRange.Max - TraceRange.Min);
-
-	Start = InitialStart;
-	X = Normal(Vector(Dir));
-	End = Start + X * Dist;
-	LastHitLocation=End;
-	Weapon.bTraceWater=true;
-
-	while (Dist > 0)		// Loop traces in case we need to go through stuff
-	{
-		// Do the trace
-		Other = Trace (HitLocation, HitNormal, End, Start, true, , HitMaterial);
-		Dist -= VSize(HitLocation - Start);
-		if (Level.NetMode == NM_Client && (Other.Role != Role_Authority || Other.bWorldGeometry))
-			break;
-		if (Other != None)
-		{
-			LastHitLocation=HitLocation;
-			// Water
-			if (bWallHitter && ((FluidSurfaceInfo(Other) != None) || ((PhysicsVolume(Other) != None) && PhysicsVolume(Other).bWaterVolume)))
-			{
-				if (VSize(HitLocation - Start) > 1)
-					WaterHitLoc=HitLocation;
-				Start = HitLocation;
-				End = Start + X * Dist;
-				Weapon.bTraceWater=false;
-				continue;
-			}
-			else
-				LastHitLocation=HitLocation;
-			// Got something interesting
-			if (!Other.bWorldGeometry && Other != LastOther)
-			{
-				for(i=0;i<SwipeHits.length;i++)
-					if (SwipeHits[i].Victim == Other)
-					{
-						if(SwipeHits[i].Weight < Weight)
-						{
-							SwipeHits.Remove(i, 1);
-							i--;
-						}
-						else
-							break;
-					}
-				if (i>=SwipeHits.length)
-				{
-					SwipeHits.Length = SwipeHits.length + 1;
-					SwipeHits[SwipeHits.length-1].Victim = Other;
-					SwipeHits[SwipeHits.length-1].Weight = Weight;
-					SwipeHits[SwipeHits.length-1].HitLoc = HitLocation;
-					SwipeHits[SwipeHits.length-1].HitDir = X;
-					LastOther = Other;
-
-					if (bWallHitter && Vehicle(Other) != None)
-					{
-						bHitWall = ImpactEffect (HitLocation, HitNormal, HitMaterial, Other, WaterHitLoc);
-					}
-				}
-				if (Mover(Other) == None)
-					Break;
-			}
-			// Do impact effect
-			if (Other.bWorldGeometry || Mover(Other) != None)
-			{
-				if (bWallHitter)
-					bHitWall = ImpactEffect (HitLocation, HitNormal, HitMaterial, Other, WaterHitLoc);
-				break;
-			}
-			// Still in the same guy
-			if (Other == Instigator || Other == LastOther)
-			{
-				Start = HitLocation + (X * Other.CollisionRadius * 2);
-				End = Start + X * Dist;
-				continue;
-			}
-			break;
-		}
-		else
-			break;
-	}
-	// Never hit a wall, so just tell the attachment to spawn muzzle flashes and play anims, etc
-	if (!bHitWall && bWallHitter)
-		NoHitEffect(X, InitialStart, LastHitLocation, WaterHitLoc);
-	Weapon.bTraceWater=false;
-}
-
 //// server propagation of firing ////
 function ServerPlayFiring()
 {
@@ -216,7 +120,7 @@ function PlayFiring()
 
 defaultproperties
 {
-	 DischargedFireSound=(Sound=Sound'BW_Core_WeaponSound.M763.M763Swing',Radius=32.000000,bAtten=True)
+	 DischargedFireSound=(Sound=Sound'BW_Core_WeaponSound.M763.M763Swing',Radius=32.000000,batten=false)
 	 RequiredBonusCharge=33
 	 RequiredShockwaveCharge=75
 	 ElectroDamageBonus=50
@@ -229,7 +133,7 @@ defaultproperties
      DamageTypeArm=Class'BWBP_OP_Pro.DTShockGauntletAlt'
      KickForce=2500
      bUseWeaponMag=False
-     BallisticFireSound=(Sound=SoundGroup'BW_Core_WeaponSound.MRS38.RSS-ElectroSwing',Radius=32.000000,bAtten=True)
+     BallisticFireSound=(Sound=SoundGroup'BW_Core_WeaponSound.MRS38.RSS-ElectroSwing',Radius=32.000000,batten=false)
      bAISilent=True
      PreFireAnim="UppercutPrep"
      FireAnim="Uppercut"

@@ -12,6 +12,7 @@
 class MD24Pistol extends BallisticHandgun;
 
 var   bool			bLaserOn;
+var   bool			bOldLaserOn;		// client: bLaserOn as last seen by PostNetReceive, kept per gun (dual MD24s can differ)
 var   bool			bStriking;
 var() bool			bHasKnife;
 var   LaserActor	Laser;
@@ -32,12 +33,21 @@ simulated function OnWeaponParamsChanged()
     super.OnWeaponParamsChanged();
 		
 	assert(WeaponParams != None);
-	bHasKnife=false;
-	
-	if (InStr(WeaponParams.LayoutTags, "tacknife") != -1)
+	bHasKnife = InStr(WeaponParams.LayoutTags, "tacknife") != -1;
+
+	if (MD24MeleeFire(MeleeFireMode) == None)
+		return;
+
+	if (bHasKnife)
 	{
-		bHasKnife=true;
 		MeleeFireMode.Damage = 70;
+		MD24MeleeFire(MeleeFireMode).SwitchBladeMode(true);
+	}
+	else
+	{
+		// MeleeFireMode is created at runtime, so default.MeleeFireMode is always None - use the class default
+		MeleeFireMode.Damage = MeleeFireClass.default.Damage;
+		MD24MeleeFire(MeleeFireMode).SwitchBladeMode(false);
 	}
 }
 
@@ -94,9 +104,9 @@ simulated function PlayIdle()
 
 simulated function OnLaserSwitched()
 {
-	if (bLaserOn)
-		ApplyLaserAim();
-	else
+	// Start from the params every time (OnAimParamsChanged applies the laser): this runs more than once per switch
+	// on some machines (PostNetReceive and ClientSwitchLaser), and ApplyLaserAim multiplies
+	if (AimComponent.Params != None)
 		AimComponent.Recalculate();
 }
 
@@ -118,11 +128,11 @@ simulated event PostNetReceive()
 {
 	if (level.NetMode != NM_Client)
 		return;
-	if (bLaserOn != default.bLaserOn)
+	if (bLaserOn != bOldLaserOn)
 	{
 		OnLaserSwitched();
 
-		default.bLaserOn = bLaserOn;
+		bOldLaserOn = bLaserOn;
 		ClientSwitchLaser();
 	}
 	Super.PostNetReceive();
@@ -224,7 +234,6 @@ simulated function bool PutDown()
 
 simulated function Destroyed ()
 {
-	default.bLaserOn = false;
 	if (Laser != None)
 		Laser.Destroy();
 	if (LaserDot != None)
@@ -454,4 +463,6 @@ defaultproperties
 	LightRadius=4.000000
 	Mesh=SkeletalMesh'BW_Core_WeaponAnim.MD24_FPm'
 	DrawScale=0.3
+	AltFireHint="Scope"
+	SpecialHint="Laser sight on/off"
 }

@@ -36,6 +36,8 @@ function PlayFiring()
 
 function NotifiedDoFireEffect()
 {
+	if (Weapon.ThirdPersonActor == None)
+		return;
 	Super.DoFireEffect();
 }
 
@@ -71,7 +73,7 @@ defaultproperties
      HookPullForce=100.000000
      bUseWeaponMag=False
      bIgnoreReload=True
-     BallisticFireSound=(Sound=Sound'BW_Core_WeaponSound.M763.M763Swing',Volume=0.5,Radius=12.000000,bAtten=True)
+     BallisticFireSound=(Sound=Sound'BW_Core_WeaponSound.M763.M763Swing',Volume=0.5,Radius=12.000000,batten=false)
      bAISilent=True
      FireAnim="Melee1"
      FireRate=0.500000

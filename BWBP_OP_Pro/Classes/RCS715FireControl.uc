@@ -44,13 +44,17 @@ function TryDamage (Pawn Victim, float Interval, class<DamageType> DamageType)
 	local int Index;
 	local Vector XYVel;
 
+	if (Victim == None)
+		return;
+
 	Index = FindIndex(Victim);
 
 	if (HitPawnData[Index].HitTime + Interval < Level.TimeSeconds || HitPawnData[Index].HitTime == 0 )
 	{
 		HitPawnData[Index].HitTime = Level.TimeSeconds;
 		class'BallisticDamageType'.static.GenericHurt (Victim, Damage, Instigator, Victim.Location, vect(0,0,0), DamageType);
-		if ( /*Instigator != Victim &&*/ Victim.Controller != None && Victim.Controller.SameTeamAs(Instigator.Controller))
+		// The victim may have been destroyed by the damage, and the instigator may have left or been destroyed
+		if ( /*Instigator != Victim &&*/ Victim != None && Instigator != None && Victim.Controller != None && Victim.Controller.SameTeamAs(Instigator.Controller))
 		{
 			//bog down allies attempting to crawl through this fp7's fire
 			XYVel = -Victim.Velocity;
@@ -126,7 +130,7 @@ simulated function Initialize()
 	// Immolate nearby players
 	foreach VisibleCollidingActors( class 'Actor', A, DamageRadius, Location )
 	{
-		if (xPawn(A) != None && Level.Game.ReduceDamage(Damage, xPawn(A), Instigator, Location, Dummy, class'DT_RCS715Immolation') <= 0)
+		if (xPawn(A) != None && Level.Game != None && Level.Game.ReduceDamage(Damage, xPawn(A), Instigator, Location, Dummy, class'DT_RCS715Immolation') <= 0)
 			continue;
 		if (xPawn(A)!=None)
 			IgniteActor(A);
@@ -232,7 +236,7 @@ defaultproperties
      ImpactManager=Class'BallisticProV55.IM_FireExplode'
      Damage=5.000000
      BaseDamage=10.000000
-     RepulsionForceMag=250.000000
+	 RepulsionForceMag=0.000000
      LightType=LT_Flicker
      LightEffect=LE_QuadraticNonIncidence
      LightHue=25

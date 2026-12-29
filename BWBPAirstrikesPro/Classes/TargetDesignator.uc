@@ -144,6 +144,10 @@ simulated function WeaponTick(float DT)
 	
 	Super.WeaponTick(DT);
 	
+	// no strike round and no recharge running (a Designator dropped during its cooldown): start the recharge
+	if (Role == ROLE_Authority && Ammo[0] != None && Ammo[0].AmmoAmount < 1 && FireMode[1] != None && FireMode[1].TimerInterval == 0)
+		ResupplyStart();
+	
 	if (bScopeView && Level.TimeSeconds > NextRangeFindTime)
 	{
 		Start = Instigator.Location + Instigator.EyePosition();
@@ -389,6 +393,8 @@ defaultproperties
     bAimDisabled=True
     ParamsClasses(0)=Class'TargetDesignatorWeaponParams'
 	ParamsClasses(1)=Class'TargetDesignatorWeaponParamsClassic'
+    ParamsClasses(2)=Class'TargetDesignatorWeaponParamsRealistic'
+	ParamsClasses(3)=Class'TargetDesignatorWeaponParamsTactical'	
     FireModeClass(0)=Class'BWBPAirstrikesPro.TargetDesignatorFire'
     FireModeClass(1)=Class'BWBPAirstrikesPro.TargetDesignatorScopeFire'
     SelectAnimRate=3.100000
@@ -424,4 +430,5 @@ defaultproperties
     DrawScale=0.600000
     AmbientGlow=64
     TeamSkins(0)=(RedTex=Shader'BW_Core_WeaponTex.Hands.RedHand-Shiny',BlueTex=Shader'BW_Core_WeaponTex.Hands.BlueHand-Shiny')
+	AltFireHint="Scope"
 }

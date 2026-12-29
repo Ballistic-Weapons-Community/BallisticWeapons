@@ -29,8 +29,11 @@ replication
 		SetServerTurnVelocity;
 }
 
+// Comes from the client and spreads the extra traces of a tick: no more than two turns a second
 function SetServerTurnVelocity (int NewTVYaw, int NewTVPitch)
 {
+	NewTVYaw = Clamp(NewTVYaw, -131072, 131072);
+	NewTVPitch = Clamp(NewTVPitch, -131072, 131072);
 	TridentPrimaryFire(FireMode[0]).TurnVelocity.Yaw = NewTVYaw;
 	TridentPrimaryFire(FireMode[0]).TurnVelocity.Pitch = NewTVPitch;
 	
@@ -362,4 +365,5 @@ defaultproperties
 	LightRadius=4.000000
 	Mesh=SkeletalMesh'BWBP_APC_Anim.CruMG_FPm'
 	DrawScale=0.350000
+	AltFireHint="Rapid HE shells"
 }

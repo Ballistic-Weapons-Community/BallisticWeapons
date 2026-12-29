@@ -130,7 +130,7 @@ defaultproperties
 		SpreadMode=FSM_Rectangle
 		MuzzleFlashClass=Class'BWBP_SKC_Pro.VSKSilencedFlash'
 		FlashScaleFactor=1.000000
-		FireSound=(Sound=SoundGroup'BWBP_SKC_Sounds.Mk781.Mk781-FireSupp',Volume=0.800000,Radius=192.000000,bAtten=True)
+		FireSound=(Sound=SoundGroup'BWBP_SKC_Sounds.Mk781.Mk781-FireSupp',Volume=0.800000,Radius=192.000000,batten=false)
 		Recoil=570.000000
 		Chaos=-1.0
 		Inaccuracy=(X=1,Y=1)
@@ -213,7 +213,7 @@ defaultproperties
 		InventorySize=8
 		SightMoveSpeedFactor=0.500000
 		SightingTime=0.35
-		ZoomType=ZT_Smooth
+		ZoomType=ZT_Logarithmic
 		//Function
 		MagAmmo=10
 		bMagPlusOne=True
@@ -229,7 +229,6 @@ defaultproperties
 		FireParams(1)=FireParams'RealisticPrimaryFireParams'
 		FireParams(2)=FireParams'RealisticPrimaryFireParamsOffline'
 		FireParams(3)=FireParams'RealisticPrimaryFireParamsOffline'
-		AltFireParams(0)=FireParams'RealisticSecondaryFireParams'
 	End Object
 	
 	Begin Object Class=WeaponParams Name=RealisticParams_Holo
@@ -261,7 +260,6 @@ defaultproperties
 		FireParams(1)=FireParams'RealisticPrimaryFireParams'
 		FireParams(2)=FireParams'RealisticPrimaryFireParamsOffline'
 		FireParams(3)=FireParams'RealisticPrimaryFireParamsOffline'
-		AltFireParams(0)=FireParams'RealisticSecondaryFireParams'
 	End Object
 	
 	Begin Object Class=WeaponParams Name=RealisticParams_Supp
@@ -295,7 +293,6 @@ defaultproperties
 		FireParams(1)=FireParams'RealisticPrimaryFireParams_Supp'
 		FireParams(2)=FireParams'RealisticPrimaryFireParamsOffline_Supp'
 		FireParams(3)=FireParams'RealisticPrimaryFireParamsOffline_Supp'
-		AltFireParams(0)=FireParams'RealisticSecondaryFireParams'
 	End Object
 	
 	Layouts(0)=WeaponParams'RealisticParams'

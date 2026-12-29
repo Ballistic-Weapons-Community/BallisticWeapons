@@ -19,6 +19,7 @@ var() class<DamageType>	DamageType;		// Damage type for touching damage
 var   AvoidMarker		Fear;			// Da phear spauwt...
 var Controller			InstigatorController;
 var FP7FireControl		FireControl;
+var int					SpotIndex;		// Index of this fire in FireControl.GroundFireSpots
 
 function Reset()
 {
@@ -78,8 +79,15 @@ function HitWall (vector HitNormal, actor Wall)
 	bCollideWorld=false;
 	SetCollision(true, false, false);
 	SetCollisionSize( 72, 72 );
-	Fear = Spawn(class'AvoidMarker');
+	Fear = Spawn(class'BallisticAvoidMarker');
 	Fear.SetCollisionSize(120, 120);
+	if (Instigator != None)
+	{
+		BallisticAvoidMarker(Fear).OwnerController = Instigator.Controller;
+		if (TeamGame(Level.Game) != None && TeamGame(Level.Game).FriendlyFireScale <= 0
+			&& Instigator.PlayerReplicationInfo != None && Instigator.PlayerReplicationInfo.Team != None)
+			Fear.TeamNum = Instigator.PlayerReplicationInfo.Team.TeamIndex;
+	}
     Fear.StartleBots();
 }
 
@@ -100,7 +108,12 @@ function Timer()
 			A.SetDelayedDamageInstigatorController( InstigatorController );
 			
 		if (Pawn(A) != None)
-			FireControl.TryDamage(Pawn(A), BURNINTERVAL, DamageType);
+		{
+			if (FireControl != None)
+				FireControl.TryDamage(Pawn(A), BURNINTERVAL, DamageType);
+			else
+				class'BallisticDamageType'.static.GenericHurt (A, Damage, Instigator, A.Location, vect(0,0,0), DamageType);
+		}
 		else class'BallisticDamageType'.static.GenericHurt (A, Damage, Instigator, A.Location, vect(0,0,0), DamageType);
 	}
 }

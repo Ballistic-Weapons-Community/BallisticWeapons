@@ -274,6 +274,8 @@ simulated function DrawLaserSight ( Canvas Canvas )
 	}
 
 	// Draw beam from bone on gun to point on wall(This is tricky cause they are drawn with different FOVs)
+	if (Laser == None)
+		return;
 	Laser.SetLocation(Loc);
 	HitLocation = ConvertFOVs(End, Instigator.Controller.FovAngle, DisplayFOV, 400);
 	if (bAimAligned)
@@ -435,7 +437,7 @@ simulated event AnimEnd (int Channel)
 
     GetAnimParams(0, Anim, Frame, Rate);
 
-	if (Anim == 'OpenFire' || Anim == 'Fire' || Anim == CockAnim || Anim == ReloadAnim)
+	if (Anim == 'OpenFire' || Anim == 'Fire' || Anim == CockAnim || Anim == ReloadAnim || Anim == DualReloadAnim || Anim == DualReloadEmptyAnim)
 	{
 		if (MagAmmo - BFireMode[0].ConsumedLoad < 1)
 		{
@@ -545,6 +547,10 @@ exec simulated function ToggleAmplifier(optional byte i)
 
 function ServerSwitchAmplifier(bool bNewValue)
 {
+	// only layouts with a removable amp may mount or unmount it
+	if (!bRemovableAmp)
+		return;
+
 	bAmped = bNewValue;
 	
 	SwitchAmplifier(bAmped);
@@ -801,4 +807,6 @@ defaultproperties
 	DrawScale=0.300000
 	bFullVolume=True
 	SoundRadius=128.000000
+	AltFireHint="Laser beam (hold)"
+	SpecialHint="Big laser shot"
 }

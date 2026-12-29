@@ -17,10 +17,13 @@ var array<DeployableInfo> 	Deployables;
 var int			  			DeployableCount[7];
 
 var DeployableInfo AltDeployable;
+var string BarrierName;		// The alt fire's deployable has no weapon mode to take a name from
 
 var WrenchTeleporter Teleporters[2];
 
 var bool bRemove;
+
+var float LastRefusedTime[2];	// When each fire mode last would not start for want of charge
 
 const DeployRange = 512;
 
@@ -58,31 +61,50 @@ function GiveAmmo(int m, WeaponPickup WP, bool bJustSpawned)
 
 simulated function PostBeginPlay()
 {
-	local WrenchTeleporter T;
-	
 	Super(BallisticWeapon).PostBeginPlay();
 	
 	if (Role == ROLE_Authority && !Level.Game.bAllowVehicles)
 		Level.Game.bAllowVehicles = True;
 
 	MeleeSpreadAngle = MeleeFireMode.GetCrosshairInaccAngle();
-	
+}
+
+// The teleporters this player still has out from an earlier wrench belong to this one now: they pair up with the
+// next one it places and count towards its limit. Looked for here and not in PostBeginPlay, where a wrench has no
+// Instigator yet unless the pawn itself spawned it, and never has one on a client
+function GiveTo(Pawn Other, optional Pickup Pickup)
+{
+	local WrenchTeleporter T;
+	local Controller C;
+	local int i;
+
+	Super.GiveTo(Other, Pickup);
+
+	if (bDeleteMe)
+		return;
+
+	// A loadout changed from a vehicle's seat goes to the driver, whose controller is with the vehicle
+	C = Other.Controller;
+	if (C == None && Other.DrivenVehicle != None)
+		C = Other.DrivenVehicle.Controller;
+	if (C == None)
+		return;
+
 	foreach DynamicActors(class'WrenchTeleporter', T)
 	{
-		if (T.OwningController == Instigator.Controller)
-		{
-			if (Teleporters[0] == None)
-			{
-				Teleporters[0] = T;
-				continue;
-			}
-			else if (Teleporters[1] == None)
-			{
-				Teleporters[1] = T;
-				continue;
-			}
+		if (T.OwningController != C || T.Master == self)
+			continue;
+
+		if (Teleporters[0] == None)
+			i = 0;
+		else if (Teleporters[1] == None)
+			i = 1;
+		else
 			break;
-		}
+
+		Teleporters[i] = T;
+		T.Master = self;
+		++DeployableCount[T.MasterDeployableIndex];
 	}
 }
 
@@ -269,6 +291,42 @@ simulated function float AmmoStatus(optional int Mode)
 }
 
 //===========================================================================
+// StartFire
+//
+// Both fire modes run on charge, and without enough of it a press did nothing
+// at all, as if the wrench were broken. The barrier is the easy one to run
+// into: it wants more charge than a sandbag stack does.
+// The engine tries again on every tick the button is held, so this only
+// speaks up when the tries begin.
+//===========================================================================
+simulated function bool StartFire(int Mode)
+{
+	local PlayerController PC;
+
+	if (Super.StartFire(Mode))
+		return true;
+
+	if (Mode > 1 || FireMode[Mode] == None || Instigator == None || !Instigator.IsLocallyControlled())
+		return false;
+
+	PC = PlayerController(Instigator.Controller);
+	if (PC == None || AmmoAmount(Mode) >= FireMode[Mode].AmmoPerFire)
+		return false;
+
+	if (Level.TimeSeconds - LastRefusedTime[Mode] > 0.3)
+	{
+		if (Mode == 0)
+			PC.ClientMessage("Not enough charge to warp in"@WeaponModes[CurrentWeaponMode].ModeName$".");
+		else
+			PC.ClientMessage("Not enough charge to warp in"@BarrierName@"("$FireMode[Mode].AmmoPerFire$").");
+		PC.ClientPlaySound(Sound'BWBP_OP_Sounds.Wrench.EnergyStationError', ,1);
+	}
+	LastRefusedTime[Mode] = Level.TimeSeconds;
+
+	return false;
+}
+
+//===========================================================================
 // Weapon Special act as dedicated removal.
 //===========================================================================
 exec simulated function WeaponSpecial(optional byte i)
@@ -303,6 +361,7 @@ function Notify_WrenchDeploy()
 	local WrenchPreconstructor WP;
 	local WrenchDeployable D;
 	local ASTurret_Minigun MT;
+	local PlayerController PC;
 	
 	Start = Instigator.Location + Instigator.EyePosition();
 	End = Start + vector(Instigator.GetViewRotation()) * DeployRange;
@@ -333,32 +392,38 @@ function Notify_WrenchDeploy()
 		return;
 	}
 	
+	PC = PlayerController(Instigator.Controller);
+
 	//Safety for mode switch during attack
 	if (Deployables[CurrentWeaponMode].AmmoReq > Ammo[0].AmmoAmount)
 	{
 		Instigator.ClientMessage("Not enough charge to warp in"@WeaponModes[CurrentWeaponMode].ModeName$".");
-		PlayerController(Instigator.Controller).ClientPlaySound(Sound'BWBP_OP_Sounds.Wrench.EnergyStationError', ,1);
+		if (PC != None)
+			PC.ClientPlaySound(Sound'BWBP_OP_Sounds.Wrench.EnergyStationError', ,1);
 		return;
 	}
 		
 	if (HitActor == None || !HitActor.bWorldGeometry)
 	{
 		Instigator.ClientMessage("Must target an unoccupied surface.");
-		PlayerController(Instigator.Controller).ClientPlaySound(Sound'BWBP_OP_Sounds.Wrench.EnergyStationError', ,1);
+		if (PC != None)
+			PC.ClientPlaySound(Sound'BWBP_OP_Sounds.Wrench.EnergyStationError', ,1);
 		return;
 	}
 	
 	if (HitLoc == vect(0,0,0))
 	{
 		Instigator.ClientMessage("Out of range.");
-		PlayerController(Instigator.Controller).ClientPlaySound(Sound'BWBP_OP_Sounds.Wrench.EnergyStationError', ,1);
+		if (PC != None)
+			PC.ClientPlaySound(Sound'BWBP_OP_Sounds.Wrench.EnergyStationError', ,1);
 		return;
 	}
 	
 	if (Deployables[CurrentWeaponMode].CheckSlope && HitNorm dot vect(0,0,1) < 0.9)
 	{
 		Instigator.ClientMessage("Surface is too steep for construction.");
-		PlayerController(Instigator.Controller).ClientPlaySound(Sound'BWBP_OP_Sounds.Wrench.EnergyStationError', ,1);
+		if (PC != None)
+			PC.ClientPlaySound(Sound'BWBP_OP_Sounds.Wrench.EnergyStationError', ,1);
 		return;
 	}
 	
@@ -367,14 +432,16 @@ function Notify_WrenchDeploy()
 	if (!SpaceToDeploy(HitLoc + HitNorm, HitNorm, rot(0,0,0), Deployables[CurrentWeaponMode].dClass.default.CollisionHeight, Deployables[CurrentWeaponMode].dClass.default.CollisionRadius))
 	{
 		Instigator.ClientMessage("Insufficient space for construction.");
-		PlayerController(Instigator.Controller).ClientPlaySound(Sound'BWBP_OP_Sounds.Wrench.EnergyStationError', ,1);
+		if (PC != None)
+			PC.ClientPlaySound(Sound'BWBP_OP_Sounds.Wrench.EnergyStationError', ,1);
 		return;
 	}
 
 	if (Deployables[CurrentWeaponMode].Limit > 0 && DeployableCount[CurrentWeaponMode] >= Deployables[CurrentWeaponMode].Limit)
 	{
 		Instigator.ClientMessage("You have "$DeployableCount[CurrentWeaponMode]$" of this item and the limit is "$Deployables[CurrentWeaponMode].Limit$".");
-		PlayerController(Instigator.Controller).ClientPlaySound(Sound'BWBP_OP_Sounds.Wrench.EnergyStationError', ,1);
+		if (PC != None)
+			PC.ClientPlaySound(Sound'BWBP_OP_Sounds.Wrench.EnergyStationError', ,1);
 		return;
 	}
 	
@@ -383,21 +450,24 @@ function Notify_WrenchDeploy()
 		foreach RadiusActors(class'WrenchDeployable', D, 512, HitLoc)
 		{
 			Instigator.ClientMessage("Too close to a major deployable.");
-			PlayerController(Instigator.Controller).ClientPlaySound(Sound'BWBP_OP_Sounds.Wrench.EnergyStationError', ,1);
+			if (PC != None)
+				PC.ClientPlaySound(Sound'BWBP_OP_Sounds.Wrench.EnergyStationError', ,1);
 			return;
 		}
 
 			foreach RadiusActors(class'ASTurret_Minigun', MT, 512, HitLoc)
 		{
 			Instigator.ClientMessage("Too close to a minigun turret.");
-			PlayerController(Instigator.Controller).ClientPlaySound(Sound'BWBP_OP_Sounds.Wrench.EnergyStationError', ,1);
+			if (PC != None)
+				PC.ClientPlaySound(Sound'BWBP_OP_Sounds.Wrench.EnergyStationError', ,1);
 			return;
 		}
 		
 		foreach RadiusActors(class'WrenchPreconstructor', WP, 512, HitLoc)
 		{
 			Instigator.ClientMessage("Too close to a warping deployable.");
-			PlayerController(Instigator.Controller).ClientPlaySound(Sound'BWBP_OP_Sounds.Wrench.EnergyStationError', ,1);
+			if (PC != None)
+				PC.ClientPlaySound(Sound'BWBP_OP_Sounds.Wrench.EnergyStationError', ,1);
 			return;
 		}
 	}
@@ -414,13 +484,6 @@ function Notify_WrenchDeploy()
 	++DeployableCount[CurrentWeaponMode];
 	
 	ConsumeAmmo(0, Deployables[CurrentWeaponMode].AmmoReq, true);
-}
-
-// fucking evil hack for minigun turrets
-function LostChild(Actor lost)
-{
-	if (ASTurret_Minigun(lost) != None)
-		--DeployableCount[5];
 }
 
 //===========================================================================
@@ -486,6 +549,7 @@ function Notify_BarrierDeploy()
 	local Actor HitActor;
 	local Vector Start, End, HitNorm, HitLoc;
 	local WrenchPreconstructor WP;
+	local PlayerController PC;
 	
 	local Rotator SlopeInputYaw, SlopeRotation;
 
@@ -506,25 +570,30 @@ function Notify_BarrierDeploy()
 		return;
 	}
 	
+	PC = PlayerController(Instigator.Controller);
+
 	//Safety for mode switch during attack
 	if (AltDeployable.AmmoReq > Ammo[0].AmmoAmount)
 	{
-		Instigator.ClientMessage("Not enough charge to warp in"@WeaponModes[0].ModeName$".");
-		PlayerController(Instigator.Controller).ClientPlaySound(Sound'BWBP_OP_Sounds.Wrench.EnergyStationError', ,1);
+		Instigator.ClientMessage("Not enough charge to warp in"@BarrierName$".");
+		if (PC != None)
+			PC.ClientPlaySound(Sound'BWBP_OP_Sounds.Wrench.EnergyStationError', ,1);
 		return;
 	}
 		
 	if (HitActor == None || !HitActor.bWorldGeometry)
 	{
 		Instigator.ClientMessage("Must target an unoccupied surface.");
-		PlayerController(Instigator.Controller).ClientPlaySound(Sound'BWBP_OP_Sounds.Wrench.EnergyStationError', ,1);
+		if (PC != None)
+			PC.ClientPlaySound(Sound'BWBP_OP_Sounds.Wrench.EnergyStationError', ,1);
 		return;
 	}
 	
 	if (HitLoc == vect(0,0,0))
 	{
 		Instigator.ClientMessage("Out of range.");
-		PlayerController(Instigator.Controller).ClientPlaySound(Sound'BWBP_OP_Sounds.Wrench.EnergyStationError', ,1);
+		if (PC != None)
+			PC.ClientPlaySound(Sound'BWBP_OP_Sounds.Wrench.EnergyStationError', ,1);
 		return;
 	}
 	
@@ -537,7 +606,8 @@ function Notify_BarrierDeploy()
 	if (!SpaceToDeploy(HitLoc, HitNorm, SlopeRotation, AltDeployable.dClass.default.CollisionHeight, AltDeployable.dClass.default.CollisionRadius))
 	{
 		Instigator.ClientMessage("Insufficient space for construction.");
-		PlayerController(Instigator.Controller).ClientPlaySound(Sound'BWBP_OP_Sounds.Wrench.EnergyStationError', ,1);
+		if (PC != None)
+			PC.ClientPlaySound(Sound'BWBP_OP_Sounds.Wrench.EnergyStationError', ,1);
 		return;
 	}
 	
@@ -545,6 +615,9 @@ function Notify_BarrierDeploy()
 		
 	WP = Spawn(class'WrenchPreconstructor', Instigator, , Start + HitNorm * AltDeployable.dClass.default.CollisionRadius, SlopeRotation);
 	
+	if (WP == None)
+		return;
+
 	WP.GroundPoint = Start + (HitNorm * (AltDeployable.SpawnOffset + AltDeployable.dClass.default.CollisionRadius));
 
 	WP.Instigator = Instigator;
@@ -666,6 +739,7 @@ defaultproperties
      Deployables(4)=(dClass=Class'WrenchAmmoCrate',SpawnOffset=16,WarpInTime=3.000000,AmmoReq=30,CheckSlope=True,dDescription="A crate which restocks ammunition to initial levels.")
      Deployables(5)=(dClass=Class'WrenchMinigunTurret',SpawnOffset=36,WarpInTime=35.000000,AmmoReq=100,Limit=1,CheckSlope=True,dDescription="A static minigun turret. Resistant to attacks. Only one may be placed.")
      AltDeployable=(dClass=Class'WrenchEnergyBarrier',WarpInTime=0.100000,SpawnOffset=52,AmmoReq=10,Limit=0,CheckSlope=False,dDescription="A three-second barrier of infinite durability.")
+     BarrierName="Energy Barrier"
      TeamSkins(0)=(RedTex=Shader'BW_Core_WeaponTex.Hands.RedHand-Shiny',BlueTex=Shader'BW_Core_WeaponTex.Hands.BlueHand-Shiny')
      BigIconMaterial=Texture'BWBP_OP_Tex.Wrench.BigIcon_Wrench'
      BigIconCoords=(Y2=240)
@@ -693,9 +767,9 @@ defaultproperties
 	 ParamsClasses(3)=Class'WrenchWeaponParamsTactical'
      FireModeClass(0)=Class'WrenchPrimaryFire'
      FireModeClass(1)=Class'WrenchSecondaryFire'
-	 PutDownTime=1.750000
+	 PutDownTime=1.000000
 	 PutDownAnimRate=0.650000
-	 BringUpTime=1.750000
+	 BringUpTime=1.250000
 	 SelectAnimRate=0.750000	 
      SelectForce="SwitchToAssaultRifle"
 	 NDCrosshairCfg=(Pic1=Texture'BW_Core_WeaponTex.Crosshairs.M763InA',Pic2=Texture'BW_Core_WeaponTex.Crosshairs.Misc8',USize1=256,VSize1=256,USize2=256,VSize2=256,Color1=(B=255,G=0,R=0,A=198),Color2=(B=85,G=246,R=250,A=255),StartSize1=141,StartSize2=38)
@@ -717,4 +791,6 @@ defaultproperties
      ItemName="NFUD Combat Wrench"
      Mesh=SkeletalMesh'BWBP_OP_Anim.Techwrench_FPm'
      DrawScale=0.300000
+	AltFireHint="Energy barrier"
+	SpecialHint="Remove deployable"
 }

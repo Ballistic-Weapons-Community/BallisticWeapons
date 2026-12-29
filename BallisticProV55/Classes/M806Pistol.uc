@@ -75,14 +75,13 @@ simulated function NewDrawWeaponInfo(Canvas C, float YPos)
 	local int i,Count;
 	local float AmmoDimensions;
 
-	local float	ScaleFactor, XL, YL, YL2, SprintFactor;
-	local string	Temp;
+	Super.NewDrawWeaponInfo(C, YPos);
 
-	DrawCrosshairs(C);
+	if (bSkipDrawWeaponInfo)
+		return;
 
-	ScaleFactor = C.ClipX / 1600;
 	AmmoDimensions = C.ClipY * 0.06;
-	
+
 	C.Style = ERenderStyle.STY_Alpha;
 	C.DrawColor = class'HUD'.Default.WhiteColor;
 	Count = Min(6,AltAmmo);
@@ -91,60 +90,6 @@ simulated function NewDrawWeaponInfo(Canvas C, float YPos)
     {
 		C.SetPos(C.ClipX - (0.5*i+1) * AmmoDimensions, C.ClipY * (1 - (0.12 * class'HUD'.default.HUDScale)));
 		C.DrawTile( Texture'BW_Core_WeaponTex.Icons.Hud_SGIcon',AmmoDimensions, AmmoDimensions, 0, 0, 128, 128);
-	}
-	
-	if (bSkipDrawWeaponInfo)
-		return;
-
-	// Draw the spare ammo amount
-	C.Font = GetFontSizeIndex(C, -2 + int(2 * class'HUD'.default.HudScale));
-	C.DrawColor = class'hud'.default.WhiteColor;
-	if (!bNoMag)
-	{
-		Temp = GetHUDAmmoText(0);
-		if (Temp == "0")
-			C.DrawColor = class'hud'.default.RedColor;
-		C.TextSize(Temp, XL, YL);
-		C.CurX = C.ClipX - 20 * ScaleFactor * class'HUD'.default.HudScale - XL;
-		C.CurY = C.ClipY - 120 * ScaleFactor * class'HUD'.default.HudScale - YL;
-		C.DrawText(Temp, false);
-		C.DrawColor = class'hud'.default.WhiteColor;
-	}
-	if (Ammo[1] != None && Ammo[1] != Ammo[0])
-	{
-		Temp = GetHUDAmmoText(1);
-		if (Temp == "0")
-			C.DrawColor = class'hud'.default.RedColor;
-		C.TextSize(Temp, XL, YL);
-		C.CurX = C.ClipX - 160 * ScaleFactor * class'HUD'.default.HudScale - XL;
-		C.CurY = C.ClipY - 120 * ScaleFactor * class'HUD'.default.HudScale - YL;
-		C.DrawText(Temp, false);
-		C.DrawColor = class'hud'.default.WhiteColor;
-	}
-
-	if (CurrentWeaponMode < WeaponModes.length && !WeaponModes[CurrentWeaponMode].bUnavailable && WeaponModes[CurrentWeaponMode].ModeName != "")
-	{
-		C.Font = GetFontSizeIndex(C, -3 + int(2 * class'HUD'.default.HudScale));
-		C.TextSize(WeaponModes[CurrentWeaponMode].ModeName, XL, YL2);
-		C.CurX = C.ClipX - 15 * ScaleFactor * class'HUD'.default.HudScale - XL;
-		C.CurY = C.ClipY - 130 * ScaleFactor * class'HUD'.default.HudScale - YL2 - YL;
-		C.DrawText(WeaponModes[CurrentWeaponMode].ModeName, false);
-	}
-
-	// This is pretty damn disgusting, but the weapon seems to be the only way we can draw extra info on the HUD
-	// Would be nice if someone could have a HUD function called along the inventory chain
-	if (SprintControl != None && SprintControl.Stamina < SprintControl.MaxStamina)
-	{
-		SprintFactor = SprintControl.Stamina / SprintControl.MaxStamina;
-		C.CurX = C.OrgX  + 5    * ScaleFactor * class'HUD'.default.HudScale;
-		C.CurY = C.ClipY - 330  * ScaleFactor * class'HUD'.default.HudScale;
-		if (SprintFactor < 0.2)
-			C.SetDrawColor(255, 0, 0);
-		else if (SprintFactor < 0.5)
-			C.SetDrawColor(64, 128, 255);
-		else
-			C.SetDrawColor(0, 0, 255);
-		C.DrawTile(Texture'Engine.MenuWhite', 200 * ScaleFactor * class'HUD'.default.HudScale * SprintFactor, 30 * ScaleFactor * class'HUD'.default.HudScale, 0, 0, 1, 1);
 	}
 }
 
@@ -162,7 +107,7 @@ function ServerStartReload (optional byte i)
 		return;
 	if (ReloadState != RS_None)
 		return;
-	if (MagAmmo < WeaponParams.MagAmmo && Ammo[0].AmmoAmount > 0)
+	if (MagAmmo < GetMagCapacity() && Ammo[0].AmmoAmount > 0)
 		Loadings[0] = 1;
 	if (bHasShotgun && AltAmmo < 6 && Ammo[1].AmmoAmount > 0)
 		Loadings[1] = 1;
@@ -192,7 +137,8 @@ function ServerStartReload (optional byte i)
 	}
 	
 	if (BallisticAttachment(ThirdPersonActor) != None && BallisticAttachment(ThirdPersonActor).ReloadAnim != '')
-		Instigator.SetAnimAction('ReloadGun');
+		if (Instigator.IsA('BallisticPawn'))
+			Instigator.SetAnimAction('ReloadGun');
 }
 
 //==================================================================
@@ -302,9 +248,21 @@ simulated function bool CanAlternate(int Mode)
 	if (M806Pistol(OtherGun) == None && Mode != 0)
 		return false;
 	else if(M806Pistol(OtherGun) != None)
+	{
+		// Don't alternate in burst modes
+		if (WeaponModes[CurrentWeaponMode].ModeID ~= "WM_Burst" || WeaponModes[CurrentWeaponMode].ModeID ~= "WM_BigBurst")
+			return false;
 		return true;
+	}
 
 	return super.CanAlternate(Mode);
+}
+
+simulated function MeleeHoldImpl()
+{
+	if (bHasShotgun)
+		return;
+	super.MeleeHoldImpl();
 }
 
 // ================================================
@@ -570,7 +528,7 @@ simulated function bool HasAmmo()
 		return true;
 	//If it is a non-mag or the magazine is empty
 	if (Ammo[0] != None && FireMode[0] != None && Ammo[0].AmmoAmount >= FireMode[0].AmmoPerFire)
-			return true;
+		return true;
 	return false;	//This weapon is empty
 }
 
@@ -638,8 +596,8 @@ defaultproperties
 {
 	AltAmmo=6
 	ReloadAltAnim="ReloadAlt"
-	DrumInSound=(Sound=Sound'BW_Core_WeaponSound.BX5.BX5-SecOn',Volume=0.500000,Radius=64.000000,Slot=SLOT_Interact,Pitch=1.500000,bAtten=True)
-	DrumOutSound=(Sound=Sound'BW_Core_WeaponSound.BX5.BX5-SecOff',Volume=0.500000,Radius=64.000000,Slot=SLOT_Interact,Pitch=1.500000,bAtten=True)
+	DrumInSound=(Sound=Sound'BW_Core_WeaponSound.BX5.BX5-SecOn',Volume=0.500000,Radius=64.000000,Slot=SLOT_Interact,Pitch=1.500000,batten=false)
+	DrumOutSound=(Sound=Sound'BW_Core_WeaponSound.BX5.BX5-SecOff',Volume=0.500000,Radius=64.000000,Slot=SLOT_Interact,Pitch=1.500000,batten=false)
 	
 	LaserOnSound=Sound'BW_Core_WeaponSound.M806.M806LSight'
 	LaserOffSound=Sound'BW_Core_WeaponSound.M806.M806LSight'
@@ -701,4 +659,7 @@ defaultproperties
 	LightRadius=4.000000
 	Mesh=SkeletalMesh'BW_Core_WeaponAnim.M806_FPm'
 	DrawScale=0.300000
+	AltFireHint="Laser sight on/off"
+	SpecialHint="Laser sight on/off"
+	AltStateHints(0)=(State=Shotgun,Hint="Shotgun blast")
 }

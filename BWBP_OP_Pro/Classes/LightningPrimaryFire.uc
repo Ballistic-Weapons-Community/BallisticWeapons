@@ -124,6 +124,9 @@ function ApplyDamage(Actor Target, int Damage, Pawn Instigator, vector HitLocati
 
 	super.ApplyDamage(Target, Damage, Instigator, HitLocation, MomentumDir, DamageType);
 
+	if (Weapon == None)
+		return;
+
 	// lightning projectiles handle this by themselves, apparently
 	if (LightningProjectile(Target) != None)
 		return;
@@ -176,7 +179,6 @@ defaultproperties
 	FlashScaleFactor=0.600000
 	BrassClass=Class'BallisticProV55.Brass_Rifle'
 	bBrassOnCock=True
-	BrassOffset=(X=-10.000000,Y=1.000000,Z=-1.000000)
 	FireRecoil=1024.000000
 	FirePushbackForce=256.000000
 	FireChaos=0.800000

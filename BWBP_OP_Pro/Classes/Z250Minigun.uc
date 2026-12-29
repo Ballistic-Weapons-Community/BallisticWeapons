@@ -65,8 +65,8 @@ simulated function ScreenStart()
 
 simulated function Destroyed()
 {
-	if (Instigator != None && AIController(Instigator.Controller) == None)
-		WeaponScreen.client=None;
+	if (WeaponScreen.Client == self)
+		WeaponScreen.Client = None;
 	Super.Destroyed();
 }
 
@@ -102,8 +102,10 @@ simulated function UpdateScreen()
 // Consume ammo from one of the possible sources depending on various factors
 simulated function bool ConsumeMagAmmo(int Mode, float Load, optional bool bAmountNeededIsMax)
 {
-	if (bNoMag || (BFireMode[Mode] != None && BFireMode[Mode].bUseWeaponMag == false))
+	if (BFireMode[Mode] != None && !BFireMode[Mode].bUseWeaponMag)
 		ConsumeAmmo(Mode, Load, bAmountNeededIsMax);
+	else if (bNoMag)
+		ConsumeAmmo(0, Load, bAmountNeededIsMax);
 	else
 	{
 		if (MagAmmo < Load)
@@ -186,6 +188,11 @@ simulated function PlayScopeUp()
 //===========================================================================
 simulated function TickSighting (float DT)
 {
+	// In 3rd person, RenderOverlays is not called so PositionSights
+	// must run here to manage ZT_Irons FOV changes (#230).
+	if (!Instigator.IsFirstPerson() && SightingState != SS_None)
+		PositionSights();
+
 	if (SightingState == SS_None || SightingState == SS_Active)
 		return;
 
@@ -374,8 +381,11 @@ simulated function bool IsReloadingGrenade()
 	return false;
 }
 
+// Comes from the client and spreads the extra traces of a tick: no more than two turns a second
 function SetServerTurnVelocity (int NewTVYaw, int NewTVPitch)
 {
+	NewTVYaw = Clamp(NewTVYaw, -131072, 131072);
+	NewTVPitch = Clamp(NewTVPitch, -131072, 131072);
 	Z250PrimaryFire(FireMode[0]).TurnVelocity.Yaw = NewTVYaw;
 	Z250PrimaryFire(FireMode[0]).TurnVelocity.Pitch = NewTVPitch;
 }
@@ -383,7 +393,6 @@ function SetServerTurnVelocity (int NewTVYaw, int NewTVPitch)
 function InitWeaponFromTurret(BallisticTurret Turret)
 {
 	bNeedCock = false;
-	Ammo[0].AmmoAmount = Turret.AmmoAmount[0];
 	if (!Instigator.IsLocallyControlled())
 		ClientInitWeaponFromTurret(Turret);
 }
@@ -675,4 +684,5 @@ defaultproperties
 	Mesh=SkeletalMesh'BWBP_OP_Anim.Z250_FPm'
 	DrawScale=0.300000
 	SoundRadius=128.000000
+	AltFireHint="Fuel grenade"
 }

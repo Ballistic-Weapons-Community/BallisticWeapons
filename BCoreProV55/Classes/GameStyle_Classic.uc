@@ -20,9 +20,11 @@ defaultproperties
 
 	// Pawn
 	bBrightPlayers=False
+	bHealthRegeneration=False
     StartingHealth=100
     PlayerHealthMax=100
     PlayerSuperHealthMax=200
+	bShieldRegeneration=False
     StartingShield=0
 	PlayerShieldMax=200
 
@@ -60,4 +62,6 @@ defaultproperties
 	//Conflict
 	ConflictWeaponSlots=20
 	ConflictEquipmentSlots=0
+	bFireEndsSprint=False
+	bSightsEndSprint=False
 }

@@ -1,0 +1,32 @@
+{
+  "version": "2.9.1",
+  "ref": "upstream/dev",
+  "extra_packages": {
+    "BWInteractions3": "Server mutators/BWInteractions3"
+  },
+  "gamedir": "C:/UT2004",
+  "out": "C:/UT2004/BWRelease/2.9.1",
+  "base_zip": "D:/Archives/Ballistic Weapons Definitive Edition V2.9.zip",
+  "base_version": "2.9",
+  "archive_zip": "D:/Archives/Ballistic Weapons Definitive Edition Archive pack (1).zip",
+  "archive_packages": [
+    "BWBP_APC_Pro"
+  ],
+  "assets": [
+    "Animations/BallisticThird.ukx"
+  ],
+  "drop": [],
+  "remove": [],
+  "no_ship": [
+    "BW uninstaller.bat",
+    "BW uninstaller.log",
+    "System/BallisticProV55.ini",
+    "System/GunGameBW.ini",
+    "System/BWCache.ini"
+  ],
+  "reset": [
+    "System/BallisticProV55.ini",
+    "System/GunGameBW.ini",
+    "System/BWCache.ini"
+  ]
+}

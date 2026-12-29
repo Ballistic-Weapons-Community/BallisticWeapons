@@ -162,7 +162,7 @@ event ModeTick(float DT)
 	}
 	else
 	{
-		DesiredFireRate = (FMin(1.0 / (60 * (1 + 0.25*int(BW.bBerserk)) * Minigun.BarrelSpeed), 1));
+		DesiredFireRate = (FMin(1.0 / (60 * (1 + 0.25*int(BW.bBerserk)) * Minigun.BarrelSpeed * GetFireRateScale()), 1));
 		if (BW.CurrentWeaponMode == 0)
 			TraceCount = 1;
 		else
@@ -235,6 +235,8 @@ function DoFireEffect()
 		Aim += ExtraAim;
 		R = Rotator(GetFireSpread() >> Aim);
 		DoTrace(StartTrace, R);
+		if (BW == None)
+			return;
 		ApplyRecoil();
 		if (i == 1)
 			MuzzleBTime = Level.TimeSeconds + ExtraTime;
@@ -244,7 +246,7 @@ function DoFireEffect()
 		ExtraAim += AimInterval;
 	}
 
-    if (Level.NetMode == NM_DedicatedServer)
+    if (Level.NetMode == NM_DedicatedServer && BW != None)
         BW.RestoreCollisions();
 
 	SetTimer(FMin(0.1, FireRate/2), false);
@@ -331,7 +333,6 @@ defaultproperties
 	MuzzleFlashClass=Class'BallisticProV55.XMV850FlashEmitter'
 	FlashScaleFactor=0.800000
 	BrassClass=Class'BallisticProV55.Brass_Minigun'
-	BrassOffset=(X=-50.000000,Y=-8.000000,Z=5.000000)
 	FireRecoil=72.000000
 	FirePushbackForce=150.000000
 	FireChaos=0.120000

@@ -16,7 +16,6 @@ class M925Machinegun extends BallisticMachinegun;
 function InitWeaponFromTurret(BallisticTurret Turret)
 {
 	bNeedCock = false;
-	Ammo[0].AmmoAmount = Turret.AmmoAmount[0];
 	if (!Instigator.IsLocallyControlled())
 		ClientInitWeaponFromTurret(Turret);
 }
@@ -50,7 +49,11 @@ function Notify_Deploy()
 		T = Trace(HitLoc, HitNorm, End, Start, true, vect(6,6,6));
 
 		if (T != None && VSize(HitLoc - Start) < 30)
+		{
+			if (PlayerController(Instigator.Controller) != None)
+				PlayerController(Instigator.Controller).ClientMessage("Too close to deploy!");
 			return;
+		}
 
 		if (T == None)
 			HitLoc = End;
@@ -63,7 +66,11 @@ function Notify_Deploy()
 			break;
 
 		if (Forward <= 45)
+		{
+			if (PlayerController(Instigator.Controller) != None)
+				PlayerController(Instigator.Controller).ClientMessage("No suitable surface to deploy on!");
 			return;
+		}
 	}
 
 	FireMode[1].bIsFiring = false;
@@ -134,74 +141,6 @@ simulated function bool HasAmmo()
 	if (Ammo[0] != None && FireMode[0] != None && Ammo[0].AmmoAmount >= FireMode[0].AmmoPerFire)
 			return true;
 	return false;	//This weapon is empty
-}
-
-function GiveTo(Pawn Other, optional Pickup Pickup)
-{
-    local int m;
-    local weapon w;
-    local bool bPossiblySwitch, bJustSpawned;
-
-    Instigator = Other;
-    W = Weapon(Other.FindInventoryType(class));
-    if ( W == None || class != W.Class)
-    {
-		bJustSpawned = true;
-        Super(Inventory).GiveTo(Other);
-        bPossiblySwitch = true;
-        W = self;
-		if (Pickup != None && BallisticWeaponPickup(Pickup) != None)
-		{
-			GenerateLayout(BallisticWeaponPickup(Pickup).LayoutIndex);
-			GenerateCamo(BallisticWeaponPickup(Pickup).CamoIndex);
-			if (Role == ROLE_Authority)
-				ParamsClasses[GameStyleIndex].static.Initialize(self);
-			MagAmmo = BallisticWeaponPickup(Pickup).MagAmmo;
-		}
-		else
-		{
-			GenerateLayout(255);
-			GenerateCamo(255);
-			if (Role == ROLE_Authority)
-				ParamsClasses[GameStyleIndex].static.Initialize(self);
-            MagAmmo = MagAmmo + (int(!bNonCocking) *  int(bMagPlusOne) * int(!bNeedCock));
-		}
-    }
- 	
-   	else if ( !W.HasAmmo() )
-	    bPossiblySwitch = true;
-	    
-
-    if ( Pickup == None )
-        bPossiblySwitch = true;
-
-    for (m = 0; m < NUM_FIRE_MODES; m++)
-    {
-        if ( FireMode[m] != None )
-        {
-            FireMode[m].Instigator = Instigator;
-            W.GiveAmmo(m,WeaponPickup(Pickup),bJustSpawned);
-        }
-    }
-	
-	if (MeleeFireMode != None)
-		MeleeFireMode.Instigator = Instigator;
-
-	if ( (Instigator.Weapon != None) && Instigator.Weapon.IsFiring() )
-		bPossiblySwitch = false;
-
-	if ( Instigator.Weapon != W )
-		W.ClientWeaponSet(bPossiblySwitch);
-				
-	//Disable aim for weapons picked up by AI-controlled pawns
-	bAimDisabled = default.bAimDisabled || !Instigator.IsHumanControlled();
-
-    if ( !bJustSpawned )
-	{
-        for (m = 0; m < NUM_FIRE_MODES; m++)
-			Ammo[m] = None;
-		Destroy();
-	}
 }
 
 function float GetAIRating()
@@ -312,4 +251,5 @@ defaultproperties
 	Skins(2)=Texture'BW_Core_WeaponTex.M925.M925Small'
 	Skins(3)=Texture'BW_Core_WeaponTex.M925.M925HeatShield'
 	Skins(4)=Texture'BW_Core_WeaponTex.M925.M925AmmoBox'
+	AltFireHint="Deploy machinegun"
 }

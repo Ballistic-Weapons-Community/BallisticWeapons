@@ -43,8 +43,7 @@ replication
 {
 	reliable if (Role==ROLE_Authority)
 		ZapTargets, TargZapCount, FreeZapCount, KillZapCount, ZapLures, bDischarge, ChargePower, StreamEffect;
-	reliable if (Role==ROLE_Authority && bNetOwner && bNetInitial)
-		LG;
+	// LG is not replicated: see FindLG
 }
 
 simulated function PostNetBeginPlay()
@@ -125,7 +124,7 @@ simulated function ClientReceiveTargets()
 	local array<vector> Vs;
 
 	for (i=0;i<6;i++)
-		if (ZapTargets[i] != None)
+		if (ZapTargets[i] != None && (Pawn(ZapTargets[i]) == None || Pawn(ZapTargets[i]).Health > 0))
 			Ts[Ts.length] = ZapTargets[i];
 	for (i=0;i<3;i++)
 		if (ZapLures[i] != vect(0,0,0))
@@ -198,7 +197,7 @@ simulated function SetTargetZap(array<actor> Ts, array<vector> Vs)
 	}
 	else
 		TargetZap.SetTargets(Ts, Vs);
-	if (level.NetMode == NM_Client && LG != None)
+	if (level.NetMode == NM_Client && FindLG() != None)
 		LG.SetTargetZap(Ts, Vs);
 }
 
@@ -217,7 +216,7 @@ simulated function SetFreeZap ()
 		UpdateFreeZap();
 		AttachToBone(FreeZap, 'tip');
 	}
-	if (level.NetMode == NM_Client && LG != None)
+	if (level.NetMode == NM_Client && FindLG() != None)
 		LG.SetFreeZap();
 }
 
@@ -250,7 +249,7 @@ simulated function KillZap ()
 	StopMuzzleZap();
 	KillTargetZap();
 	KillFreeZap();
-	if (level.NetMode == NM_Client && LG != None)
+	if (level.NetMode == NM_Client && FindLG() != None)
 		LG.KillZap();
 }
 
@@ -318,6 +317,16 @@ function InitFor(Inventory I)
 		LG = HVCMk9LightningGun(I);
 }
 
+// Client: the gun only reaches its owner's client, and a reference the engine can't send to a client keeps the
+// attachment dirty for that client for good (compared in full every update), whatever the replication condition
+// says. So it isn't replicated, and the owner's client takes it from its pawn's weapon, which a client sets itself
+simulated function HVCMk9LightningGun FindLG()
+{
+	if (LG == None && Instigator != None)
+		LG = HVCMk9LightningGun(Instigator.Weapon);
+	return LG;
+}
+
 simulated function StartMuzzleZap()
 {
 	if (MuzzleFlash == None)
@@ -375,7 +384,8 @@ simulated function SpawnTracer(byte Mode, Vector V)
 	{
 		V = Instigator.Location + Instigator.EyePosition() + V * 1400;
 		Tracer = Spawn(class'TraceEmitter_HVCRedMiss', self, , GetModeTipLocation(), Rotator(V - GetModeTipLocation()));
-		Tracer.Initialize(Dist, float(ChargePower));
+		if (Tracer != None)
+			Tracer.Initialize(Dist, float(ChargePower)/255);
 		return;
 	}
 	Dist = VSize(V - GetModeTipLocation());

@@ -144,7 +144,7 @@ function PlayFiring()
     FireCount++;
 
 	if (XK2SubMachinegun(Weapon) != None && XK2SubMachinegun(Weapon).bSilenced && SilencedFireSound.Sound != None)
-		Weapon.PlayOwnedSound(SilencedFireSound.Sound,SilencedFireSound.Slot,SilencedFireSound.Volume,,SilencedFireSound.Radius,,true);
+		Weapon.PlayOwnedSound(SilencedFireSound.Sound,SilencedFireSound.Slot,SilencedFireSound.Volume,,SilencedFireSound.Radius,,SilencedFireSound.bAtten);
 	else if (BallisticFireSound.Sound != None)
 		Weapon.PlayOwnedSound(BallisticFireSound.Sound,BallisticFireSound.Slot,BallisticFireSound.Volume,,BallisticFireSound.Radius);
 
@@ -158,7 +158,8 @@ function PlayFiring()
 function DoFireEffect()
 {
 	Super.DoFireEffect();
-	if (Level.NetMode == NM_DedicatedServer)
+	// Only drain while amped, like the client does - AddHeat resets the fire mode once the amp charge hits 0
+	if (Level.NetMode == NM_DedicatedServer && !Instigator.IsLocallyControlled() && bAmped && XK2SubMachinegun(BW) != None)
 		XK2SubMachinegun(BW).AddHeat(AmpDrainPerShot);
 }
 
@@ -179,19 +180,18 @@ defaultproperties
 	DamageTypeArm=Class'BallisticProV55.DTXK2SMG'
 	PenetrateForce=150
 	bPenetrate=True
-	ClipFinishSound=(Sound=Sound'BW_Core_WeaponSound.Misc.ClipEnd-2',Volume=0.800000,Radius=24.000000,bAtten=True)
+	ClipFinishSound=(Sound=Sound'BW_Core_WeaponSound.Misc.ClipEnd-2',Volume=0.800000,Radius=24.000000,batten=false)
 	DryFireSound=(Sound=Sound'BW_Core_WeaponSound.Misc.DryPistol',Volume=0.700000)
 	bDryUncock=True
 	MuzzleFlashClass=Class'BallisticProV55.XK2FlashEmitter'
 	BrassClass=Class'BallisticProV55.Brass_Pistol'
-	BrassOffset=(X=-5.000000,Z=-4.000000)
 	AimedFireAnim="SightFire"
 	FireRecoil=72.000000
 	FireChaos=0.025000
 	FireChaosCurve=(Points=((InVal=0,OutVal=1),(InVal=0.240000,OutVal=1),(InVal=0.350000,OutVal=1.500000),(InVal=0.660000,OutVal=2.250000),(InVal=1.000000,OutVal=3.500000)))
 	XInaccuracy=48.000000
 	YInaccuracy=48.000000
-	SilencedFireSound=(Sound=Sound'BW_Core_WeaponSound.XK2.XK2-SilenceFire',Volume=0.7,Radius=64.000000,bAtten=True)
+	SilencedFireSound=(Sound=Sound'BW_Core_WeaponSound.XK2.XK2-SilenceFire',Volume=0.7,Radius=64.000000,batten=false)
 	BallisticFireSound=(Sound=Sound'BW_Core_WeaponSound.XK2.XK2-Fire',Volume=0.7,Radius=384.000000)
 	bPawnRapidFireAnim=True
 	FireRate=0.09000

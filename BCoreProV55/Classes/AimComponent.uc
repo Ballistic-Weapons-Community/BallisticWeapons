@@ -73,6 +73,7 @@ var private Rotator				AimOffset;			    // Extra Aim offset. Set NewAimOffset an
 var private Rotator				NewAimOffset;		    // This is what AimOffset should be and is adjusted for sprinting and so on
 var private Rotator				OldAimOffset;		    // AimOffset before it started shifting. Used for interpolationg AimOffset
 var	private float				AimOffsetTime;		    // Time when AimOffset should reach NewAimOffset. Used for interpolationg AimOffset
+var	private float				AimOffsetShiftTime;	    // How long the shift to NewAimOffset takes from start to end
 // var private float            VelocityAimAdjustMult;       // Multiplier on AimAdjustTime, set by ADS
 
 var private Rotator				LastViewPivot;			// Aim saved between ApplyAimToView calls, used to find delta aim
@@ -129,9 +130,12 @@ final function Rotator GetBaseAim()
 }
 
 // Returns the interpolated base aim with its offset, chaos, etc and view aim removed in the form of a single rotator
+// The part of the aim bound to the view (ApplyAimToView) turns the player's Rotation in third person too, and the third
+// person camera looks along Rotation, so that part is left out there as well: with the sights up a shot goes where the
+// camera looks, as in first person, instead of drifting off it by the aim a second time
 final simulated function Rotator GetAimPivot(optional bool bIgnoreViewAim)
 {
-	if (bIgnoreViewAim || BW.InstigatorController == None || PlayerController(BW.InstigatorController) == None || PlayerController(BW.InstigatorController).bBehindView)
+	if (bIgnoreViewAim || BW.InstigatorController == None || PlayerController(BW.InstigatorController) == None)
 		return AimOffset + GetBaseAim() + LongGunPivot * FMax(LongGunFactor, DisplaceFactor);
 
 	return AimOffset + GetBaseAim() * (1-ViewBindFactor) + LongGunPivot * FMax(LongGunFactor, DisplaceFactor);
@@ -143,21 +147,23 @@ final simulated function Rotator GetViewPivot()
 }
 
 //Firemodes use this to convert the portion of ChaosAimSpread not used for movement-related shenanigans
+// (Chaos is that portion already: speed / ChaosSpeedThreshold. It was scaled by 360/ChaosSpeedThreshold, two ints, so
+// 0 for a threshold over 360 and 1 under it: running never narrowed those guns' cone)
 final simulated function float CalcConeInaccuracy()
 {
-	return AimSpread.Max * (1 - ((360/ChaosSpeedThreshold) * Chaos)) * FireChaos;
+	return AimSpread.Max * (1 - Chaos) * FireChaos;
 }
 
 final simulated function Rotator CalcFutureAim(float ExtraTime, bool bIgnoreViewAim)
 {	
-    if (bIgnoreViewAim || BW.InstigatorController == None || PlayerController(BW.InstigatorController) == None || PlayerController(BW.InstigatorController).bBehindView)
+    if (bIgnoreViewAim || BW.InstigatorController == None || PlayerController(BW.InstigatorController) == None)
         return GetFutureAimOffset(ExtraTime) + GetFutureAim(ExtraTime) + GetAimOffsets();
     return GetFutureAimOffset(ExtraTime) + GetFutureAim(ExtraTime) * (1-ViewBindFactor) + GetAimOffsets();
 }
 
 private final simulated function Rotator GetAimOffsets()
 {
-	return AimOffset + LongGunPivot * LongGunFactor;
+	return LongGunPivot * FMax(LongGunFactor, DisplaceFactor);
 }
 
 private final simulated function Rotator GetFutureAim(float ExtraTime)
@@ -167,7 +173,7 @@ private final simulated function Rotator GetFutureAim(float ExtraTime)
 
 private final simulated function Rotator GetFutureAimOffset(float ExtraTime)
 {
-	return class'BUtil'.static.RSmerp(FMax(0.0,(AimOffsetTime-(Level.TimeSeconds+ExtraTime))/AimAdjustTime), NewAimOffset,OldAimOffset);
+	return class'BUtil'.static.RSmerp(FMax(0.0,(AimOffsetTime-(Level.TimeSeconds+ExtraTime))/FMax(AimOffsetShiftTime, 0.001)), NewAimOffset,OldAimOffset);
 }
 
 //=============================================================
@@ -202,6 +208,57 @@ final simulated function SetNewAimOffset(Rotator NewOffset, float ShiftTime)
 	OldAimOffset = AimOffset;
 	NewAimOffset = NewOffset;
 	AimOffsetTime = Level.TimeSeconds + ShiftTime;
+	AimOffsetShiftTime = ShiftTime;
+}
+
+//=============================================================
+// Sprint offset
+//=============================================================
+// A sprint turns the gun away on the machine that draws it, and that machine holds the gun's fire until it is back
+// (BallisticWeapon.SprintHoldsFire). A server adds no offset of its own to a remote player's shots: with that player's
+// ping between the two, its copy would still be turned when the shot gets there.
+// With that rule switched off guns fire from where a sprint holds them, and the server's copy is what aims the shot.
+private final simulated function bool ShowsSprintOffset()
+{
+	return BW.Instigator != None && (BW.Instigator.IsLocallyControlled() || !class'BallisticReplicationInfo'.default.bFireEndsSprint);
+}
+
+// Whether a sprint turns this weapon away at all
+final simulated function bool HasSprintOffset()
+{
+	return Params != None && Params.SprintOffset != rot(0,0,0);
+}
+
+// The sprint offset is on the gun, or still on its way off
+final simulated function bool InSprintOffset()
+{
+	return bSprintOffset || AimOffset != rot(0,0,0) || NewAimOffset != rot(0,0,0);
+}
+
+// The gun is wanted back from its sprint offset, and sooner than it comes back by itself: within MaxTime from all the
+// way out, and in less from part of the way
+final simulated function CancelSprintOffset(float MaxTime)
+{
+	local float Time, Full;
+
+	bSprintOffset = false;
+
+	if (AimOffset == rot(0,0,0))
+	{
+		NewAimOffset = AimOffset;
+		return;
+	}
+
+	// on its way off already, and there soon enough. This is asked again on every tick the gun is waited for
+	if (NewAimOffset == rot(0,0,0) && AimOffsetTime - Level.TimeSeconds <= MaxTime)
+		return;
+
+	Time = MaxTime;
+	Full = Sqrt(Square(Params.SprintOffset.Pitch) + Square(Params.SprintOffset.Yaw));
+	if (Full > 0)
+		Time *= FMin(1.0, Sqrt(Square(AimOffset.Pitch) + Square(AimOffset.Yaw)) / Full);
+
+	SetNewAimOffset(rot(0,0,0), Time);
 }
 
 //=============================================================
@@ -295,7 +352,8 @@ final simulated function OnWeaponSelected()
 {
 	OldLookDir = BW.GetPlayerAim();
 
-	bSprintOffset = (BW.SprintControl != None && BW.SprintControl.bSprintActive && class'BallisticReplicationInfo'.default.bWeaponJumpOffsetting);
+	// IsSprintActive is also true when standing still with the key held. A gun brought up like that stayed turned away
+	bSprintOffset = (BW.SprintControl != None && BW.SprintControl.bSprinting && class'BallisticReplicationInfo'.default.bWeaponJumpOffsetting && ShowsSprintOffset());
 
 	AimOffset = CalcNewAimOffset();
 	NewAimOffset = AimOffset;
@@ -360,9 +418,14 @@ final simulated function OnPlayerJumped()
 
 final simulated function OnPlayerSprint(bool bSprint)
 {
-	bSprintOffset = bSprint;
+	local Rotator NewOffset;
 
-    SetNewAimOffset(CalcNewAimOffset(), Params.OffsetAdjustTime);
+	bSprintOffset = bSprint && ShowsSprintOffset();
+
+	// One that is on its way there already is left to get there, so a quick way out (CancelSprintOffset) stays quick
+	NewOffset = CalcNewAimOffset();
+	if (NewOffset != NewAimOffset)
+		SetNewAimOffset(NewOffset, Params.OffsetAdjustTime);
     Reaim(0.05, AimAdjustTime, Params.SprintChaos);
 }
 
@@ -392,6 +455,9 @@ final simulated function UpdateAim(float DT)
 	if (BW.bAimDisabled)
 	{
 		Aim = rot(0,0,0);
+		// Nothing below runs, so an offset would never be eased back out: there must not be one
+		AimOffset = rot(0,0,0);
+		NewAimOffset = rot(0,0,0);
 		return;
 	}
 	
@@ -399,7 +465,7 @@ final simulated function UpdateAim(float DT)
 
 	// Interpolate the AimOffset
 	if (AimOffset != NewAimOffset)
-        AimOffset = class'BUtil'.static.RSmerp(FMax(0.0,(AimOffsetTime-Level.TimeSeconds)/Params.OffsetAdjustTime), NewAimOffset, OldAimOffset);
+        AimOffset = class'BUtil'.static.RSmerp(FMax(0.0,(AimOffsetTime-Level.TimeSeconds)/FMax(AimOffsetShiftTime, 0.001)), NewAimOffset, OldAimOffset);
         
     // Chaos decline
 	if (Chaos > 0)
@@ -462,6 +528,17 @@ final simulated function Rotator CalcNewAimOffset()
 	local Rotator R;
 
     R = rot(0,0,0);
+
+	// With the aim system off (most weapons in a bot's hands, and weapons that have it off) UpdateAim never moves
+	// AimOffset. A sprint offset set when the weapon came up while its holder was sprinting stayed for as long as the
+	// weapon was held, and the shots went that far off the mark.
+	if (BW.bAimDisabled)
+		return R;
+
+	// Bots get no sprint offset at all, also with the weapons that leave their aim system on (handguns): they sprint
+	// between fights and would fire their first shots through the offset easing out.
+	if (BW.Instigator != None && AIController(BW.Instigator.Controller) != None)
+		return R;
     
     if (BW.IsHoldingMelee())
         return R;
@@ -469,7 +546,8 @@ final simulated function Rotator CalcNewAimOffset()
     if (bSprintOffset)
 	{
 		R.Pitch += Params.SprintOffset.Pitch;
-		if (BW.Instigator.Controller.Handedness < 0)
+		// no controller while the holder drives a vehicle
+		if (BW.Instigator.Controller != None && BW.Instigator.Controller.Handedness < 0)
 			R.Yaw -= Params.SprintOffset.Yaw;
 		else R.Yaw += Params.SprintOffset.Yaw;
 	}
@@ -644,10 +722,15 @@ private final simulated function TickLongGun (float DT)
 //=============================================================
 // Weapon Displacement
 //=============================================================
-final simulated function DisplaceAim(float Duration)
+final function DisplaceAim(float Duration)
 {
-    Duration = FMin(2.0f, Duration * DisplaceDurationMult);
+    StartDisplacement(FMin(2.0f, Duration * DisplaceDurationMult));
+}
 
+// The owner gets the finished duration from the server. Going through DisplaceAim there applied the gun's multiplier a
+// second time, and a gun with one under 1 was back on line too early and fired blanks.
+final simulated function StartDisplacement(float Duration)
+{
     if (Level.TimeSeconds + Duration <= DisplaceEndTime)
         return;
 
@@ -657,6 +740,11 @@ final simulated function DisplaceAim(float Duration)
 
     if (BW.Role == ROLE_Authority)
         BW.ClientDisplaceAim(Duration);
+}
+
+final function bool DisplacementEndsWithin(float Seconds)
+{
+    return IsDisplaced() && DisplaceEndTime <= Level.TimeSeconds + Seconds;
 }
 
 private final simulated function TickDisplacement(float DT)
@@ -673,7 +761,9 @@ private final simulated function TickDisplacement(float DT)
 	{
         DisplaceFactor = FMax(DisplaceFactor-DT/0.35, 0);
         
-		if (BW.bServerReloading)
+		// A bot keeps its trigger down through all of this and fires as soon as it is let go, through what is left of
+		// the pivot: a rocket went off some 20 degrees to the side and down. A bot is let go when the gun is back on line.
+		if (BW.bServerReloading && (DisplaceFactor <= 0 || BW.Instigator == None || AIController(BW.Instigator.Controller) == None))
             BW.bServerReloading=False;
 	}
 }
@@ -720,6 +810,33 @@ final simulated function ApplyDamageFactor(int Damage)
         BW.ClientPlayerDamaged(Damage);
 }
 
+// How far movement and firing have opened up the aim, from 0 to 1, as the crosshairs show it
+final simulated function float GetCrosshairChaos()
+{
+    local float ShownChaos;
+
+    if (AimSpread.Max <= 32)
+        return 0;
+
+    if (bReaiming)
+        ShownChaos = Lerp(ReaimPhase/ReaimTime, OldChaos, NewChaos);
+    else
+        ShownChaos = NewChaos;
+
+    return FClamp(ShownChaos * GetSightsUnboundAim() + ((1 - NewChaos) * FireChaos), 0, 1);
+}
+
+// How much of the aim's wander still moves the shot away from where the player looks, from 1 at the hip down to
+// 1 - ADSViewBindFactor with the sights up (none by default: the view follows the aim, so the shot always lands in the
+// middle of the sights). Only what the sights add to the view binding counts, so the hip crosshair stays as it was
+final simulated function float GetSightsUnboundAim()
+{
+    if (Params == None || Params.ViewBindFactor >= 1 || ViewBindFactor <= Params.ViewBindFactor)
+        return 1;
+
+    return FClamp((1 - ViewBindFactor) / (1 - Params.ViewBindFactor), 0, 1);
+}
+
 final simulated function float CalcCrosshairOffset(Canvas C)
 {
     local float OffsetAdjustment;
@@ -729,10 +846,7 @@ final simulated function float CalcCrosshairOffset(Canvas C)
 
     OffsetAdjustment = C.ClipX / 2;
     
-    if (bReaiming)
-        OffsetAdjustment *= tan ((AimSpread.Min + ((AimSpread.Max - AimSpread.Min) * FClamp(Lerp(ReaimPhase/ReaimTime, OldChaos, NewChaos) + ((1 - (360/Params.ChaosSpeedThreshold)* NewChaos) * FireChaos), 0, 1))) * 0.000095873799) / tan((BW.InstigatorController.FovAngle/2) * 0.01745329252);
-    else
-        OffsetAdjustment *= tan ((AimSpread.Min + ((AimSpread.Max - AimSpread.Min) * FClamp(NewChaos + ((1 - (360/Params.ChaosSpeedThreshold) * NewChaos) * FireChaos), 0, 1))) * 0.000095873799) / tan((BW.InstigatorController.FovAngle/2) * 0.01745329252);
+    OffsetAdjustment *= tan ((AimSpread.Min + ((AimSpread.Max - AimSpread.Min) * GetCrosshairChaos())) * 0.000095873799) / tan((BW.InstigatorController.FovAngle/2) * 0.01745329252);
 
     return OffsetAdjustment;
 }

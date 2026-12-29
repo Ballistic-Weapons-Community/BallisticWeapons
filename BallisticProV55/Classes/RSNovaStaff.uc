@@ -94,7 +94,8 @@ simulated function StartRampage()
 	if (bOnRampage)
 		return;
 	bOnRampage = true;
-	RSNovaAttachment(ThirdPersonActor).bRampage = true;
+	if (RSNovaAttachment(ThirdPersonActor) != None)
+		RSNovaAttachment(ThirdPersonActor).bRampage = true;
 	RSNovaPrimaryFire(BFireMode[0]).ModePowerDrain *= 0.4;
 
 	if (Instigator!=None && Instigator.Controller!=None)
@@ -112,19 +113,27 @@ simulated function EndRampage()
 	if (!bOnRampage)
 		return;
 	bOnRampage = false;
-	RSNovaAttachment(ThirdPersonActor).bRampage = false;
+	// This is also called when the staff is destroyed: by then its attachment is gone (the holder died), and
+	// for the copy on a client so can the holder be
+	if (RSNovaAttachment(ThirdPersonActor) != None)
+		RSNovaAttachment(ThirdPersonActor).bRampage = false;
 
-	if (Instigator!=None && Role==Role_Authority)
+	// undo StartRampage's (or SwitchWeaponMode's) cut, or it stays and grows with every rampage
+	if (RSNovaPrimaryFire(BFireMode[0]) != None)
+		RSNovaPrimaryFire(BFireMode[0]).ModePowerDrain /= 0.4;
+
+	if (Instigator!=None && Role==Role_Authority && PlayerController(Instigator.Controller) != None)
 		PlayerController(Instigator.Controller).Restart();
 
-	Instigator.AirSpeed /= 1.25;
+	if (Instigator != None)
+		Instigator.AirSpeed /= 1.25;
 
 	if (Wings != None)
 		Wings.Kill();
 
 	SoulPower = 0; //fix for slightly negative soul power
 	
-	if (Role == ROLE_Authority && !Instigator.IsLocallyControlled())
+	if (Role == ROLE_Authority && Instigator != None && !Instigator.IsLocallyControlled())
 		ClientWeaponSpecial();
 }
 
@@ -528,7 +537,7 @@ simulated function Destroyed()
 {
 	if (FreeZap != None)
 		FreeZap.Destroy();
-	if (Instigator.AmbientSound == UsedAmbientSound || Instigator.AmbientSound == RSNovaPrimaryFire(FireMode[0]).FireSoundLoop)
+	if (Instigator != None && (Instigator.AmbientSound == UsedAmbientSound || Instigator.AmbientSound == RSNovaPrimaryFire(FireMode[0]).FireSoundLoop))
 	{
 		Instigator.AmbientSound = None;
 		Instigator.SoundVolume = Instigator.default.SoundVolume;
@@ -571,7 +580,7 @@ simulated function FirePressed(float F)
 
 simulated function float RateSelf()
 {
-	if (PlayerController(Instigator.Controller) != None && Ammo[0].AmmoAmount < 1 && MagAmmo < 1)
+	if (PlayerController(Instigator.Controller) != None && Ammo[0] != None && Ammo[0].AmmoAmount < 1 && MagAmmo < 1)
 		CurrentRating = Super.RateSelf() * 0.2;
 	else
 		return Super.RateSelf();
@@ -650,8 +659,7 @@ function byte BestMode()
 		if (CurrentWeaponMode != 0)
 		{
 			lastModeChangeTime = level.TimeSeconds;
-			CurrentWeaponMode = 0;
-			RSNovaPrimaryFire(FireMode[0]).SwitchWeaponMode(CurrentWeaponMode);
+			CommonSwitchWeaponMode(0);
 		}
 	}
 	else
@@ -659,8 +667,7 @@ function byte BestMode()
 		if (CurrentWeaponMode != 1)
 		{
 			lastModeChangeTime = level.TimeSeconds;
-			CurrentWeaponMode = 1;
-			RSNovaPrimaryFire(FireMode[0]).SwitchWeaponMode(CurrentWeaponMode);
+			CommonSwitchWeaponMode(1);
 		}
 	}
 
@@ -779,4 +786,6 @@ defaultproperties
 	DrawScale=0.300000
 	bFullVolume=True
 	SoundRadius=32.000000
+	AltFireHint="Charged melee (hold)"
+	SpecialHint="Rampage (full souls)"
 }

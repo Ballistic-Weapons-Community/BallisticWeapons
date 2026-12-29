@@ -140,7 +140,7 @@ defaultproperties
 		MaxHoldTime=0.0
 		AimedFireAnim="Fire"
 		FireAnimRate=0.8
-		FireEffectParams(0)=ShotgunEffectParams'ArenaPrimarySlugEffectParams'
+		FireEffectParams(0)=ShotgunEffectParams'ArenaPrimaryEffectParams_12SawnSlug'
 	End Object
 	
 	//=================================================================
@@ -351,6 +351,7 @@ defaultproperties
 	//=================================================================
 
 	Begin Object Class=AimParams Name=ArenaAimParams
+		SprintOffset=(Pitch=-2048,Yaw=-2048)
 	End Object
 
 	//=================================================================
@@ -422,6 +423,7 @@ defaultproperties
 		//Layout core
 		LayoutName="Trench Custom"
 		LayoutTags="shield"
+		SpecialHint="Deploy barrier"
 		Weight=10
 		AllowedCamos(0)=5
 		//Attachments
@@ -435,7 +437,7 @@ defaultproperties
 		//Function
 		bNeedCock=True
 		CockAnimRate=0.700000
-		ReloadAnimRate=1.500000
+		ReloadAnimRate=1.000000
 		PlayerJumpFactor=1.000000
 		InventorySize=5
 		DisplaceDurationMult=1

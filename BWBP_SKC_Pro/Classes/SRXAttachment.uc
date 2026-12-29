@@ -25,9 +25,25 @@ replication
 //Do your camo changes here
 simulated function PostNetBeginPlay()
 {
-	SetBoneScale (0, 0.0, 'Silencer');
-	SetBoneScale (1, 0.0, 'AMP');
+	SetSilenced(bSilenced);
+	SetAmped(bAmped);
 	Super.PostNetBeginPlay();
+}
+
+function InitFor(Inventory I)
+{
+	Super.InitFor(I);
+
+	// A rifle that is drawn again still has its suppressor or amp
+	if (SRXRifle(I) != None)
+	{
+		SetSilenced(SRXRifle(I).bSilenced);
+		if (SRXRifle(I).bAmped && SRXRifle(I).AmpCharge > 0)
+		{
+			SetAmped(true);
+			SetAmpColour(SRXRifle(I).CurrentWeaponMode == 1, SRXRifle(I).CurrentWeaponMode == 2);
+		}
+	}
 }
 
 simulated event PostNetReceive()
@@ -107,7 +123,7 @@ simulated event ThirdPersonEffects()
 		else
 		{
 			SetBoneScale (0, 0.0, 'Silencer');
-			SetBoneScale (0, 0.0, 'AMP');			
+			SetBoneScale (1, 0.0, 'AMP');			
 		}
     }
 	super.ThirdPersonEffects();
@@ -265,6 +281,7 @@ simulated function SpawnTracer(byte Mode, Vector V)
 	if ( Instigator != None && Instigator.PhysicsVolume.bWaterVolume && level.DetailMode == DM_SuperHigh && WaterTracerClass != None &&
 		 WaterTracerMode != MU_None && (WaterTracerMode == MU_Both || (WaterTracerMode == MU_Secondary && Mode != 0) || (WaterTracerMode == MU_Primary && Mode == 0)))
 	{
+		Tracer = None;
 		if (!Instigator.PhysicsVolume.TraceThisActor(WLoc, WNorm, TipLoc, V))
 			Tracer = Spawn(WaterTracerClass, self, , TipLoc, Rotator(WLoc - TipLoc));
 		if (Tracer != None)

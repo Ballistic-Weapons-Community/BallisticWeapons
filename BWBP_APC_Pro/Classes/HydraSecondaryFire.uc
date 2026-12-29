@@ -34,10 +34,18 @@ simulated function PlayStartHold()
 	BW.SafeLoopAnim(ChargeAnim, 1.0, TweenTime, ,"IDLE");
 }
 
+// Rockets the salvo can have: the magazine, or the inventory when reloading is off
+simulated function int RocketsLeft()
+{
+	if (BW.bNoMag)
+		return BW.AmmoAmount(0);
+	return BW.MagAmmo;
+}
+
 simulated function int CalculateAmmoUse()
 {	
-	if (HydraBazooka(BW).MultiRockets >= BW.MagAmmo)
-		return BW.MagAmmo;
+	if (HydraBazooka(BW).MultiRockets >= RocketsLeft())
+		return RocketsLeft();
 
 	return Max(1, int(HydraBazooka(BW).MultiRockets));
 }
@@ -46,7 +54,7 @@ simulated function ModeTick(float DeltaTime)
 {	
 	if (bIsFiring)
 	{
-		if (level.TimeSeconds >= NextBeepTime && BeepCount <= Min(BW.MagAmmo, class'HydraBazooka'.default.MaxMultiRockets))
+		if (level.TimeSeconds >= NextBeepTime && BeepCount <= Min(RocketsLeft(), class'HydraBazooka'.default.MaxMultiRockets))
 		{
 			if (BeepCount > 0)
 				Weapon.PlaySound(RocketCountSound,,0.7,,32);
@@ -56,9 +64,9 @@ simulated function ModeTick(float DeltaTime)
 		}
 	
 		//Scale charge
-		HydraBazooka(BW).MultiRockets = FMin(Min(BW.MagAmmo, class'HydraBazooka'.default.MaxMultiRockets), HydraBazooka(BW).MultiRockets + ChargeGainPerSecond * DeltaTime);
+		HydraBazooka(BW).MultiRockets = FMin(Min(RocketsLeft(), class'HydraBazooka'.default.MaxMultiRockets), HydraBazooka(BW).MultiRockets + ChargeGainPerSecond * DeltaTime);
 		
-		if (HydraBazooka(BW).MultiRockets >= Min(BW.MagAmmo, class'HydraBazooka'.default.MaxMultiRockets))
+		if (HydraBazooka(BW).MultiRockets >= Min(RocketsLeft(), class'HydraBazooka'.default.MaxMultiRockets))
 			ChargeOvertime += DeltaTime;
 		
 		if (ChargeOvertime >= MaxChargeOvertime)
@@ -80,9 +88,8 @@ simulated function ModeTick(float DeltaTime)
 
 function DoFireEffect()
 {
-    local Vector Start, X, Y, Z, End, HitLocation, HitNormal, StartTrace; //FireLocation
+    local Vector Start, X, Y, Z, StartTrace; //FireLocation
     local Rotator Aim, FireDirection;
-	local actor Other;
 	local int i;
 
 	if (SpawnCount < 2)
@@ -102,18 +109,7 @@ function DoFireEffect()
 	Aim = GetFireAim(StartTrace);
 	Aim = Rotator(GetFireSpread() >> Aim);
 	
-	//wall check
-	End = Start + (Vector(Aim) * SpawnOffset.X);
-	Other = Weapon.Trace(HitLocation, HitNormal, End, Start, false);
-	if (Other != None)
-		StartTrace = HitLocation;
-	//end wall check
-
-	End = Start + (Vector(Aim)*MaxRange());
-	Other = Trace (HitLocation, HitNormal, End, Start, true);
-
-	if (Other != None)
-		Aim = Rotator(HitLocation-StartTrace);
+	AimProjectile(Start, StartTrace, Aim);
 		
 	//multi-rocket code - based on UT2004 rocket launcher multi fire
 	for (i=1; i <= SpawnCount; i++)
@@ -143,6 +139,9 @@ function SpawnProjectile (Vector Start, Rotator Dir)
 	}
 	else if (HydraSeekerRocket(Proj) != None)
 	{
+		// The seeker rocket is shared with the primary fire, so tell it to read the alt fire's params
+		HydraSeekerRocket(Proj).ModeIndex = 1;
+		HydraSeekerRocket(Proj).InitParams();
 		HydraSeekerRocket(Proj).Weapon = HydraBazooka(BW);
 		HydraSeekerRocket(Proj).LastLoc = HydraBazooka(BW).GetRocketDir();
 	}

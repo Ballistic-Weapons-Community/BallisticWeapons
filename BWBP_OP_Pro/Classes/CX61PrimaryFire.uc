@@ -58,9 +58,8 @@ simulated state Flechette
 	// Get aim then spawn projectile
 	function DoFireEffect()
 	{
-		local Vector StartTrace, X, Y, Z, Start, End, HitLocation, HitNormal;
+		local Vector StartTrace, X, Y, Z, Start;
 		local Rotator Aim;
-		local actor Other;
 
 	    Weapon.GetViewAxes(X,Y,Z);
     	// the to-hit trace always starts right in front of the eye
@@ -73,11 +72,7 @@ simulated state Flechette
 		Aim = GetFireAim(StartTrace);
 		Aim = Rotator(GetFireSpread() >> Aim);
 
-		End = Start + (Vector(Aim)*MaxRange());
-		Other = Trace (HitLocation, HitNormal, End, Start, true);
-
-		if (Other != None)
-			Aim = Rotator(HitLocation-StartTrace);
+		AimProjectile(Start, StartTrace, Aim);
 	    SpawnProjectile(StartTrace, Aim);
 
 		SendFireEffect(none, vect(0,0,0), StartTrace, 0);
@@ -88,7 +83,8 @@ simulated state Flechette
 	function SpawnProjectile (Vector Start, Rotator Dir)
 	{
 		Proj = Spawn (ProjectileClass,,, Start, Dir);
-		Proj.Instigator = Instigator;
+		if (Proj != None)
+			Proj.Instigator = Instigator;
 	}
 }
 
@@ -106,8 +102,7 @@ defaultproperties
      MuzzleFlashClass=Class'BallisticProV55.XK2FlashEmitter'
      FlashScaleFactor=1.6
      BrassClass=Class'BallisticProV55.Brass_Rifle'
-     BrassBone="tip"
-     BrassOffset=(X=-80.000000,Y=1.000000)
+     BrassBone="ejector"
      AimedFireAnim="SightFire"
      FireRecoil=128.000000
      FireChaos=0.030000

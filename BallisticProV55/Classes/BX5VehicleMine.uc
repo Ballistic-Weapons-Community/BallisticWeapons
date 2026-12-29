@@ -34,22 +34,25 @@ simulated function PostBeginPlay()
 	
 	if (Role == ROLE_Authority)
 	{
-		if (Instigator != None)
+		if (Instigator != None && Instigator.Controller != None)
 			TeamLightColor = Instigator.Controller.GetTeamNum();
 
 		else TeamLightColor = 255;
-		
+
 		if (Level.NetMode != NM_DedicatedServer)
 		{
 			if (TeamLightColor == Level.GetLocalPlayerController().GetTeamNum() || class'BallisticReplicationInfo'.default.bUniversalMineLights)
 			{
 				TeamLight = Spawn(class'BX5TeamLight',self,,Location,Rotation);
-				if (Instigator.Controller == Level.GetLocalPlayerController())
-					TeamLight.SetTeamColor(2);
-				else TeamLight.SetTeamColor(TeamLightColor);
-				TeamLight.SetBase(self);
+				if (TeamLight != None)
+				{
+					if (Instigator != None && Instigator.Controller == Level.GetLocalPlayerController())
+						TeamLight.SetTeamColor(2);
+					else TeamLight.SetTeamColor(TeamLightColor);
+					TeamLight.SetBase(self);
+				}
 			}
-		}	
+		}
 	}
 }
 
@@ -57,19 +60,23 @@ simulated event PostNetReceive()
 {
 	if (bDetonated)
 		Explode(Location, vect(0,0,1));
-		
-	if (TeamLightColor != default.TeamLightColor)
+
+	// PostNetReceive runs on every replicated update, so only spawn the light once
+	if (TeamLightColor != default.TeamLightColor && TeamLight == None)
 	{
 		if (TeamLightColor == Level.GetLocalPlayerController().GetTeamNum() || Level.GetLocalPlayerController().GetTeamNum() == 255 || class'BallisticReplicationInfo'.default.bUniversalMineLights)
 		{
 			TeamLight = Spawn(class'BX5TeamLight',self,,Location,Rotation);
-			if (Instigator.Controller == Level.GetLocalPlayerController())
+			if (TeamLight == None)
+				return;
+			// Instigator may not be relevant on this client
+			if (Instigator != None && Instigator.Controller == Level.GetLocalPlayerController())
 				TeamLight.SetTeamColor(2);
 			else if (Level.GetLocalPlayerController().GetTeamNum() != 255 || class'BallisticReplicationInfo'.default.bUniversalMineLights)
 				TeamLight.SetTeamColor(TeamLightColor);
 			TeamLight.SetBase(self);
 		}
-	}		
+	}
 }
 
 simulated event TornOff()
@@ -116,8 +123,9 @@ function BlowUp(vector HitLocation)
 	if (Role < ROLE_Authority)
 		return;
 		
-	// Reverse damage if I was used to lame
-	if(bAntiLameMode)
+	// Reverse damage if I was used to lame, unless the one who set me off is the one who put me there: then I go off as
+	// a mine does, and his death is his own mine's, not a camper's
+	if(bAntiLameMode && !SetOffByPlacer())
 	{
 		if(Stepper != None && OriginalPlacer != None)
 		class'BallisticDamageType'.static.GenericHurt(OriginalPlacer, 666, Stepper, HitLocation, MomentumTransfer * vect(0,0,1), class'DT_TeleportLamer');
@@ -126,6 +134,11 @@ function BlowUp(vector HitLocation)
 	else if (DamageRadius > 0)
 		TargetedHurtRadius(Damage, DamageRadius, MyRadiusDamageType, MomentumTransfer, HitLocation, HitActor);
 	MakeNoise(1.0);
+}
+
+function bool SetOffByPlacer()
+{
+	return Stepper != None && (Stepper == OriginalPlacer || (InstigatorController != None && Stepper.Controller == InstigatorController));
 }
 
 function SteppedOn (Actor Other)
@@ -181,6 +194,10 @@ function TryUse(Pawn User)
 	local Weapon newWeapon;
 	local int AmmoAmount;
 
+	// Already set off (stepped on or shot): it is about to blow
+	if (bDetonated || bTearOff)
+		return;
+
 	Ammo = Ammunition(User.FindInventoryType(class'Ammo_BX5Mines'));
 	if(Ammo == None)
     {
@@ -227,8 +244,6 @@ simulated function TargetedHurtRadius( float DamageAmount, float DamageRadius, c
 	{
 		Victim = Stepper;
 
-		DamageType = VehicleDamageType;
-
 			dir = Stepper.Location - HitLocation;
 			dist = FMax(1,VSize(dir));
 			dir = dir/dist;
@@ -249,7 +264,7 @@ simulated function TargetedHurtRadius( float DamageAmount, float DamageRadius, c
 				Instigator,
 				Stepper.Location - 0.5 * (Stepper.CollisionHeight + Stepper.CollisionRadius) * dir,
 				(damageScale * Momentum * dir),
-				DamageType
+				VehicleDamageType
 			);
 	}
 
@@ -292,6 +307,7 @@ defaultproperties
      TeamLightColor=128
      ImpactManager=Class'BallisticProV55.IM_LandMine'
      StartDelay=0.300000
+     bClientStartDelay=True
      MyRadiusDamageType=Class'BallisticProV55.DTBX5Radius'
      bTearOnExplode=False
      ShakeRadius=1200.000000

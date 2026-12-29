@@ -103,7 +103,7 @@ simulated function SwitchWeaponMode (byte NewMode)
 function ServerPlayFiring()
 {
 	if (SRXRifle(Weapon) != None && SRXRifle(Weapon).bSilenced && SilencedFireSound.Sound != None)
-		Weapon.PlayOwnedSound(SilencedFireSound.Sound,SilencedFireSound.Slot,SilencedFireSound.Volume,,SilencedFireSound.Radius,,true);
+		Weapon.PlayOwnedSound(SilencedFireSound.Sound,SilencedFireSound.Slot,SilencedFireSound.Volume,,SilencedFireSound.Radius,,false);
 	else if (BallisticFireSound.Sound != None)
 		Weapon.PlayOwnedSound(BallisticFireSound.Sound,BallisticFireSound.Slot,BallisticFireSound.Volume,,BallisticFireSound.Radius);
 
@@ -122,7 +122,7 @@ function PlayFiring()
 	// End code from normal PlayFiring()
 
 	if (SRXRifle(Weapon) != None && SRXRifle(Weapon).bSilenced && SilencedFireSound.Sound != None)
-		Weapon.PlayOwnedSound(SilencedFireSound.Sound,SilencedFireSound.Slot,SilencedFireSound.Volume,,SilencedFireSound.Radius,,true);
+		Weapon.PlayOwnedSound(SilencedFireSound.Sound,SilencedFireSound.Slot,SilencedFireSound.Volume,,SilencedFireSound.Radius,,false);
 	else if (BallisticFireSound.Sound != None)
 		Weapon.PlayOwnedSound(BallisticFireSound.Sound,BallisticFireSound.Slot,BallisticFireSound.Volume,,BallisticFireSound.Radius);
 
@@ -136,7 +136,8 @@ function PlayFiring()
 function DoFireEffect()
 {
 	Super.DoFireEffect();
-	if (Level.NetMode == NM_DedicatedServer)
+	// Only drain while amped, like the client does - AddHeat resets the fire mode once the amp charge hits 0
+	if (Level.NetMode != NM_Client && !Instigator.IsLocallyControlled() && bAmped && SRXRifle(BW) != None)
 		SRXRifle(BW).AddHeat(AmpDrainPerShot);
 }
 
@@ -168,7 +169,10 @@ simulated function SetSilenced(bool bSilenced)
 function ApplyDamage(Actor Victim, int Damage, Pawn Instigator, vector HitLocation, vector MomentumDir, class<DamageType> DamageType)
 {
 	super.ApplyDamage (Victim, Damage, Instigator, HitLocation, MomentumDir, DamageType);
-	
+
+	if (Victim == None || Weapon == None)
+		return;
+
 	if (Victim.bProjTarget && BallisticShield(Victim) == None && SRXRifle(Weapon).CurrentWeaponMode == 1)
 		BW.TargetedHurtRadius(Damage, 384, class'DTSRXRifle_Incendiary', 200, HitLocation, Pawn(Victim));
 }
@@ -193,7 +197,7 @@ simulated function bool ImpactEffect(vector HitLocation, vector HitNormal, Mater
 
 	// Tell the attachment to spawn effects and so on
 	SendFireEffect(Other, HitLocation, HitNormal, Surf, WaterHitLoc);
-	if (!bAISilent)
+	if (!bAISilent && Instigator != None)
 		Instigator.MakeNoise(1.0);
 	return true;
 }
@@ -215,17 +219,16 @@ defaultproperties
 	DamageTypeArm=Class'BWBP_SKC_Pro.DTSRXRifle'
 	PenetrateForce=120
 	bPenetrate=True
-	ClipFinishSound=(Sound=Sound'BW_Core_WeaponSound.Misc.ClipEnd-1',Volume=0.800000,Radius=48.000000,bAtten=True)
+	ClipFinishSound=(Sound=Sound'BW_Core_WeaponSound.Misc.ClipEnd-1',Volume=0.800000,Radius=48.000000,batten=false)
 	bCockAfterEmpty=True
 	MuzzleFlashClass=Class'BWBP_SKC_Pro.SRXFlashEmitter'
 	FlashScaleFactor=0.4000000
 	BrassClass=Class'BallisticProV55.Brass_Rifle'
-	BrassOffset=(X=-10.000000,Y=1.000000,Z=-1.000000)
 	AimedFireAnim="SightFire"
 	FireRecoil=192.000000
 	FireChaos=0.300000
-	SilencedFireSound=(Sound=Sound'BWBP_SKC_Sounds.SRSM2.SRSM2-Fire2',Volume=1.500000,Radius=256.000000,bAtten=True)
-	BallisticFireSound=(Sound=Sound'BWBP_SKC_Sounds.SRSM2.SRSM2-Fire',Volume=1.200000,Slot=SLOT_Interact,bNoOverride=False,bAtten=True)
+	SilencedFireSound=(Sound=Sound'BWBP_SKC_Sounds.SRSM2.SRSM2-Fire2',Volume=1.500000,Radius=256.000000,batten=false)
+	BallisticFireSound=(Sound=Sound'BWBP_SKC_Sounds.SRSM2.SRSM2-Fire',Volume=1.200000,Slot=SLOT_Interact,bNoOverride=False,batten=false)
 	bPawnRapidFireAnim=True
 	FireEndAnim=
 	FireRate=0.185000

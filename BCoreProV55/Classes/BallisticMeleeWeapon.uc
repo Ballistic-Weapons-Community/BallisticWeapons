@@ -37,9 +37,16 @@ simulated function PostBeginPlay()
 
 function ServerSetBlocked(bool NewValue)
 {
+	if (NewValue && !bCanBlock)
+		return;
 	bBlocked=NewValue;
-	BallisticAttachment(ThirdPersonActor).SetBlocked(NewValue);
+	if (BallisticAttachment(ThirdPersonActor) != None)
+		BallisticAttachment(ThirdPersonActor).SetBlocked(NewValue);
 }
+
+// Melee weapons have no magazine and no reload anims. Starting a reload (e.g. X8 after picking up more knives)
+// left ReloadState stuck at RS_PreClipOut, locking the weapon.
+function ServerStartReload (optional byte i);
 
 simulated function float ChargeBar()
 {
@@ -75,6 +82,21 @@ exec simulated function WeaponSpecialRelease(optional byte i)
 	IdleAnim = default.IdleAnim;
 }
 
+// A block held through a weapon switch was never let go: the release goes to the new weapon
+simulated function bool PutDown()
+{
+	if (!Super.PutDown())
+		return false;
+
+	if (bBlocked)
+	{
+		ServerSetBlocked(false);
+		bBlocked=false;
+		IdleAnim = default.IdleAnim;
+	}
+	return true;
+}
+
 final function bool CheckBlockArc(Vector HitLocation, Pawn InstigatedBy)
 {
     local float result;
@@ -98,6 +120,10 @@ function AdjustPlayerDamage( out int Damage, Pawn InstigatedBy, Vector HitLocati
 {
 	local class<BallisticDamageType> BDT;
 			
+	// BallisticWeapon.AdjustPlayerDamage is not called from here, so its berserk damage reduction is applied here
+	if (bBerserk && (InstigatedBy == None || InstigatedBy.Controller == None || !InstigatedBy.Controller.SameTeamAs(InstigatorController)))
+		Damage *= 0.75;
+
     if (InstigatedBy == None || InstigatedBy.Controller == None)
         return;
         
@@ -218,9 +244,14 @@ function float GetAIRating()
 		
 	if (B.Enemy == None)
 		return 0; // almost certainly useless against non-humans
-		
+
 	Dir = B.Enemy.Location - Instigator.Location;
 	Dist = VSize(Dir);
+
+	// Up close the blade is as good as its AIRating. Further out it is only worth drawing to strike an enemy
+	// from behind (below): from AIRating at any range, bots drew knives over guns that rate low at range (PUMA)
+	if (FireMode[0] != None && Dist < FireMode[0].MaxRange() * 2)
+		Rating = AIRating;
 	
 	// favour melee when attacking the enemy's back
 	if (vector(B.Enemy.Rotation) dot Normal(Dir) < 0.0)
@@ -256,8 +287,20 @@ function float SuggestDefenseStyle()
 	return -1;
 }
 
+// Weapon Special blocks, on melee weapons that can
+simulated function string GetSpecialHint()
+{
+	local string Hint;
+
+	Hint = Super.GetSpecialHint();
+	if (!bCanBlock && Hint == class'BallisticMeleeWeapon'.default.SpecialHint)
+		return "";
+	return Hint;
+}
+
 defaultproperties
 {
+	 SpecialHint="Block (hold)"
 	bCanBlock=True
 	BlockUpAnim="PrepBlock"
 	BlockDownAnim="EndBlock"

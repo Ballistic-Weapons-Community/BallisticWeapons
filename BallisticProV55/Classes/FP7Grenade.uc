@@ -28,6 +28,8 @@ function DoExplosion()
 		F.Instigator = Instigator;
 		F.bHeld=true;
 		F.Initialize();
+		// as the other grenades do: the last one is gone
+		CheckNoGrenades();
 	}
 }
 
@@ -35,8 +37,8 @@ defaultproperties
 {
 	 bCookable=True
      GrenadeSmokeClass=Class'BallisticProV55.NRP57Trail'
-     ClipReleaseSound=(Sound=Sound'BW_Core_WeaponSound.NRP57.NRP57-ClipOut',Volume=0.500000,Radius=24.000000,Pitch=1.000000,bAtten=True)
-     PinPullSound=(Sound=Sound'BW_Core_WeaponSound.NRP57.NRP57-PinOut',Volume=0.100000,Radius=24.000000,Pitch=1.000000,bAtten=True)
+     ClipReleaseSound=(Sound=Sound'BW_Core_WeaponSound.NRP57.NRP57-ClipOut',Volume=0.500000,Radius=24.000000,Pitch=1.000000,batten=false)
+     PinPullSound=(Sound=Sound'BW_Core_WeaponSound.NRP57.NRP57-PinOut',Volume=0.100000,Radius=24.000000,Pitch=1.000000,batten=false)
      TeamSkins(0)=(RedTex=Shader'BW_Core_WeaponTex.Hands.RedHand-Shiny',BlueTex=Shader'BW_Core_WeaponTex.Hands.BlueHand-Shiny')
      BigIconMaterial=Texture'BW_Core_WeaponTex.Icons.BigIcon_FP7'
      BigIconCoords=(Y1=12,Y2=240)
@@ -79,4 +81,5 @@ defaultproperties
      ItemName="FP7 Grenade"
      Mesh=SkeletalMesh'BW_Core_WeaponAnim.FP7_FPm'
      DrawScale=0.300000
+	AltFireHint="Roll grenade"
 }

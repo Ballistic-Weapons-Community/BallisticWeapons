@@ -81,18 +81,18 @@ defaultproperties
     // SECONDARY FIRE
     //=================================================================	
 	
-	Begin Object Class=FireEffectParams Name=ClassicSecondaryEffectParams
+	Begin Object Class=FireEffectParams Name=RealisticSecondaryEffectParams
 		FireSound=(Volume=1.000000,Radius=255.000000,Pitch=1.000000,bNoOverride=True)
 		Recoil=0.0
 		Chaos=-1.0
 		BotRefireRate=0.300000
 	End Object
 	
-	Begin Object Class=FireParams Name=ClassicSecondaryFireParams
+	Begin Object Class=FireParams Name=RealisticSecondaryFireParams
 		FireInterval=1.300000
 		AmmoPerFire=0
 		BurstFireRateFactor=1.00
-		FireEffectParams(0)=FireEffectParams'ClassicSecondaryEffectParams'
+		FireEffectParams(0)=FireEffectParams'RealisticSecondaryEffectParams'
 	End Object
 		
 	//=================================================================
@@ -181,7 +181,7 @@ defaultproperties
 		WeaponModes(1)=(ModeName="Burst Fire",ModeID="WM_BigBurst",Value=3.000000)
 		WeaponModes(2)=(ModeName="Full Auto",ModeID="WM_FullAuto")
 		InitialWeaponMode=2
-		WeaponName="LK-05 6.8mm Assault Carbine"
+		WeaponName="LK-05 5.56mm Assault Carbine"
 		RecoilParams(0)=RecoilParams'RealisticRecoilParams'
 		AimParams(0)=AimParams'RealisticAimParams'
 		FireParams(0)=FireParams'RealisticPrimaryFireParams'

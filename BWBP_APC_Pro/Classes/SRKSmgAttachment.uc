@@ -30,6 +30,24 @@ simulated event PostNetReceive()
 	Super.PostNetReceive();
 }
 
+simulated event PostBeginPlay()
+{
+	super.PostBeginPlay();
+	SetBoneScale (5, 0.0, 'Grenade');
+}
+
+function InitFor(Inventory I)
+{
+	Super.InitFor(I);
+
+	// A grenade that was loaded earlier is still on the gun
+	if (SRKSubMachinegun(I) != None && SRKSubMachinegun(I).bLoaded)
+	{
+		bGrenadier = true;
+		IAOverride(true);
+	}
+}
+
 function IAOverride(bool bGrenadier)
 {
 	if (bGrenadier)
@@ -56,6 +74,7 @@ defaultproperties
      bRapidFire=True
      CockAnimRate=0.775000
      ReloadAnimRate=0.900000
+     RelativeLocation=(X=5.000000)
      Mesh=SkeletalMesh'BWBP_APC_Anim.SRK_TPm'
      DrawScale=1.00000
      PrePivot=(Y=-1.000000,Z=-5.000000)

@@ -15,6 +15,18 @@ event ModeDoFire()
     super.ModeDoFire();
 }
 
+// Using this is no strike: what it does comes from the animation's notify. The melee class's swipe ran on the
+// server all the same and hit whoever stood in front for 50 damage of no type (the damage has not gone
+// through DoDamage, emptied below, since OnTraceHit took its place).
+function DoFireEffect()
+{
+	Super(BallisticFire).DoFireEffect();
+	// A mesh without the "use" animation has no notify to give anything either, and using the pack on oneself did
+	// nothing at all: the supply comes from here then
+	if (L8GIAmmoPack(Weapon) != None && !Weapon.HasAnim(FireAnim) && Weapon.AmmoAmount(0) > 0)
+		L8GIAmmoPack(Weapon).Notify_SupplySelf();
+}
+
 function NotifiedDoFireEffect()
 {
 	local Vector StartTrace;
@@ -97,7 +109,7 @@ function DoDamage (Actor Other, vector HitLocation, vector TraceStart, vector Di
 defaultproperties
 {
      bAISilent=True
-     FireAnim="putaway"
+     FireAnim="UseOnSelf"
      FireRate=2.850000
      AmmoClass=Class'BWBP_OP_Pro.Ammo_L8GI'
      AmmoPerFire=0

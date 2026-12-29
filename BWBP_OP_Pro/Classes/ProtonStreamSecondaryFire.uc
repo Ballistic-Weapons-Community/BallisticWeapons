@@ -256,7 +256,8 @@ function bool MaintainConnection(vector AimVec)
 			Vehicle(LockedTarget).HealDamage(Damage, Instigator.Controller, DamageType);
 		else Pawn(LockedTarget).GiveHealth(Damage, Pawn(LockedTarget).HealthMax);
 	}
-	else DestroyableObjective(LockedTarget).HealDamage(Damage * 3, Instigator.Controller, DamageType);
+	else if (DestroyableObjective(LockedTarget) != None)
+		DestroyableObjective(LockedTarget).HealDamage(Damage * 3, Instigator.Controller, DamageType);
 
 	return true;
 }
@@ -273,7 +274,8 @@ function DoFireEffect()
 	if (LockedTarget == None || !MaintainConnection(vector(Aim)))
 		DoTrace(StartTrace, Aim);
 	
-	if (ProtonStreamAttachment(Weapon.ThirdPersonActor).StreamEffect == None)
+	// not once the trace above has made a bot stop firing, see ProtonStreamPrimaryFire
+	if (bIsFiring && ProtonStreamAttachment(Weapon.ThirdPersonActor).StreamEffect == None)
 	{
 		ProtonStreamAttachment(Weapon.ThirdPersonActor).bUseAlt=True;	
 		ProtonStreamAttachment(Weapon.ThirdPersonActor).StartStream();
@@ -307,7 +309,7 @@ state PowerAmp
 		if (LockedTarget == None || !MaintainConnection(vector(Aim)))
 			DoTrace(StartTrace, Aim);
 		
-		if (ProtonStreamAttachment(Weapon.ThirdPersonActor).StreamEffect == None)
+		if (bIsFiring && ProtonStreamAttachment(Weapon.ThirdPersonActor).StreamEffect == None)
 		{
 			ProtonStreamAttachment(Weapon.ThirdPersonActor).bUseAlt=True;	
 			ProtonStreamAttachment(Weapon.ThirdPersonActor).StartStream();
@@ -469,6 +471,8 @@ defaultproperties
      BoostMuzzleFlashClass=Class'BWBP_OP_Pro.ProtonFlashEmitterBoost'
      Damage=2.000000
      DamageType=Class'BWBP_OP_Pro.DTProtonStreamer'
+     DamageTypeHead=Class'BWBP_OP_Pro.DTProtonStreamer'
+     DamageTypeArm=Class'BWBP_OP_Pro.DTProtonStreamer'
      MuzzleFlashClass=Class'BWBP_OP_Pro.ProtonFlashEmitterAlt'
      FireRecoil=1.000000
      FireChaos=0.000000

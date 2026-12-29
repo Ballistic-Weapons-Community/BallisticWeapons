@@ -43,7 +43,7 @@ var() Name						FlashBone;			// Bone to attach muzzle flash to
 var() class<actor>				BrassClass;			// Actor to spawn for ejecting brass
 var() name						BrassBone;			// Bone where brass will be spawned
 var() bool						bBrassOnCock;		// Eject brass when cocked
-var() Vector					BrassOffset;		// Position offset for brass spawning
+var() Vector					BrassOffset;		// Position offset for brass spawning: from BrassBone along the view axes, on the first person gun (see BallisticWeapon.SpawnBrass)
 //-----------------------------------------------------------------------------
 // Cocking/Reloading
 //-----------------------------------------------------------------------------
@@ -96,11 +96,15 @@ var int                                 BurstCount;			// Number of shots fired i
 var int                                 MaxBurst;			// Max shots per burst, set by Weapon
 var bool                                bBurstMode;			// Weapon fires bursts
 var float	                            BurstFireRateFactor;// Multiplies down fire rate in burst mode
+const                                   BotBurstDelay = 0.2;	// Seconds a bot waits before it pulls the trigger for another burst
 //-----------------------------------------------------------------------------
 // Dispersion
 //-----------------------------------------------------------------------------
 var() float					            FireRecoil;			// Amount of recoil added each shot
+var() bool					            bPredictRecoil;		// The owner's machine adds this mode's recoil itself as it fires, as the server will (see RecoilComponent). Only where each shot that comes to ShakeView goes through ApplyRecoil on the server
 var() float					            FirePushbackForce;	// How much to jolt player back when they fire
+var   vector					        LastPushback;		// What that last took off the player's speed, and when (see GetBrassPushback)
+var   float					            LastPushbackTime;
 var() float					            FireChaos;			// Chaos added to aim when fired. Will be auto calculated if < 0
 var() InterpCurve			            FireChaosCurve;
 var() float					            XInaccuracy;		// Set amount that bullets can yaw away from gun's aim
@@ -142,10 +146,36 @@ var(Jamming) bool				            bJamWastesAmmo;			// Jamming wastes the ammo th
 // END JAMMING
 //=============================================================================
 
+// Whether the server's Fire Rate scale acts on this fire mode: on what shoots, not on blades, thrown grenades,
+// sights and other keys
+simulated function bool FireRateScales()
+{
+	return false;
+}
+
+simulated final function float GetFireRateScale()
+{
+	if (FireRateScales())
+		return FMax(class'BallisticReplicationInfo'.default.FireRateScale, 0.1);
+	return 1.0;
+}
+
+// The params' time between shots and rate of the fire animation, under the Fire Rate scale. For code that
+// sets FireRate from the params itself
+simulated final function float ScaledFireInterval()
+{
+	return Params.FireInterval / GetFireRateScale();
+}
+
+simulated final function float ScaledFireAnimRate()
+{
+	return Params.FireAnimRate * GetFireRateScale();
+}
+
 simulated final function ApplyFireParams()
 {
-    FireRate                		= Params.FireInterval;
-	default.FireRate        		= Params.FireInterval;
+    FireRate                		= ScaledFireInterval();
+	default.FireRate        		= FireRate;
 	
     AmmoPerFire             		= Params.AmmoPerFire;
 	default.AmmoPerFire    			= Params.AmmoPerFire;
@@ -169,12 +199,12 @@ simulated final function ApplyFireParams()
     FireEndAnim             		= Params.FireEndAnim;
 
     PreFireAnimRate         		= Params.PreFireAnimRate;
-    FireAnimRate            		= Params.FireAnimRate;
-    FireLoopAnimRate        		= Params.FireLoopAnimRate;
+    FireAnimRate            		= ScaledFireAnimRate();
+    FireLoopAnimRate        		= Params.FireLoopAnimRate * GetFireRateScale();
     FireEndAnimRate         		= Params.FireEndAnimRate;    
 	default.PreFireAnimRate         = Params.PreFireAnimRate;
-    default.FireAnimRate            = Params.FireAnimRate;
-    default.FireLoopAnimRate        = Params.FireLoopAnimRate;
+    default.FireAnimRate            = FireAnimRate;
+    default.FireLoopAnimRate        = FireLoopAnimRate;
     default.FireEndAnimRate         = Params.FireEndAnimRate;
 
     AimedFireAnim           		= Params.AimedFireAnim;
@@ -238,8 +268,8 @@ function StartBerserk()
 
     else 
     {
-        FireRate = Params.FireInterval * 0.8f;
-        FireAnimRate = Params.FireAnimRate * 1.25f;
+        FireRate = ScaledFireInterval() * 0.8f;
+        FireAnimRate = ScaledFireAnimRate() * 1.25f;
         FireRecoil = Params.FireEffectParams[BW.AmmoIndex].Recoil * 0.8f;
         FireChaos = Params.FireEffectParams[BW.AmmoIndex].Chaos* 0.8f; 
     }
@@ -257,8 +287,8 @@ function StopBerserk()
 
     else 
     {
-        FireRate = Params.FireInterval;
-        FireAnimRate = Params.FireAnimRate;
+        FireRate = ScaledFireInterval();
+        FireAnimRate = ScaledFireAnimRate();
         FireRecoil = Params.FireEffectParams[BW.AmmoIndex].Recoil;
         FireChaos = Params.FireEffectParams[BW.AmmoIndex].Chaos;
     }
@@ -276,8 +306,8 @@ function StartSuperBerserk()
 
     else 
     {
-        FireRate = Params.FireInterval/Level.GRI.WeaponBerserk;
-        FireAnimRate = Params.FireAnimRate*Level.GRI.WeaponBerserk;
+        FireRate = ScaledFireInterval()/Level.GRI.WeaponBerserk;
+        FireAnimRate = ScaledFireAnimRate()*Level.GRI.WeaponBerserk;
         FireRecoil = Params.FireEffectParams[BW.AmmoIndex].Recoil/Level.GRI.WeaponBerserk;
         FireChaos = Params.FireEffectParams[BW.AmmoIndex].Chaos/Level.GRI.WeaponBerserk; 
     }
@@ -318,7 +348,8 @@ simulated function OnEffectParamsChanged(int EffectIndex)
 // Spawn the muzzleflash actor
 function InitEffects()
 {
-	if (AIController(Instigator.Controller) != None)
+	// nobody looks at a muzzle flash on a dedicated server
+	if (Level.NetMode == NM_DedicatedServer || AIController(Instigator.Controller) != None)
 		return;
     if ((MuzzleFlashClass != None) && ((MuzzleFlash == None) || MuzzleFlash.bDeleteMe) )
 		class'BUtil'.static.InitMuzzleFlash (MuzzleFlash, MuzzleFlashClass, Weapon.DrawScale*FlashScaleFactor, weapon, FlashBone);
@@ -358,7 +389,8 @@ function EjectBrass()
 //	Start = C.Origin + C.XAxis * BrassOffset.X + C.YAxis * BrassOffset.Y + C.ZAxis * BrassOffset.Z;
     Weapon.GetViewAxes(X,Y,Z);
 	Start = C.Origin + X * BrassOffset.X + Y * BrassOffset.Y + Z * BrassOffset.Z;
-	Spawn(BrassClass, weapon,, Start, Rotator(C.XAxis));
+	// that is a place on the gun: put the brass where it is seen in the same spot
+	BW.SpawnBrass(BrassClass, Start, Rotator(C.XAxis), GetBrassPushback());
 }
 
 // Remove effects
@@ -376,6 +408,9 @@ function Rotator AdjustAim(Vector Start, float InAimError)
 {
 	if (BW.bUseSpecialAim)
 		return BW.GetPlayerAim(true);
+	// a remote player's predicted shot: from the view it was fired with (see BallisticWeapon.ServerShotView)
+	if (bPredictRecoil && Weapon.Role == ROLE_Authority)
+		return BW.ShotViewAim(super.AdjustAim(Start, InAimError));
     return super.AdjustAim(Start, InAimError);
 }
 // Returns the normal of the player's aim with weapon aim/pitch applied. Also sets StartTrace vector
@@ -423,13 +458,67 @@ simulated function float GetSpreadRand(float RSpread)
 	return ((FRand()*RSpread*2)-RSpread);
 }
 
+// Where a projectile leaves from and which way it goes.
+// Eye is where the line of sight starts, Muzzle the place beside it that the projectile is meant to leave from
+// (SpawnOffset), Aim the line of sight with this shot's spread. The projectile is sent from the muzzle at whatever
+// the line of sight meets, so that it lands where the crosshair is.
+// Close to a wall the muzzle is no place to start from. It lies in or behind the wall, and a projectile made there
+// either does not spawn or flies off from inside the wall. The same goes for somebody who stands nearer than the
+// muzzle is far out, and for a wall so near that the projectile would have to leave more sideways than forwards.
+// The projectile then starts on the line of sight itself, as far out as the muzzle is but short of what the line
+// meets, and follows it. Returns false when it had to be moved there
+simulated function bool AimProjectile(vector Eye, out vector Muzzle, out Rotator Aim)
+{
+	local vector AimDir, HitLocation, HitNormal, BlockLocation, ToTarget, Size;
+	local Actor Other;
+	local float Ahead, Fwd;
+
+	if (Muzzle == Eye)
+		return true;
+	AimDir = Vector(Aim);
+	Other = Trace(HitLocation, HitNormal, Eye + AimDir * MaxRange(), Eye, true);
+	if (Other != None)
+	{
+		ToTarget = HitLocation - Muzzle;
+		Fwd = ToTarget dot AimDir;
+	}
+	// The room it needs, and a little more. Nothing is spawned where the level's collision is, and that reaches
+	// further than what stops a line: a blocking volume lets shots through, and the hull of a mesh fills the gaps
+	// the mesh itself leaves open. A box pushed from the eye to the muzzle finds those
+	Size = vect(2,2,2);
+	if (ProjectileClass != None)
+	{
+		Size.X += ProjectileClass.default.CollisionRadius;
+		Size.Y = Size.X;
+		Size.Z += ProjectileClass.default.CollisionHeight;
+	}
+
+	// The muzzle will do when nothing and nobody is between the eye and it, what is aimed at lies ahead of it (within
+	// 45 degrees of the line of sight), and there is room for the projectile
+	if (Trace(BlockLocation, HitNormal, Muzzle, Eye, true) == None && (Other == None || (Fwd > 0 && Fwd * Fwd * 2 >= (ToTarget dot ToTarget)))
+		&& Trace(BlockLocation, HitNormal, Muzzle, Eye, false, Size) == None)
+	{
+		if (Other != None)
+			Aim = Rotator(ToTarget);
+		return true;
+	}
+
+	Ahead = (Muzzle - Eye) dot AimDir;
+	if (Other != None)
+		Ahead = FMin(Ahead, ((HitLocation - Eye) dot AimDir) - Size.X - 4);
+	if (Ahead > 0 && Trace(BlockLocation, HitNormal, Eye + AimDir * Ahead, Eye, false, Size) != None)
+		Ahead = ((BlockLocation - Eye) dot AimDir) - 2;
+	Muzzle = Eye + AimDir * FMax(0, Ahead);
+	return false;
+}
+
 // End Aim stuff ----------------------------------------------------------------
 
 // Core Firing functions --------------------------------------------------------
 // Server side fire stuff. Spawn projectiles/Traces from here
 function DoFireEffect()
 {
-	if (!bAISilent)
+	if (!bAISilent && Instigator != None)
 		Instigator.MakeNoise(1.0);
 	ApplyRecoil();
 	bPendingTryJam=true;
@@ -495,21 +584,62 @@ simulated function ReloadingGun(optional byte i)
 	}
 }
 
+// The recoil a shot adds: ApplyRecoil on the server, ShakeView on the owner's machine
+simulated function float GetShotRecoil()
+{
+	return FireRecoil;
+}
+
+// For each shot on the owner's machine. The recoil starts with it, as it will on the server, and so does the push back:
+// the server's push came to this machine a round trip later, as a correction of where the player was
+function ShakeView()
+{
+	Super.ShakeView();
+
+	if (bPredictRecoil && BW != None && Weapon.Role < ROLE_Authority)
+	{
+		BW.PredictRecoil(GetShotRecoil());
+		// the fire chaos ApplyRecoil adds on the server, which does not replicate it
+		BW.AddFireChaos(FireChaos);
+		ApplyPushback();
+	}
+}
+
 simulated function ApplyRecoil()
+{
+	if (BW != None)
+		BW.AddRecoil(GetShotRecoil(), FireChaos, ThisModeNum);
+
+	ApplyPushback();
+}
+
+// The shot pushes the player back: ApplyRecoil on the server, ShakeView on the owner's machine
+simulated function ApplyPushback()
 {
 	local Vector VelRecoilVect;
 
-	if (BW != None)
-		BW.AddRecoil(FireRecoil, FireChaos, ThisModeNum);
+	if (FirePushbackForce == 0 || Instigator == None)
+		return;
 
-	if (FirePushbackForce != 0 && Instigator!= None)
+	VelRecoilVect = Vector(Instigator.GetViewRotation()) * FirePushbackForce;
+	VelRecoilVect.Z *= 0.25;
+
+	if (Instigator.Physics != PHYS_Falling)
 	{
-		VelRecoilVect = Vector(Instigator.GetViewRotation()) * FirePushbackForce;
-		VelRecoilVect.Z *= 0.25;
-		
-		if (Instigator.Physics != PHYS_Falling)
-			Instigator.Velocity -= VelRecoilVect;
+		Instigator.Velocity -= VelRecoilVect;
+		LastPushback = VelRecoilVect;
+		LastPushbackTime = Level.TimeSeconds;
 	}
+}
+
+// The push this very shot has just given the player, for the brass it throws (BallisticWeapon.SpawnBrass). On the
+// machine that works the shot out the push comes before the brass, which would take it along with the rest of the
+// player's speed
+function vector GetBrassPushback()
+{
+	if (LastPushbackTime == Level.TimeSeconds)
+		return LastPushback;
+	return vect(0,0,0);
 }
 	
 simulated event ModeTick(float dt)
@@ -591,6 +721,18 @@ simulated event Timer()
 			TryJam();
 	}
 	ConsumedLoad=0;
+}
+
+// The weapon is leaving the hand and fire mode timers stop ticking. A one shot timer still waiting (a shot's ammo, the
+// HVC's self zap) would pop on the next bring up, or never on a thrown gun. Looping timers belong to held modes
+simulated function FlushTimer()
+{
+	// Dual wield slaves run their timers off NextTimerPop alone and park it at 9999999 once done
+	if (TimerInterval == 0 || bTimerLoop || NextTimerPop > Level.TimeSeconds + TimerInterval)
+		return;
+	TimerInterval = 0;
+	NextTimerPop = 9999999;
+	Timer();
 }
 
 // ModeDoFire from WeaponFire.uc, but with a few changes
@@ -734,12 +876,29 @@ simulated function WeaponReloaded()
 	bPlayedDryFire=false;
 }
 
+// True for a bot with a burst gun until BotBurstDelay after its last shot
+simulated function bool BotBurstPause()
+{
+	return bBurstMode && AIController(Instigator.Controller) != None && Level.TimeSeconds < BW.LastFireTime + BotBurstDelay;
+}
+
 // Checks if gun has fired too much for weapon mode. (e.g. more than one shot for single fire
 // or more than the amount allowed in a burst) Returns false if it has
 simulated function bool CheckWeaponMode()
 {
 	if (Instigator != None && AIController(Instigator.Controller) != None)
+	{
+		// Bots never let go of fire, which turned a two round burst into full auto. Make them wait a bit after each burst
+		if (ThisModeNum == 0 && bBurstMode && BW.FireCount >= MaxBurst && BW.WeaponModes[BW.CurrentWeaponMode].ModeID ~= "WM_BigBurst")
+		{
+			if (BotBurstPause())
+				return false;
+			BW.FireCount = 0;
+			// Still at the time of the last burst, which let the first two rounds out almost together
+			NextFireTime = FMax(NextFireTime, Level.TimeSeconds);
+		}
 		return true;
+	}
 	return BW.CheckWeaponMode(ThisModeNum);
 }
 
@@ -765,7 +924,9 @@ simulated function bool AllowFire()
 
 	if (!bUseWeaponMag || BW.bNoMag)
 	{
-		if(!Super.AllowFire())
+		// With reloading off, a mode that shoots from the magazine shoots from what a reload would fill it from: the
+		// weapon's first ammo. An alt fire with an ammo of its own, or none, looked there and was dead (AY90, Longhorn)
+		if ((bUseWeaponMag && BW.AmmoAmount(0) < AmmoPerFire) || (!bUseWeaponMag && !Super.AllowFire()))
 		{
 			if (DryFireSound.Sound != None)
 				Weapon.PlayOwnedSound(DryFireSound.Sound,DryFireSound.Slot,DryFireSound.Volume,DryFireSound.bNoOverride,DryFireSound.Radius,DryFireSound.Pitch,DryFireSound.bAtten);
@@ -790,6 +951,12 @@ simulated function bool AllowFire()
 		return false;
 	else if (BW.bNeedCock)
 		return false;		// Is gun cocked
+
+	// Need this again outside the chain above, for when reloading is off. Amps, silencers, lasers and grenade launchers
+	// don't use the magazine and still work when the gun needs cocking, like after its last round
+	if (BW.bNeedCock && (bUseWeaponMag || bCockAfterFire))
+		return false;
+
     return true;
 }
 
@@ -806,12 +973,13 @@ defaultproperties
      FireChaosCurve=(Points=((InVal=0.000000,OutVal=1.000000),(InVal=1.000000,OutVal=1.000000)))
      FireSpreadMode=FSM_Circle
      UnjamMethod=UJM_Cock
-     JamSound=(Volume=0.800000,Radius=24.000000,Pitch=1.000000,bAtten=True)
+     JamSound=(Volume=0.800000,Radius=24.000000,Pitch=1.000000,batten=false)
      bJamWastesAmmo=True
-     SilencedFireSound=(Volume=0.7,Radius=48.000000,Pitch=1.000000,bNoOverride=True)
-     BallisticFireSound=(Volume=1.000000,Radius=512.000000,Pitch=1.000000,bNoOverride=True)
+     SilencedFireSound=(Volume=0.7,Radius=48.000000,Pitch=1.000000,batten=false,bNoOverride=True)
+     BallisticFireSound=(Volume=1.000000,Radius=512.000000,Pitch=1.000000,batten=false,bNoOverride=True)
      TransientSoundVolume=1.000000
      TweenTime=0.000000
      AmmoPerFire=1
 	 BurstFireRateFactor=0.66
+	 bPredictRecoil=True
 }

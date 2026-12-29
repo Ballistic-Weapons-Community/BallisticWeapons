@@ -48,6 +48,8 @@ defaultproperties
 	
 	Begin Object Class=FireParams Name=RealisticSecondaryFireParams
 		FireInterval=1.000000
+		AmmoPerFire=0
+		FireAnim="Undeploy"
 		FireEffectParams(0)=FireEffectParams'RealisticSecondaryEffectParams'
 	End Object
 		
@@ -143,6 +145,7 @@ defaultproperties
 	Begin Object Class=WeaponParams Name=RealisticParams_Irons
 		//Layout core
 		LayoutName="Irons"
+		SpecialHint="-"
 		LayoutTags="irons"
 		Weight=1
 		//Attachments

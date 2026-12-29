@@ -97,7 +97,7 @@ defaultproperties
 		FireInterval=0.700000
 		AmmoPerFire=0
 		FireAnim="FireAlt"
-		AimedFireAnim='FireAlt'
+		AimedFireAnim="FireAlt"
 		FireEndAnim=	
 		FireEffectParams(0)=ShotgunEffectParams'ClassicSecondaryEffectParams_Shotgun'
 	End Object	
@@ -185,6 +185,7 @@ defaultproperties
 	Begin Object Class=WeaponParams Name=ClassicParams_Scope
 		//Layout core
 		LayoutName="4X Scope"
+		SpecialHint="-"
 		LayoutTags="scope"
 		Weight=5
 		WeaponPrice=800
@@ -209,7 +210,7 @@ defaultproperties
 		bNeedCock=True
 		MagAmmo=8
 		ViewOffset=(X=3.000000,Y=25.000000,Z=-23.000000)
-		bDualMixing=true
+		bDualBlocked=true
 		RecoilParams(0)=RecoilParams'ClassicRecoilParams'
 		AimParams(0)=AimParams'ClassicAimParams'
 		FireParams(0)=FireParams'ClassicPrimaryFireParams'
@@ -220,6 +221,7 @@ defaultproperties
 	Begin Object Class=WeaponParams Name=ClassicParams_Shotgun
 		// Layout core
 		LayoutName="Shotgun"
+		SpecialHint="-"
 		LayoutTags="shotgun"
 		Weight=5
 		WeaponPrice=1200

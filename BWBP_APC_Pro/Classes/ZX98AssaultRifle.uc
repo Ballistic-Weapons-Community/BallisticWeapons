@@ -36,8 +36,11 @@ replication
 		SetServerTurnVelocity;
 }
 
+// Comes from the client and spreads the extra traces of a tick: no more than two turns a second
 function SetServerTurnVelocity (int NewTVYaw, int NewTVPitch)
 {
+	NewTVYaw = Clamp(NewTVYaw, -131072, 131072);
+	NewTVPitch = Clamp(NewTVPitch, -131072, 131072);
 	ZX98PrimaryFire(FireMode[0]).TurnVelocity.Yaw = NewTVYaw;
 	ZX98PrimaryFire(FireMode[0]).TurnVelocity.Pitch = NewTVPitch;
 	
@@ -233,7 +236,7 @@ function float GetAIRating()
 
 	Dist = VSize(B.Enemy.Location - Instigator.Location);
 	
-	return class'BUtil'.static.DistanceAtten(Rating, 0.6, Dist, BallisticProInstantFire(BFireMode[0]).DecayRange.Min, BallisticProInstantFire(BFireMode[0]).DecayRange.Max); 
+	return class'BUtil'.static.DistanceAtten(Rating, 0.6, Dist, BallisticProInstantFire(BFireMode[0]).DecayRange.Min, BallisticProInstantFire(BFireMode[0]).DecayRange.Max - BallisticProInstantFire(BFireMode[0]).DecayRange.Min); 
 }
 
 // tells bot whether to charge or back off while using this weapon
@@ -327,4 +330,5 @@ defaultproperties
 	 ParamsClasses(3)=Class'ZX98WeaponParamsTactical'
      Mesh=SkeletalMesh'BWBP_APC_Anim.ZX98_FPm'
      DrawScale=0.200000
+	AltFireHint="Gauss shot"
 }

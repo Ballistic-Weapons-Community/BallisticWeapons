@@ -78,7 +78,7 @@ simulated event Timer()
         PlayIdle();
         ClientState = WS_ReadyToFire;
 		if (CrosshairMode != CHM_Unreal && PlayerController(Instigator.Controller) != None && PlayerController(Instigator.Controller).MyHud != None)
-			PlayerController(Instigator.Controller).MyHud.bCrosshairShow = false;
+			HideStockCrosshair(true);
 
 		if (bNeedCock)
 		{
@@ -181,4 +181,5 @@ defaultproperties
 	PlayerViewOffset=(Y=0.000000)
 	ItemName="XMB-500 Smart Minigun Turret"
 	DrawScale=0.350000
+	AltFireHint="Undeploy"
 }

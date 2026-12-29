@@ -27,16 +27,21 @@ simulated state ClassicRail
 
 		RailPower = 0.0;
 		
-		Weapon.ThirdPersonActor.SoundPitch =  32;
-		Weapon.ThirdPersonActor.SoundVolume =  64;
-		Weapon.ThirdPersonActor.SoundRadius = 128;
+		// The attachment only exists on the server
+		if (Weapon.ThirdPersonActor != None)
+		{
+			Weapon.ThirdPersonActor.SoundPitch =  32;
+			Weapon.ThirdPersonActor.SoundVolume =  64;
+			Weapon.ThirdPersonActor.SoundRadius = 128;
+		}
 	}
 
 	simulated function ModeTick(float DT)
 	{
 		Super.ModeTick(DT);
 
-		Weapon.ThirdPersonActor.SoundPitch = 32 + RailPower * 12;
+		if (Weapon.ThirdPersonActor != None)
+			Weapon.ThirdPersonActor.SoundPitch = 32 + RailPower * 12;
 		RailPower = FMin(1.0, RailPower + 0.1666*DT);
 	}
 	simulated function SendFireEffect(Actor Other, vector HitLocation, vector HitNormal, int Surf, optional vector WaterHitLoc)
@@ -67,11 +72,11 @@ simulated state ClassicRail
 
 		TraceRange = effect_params.TraceRange;             // Maximum range of this shot type
 		MaxWaterTraceRange = effect_params.WaterTraceRange;        // Maximum range through water
-		RangeAtten = effect_params.RangeAtten;        // Interpolation curve for damage reduction over range
+		RangeAtten = class'BallisticReplicationInfo'.static.GetRangeAtten(effect_params.RangeAtten);        // Interpolation curve for damage reduction over range
 
 		default.Damage = effect_params.Damage;
-		HeadMult = effect_params.HeadMult;
-		LimbMult = effect_params.LimbMult;
+		HeadMult = class'BallisticReplicationInfo'.static.ScaleHeadMult(effect_params.HeadMult);
+		LimbMult = class'BallisticReplicationInfo'.static.GetLimbMult(effect_params.LimbMult);
 
 		DamageType = effect_params.DamageType;
 		DamageTypeHead = effect_params.DamageTypeHead;	
@@ -79,8 +84,8 @@ simulated state ClassicRail
 		bUseRunningDamage = effect_params.UseRunningDamage;
 		RunningSpeedThresh = effect_params.RunningSpeedThreshold;
 
-		default.WallPenetrationForce = effect_params.PenetrationEnergy;
-		default.PenetrateForce = effect_params.PenetrateForce;
+		default.WallPenetrationForce = effect_params.PenetrationEnergy * class'BallisticReplicationInfo'.default.PenetrationScale;
+		default.PenetrateForce = effect_params.PenetrateForce * class'BallisticReplicationInfo'.default.PenetrationScale;
 		default.FireRecoil              = effect_params.Recoil;
 		bPenetrate = effect_params.bPenetrate;
 
@@ -119,7 +124,8 @@ simulated state FullChargedRail
 		}
 
 		RailPower = 0;
-		Weapon.ThirdPersonActor.SoundPitch =  32 + RailPower * 12;
+		if (Weapon.ThirdPersonActor != None)
+			Weapon.ThirdPersonActor.SoundPitch =  32 + RailPower * 12;
 	}
 
 	simulated function ModeTick(float DeltaTime)
@@ -137,7 +143,7 @@ simulated state FullChargedRail
 			
 		Super.ModeTick(DeltaTime);
 		
-		if (RailPower > 0 && RailPower <= 1.0f)
+		if (RailPower > 0 && RailPower <= 1.0f && Weapon.ThirdPersonActor != None)
 		{
 			Weapon.ThirdPersonActor.SoundPitch =  32 + RailPower * 12;
 			//Weapon.SoundPitch = 32 + RailPower * 12;
@@ -194,7 +200,6 @@ defaultproperties
      MuzzleFlashClass=Class'BallisticProV55.M75FlashEmitter'
      FlashScaleFactor=0.750000
      BrassClass=Class'BallisticProV55.Brass_Railgun'
-     BrassOffset=(X=-33.000000,Y=-4.000000,Z=-4.000000)
      FireRecoil=768.000000
      FirePushbackForce=350.000000
      FireChaos=0.750000

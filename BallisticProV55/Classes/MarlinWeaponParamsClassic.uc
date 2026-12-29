@@ -37,6 +37,7 @@ defaultproperties
 		BurstFireRateFactor=1.00
 		bCockAfterFire=True
 		FireEndAnim=
+		AimedFireAnim="SightFire"
 		FireAnimRate=1.50000	
 	FireEffectParams(0)=InstantEffectParams'ClassicPrimaryEffectParams'
 	End Object
@@ -82,6 +83,7 @@ defaultproperties
 		BurstFireRateFactor=1.00
 		bCockAfterFire=True
 		FireEndAnim=
+		AimedFireAnim="SightFire"
 		FireAnimRate=1.150000	
 	FireEffectParams(0)=InstantEffectParams'ClassicGaussPrimaryEffectParams'
 	End Object
@@ -139,7 +141,7 @@ defaultproperties
 		SpreadMode=FSM_Rectangle
 		MuzzleFlashClass=Class'BallisticProV55.XK2SilencedFlash'
 		FlashScaleFactor=0.800000
-		FireSound=(Sound=SoundGroup'BW_Core_WeaponSound.Marlin.Mar-SFire',Volume=1.100000,Radius=192.000000,bAtten=True) //
+		FireSound=(Sound=SoundGroup'BW_Core_WeaponSound.Marlin.Mar-SFire',Volume=1.100000,Radius=192.000000,batten=false) //
 		Recoil=768.000000
 		Chaos=-1.0
 		BotRefireRate=0.300000
@@ -172,7 +174,7 @@ defaultproperties
 		ChargeDamageBonusFactor=1
 		PenetrationEnergy=0.000000
 		SpreadMode=FSM_Rectangle
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.Marlin.Mar-Melee',Radius=32.000000,bAtten=True)
+		FireSound=(Sound=Sound'BW_Core_WeaponSound.Marlin.Mar-Melee',Radius=32.000000,batten=false)
 		Recoil=0.0
 		Chaos=-1.0
 		BotRefireRate=0.900000
@@ -234,6 +236,7 @@ defaultproperties
 	Begin Object Class=WeaponParams Name=ClassicParams
 		//Layout core
 		LayoutName="Quick Lever"
+		SpecialHint="-"
 		Weight=30
 		AllowedCamos(0)=0
 		AllowedCamos(1)=1
@@ -262,6 +265,7 @@ defaultproperties
 	Begin Object Class=WeaponParams Name=ClassicParams_Gauss
 		//Layout core
 		LayoutName="Gauss Mod"
+		SpecialHint="-"
 		LayoutTags="gauss"
 		Weight=5
 		AllowedCamos(0)=0

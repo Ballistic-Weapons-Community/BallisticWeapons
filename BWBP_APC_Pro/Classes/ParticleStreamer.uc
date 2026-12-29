@@ -41,7 +41,7 @@ simulated function PostBeginPlay()
 	{
 		for (G = Level.Game.GameRulesModifiers; G != None && G.class != class'ParticleGameRules'; G = G.NextGameRules);
 		
-		if (G.class != class'ParticleGameRules')
+		if (G == None)
 		{
 			G = spawn(class'ParticleGameRules');
 			Level.Game.AddGameModifier(G);
@@ -90,7 +90,8 @@ function ServerSwitchWeaponMode (byte NewMode)
 		
 	Super.ServerSwitchWeaponMode(NewMode);
 	
-	ParticleStreamAttachment(ThirdPersonActor).ModeColor = CurrentWeaponMode;
+	if (ThirdPersonActor != None)
+		ParticleStreamAttachment(ThirdPersonActor).ModeColor = CurrentWeaponMode;
 }
 
 simulated function ClientSwitchWeaponMode (byte newMode)
@@ -362,5 +363,10 @@ defaultproperties
      Skins(1)=Shader'BWBP_OP_Tex.ProtonPack.proton_gun_SH1'
      SoundPitch=56
 	 ParamsClasses(0)=Class'ParticleStreamerWeaponParams'
+	 ParamsClasses(1)=Class'ParticleStreamerWeaponParams'
+	 ParamsClasses(2)=Class'ParticleStreamerWeaponParams'
+	 ParamsClasses(3)=Class'ParticleStreamerWeaponParams'
      SoundRadius=32.000000
+	AltFireHint="Drain stream (hold)"
+	SpecialHint="Recharge mode on/off"
 }

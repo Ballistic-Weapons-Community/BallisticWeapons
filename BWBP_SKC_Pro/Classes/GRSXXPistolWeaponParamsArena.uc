@@ -30,7 +30,7 @@ defaultproperties
 	Begin Object Class=FireParams Name=ArenaPrimaryFireParams
 		FireInterval=0.050000
 		FireEndAnim=
-		AimedFireAnim='SightFire'
+		AimedFireAnim="SightFire"
 		FireAnimRate=1.700000	
 	FireEffectParams(0)=InstantEffectParams'ArenaPrimaryEffectParams'
 	End Object

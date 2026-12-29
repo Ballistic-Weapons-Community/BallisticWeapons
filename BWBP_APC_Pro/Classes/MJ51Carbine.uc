@@ -12,6 +12,11 @@ class MJ51Carbine extends BallisticWeapon;
 var() name		GrenadeLoadAnim;	//Anim for grenade reload
 var()   bool		bLoaded;
 
+replication
+{
+	reliable if (Role < ROLE_Authority)
+		ServerGrenadeReady;
+}
 
 var() name		GrenBone;			
 var() name		GrenBoneBase;
@@ -80,6 +85,10 @@ function GiveTo(Pawn Other, optional Pickup Pickup)
 
 	if ( Instigator.Weapon != W )
 		W.ClientWeaponSet(bPossiblySwitch);
+
+	// MagAmmo is only replicated when it changes, so the owner needs it now, as in BallisticWeapon.GiveTo
+	if (Role == ROLE_Authority)
+		ClientSetMagAmmo(MagAmmo);
 		
 	//Disable aim for weapons picked up by AI-controlled pawns
 	bAimDisabled = default.bAimDisabled || !Instigator.IsHumanControlled();
@@ -100,8 +109,12 @@ function GiveTo(Pawn Other, optional Pickup Pickup)
 		if( W != None)
 		{
 			W.GiveTo(Instigator);
-			W.ConsumeAmmo(0, 9999, true);
-			W.ConsumeAmmo(1, 9999, true);
+			// GiveTo destroys the new one when the pawn already has this weapon
+			if (W != None)
+			{
+				W.ConsumeAmmo(0, 9999, true);
+				W.ConsumeAmmo(1, 9999, true);
+			}
 		}
 	}
 }
@@ -181,6 +194,36 @@ simulated function LoadGrenade()
 	}
 }
 
+// The owner's machine plays the grenade load and launches as soon as its own load is done. The server plays the same
+// load a trip later, so a launch straight after it was refused there (a ghost grenade on the owner's screen), and the
+// server's grenade went at the next press with no flash or sound for the owner. The owner says that its grenade is
+// loaded before the shot is asked for, and a load still running here is finished at once
+simulated function bool StartFire(int Mode)
+{
+	if (!Super.StartFire(Mode))
+		return false;
+	if (Role < ROLE_Authority && bLoaded && ReloadState == RS_None)
+		ServerGrenadeReady();
+	return true;
+}
+
+function ServerGrenadeReady()
+{
+	local name Seq;
+	local float Frame, Rate;
+
+	if (bLoaded && ReloadState == RS_None)
+		return;
+	GetAnimParams(0, Seq, Frame, Rate);
+	if (Seq != GrenadeLoadAnim)
+		return;
+	if (!bLoaded)
+		Notify_GrenLoaded();
+	Notify_GrenReady();
+	// the rest of the load would load it again
+	PlayAnim(IdleAnim, 1.0, 0.0);
+}
+
 // Animation notify for when the clip is stuck in
 simulated function Notify_ClipUp()
 {
@@ -214,7 +257,9 @@ simulated function Notify_GrenLoaded()
 	MJ51Attachment(ThirdPersonActor).bGrenadier=true;	
 	MJ51Attachment(ThirdPersonActor).IAOverride(True);
 
-	Ammo[1].UseAmmo (1, True);
+	// Server only: the count is replicated, and a client that also took one off counted the grenade twice
+	if (Role == ROLE_Authority)
+		Ammo[1].UseAmmo (1, True);
 	bLoaded = true;
 	if (Ammo[1].AmmoAmount == 0)
 	{
@@ -257,9 +302,12 @@ simulated function PlayReload()
 	SafePlayAnim(ReloadAnim, ReloadAnimRate, , 0, "RELOAD");
 }
 
-simulated function IndirectLaunch()
+// The trigger with a grenade on the barrel launches it, the way the alt fire does. True if it went
+simulated function bool IndirectLaunch()
 {
-//	StartFire(1);
+	if (FireMode[1] != None)
+		FireMode[1].ModeDoFire();
+	return !bLoaded;
 }
 
 simulated function float RateSelf()
@@ -386,4 +434,5 @@ defaultproperties
      ParamsClasses(2)=Class'MJ51WeaponParamsRealistic'
 	 ParamsClasses(3)=Class'MJ51WeaponParamsTactical'
      DrawScale=0.300000
+	AltFireHint="Load/fire HE grenade"
 }

@@ -21,8 +21,6 @@ var() BUtil.FullSound	ThermalOffSound;// Sound when deactivating thermal mode
 var   Array<Pawn>		PawnList;		// A list of all the potential pawns to view in thermal mode
 var() material			WallVisionSkin;	// Texture to assign to players when theyare viewed with Thermal mode
 var   bool				bThermal;		// Is thermal mode active?
-var   bool				bUpdatePawns;	// Should viewable pawn list be updated
-var   Pawn				UpdatedPawns[128];// List of pawns to view in thermal scope
 var() material			Flaretex;		// Texture to use to obscure vision when viewing enemies directly through the thermal scope
 var() float				ThermalRange;	// Maximum range at which it is possible to see enemies through walls
 var   ColorModifier		ColorMod;
@@ -88,8 +86,8 @@ simulated function ScreenStart()
 
 simulated event Destroyed()
 {
-	if (Instigator != None && AIController(Instigator.Controller) == None)
-		WeaponScreen.client=None;
+	if (WeaponScreen.Client == self)
+		WeaponScreen.Client = None;
 
 	if (ColorMod != None)
 	{
@@ -124,8 +122,10 @@ simulated function UpdateScreen()
 // Consume ammo from one of the possible sources depending on various factors
 simulated function bool ConsumeMagAmmo(int Mode, float Load, optional bool bAmountNeededIsMax)
 {
-	if (bNoMag || (BFireMode[Mode] != None && BFireMode[Mode].bUseWeaponMag == false))
+	if (BFireMode[Mode] != None && !BFireMode[Mode].bUseWeaponMag)
 		ConsumeAmmo(Mode, Load, bAmountNeededIsMax);
+	else if (bNoMag)
+		ConsumeAmmo(0, Load, bAmountNeededIsMax);
 	else
 	{
 		if (MagAmmo < Load)
@@ -160,21 +160,7 @@ simulated function Notify_ClipOut()
 // Animation notify for when the clip is stuck in
 simulated function Notify_ClipIn()
 {
-	local int AmmoNeeded;
-
-	if (ReloadState == RS_None)
-		return;
-	ReloadState = RS_PostClipIn;
-	PlayOwnedSound(ClipInSound.Sound,ClipInSound.Slot,ClipInSound.Volume,ClipInSound.bNoOverride,ClipInSound.Radius,ClipInSound.Pitch,ClipInSound.bAtten);
-	if (level.NetMode != NM_Client)
-	{
-		AmmoNeeded = default.MagAmmo-MagAmmo;
-		if (AmmoNeeded > Ammo[0].AmmoAmount)
-			MagAmmo+=Ammo[0].AmmoAmount;
-		else
-			MagAmmo = default.MagAmmo;
-		Ammo[0].UseAmmo (AmmoNeeded, True);
-	}
+	Super.Notify_ClipIn();
 	UpdateScreen();
 }
 
@@ -198,7 +184,11 @@ function Notify_Deploy()
 		End = Start + vector(Instigator.Rotation) * Forward;
 		T = Trace(HitLoc, HitNorm, End, Start, true, vect(6,6,6));
 		if (T != None && VSize(HitLoc - Start) < 30)
+		{
+			if (PlayerController(Instigator.Controller) != None)
+				PlayerController(Instigator.Controller).ClientMessage("Too close to deploy!");
 			return;
+		}
 		if (T == None)
 			HitLoc = End;
 		End = HitLoc - vect(0,0,100);
@@ -206,7 +196,11 @@ function Notify_Deploy()
 		if (T != None && HitLoc.Z <= Start.Z - class'BallisticTurret'.default.MinTurretEyeDepth - 4 && (T.bWorldGeometry && (Sandbag(T) == None || Sandbag(T).AttachedWeapon == None)) && HitNorm.Z >= 0.9 && FastTrace(HitLoc, Start))
 			break;
 		if (Forward <= 45)
+		{
+			if (PlayerController(Instigator.Controller) != None)
+				PlayerController(Instigator.Controller).ClientMessage("No suitable surface to deploy on!");
 			return;
+		}
 	}
 
 	FireMode[1].bIsFiring = false;
@@ -234,7 +228,7 @@ function Notify_Deploy()
 	CompressedEq.Pitch = (CompressedEq.Pitch << 8);
 	CompressedEq.Yaw = (CompressedEq.Yaw << 8);
 
-    Turret = Spawn(class'AS50Turret', None,, HitLoc, Instigator.Rotation);
+    Turret = Spawn(class'AS50Turret', None,, HitLoc, CompressedEq);
 
     if (Turret != None)
     {
@@ -336,39 +330,18 @@ function ServerWeaponSpecial(optional byte i)
 
 simulated function AdjustThermalView(bool bNewValue)
 {
-	if (AIController(Instigator.Controller) != None)
+	if (Instigator != None && AIController(Instigator.Controller) != None)
 		return;
-	if (!bNewValue)
-	{
-		bUpdatePawns = false;
-	}
-	else
-	{
-		bUpdatePawns = true;
-		UpdatePawnList();
-		NextPawnListUpdateTime = Level.TimeSeconds + 1;
-	}
+	// the list is made on the next tick (WeaponTick)
+	if (bNewValue)
+		NextPawnListUpdateTime = 0;
 }
 
+// The server keeps nothing for a sight that shows only players in view; on a host the list is made on the next tick
 function ServerAdjustThermal(bool bNewValue)
 {
-	local int i;
-	
 	if (bNewValue)
-	{
-		bUpdatePawns = true;
-		UpdatePawnList();
-		NextPawnListUpdateTime = Level.TimeSeconds + 1;
-	}
-	else
-	{
-		bUpdatePawns = false;
-		for (i=0;i<ArrayCount(UpdatedPawns);i++)
-		{
-			if (UpdatedPawns[i] != None)
-				UpdatedPawns[i].bAlwaysRelevant = UpdatedPawns[i].default.bAlwaysRelevant;
-		}
-	}
+		NextPawnListUpdateTime = 0;
 }
 
 //Moved here because Timer broke the weapon
@@ -379,8 +352,12 @@ simulated function WeaponTick (float DeltaTime)
 
 	Super.WeaponTick(DeltaTime);
 
-	if (Level.TimeSeconds >= NextPawnListUpdateTime)
+	// the thermal sight's list, on its holder's machine and only while the sight is in use: it was made again every tick
+	if (bThermal && bScopeView && Instigator.IsLocallyControlled() && Level.TimeSeconds >= NextPawnListUpdateTime)
+	{
+		NextPawnListUpdateTime = Level.TimeSeconds + 0.5;
 		UpdatePawnList();
+	}
 
 	if (!Instigator.IsLocallyControlled())
 		return;
@@ -395,10 +372,14 @@ simulated function WeaponTick (float DeltaTime)
 		if (T==None)
 			HitLoc = End;
 
-		if (VSize(HitLoc-Start) > 400)
-			NVLight.SetLocation(Start + (HitLoc-Start)*0.5);
-		else
-			NVLight.SetLocation(HitLoc + HitNorm*30);
+		// The light only exists for the player using the scope, not on the server
+		if (NVLight != None)
+		{
+			if (VSize(HitLoc-Start) > 400)
+				NVLight.SetLocation(Start + (HitLoc-Start)*0.5);
+			else
+				NVLight.SetLocation(HitLoc + HitNorm*30);
+		}
 	}
 	else
 		SetNVLight(false);
@@ -453,46 +434,26 @@ simulated function DrawScopeOverlays(Canvas C)
 	Super.DrawScopeOverlays(C);
 }
 
+// The enemies the sight may show (which of them it does is worked out as it draws). It shows only players in view, which
+// the server sends anyway: nobody is made relevant to every player for it any more
 simulated function UpdatePawnList()
 {
 	local Pawn P;
-	local int i;
-	local float Dist;
 
-	PawnList.Length=0;
-	ForEach DynamicActors( class 'Pawn', P)
-	{
-		if (P.PlayerReplicationInfo != None && P.PlayerReplicationInfo.Team != None && P.PlayerReplicationInfo.Team.TeamIndex == Instigator.PlayerReplicationInfo.Team.TeamIndex)
-			continue;
-		PawnList[PawnList.length] = P;
-		Dist = VSize(P.Location - Instigator.Location);
-		if (Dist <= ThermalRange &&
-			( Normal(P.Location-(Instigator.Location+Instigator.EyePosition())) Dot Vector(Instigator.GetViewRotation()) > 1-((Instigator.Controller.FovAngle*0.9)/180) ) &&
-			((Instigator.LineOfSightTo(P)) || Normal(P.Location - Instigator.Location) Dot Vector(Instigator.GetViewRotation()) > 0.985 + 0.015 * (Dist/ThermalRange)))
-		{
-			if (!Instigator.IsLocallyControlled())
-			{
-				P.NetUpdateTime = Level.TimeSeconds - 1;
-				P.bAlwaysRelevant = true;
-			}
-			UpdatedPawns[i]=P;
-			i++;
-		}
-	}
+	PawnList.Length = 0;
+	ForEach DynamicActors(class'Pawn', P)
+		if (class'ThermalSightUtil'.static.IsEnemy(Instigator, P))
+			PawnList[PawnList.Length] = P;
 }
 
 // Draws players through walls and all the other Thermal Mode stuff
 simulated event DrawThermalMode (Canvas C)
 {
 	local Pawn              P;
-	local int               i, j;
+	local int               j;
 	local float             Dist, DotP;
-	local Array<Material>	OldSkins;
-	local int               OldSkinCount;
 	local bool              bFocused;
 	local vector            Start;
-	local Array<Material>	AttOldSkins0;
-	local Array<Material>	AttOldSkins1;
 
 	C.ColorModulate.W = 1;
 
@@ -521,7 +482,6 @@ simulated event DrawThermalMode (Canvas C)
 			bFocused=false;
 
             // Check player in range
-			ThermalRange = default.ThermalRange;
 
 			Dist = VSize(P.Location - Instigator.Location);
 			if (Dist > ThermalRange)
@@ -529,7 +489,7 @@ simulated event DrawThermalMode (Canvas C)
 
             // Check appropriate angle
 			DotP = Normal(P.Location - Start) Dot Vector(Instigator.GetViewRotation());
-			if ( DotP < Cos((Instigator.Controller.FovAngle/1.7) * 0.25) )
+			if ( DotP < Cos((Instigator.Controller.FovAngle/1.7) * 0.017453) )
 				continue;
 
             // Check visibility to target
@@ -547,72 +507,7 @@ simulated event DrawThermalMode (Canvas C)
                 ColorMod.Color.R = DotP * ( 255 - FClamp((Dist-500)/((ThermalRange-500)*0.8), 0, 1) * 255 );
             */
 
-            // Remember old skins, set new skins, turn on unlit...
-            OldSkinCount = P.Skins.length;
-
-            for (i=0;i<Max(2, OldSkinCount);i++)
-            {	
-                if (OldSkinCount > i) 
-                    OldSkins[i] = P.Skins[i]; 
-                else 
-                    OldSkins[i]=None;	
-                
-                P.Skins[i] = ColorMod;	
-            }
-            P.bUnlit=true;
-
-            for (i=0;i<P.Attached.length;i++)
-                if (P.Attached[i] != None)
-                {
-                    if (Pawn(P.Attached[i]) != None || ONSWeapon(P.Attached[i]) != None/* || InventoryAttachment(P.Attached[i])!= None*/)
-                    {
-                        if (P.Attached[i].Skins.length > 0)
-                        {	AttOldSkins0[i] = P.Attached[i].Skins[0];	P.Attached[i].Skins[0] = ColorMod;	}
-                        else
-                        {	AttOldSkins0[i] = None;	P.Attached[i].Skins[0] = ColorMod;	}
-                        if (P.Attached[i].Skins.length > 1)
-                        {	AttOldSkins1[i] = P.Attached[i].Skins[1];	P.Attached[i].Skins[1] = ColorMod;	}
-                        if (P.Attached[i].Skins.length > 1)
-                        {	AttOldSkins1[i] = None;	P.Attached[i].Skins[1] = ColorMod;	}
-                    }
-                    else
-                        P.Attached[i].SetDrawType(DT_None);
-                }
-
-            C.DrawActor(P, false, true);
-
-            // Set old skins back, Unlit off
-            P.Skins.length = OldSkinCount;
-            for (i=0;i<P.Skins.length;i++)
-                P.Skins[i] = OldSkins[i];
-            P.bUnlit=false;
-
-            for (i=0;i<P.Attached.length;i++)
-                if (P.Attached[i] != None)
-                {
-                    if (Pawn(P.Attached[i]) != None || ONSWeapon(P.Attached[i]) != None/* || InventoryAttachment(P.Attached[i])!= None*/)
-                    {
-                        if (AttOldSkins1[i] == None)
-                        {
-                            if (AttOldSkins0[i] == None)
-                                P.Attached[i].Skins.length = 0;
-                            else
-                            {
-                                P.Attached[i].Skins.length = 1;
-                                P.Attached[i].Skins[0] = AttOldSkins0[i];
-                            }
-                        }
-                        else
-                        {
-                            P.Attached[i].Skins[0] = AttOldSkins0[i];
-                            P.Attached[i].Skins[1] = AttOldSkins1[i];
-                        }
-                    }
-                    else
-                        P.Attached[i].SetDrawType(P.Attached[i].default.DrawType);
-                }
-            AttOldSkins0.length = 0;
-            AttOldSkins1.length = 0;
+            class'ThermalSightUtil'.static.DrawPawn(C, P, ColorMod);
 		}
 	}
 }
@@ -775,4 +670,6 @@ defaultproperties
 	Skins(3)=Texture'BWBP_SKC_Tex.FSG50.FSG-Stock'
 	Skins(4)=Texture'BWBP_SKC_Tex.FSG50.FSG-Scope'
 	Skins(5)=Texture'BWBP_SKC_Tex.FG50.FG50-Screen'
+	AltFireHint="Incendiary shot"
+	SpecialHint="Thermal scope on/off"
 }

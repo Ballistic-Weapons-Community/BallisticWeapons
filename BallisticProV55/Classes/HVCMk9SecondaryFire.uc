@@ -34,13 +34,16 @@ function float ResolveDamageFactors(Actor Other, vector TraceStart, vector HitLo
 //resets arc colours, play fire anim and sound
 function PlayFiring()
 {
+	if (Weapon == None)
+		return;
 	HVCMk9LightningGun(Weapon).ResetArcs();
 
-	BW.SafePlayAnim(FireAnim, FireAnimRate, TweenTime, ,"FIRE");
+	if (BW != None)
+		BW.SafePlayAnim(FireAnim, FireAnimRate, TweenTime, ,"FIRE");
     ClientPlayForceFeedback(FireForce);  // jdf
     FireCount++;
 
-	if (BallisticFireSound.Sound != None)
+	if (BallisticFireSound.Sound != None && Weapon != None)
 		Weapon.PlayOwnedSound(BallisticFireSound.Sound,BallisticFireSound.Slot,BallisticFireSound.Volume,BallisticFireSound.bNoOverride,BallisticFireSound.Radius,BallisticFireSound.Pitch,BallisticFireSound.bAtten);
 }
 
@@ -49,10 +52,12 @@ simulated event ModeDoFire()
 {
 	local float f;
 
+	if (Weapon == None)
+		return;
 	f = ChargePower;
 	FirePushbackForce = default.FirePushbackForce * f;
 	HVCMk9LightningGun(Weapon).AddHeat(1.2);
-	if (Instigator == None)
+	if (Instigator == None || Weapon == None)
 		return;
 	Instigator.SoundVolume = Weapon.default.SoundVolume;
 	Instigator.SoundPitch = Weapon.default.SoundPitch;
@@ -83,6 +88,11 @@ simulated event ModeTick(float DT)
 	super.ModeTick(DT);
 	if (!bIsFiring)
 		return;
+	if (Weapon == None || Instigator == None)
+	{
+		bIsFiring = false;
+		return;
+	}
 	if (Instigator.PhysicsVolume.bWaterVolume)
 		HVCMk9LightningGun(Weapon).AddHeat(DT*3);
 	else
@@ -99,6 +109,8 @@ simulated event ModeTick(float DT)
 //fire held - Go to charging state, manage sound volume
 simulated function ModeHoldFire()
 {
+	if (Instigator == None)
+		return;
 	Instigator.AmbientSound = ChargeSound;
 	Instigator.SoundVolume = 255;
 	Instigator.SoundPitch = 56;
@@ -157,7 +169,7 @@ function DoTrace (Vector Start, Rotator Dir)
 //	f = FMin(1.0,HoldTime/4);
 	f = ChargePower;
 	foreach Instigator.VisibleCollidingActors( class 'Actor', Victims, 192, Start + X * 64 )
-		if(!Victims.IsA('FluidSurfaceInfo') && !Victims.bWorldGeometry && Victims.bCanBeDamaged)
+		if(!Victims.IsA('FluidSurfaceInfo') && !Victims.bWorldGeometry && Victims.bCanBeDamaged && (Pawn(Victims) == None || Pawn(Victims).Health > 0))
 		{
 			if (Victims == Instigator)
 			{
@@ -261,7 +273,7 @@ simulated function TargetedHurtRadius( float DamageAmount, float DamageRadius, c
 
 	foreach Instigator.VisibleCollidingActors( class 'Actor', Victims, DamageRadius, HitLocation )
 	{
-		if( (Victims.Role == ROLE_Authority) && (!Victims.IsA('FluidSurfaceInfo')) && Victims != Victim)
+		if( (Victims.Role == ROLE_Authority) && (!Victims.IsA('FluidSurfaceInfo')) && Victims != Victim && !BW.StoodInByRewind(Victims))
 		{
 			dir = Victims.Location - HitLocation;
 			dist = FMax(1,VSize(dir));
@@ -282,7 +294,8 @@ simulated function TargetedHurtRadius( float DamageAmount, float DamageRadius, c
 
 simulated function SendFireEffect(Actor Other, vector HitLocation, vector HitNormal, int Surf, optional vector WaterHitLoc)
 {
-	HVCMk9Attachment(Weapon.ThirdPersonActor).ChargePower = 255*ChargePower;
+	if (Weapon != None && Weapon.ThirdPersonActor != None)
+		HVCMk9Attachment(Weapon.ThirdPersonActor).ChargePower = 255*ChargePower;
 	super.SendFireEffect(Other, HitLocation, HitNormal, Surf, WaterHitLoc);
 }
 

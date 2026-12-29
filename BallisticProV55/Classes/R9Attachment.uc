@@ -21,7 +21,9 @@ replication
 simulated function PostBeginPlay()
 {
 	Super.PostBeginPlay();
-	CurrentTracerMode = BallisticWeapon(Instigator.Weapon).CurrentWeaponMode;
+	// On clients the Instigator may not have arrived yet
+	if (Instigator != None && BallisticWeapon(Instigator.Weapon) != None)
+		CurrentTracerMode = BallisticWeapon(Instigator.Weapon).CurrentWeaponMode;
 }
 
 // Does all the effects for an instant-hit kind of fire.
@@ -121,6 +123,7 @@ simulated function SpawnTracer(byte Mode, Vector V)
 	if ( Instigator != None && Instigator.PhysicsVolume.bWaterVolume && level.DetailMode == DM_SuperHigh && WaterTracerClass != None &&
 		 WaterTracerMode != MU_None && (WaterTracerMode == MU_Both || (WaterTracerMode == MU_Secondary && Mode != 0) || (WaterTracerMode == MU_Primary && Mode == 0)))
 	{
+		Tracer = None;
 		if (!Instigator.PhysicsVolume.TraceThisActor(WLoc, WNorm, TipLoc, V))
 			Tracer = Spawn(WaterTracerClass, self, , TipLoc, Rotator(WLoc - TipLoc));
 		if (Tracer != None)

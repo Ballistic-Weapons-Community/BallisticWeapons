@@ -60,7 +60,7 @@ simulated function Initialize()
 	// Immolate nearby players
 	foreach VisibleCollidingActors( class 'Actor', A, DamageRadius+100, Location )
 	{
-		if (xPawn(A) != None && Level.Game.ReduceDamage(Damage, xPawn(A), Instigator, Location, Dummy, class'DT_M202Immolation') <= 0)
+		if (xPawn(A) != None && Level.Game != None && Level.Game.ReduceDamage(Damage, xPawn(A), Instigator, Location, Dummy, class'DT_M202Immolation') <= 0)
 			continue;
 		if (xPawn(A)!=None)
 			IgniteActor(A);
@@ -121,6 +121,8 @@ simulated function IgniteActor(Actor A)
 	local FLASHActorBurner PF;
 
 	PF = Spawn(class'FLASHActorBurner',self, ,A.Location);
+	if (PF == None)
+		return;
 	PF.Instigator = Instigator;
 
     if ( Role == ROLE_Authority && Instigator != None && Instigator.Controller != None )
@@ -138,8 +140,12 @@ function Timer()
 	
 	for(i=0;i<Fires.length;i++)
 	{
-		for(j=0;j<Fires[i].Touching.length;j++)
+		if (Fires[i] == None)
+			continue;
+		for(j=Fires[i].Touching.length-1;j>=0;j--)
 		{
+			if (j >= Fires[i].Touching.length)
+				continue;
 			if (Fires[i].Touching[j] == None || Pawn(Fires[i].Touching[j]) == None)
 				continue;
 				
@@ -151,8 +157,10 @@ function Timer()
 			{
 				bDamage = True;
 				Vic = Fires[i].Touching[j];
-				for(m=0; m<Vic.Touching.Length;m++)
+				for(m=Vic.Touching.Length-1; m>=0; m--)
 				{
+					if (m >= Vic.Touching.Length)
+						continue;
 					if (FLASHGroundFire(Vic.Touching[m]) == None)
 						continue;
 					if (FLASHGroundFire(Vic.Touching[m]).FireControl != self)
@@ -166,11 +174,11 @@ function Timer()
 				
 				if (bDamage)
 				{
+					Served[Served.length] = Fires[i].Touching[j];
 					if ( Instigator == None || Instigator.Controller == None )
 						Fires[i].Touching[j].SetDelayedDamageInstigatorController( InstigatorController );
 						
 					class'BallisticDamageType'.static.GenericHurt(Fires[i].Touching[j], Damage, Instigator, Fires[i].Touching[j].Location, vect(0,0,0), DamageType);
-					Served[Served.length] = Fires[i].Touching[j];	
 				}
 			}
 		}

@@ -1,5 +1,16 @@
 class WrenchMinigunTurret extends ASTurret_Minigun;
 
+var WrenchWarpDevice	Master;					// The wrench that warped this in, it counts its turrets
+var byte				MasterDeployableIndex;
+
+simulated event Destroyed()
+{
+	if (Role == ROLE_Authority && Master != None)
+		Master.LostDeployable(MasterDeployableIndex);
+
+	Super.Destroyed();
+}
+
 function TakeDamage( int Damage, Pawn instigatedBy, Vector hitlocation,
 						Vector momentum, class<DamageType> damageType)
 {
@@ -9,7 +20,7 @@ function TakeDamage( int Damage, Pawn instigatedBy, Vector hitlocation,
 
 	if ( Role < ROLE_Authority )
 	{
-		log(self$" client damage type "$damageType$" by "$instigatedBy);
+		//log(self$" client damage type "$damageType$" by "$instigatedBy);
 		return;
 	}
 

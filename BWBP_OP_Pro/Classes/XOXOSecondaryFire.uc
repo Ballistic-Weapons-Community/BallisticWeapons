@@ -18,6 +18,12 @@ simulated function bool AllowFire()
 // Check if there is ammo in clip if we use weapon's mag or is there some in inventory if we don't
 simulated function bool StreamAllowFire()
 {
+	local AIController AI;
+
+	AI = AIController(Instigator.Controller);
+	if (AI != None && LockedTarget == None && (AI.Enemy == None || AI.Enemy.Health <= 0))
+		return false;
+		
 	if (!CheckReloading())
 		return false;		// Is weapon busy reloading
 
@@ -45,8 +51,11 @@ function StreamDoDamage (Actor Other, vector HitLocation, vector TraceStart, vec
 	local bool bWasAlive;
 	local class<DamageType> HitDT;
 	local Vector ClosestLocation, BoneTestLocation;
-	
-	if ( (Pawn(Other) != None && Pawn(Other).Controller != None && Pawn(Other).Controller.SameTeamAs(Instigator.Controller) ) 
+
+	if (Pawn(Other) != None && (Pawn(Other).Health <= 0 || Pawn(Other).bDeleteMe))
+		return;
+
+	if ( (Pawn(Other) != None && Pawn(Other).Health > 0 && Pawn(Other).Controller != None && Pawn(Other).Controller.SameTeamAs(Instigator.Controller) ) 
 		|| (DestroyableObjective(Other) != None && DestroyableObjective(Other).DefenderTeamIndex == Instigator.GetTeamNum()) ) 
 	{
 		if (Instigator.Controller.bFire == 0)
@@ -95,7 +104,7 @@ function StreamDoDamage (Actor Other, vector HitLocation, vector TraceStart, vec
 			
 		class'BallisticDamageType'.static.GenericHurt (Victim, Min(Dmg + SuccessiveHits, 30), Instigator, HitLocation, 10000 * Dir, HitDT);
 
-		if (bWasAlive && Pawn(Victim).Health <= 0)
+		if (bWasAlive && (Pawn(Victim) == None || Pawn(Victim).Health <= 0))
 			class'XOXOLewdness'.static.DistributeLewd(HitLocation, Instigator, Pawn(Victim), Weapon);
 	}
 }
@@ -114,7 +123,7 @@ function bool MaintainConnection(vector AimVec)
 	if (XOXOStaff(BW).bLoveMode)
 		HealAmount *= 2;
 		
-	if (Instigator.Controller.bFire == 1 || AimVec dot Normal(LockedTarget.Location - Instigator.Location) < 0.9 || !Weapon.FastTrace(LockedTarget.Location, Instigator.Location))
+	if (Instigator.Controller.bFire == 1 || (Pawn(LockedTarget) != None && Pawn(LockedTarget).Health <= 0) || AimVec dot Normal(LockedTarget.Location - Instigator.Location) < 0.9 || !Weapon.FastTrace(LockedTarget.Location, Instigator.Location))
 	{
 		LockedTarget = None;
 		XOXOAttachment(Weapon.ThirdPersonActor).SetLockedTarget(None);
@@ -129,7 +138,8 @@ function bool MaintainConnection(vector AimVec)
 			Vehicle(LockedTarget).HealDamage(HealAmount, Instigator.Controller, DamageType);
 		else Pawn(LockedTarget).GiveHealth(HealAmount, Pawn(LockedTarget).HealthMax);
 	}
-	else DestroyableObjective(LockedTarget).HealDamage(HealAmount * 3, Instigator.Controller, DamageType);
+	else if (DestroyableObjective(LockedTarget) != None)
+		DestroyableObjective(LockedTarget).HealDamage(HealAmount * 3, Instigator.Controller, DamageType);
 	return true;
 }
 
@@ -145,7 +155,9 @@ function DoFireEffect()
 	if (LockedTarget == None || !MaintainConnection(vector(Aim)))
 		DoTrace(StartTrace, Aim);
 	
-	if (XOXOAttachment(Weapon.ThirdPersonActor).StreamEffect == None)
+	// A bot stops firing the moment its enemy dies, which can be right inside the trace above. StopFiring has ended
+	// the stream by then, and one started here would be left running
+	if (bIsFiring && XOXOAttachment(Weapon.ThirdPersonActor).StreamEffect == None)
 		XOXOAttachment(Weapon.ThirdPersonActor).StartStream();
 
 	ApplyRecoil();

@@ -29,13 +29,14 @@ var localized string 	MenuName, MenuHelp; // Stuff for the menu
 var private editconst bool	bMenuModified, bMenuAdd;
 
 var byte 				RewardLevel; 		// streaks in reserve
+var bool				bAutoClaim;			// the player's choice: rewards given as soon as they are earned, not on the claim key
 var byte 				ActiveStreak; 		// active streaks - not replicated
 var int 				InvKillScore;		// Used for Invasion streaks
 
 replication
 {
 	reliable if (Role < ROLE_Authority)
-		ServerUpdateStreakChoices, ServerGetStreakList;
+		ServerUpdateStreakChoices, ServerGetStreakList, ServerSetAutoClaim;
 	reliable if (Role == ROLE_Authority)
 		ClientGetStreakChoices, ClientProcessWeapon, ClientProcessWeaponEnd, LastStreaks;
 	reliable if (Role == ROLE_Authority && bNetInitial)
@@ -137,11 +138,17 @@ final private simulated function ModifyMenu()
 	local GUITabPanel Panel;
 	local int index;
 
-	if (AIController(myController) != None)
+	local PlayerController PC;
+
+	// Bots have no menu, and neither do the other players as a listen server host sees them
+	PC = PlayerController(myController);
+	if (PC == None || (PC.Player != None && Viewport(PC.Player) == None))
 	{
 		Disable('Tick');
 		return;
 	}
+	if (PC.Player == None || PC.Player.GUIController == None)
+		return;
 
 	Menu = UT2K4PlayerLoginMenu(GUIController(PlayerController(myController).Player.GUIController).FindPersistentMenuByName( UnrealPlayer(myController).LoginMenuClass ));
 
@@ -157,6 +164,9 @@ final private simulated function ModifyMenu()
 			index += 1; // insert after gear tab
 
 		Panel = Menu.c_Main.InsertTab(index, MenuName, string( GetMenuClass() ),, MenuHelp);
+		// back on this tab if it was the last one used
+		if (Panel != None && class'BC_MenuMemory'.default.LastInGameTab ~= MenuName)
+			Menu.c_Main.ActivateTabByName(MenuName, true);
 		bMenuModified=True;
 		Disable('Tick');
 	}
@@ -262,7 +272,7 @@ function SendStreaks()
 		//If the current weapon is already in the weapon list, update its Boxes entry to indicate it's in multiple slots
 		//This shouldn't really happen
 		if (IsInList(Weaps, Mut.Streak2s[i], j))
-			Boxes[j] += 2;
+			Boxes[j] = Boxes[j] | 2;
 		else
 		{
 			//Insert weapon at end
@@ -299,6 +309,7 @@ simulated function ClientProcessWeaponEnd()
 
 simulated function UpdateStreakChoices()
 {
+	ServerSetAutoClaim(class'KillstreakConfig'.default.bAutoClaim);
 	ServerUpdateStreakChoices(
 		class'KillstreakConfig'.default.Killstreaks[0], 
 		class'KillstreakConfig'.default.Killstreaks[1],
@@ -319,22 +330,44 @@ simulated function ClientGetStreakChoices()
 
 function ServerUpdateStreakChoices(string Streak1, string Streak2, byte Layout1, byte Layout2, byte Camo1, byte Camo2)
 {
-	local int i;
-	
+	local int i, j;
+	local array<string> Allowed;
+
 	Killstreaks[0] = Streak1;
 	Killstreaks[1] = Streak2;
 	Layouts[0] = Layout1;
 	Layouts[1] = Layout2;
 	Camos[0] = Camo1;
 	Camos[1] = Camo2;
-		
+
 	for (i=0; i < MAX_GROUPS; i++)
 	{
-		LastStreaks[i] = class<Weapon>(DynamicLoadObject(Killstreaks[i], Class'Class', True));
+		// the names come from the client: only load one that is in the server's list for the group
+		LastStreaks[i] = None;
+		if (Mut != None)
+		{
+			Allowed = Mut.GetGroup(i);
+			for (j=0; j < Allowed.Length; j++)
+			{
+				if (Allowed[j] ~= Killstreaks[i])
+				{
+					LastStreaks[i] = class<Weapon>(DynamicLoadObject(Killstreaks[i], Class'Class', True));
+					break;
+				}
+			}
+		}
 
 		if (BallisticPlayer(myController) != None)
 			BallisticPlayer(myController).LastStreaks[i] = LastStreaks[i];
 	}
+}
+
+// The player's Give Me Rewards At Once (KillstreakConfig.bAutoClaim). Turned on with rewards waiting: they are given now
+function ServerSetAutoClaim(bool bAuto)
+{
+	bAutoClaim = bAuto;
+	if (bAutoClaim && RewardLevel > 0 && Mut != None && PlayerController(myController) != None)
+		Mut.AutoClaim(PlayerController(myController));
 }
 
 defaultproperties

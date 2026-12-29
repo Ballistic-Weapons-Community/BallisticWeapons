@@ -114,6 +114,16 @@ function PlayFireEnd()
     super.PlayFireEnd();
 }
 
+// The fire params are the values without the silencer: with it on, they need its changes again whenever they are applied
+// (a weapon mode switch, or the params of a weapon that has just got its silencer state from a turret)
+simulated function ApplyFireEffectParams(FireEffectParams params)
+{
+	super.ApplyFireEffectParams(params);
+
+	if (MG36Machinegun(Weapon) != None && MG36Machinegun(Weapon).bSilenced)
+		SwitchSilencerMode(true);
+}
+
 simulated function SwitchSilencerMode (bool bNewMode)
 {
 	if (bNewMode)
@@ -201,14 +211,13 @@ defaultproperties
 	MuzzleFlashClass=Class'BallisticProV55.M50FlashEmitter'
 	FlashScaleFactor=0.100000
 	BrassClass=Class'BallisticProV55.Brass_Rifle'
-	BrassBone="tip"
-	BrassOffset=(X=-80.000000,Y=1.000000)
+	BrassBone="ejector"
 	FireRecoil=128.000000
 	FireChaos=0.180000
 	FireChaosCurve=(Points=((InVal=0,OutVal=1),(InVal=0.160000,OutVal=1),(InVal=0.250000,OutVal=1.500000),(InVal=0.500000,OutVal=2.250000),(InVal=0.750000,OutVal=3.500000),(InVal=1.000000,OutVal=5.000000)))
 	XInaccuracy=4
 	YInaccuracy=4
-	SilencedFireSound=(Sound=Sound'BWBP_SKC_Sounds.JSOC.JSOC-SuppressedFire',Volume=1.000000,Radius=192.000000,bAtten=True)
+	SilencedFireSound=(Sound=Sound'BWBP_SKC_Sounds.JSOC.JSOC-SuppressedFire',Volume=1.000000,Radius=192.000000,batten=false)
 	BallisticFireSound=(Sound=Sound'BWBP_SKC_Sounds.JSOC.JSOC-Fire',Volume=1.000000)
 	bPawnRapidFireAnim=True
 	FireAnim="Fire"

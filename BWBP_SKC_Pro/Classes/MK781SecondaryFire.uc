@@ -129,9 +129,8 @@ simulated state ElektroSlug
 	// Get aim then spawn projectile
 	function DoFireEffect()
 	{
-		local Vector StartTrace, X, Y, Z, Start, End, HitLocation, HitNormal;
+		local Vector StartTrace, X, Y, Z, Start;
 		local Rotator Aim;
-		local actor Other;
 
 	    Weapon.GetViewAxes(X,Y,Z);
     	// the to-hit trace always starts right in front of the eye
@@ -144,11 +143,7 @@ simulated state ElektroSlug
 		Aim = GetFireAim(StartTrace);
 		Aim = Rotator(GetFireSpread() >> Aim);
 
-		End = Start + (Vector(Aim)*MaxRange());
-		Other = Trace (HitLocation, HitNormal, End, Start, true);
-
-		if (Other != None)
-			Aim = Rotator(HitLocation-StartTrace);
+		AimProjectile(Start, StartTrace, Aim);
 	    SpawnProjectile(StartTrace, Aim);
 
 		SendFireEffect(none, vect(0,0,0), StartTrace, 0);
@@ -159,7 +154,8 @@ simulated state ElektroSlug
 	function SpawnProjectile (Vector Start, Rotator Dir)
 	{
 		Proj = Spawn (ProjectileClass,,, Start, Dir);
-		Proj.Instigator = Instigator;
+		if (Proj != None)
+			Proj.Instigator = Instigator;
 	}
 }
 
@@ -183,7 +179,7 @@ simulated state ElektroShot
 			DoTrace(StartTrace, R);
 		}
 
-		if (Level.NetMode == NM_DedicatedServer)
+		if (Level.NetMode == NM_DedicatedServer && BW != None)
 			BW.RestoreCollisions();
 
 		ApplyHits();
@@ -346,7 +342,6 @@ defaultproperties
      MuzzleFlashClass=Class'BWBP_SKC_Pro.PlasmaFlashEmitter'
      FlashScaleFactor=2.000000
      BrassClass=Class'BWBP_SKC_Pro.Brass_ShotgunZap'
-     BrassOffset=(X=-1.000000,Z=-1.000000)
      FireRecoil=768.000000
      FirePushbackForce=180.000000
      XInaccuracy=150.000000

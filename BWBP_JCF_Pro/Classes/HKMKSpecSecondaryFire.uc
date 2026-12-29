@@ -118,7 +118,6 @@ defaultproperties
      MuzzleFlashClass=Class'BallisticProV55.MRT6FlashEmitter'
      BrassClass=Class'BallisticProV55.Brass_Shotgun'
      bBrassOnCock=True
-     BrassOffset=(X=-30.000000,Y=-5.000000,Z=5.000000)
      FireRecoil=512.000000
      FirePushbackForce=150.000000
      FireChaos=0.500000
@@ -130,7 +129,7 @@ defaultproperties
      FireAnim="FireSG"
      FireEndAnim=
      FireRate=0.700000
-     AmmoClass=Class'BWBP_SKC_Pro.Ammo_CYLOSG'
+     AmmoClass=Class'BWBP_JCF_Pro.Ammo_HKMKSG'
      AmmoPerFire=0
      ShakeRotMag=(X=128.000000,Y=64.000000)
      ShakeRotRate=(X=10000.000000,Y=10000.000000,Z=10000.000000)

@@ -48,7 +48,8 @@ simulated function BringUp(optional Weapon PrevWeapon)
 simulated function Notify_CockStart()
 {
 	if (ReloadState == RS_None)	return;
-		ReloadState = RS_Cocking;
+	PlayPawnCockingInReload();
+	ReloadState = RS_Cocking;
 	PlayOwnedSound(CockSound.Sound,CockSound.Slot,CockSound.Volume,CockSound.bNoOverride,CockSound.Radius,CockSound.Pitch,CockSound.bAtten);
 }
 
@@ -70,13 +71,13 @@ simulated event AnimEnded (int Channel, name anim, float frame, float rate)
 	{
 		AnimBlendParams(1, 0);
 		//Cut the basic fire anim if it's too long.
-		if (SightingState > FireAnimCutThreshold && SafePlayAnim(IdleAnim, 1.0))
+		if (SightingPhase > FireAnimCutThreshold && SafePlayAnim(IdleAnim, 1.0))
 			FreezeAnimAt(0.0);
 		bPreventReload=False;
 	}
 
 	// Modified stuff from Engine.Weapon
-	if ((ClientState == WS_ReadyToFire || (ClientState == WS_None && Instigator.Weapon == self)) && ReloadState == RS_None)
+	if ((ClientState == WS_ReadyToFire || (ClientState == WS_None && Instigator != None && Instigator.Weapon == self)) && ReloadState == RS_None)
     {
 		if (MeleeState < MS_Held)
 			bPreventReload=false;
@@ -213,6 +214,8 @@ simulated function CommonLoadShell()
 
 function ServerLoadShell()
 {
+	if (ReloadState != RS_None || bAltLoaded || !HasNonMagAmmo(1))
+		return;
 	CommonLoadShell();
 }
 
@@ -259,7 +262,7 @@ function float GetAIRating()
 
 	Dist = VSize(B.Enemy.Location - Instigator.Location);
 	
-	return class'BUtil'.static.DistanceAtten(Rating, 0.35, Dist, BallisticProShotgunFire(BFireMode[0]).DecayRange.Min, BallisticProShotgunFire(BFireMode[0]).DecayRange.Max); 
+	return class'BUtil'.static.DistanceAtten(Rating, 0.35, Dist, BallisticProShotgunFire(BFireMode[0]).DecayRange.Min, BallisticProShotgunFire(BFireMode[0]).DecayRange.Max - BallisticProShotgunFire(BFireMode[0]).DecayRange.Min); 
 }
 
 // tells bot whether to charge or back off while using this weapon
@@ -352,4 +355,5 @@ defaultproperties
 	LightRadius=5.000000
 	Mesh=SkeletalMesh'BWBP_OP_Anim.FM14_FPm'
 	DrawScale=0.500000
+	AltFireHint="Load/fire flak shell"
 }

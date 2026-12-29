@@ -96,10 +96,11 @@ function TryPlague(Actor Other)
 	if (AllowPlague(Other))
 	{
 		foreach Other.BasedActors(class'RaygunPlagueEffect', RPE)
-		{
+			break;
+
+		if (RPE != None)
 			RPE.ExtendDuration(4);
-		}
-		if (RPE == None)
+		else
 		{
 			RPE = Spawn(class'RaygunPlagueEffect',Other,,Other.Location);// + vect(0,0,-30));
 			RPE.Initialize(Other);
@@ -117,6 +118,8 @@ simulated event ModeDoFire()
 	if (HoldTime >= ChargeTime || (Level.NetMode == NM_DedicatedServer && HoldTime >= ChargeTime - 0.1))
 	{
 		super.ModeDoFire();
+		if (Weapon == None)
+			return;
 		Raygun(BW).PassDelay(FireRate);
 		Weapon.ThirdPersonActor.AmbientSound = None;
 		Weapon.AmbientSound = None;
@@ -155,7 +158,7 @@ simulated function bool ImpactEffect(vector HitLocation, vector HitNormal, Mater
 
 	// Tell the attachment to spawn effects and so on
 	SendFireEffect(Other, HitLocation, HitNormal, Surf, WaterHitLoc);
-	if (!bAISilent)
+	if (!bAISilent && Instigator != None)
 		Instigator.MakeNoise(1.0);
 	return true;
 }

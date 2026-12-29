@@ -21,6 +21,7 @@ var() class<damageType>	LaserDamageType;// Damagetype to use when detonated by l
 var() class<damageType>	ShotDamageType;	// Damagetype to use when detonated by damage
 var   FP9Trigger		MyUseTrigger;	// The trigger that sends use events
 var   float				ThrowTime;		// How long fire was held for throw range
+var   vector			ThrowDir;		// Direction thrown, saved before the model is turned around after the start delay
 var() bool				bDamaged;		// Has been damaged and is about to blow
 var() int				Health;			// Distance from death
 var   bool				bLaserDetonated;// Someone stepped into the beam. This tells it which damagetype to use
@@ -73,9 +74,13 @@ function InitBomb(bool bThrown, bool bLaserOn, float HoldTime)
 	ThrowTime = HoldTime;
 	
 	//Check for shit.
-	foreach TouchingActors(class'Actor', TA)
+	// Not TouchingActors: the start delay has turned my collision off, so nothing is touching me yet. Test the cylinders instead
+	// (placed bombs only: a thrown one is still in the thrower's hand here)
+	foreach RadiusActors(class'Actor', TA, 128)
 	{
-		if (xPickUpBase(TA) != None || Pickup(TA) != None)
+		if (bDeployed && (xPickUpBase(TA) != None || Pickup(TA) != None)
+			&& Abs(TA.Location.Z - Location.Z) <= TA.CollisionHeight + CollisionHeight
+			&& VSize((TA.Location - Location) * vect(1,1,0)) <= TA.CollisionRadius + CollisionRadius)
 		{
 			bAntiLameMode = True;
 			return;
@@ -96,8 +101,10 @@ function BlowUp(vector HitLocation)
 	if (Role < ROLE_Authority)
 		return;
 		
-	// Reverse damage if I was used to lame
-	if(bAntiLameMode && OriginalPlacer != None)
+	// Reverse damage if I was used to lame, unless the placer walked into his own laser: then I go off as a bomb does.
+	// (Set off by his own detonator I still kill him: that is the rule against bombs on pickups and teleporters)
+	if(bAntiLameMode && OriginalPlacer != None && TriggeringPawn != OriginalPlacer
+		&& !(TriggeringPawn != None && OriginalPlacer.Controller != None && TriggeringPawn.Controller == OriginalPlacer.Controller))
 	{
 		if (TriggeringPawn != None)
 			class'BallisticDamageType'.static.GenericHurt(OriginalPlacer, 666, TriggeringPawn, HitLocation, MomentumTransfer * vect(0,0,1), class'DT_TeleportLamer');
@@ -144,7 +151,13 @@ simulated function InitProjectile ()
 	if (bDeployed && bLaserMode)
 		SetTimer(2.0, false);
 	else if (!bDeployed)
+	{
+		// Rotation has been turned around by now (see Timer), so use the saved throw direction
+		if (ThrowDir == vect(0,0,0))
+			ThrowDir = Vector(Rotation);
+		Velocity = Speed * ThrowDir;
 		super.InitProjectile();
+	}
 }
 
 simulated event Timer()
@@ -157,6 +170,7 @@ simulated event Timer()
 		bHidden=false;
 		if (!bDeployed)
 		{
+			ThrowDir = Vector(Rotation);
 			R = Rotation;
 			R.Yaw += 32768;
 			R.Pitch += 8192;

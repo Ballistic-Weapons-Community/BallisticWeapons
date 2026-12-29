@@ -75,7 +75,10 @@ simulated function Hide(bool NewbHidden)
 simulated function PostNetBeginPlay()
 {
 	Super.PostNetBeginPlay();
-	if (Instigator.GetTeamNum() == 1)
+	// Copied from the Particle Streamer, which spawns its backpack here. The Thor has none, so Pack stays empty
+	if (Pack == None)
+		return;
+	if (Instigator != None && Instigator.GetTeamNum() == 1)
 		Pack.Skins[0]=Shader'BWBP_OP_Tex.Proton_pack_SH_1';
 	if (Instigator != None)
 		Instigator.AttachToBone(Pack,'Spine');
@@ -134,7 +137,7 @@ function EndStream()
 {
 	bStreamOn = False;
 	AmbientSound = None;
-	Instigator.bAlwaysRelevant=False;
+	Instigator.bAlwaysRelevant=Instigator.default.bAlwaysRelevant;
 	bAlwaysRelevant=False;
 	LockedTarget = None;
 	
@@ -208,6 +211,7 @@ simulated function Tick(float DT)
 
 defaultproperties
 {
+     WeaponClass=Class'BWBP_APC_Pro.ThorLightningCannon'
      StreamAmbientSound=Sound'BWBP_OP_Sounds.ProtonPack.Proton-FireLoop'
      StreamAmbientSoundAlt=Sound'BWBP_OP_Sounds.ProtonPack.Proton-FireLoopAlt'
      BoostMuzzleFlashClass=Class'BWBP_APC_Pro.ThorLCFlashEmitterBoost'

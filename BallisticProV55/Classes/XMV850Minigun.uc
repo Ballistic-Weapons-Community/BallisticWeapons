@@ -44,10 +44,15 @@ replication
 {
 	reliable if (Role < ROLE_Authority)
 		SetServerTurnVelocity;
+	reliable if (Role == ROLE_Authority)
+		ClientSaveLastWeaponMode;
 }
 
+// Comes from the client and spreads the extra traces of a tick: no more than two turns a second
 function SetServerTurnVelocity (int NewTVYaw, int NewTVPitch)
 {
+	NewTVYaw = Clamp(NewTVYaw, -131072, 131072);
+	NewTVPitch = Clamp(NewTVPitch, -131072, 131072);
 	XMV850MinigunPrimaryFire(FireMode[0]).TurnVelocity.Yaw = NewTVYaw;
 	XMV850MinigunPrimaryFire(FireMode[0]).TurnVelocity.Pitch = NewTVPitch;
 }
@@ -71,7 +76,6 @@ simulated event PostNetBeginPlay()
 function InitWeaponFromTurret(BallisticTurret Turret)
 {
 	bNeedCock = false;
-	Ammo[0].AmmoAmount = Turret.AmmoAmount[0];
 	if (!Instigator.IsLocallyControlled())
 		ClientInitWeaponFromTurret(Turret);
 }
@@ -153,13 +157,31 @@ simulated function bool PutDown()
 	return false;
 }
 
+// the barrel loop is played as the holder's sound: a turret whose gun went while it spun kept playing it
+simulated function Destroyed()
+{
+	if (Instigator != None && Instigator.AmbientSound == BarrelSpinSound)
+		Instigator.AmbientSound = None;
+	Super.Destroyed();
+}
+
 simulated event Tick (float DT)
 {
 	local float OldBarrelTurn;
 
 	super.Tick(DT);
 
-	if (FireMode[0].IsFiring() && !bServerReloading)
+	// a gunner killed at the turret never lets go of fire on his own machine: there the barrel went on spinning, with
+	// its loop playing at full volume, until the gun was gone
+	if (Vehicle(Instigator) != None && !Vehicle(Instigator).bDriving)
+	{
+		if (BarrelSpeed > 0)
+		{
+			BarrelSpeed = 0;
+			Instigator.AmbientSound = None;
+		}
+	}
+	else if (FireMode[0].IsFiring() && !bServerReloading)
 	{
 		BarrelSpeed = BarrelSpeed + FClamp(DesiredSpeed - BarrelSpeed, -0.35*DT, GetRampUpSpeed() *DT);
 		BarrelTurn += BarrelSpeed * 655360 * DT;
@@ -206,7 +228,22 @@ function ServerSwitchWeaponMode (byte NewMode)
 			NewMode++;
 	}
 	if (!WeaponModes[NewMode].bUnavailable)
+	{
 		CurrentWeaponMode = NewMode;
+		// This skips CommonSwitchWeaponMode, which is where the owner normally remembers the last used mode
+		ClientSaveLastWeaponMode(CurrentWeaponMode);
+	}
+}
+
+simulated function ClientSaveLastWeaponMode(byte NewMode)
+{
+	// ServerSwitchWeaponMode doesn't go through ClientSwitchWeaponMode here, so this is also how a client gets the new mode.
+	// Without it the client stayed in the first mode: wrong mode on the HUD and the barrel and fire effects at the wrong speed
+	if (Level.NetMode == NM_Client)
+		CurrentWeaponMode = NewMode;
+
+	if (ModeHandling == MR_Last && Instigator != None && Instigator.IsLocallyControlled())
+		default.LastWeaponMode = NewMode;
 }
 
 function Notify_Deploy()
@@ -231,7 +268,11 @@ function Notify_Deploy()
 		End = Start + vector(Instigator.Rotation) * Forward;
 		T = Trace(HitLoc, HitNorm, End, Start, true, vect(6,6,6));
 		if (T != None && VSize(HitLoc - Start) < 30)
+		{
+			if (PlayerController(Instigator.Controller) != None)
+				PlayerController(Instigator.Controller).ClientMessage("Too close to deploy!");
 			return;
+		}
 		if (T == None)
 			HitLoc = End;
 		End = HitLoc - vect(0,0,100);
@@ -239,7 +280,11 @@ function Notify_Deploy()
 		if (T != None && HitLoc.Z <= Start.Z - class'BallisticTurret'.default.MinTurretEyeDepth && (T.bWorldGeometry && (Sandbag(T) == None || Sandbag(T).AttachedWeapon == None)) && HitNorm.Z >= 0.9 && FastTrace(HitLoc, Start))
 			break;
 		if (Forward <= 45)
+		{
+			if (PlayerController(Instigator.Controller) != None)
+				PlayerController(Instigator.Controller).ClientMessage("No suitable surface to deploy on!");
 			return;
+		}
 	}
 
 	FireMode[1].bIsFiring = false;
@@ -280,74 +325,6 @@ function Notify_Deploy()
     
     else
 		log("Notify_Deploy: Could not spawn turret for XMV850 Minigun");
-}
-
-function GiveTo(Pawn Other, optional Pickup Pickup)
-{
-    local int m;
-    local weapon w;
-    local bool bPossiblySwitch, bJustSpawned;
-
-    Instigator = Other;
-    W = Weapon(Other.FindInventoryType(class));
-    if ( W == None || class != W.Class)
-    {
-		bJustSpawned = true;
-        Super(Inventory).GiveTo(Other);
-        bPossiblySwitch = true;
-        W = self;
-		if (Pickup != None && BallisticWeaponPickup(Pickup) != None)
-		{
-			GenerateLayout(BallisticWeaponPickup(Pickup).LayoutIndex);
-			GenerateCamo(BallisticWeaponPickup(Pickup).CamoIndex);
-			if (Role == ROLE_Authority)
-				ParamsClasses[GameStyleIndex].static.Initialize(self);
-			MagAmmo = BallisticWeaponPickup(Pickup).MagAmmo;
-		}
-		else
-		{
-			GenerateLayout(255);
-			GenerateCamo(255);
-			if (Role == ROLE_Authority)
-				ParamsClasses[GameStyleIndex].static.Initialize(self);
-            MagAmmo = MagAmmo + (int(!bNonCocking) *  int(bMagPlusOne) * int(!bNeedCock));
-		}
-    }
- 	
-   	else if ( !W.HasAmmo() )
-	    bPossiblySwitch = true;
-	    
-
-    if ( Pickup == None )
-        bPossiblySwitch = true;
-
-    for (m = 0; m < NUM_FIRE_MODES; m++)
-    {
-        if ( FireMode[m] != None )
-        {
-            FireMode[m].Instigator = Instigator;
-            W.GiveAmmo(m,WeaponPickup(Pickup),bJustSpawned);
-        }
-    }
-	
-	if (MeleeFireMode != None)
-		MeleeFireMode.Instigator = Instigator;
-
-	if ( (Instigator.Weapon != None) && Instigator.Weapon.IsFiring() )
-		bPossiblySwitch = false;
-
-	if ( Instigator.Weapon != W )
-		W.ClientWeaponSet(bPossiblySwitch);
-		
-	//Disable aim for weapons picked up by AI-controlled pawns
-	bAimDisabled = default.bAimDisabled || !Instigator.IsHumanControlled();
-
-    if ( !bJustSpawned )
-	{
-        for (m = 0; m < NUM_FIRE_MODES; m++)
-			Ammo[m] = None;
-		Destroy();
-	}
 }
 
 simulated function string GetHUDAmmoText(int Mode)
@@ -502,4 +479,5 @@ defaultproperties
 	Skins(0)=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny'
 	Skins(1)=Texture'BW_Core_WeaponTex.XMV850.XMV850_Main'
 	Skins(2)=Shader'BW_Core_WeaponTex.XMV850.XMV850_Barrels_SD'
+	AltFireHint="Deploy minigun"
 }

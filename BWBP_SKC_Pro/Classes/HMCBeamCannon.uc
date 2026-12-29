@@ -93,7 +93,7 @@ simulated function PlayIdle()
 	}
 	else if (bScopeView)
 	{
-		if(SafePlayAnim(ZoomOutAnim, 1.0))
+		if(HasAnim(ZoomOutAnim) && SafePlayAnim(ZoomOutAnim, 1.0))
 			FreezeAnimAt(0.0);
 	}
 	else
@@ -152,6 +152,10 @@ function GiveTo(Pawn Other, optional Pickup Pickup)
 
 	if ( Instigator.Weapon != W )
 		W.ClientWeaponSet(bPossiblySwitch);
+
+	// MagAmmo is only replicated when it changes, so the owner needs it now, as in BallisticWeapon.GiveTo
+	if (Role == ROLE_Authority)
+		ClientSetMagAmmo(MagAmmo);
 
     if ( !bJustSpawned )
 	{
@@ -258,7 +262,7 @@ simulated function Destroyed ()
 
 	if (Glow1 != None)	Glow1.Destroy();
 	if (Glow2 != None)	Glow2.Destroy();
-	if (Instigator.AmbientSound == UsedAmbientSound)
+	if (Instigator != None && (Instigator.AmbientSound == UsedAmbientSound))
 	{
 		Instigator.AmbientSound = None;
 		Instigator.SoundVolume = Instigator.default.SoundVolume;
@@ -329,7 +333,7 @@ simulated function DrawLaserSight ( Canvas Canvas )
 		Laser.SetRotation(Rotator(HitLocation - Loc));
 	else
 	{
-		AimDir = GetBoneRotation('muzzle');
+		AimDir = GetBoneRotation('tip');
 		Laser.SetRotation(AimDir);
 	}
 
@@ -435,7 +439,7 @@ simulated function AddHeat(float Amount)
 	if (Heat > 1.0 && Heat < 1.2)
 	{
 		Heat = 1.4;
-		PlaySound(OverHeatSound,,6.7,,64);
+		PlaySound(OverHeatSound,,6.7,,64,,false);
 	}
 }
 
@@ -548,7 +552,7 @@ defaultproperties
 	MagAmmo=500
 	FireModeClass(0)=Class'BWBP_SKC_Pro.HMCPrimaryFire'
 	FireModeClass(1)=Class'BWBP_SKC_Pro.HMCSecondaryFire'
-	MeleeFireClass=Class'BWBP_SKC_Pro.FG50MeleeFire'
+	MeleeFireClass=Class'BWBP_SKC_Pro.HMCMeleeFire'
 	ParamsClasses(0)=Class'HMCBeamCannonParamsArena'
 	ParamsClasses(1)=Class'HMCBeamCannonParamsClassic'
 	ParamsClasses(2)=Class'HMCBeamCannonParamsRealistic'
@@ -583,4 +587,5 @@ defaultproperties
 	DrawScale=0.300000
 	bFullVolume=True
 	SoundRadius=512.000000
+	AltFireHint="Laser beam (hold)"
 }

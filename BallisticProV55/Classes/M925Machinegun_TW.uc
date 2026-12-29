@@ -13,7 +13,6 @@ class M925Machinegun_TW extends BallisticMachinegun
 function InitWeaponFromTurret(BallisticTurret Turret)
 {
 	bNeedCock = false;
-	Ammo[0].AmmoAmount = Turret.AmmoAmount[0];
 	if (!Instigator.IsLocallyControlled())
 		ClientInitWeaponFromTurret(Turret);
 }
@@ -96,7 +95,7 @@ simulated event Timer()
         PlayIdle();
         ClientState = WS_ReadyToFire;
 		if (CrosshairMode != CHM_Unreal && PlayerController(Instigator.Controller) != None && PlayerController(Instigator.Controller).MyHud != None)
-			PlayerController(Instigator.Controller).MyHud.bCrosshairShow = false;
+			HideStockCrosshair(true);
 
 		if (bNeedCock)
 		{
@@ -299,4 +298,5 @@ defaultproperties
 	Skins(2)=Texture'BW_Core_WeaponTex.M925.M925Small'
 	Skins(3)=Texture'BW_Core_WeaponTex.M925.M925HeatShield'
 	Skins(4)=Texture'BW_Core_WeaponTex.M925.M925AmmoBox'
+	AltFireHint="Undeploy"
 }

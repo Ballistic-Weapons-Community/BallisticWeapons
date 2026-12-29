@@ -6,18 +6,18 @@
 class GunGame extends xDeathmatch
 	config(System);
 
-//Settings-related
-var config int 					StartHealth;
-var config int 					StartShield;
-var config int 					MaxHealth;
+//Settings-related (health and shield come from the game style)
 var bool 						bAdrenalineOn;			//Disables adrenaline -> no combos
-var config byte 				CureAward;				//Health for kills, heals player max. up to 'StartHealth'. Then Shield, max. up to 'StartShield'
+var config byte 				CureAward;				//Health for kills, up to the game style's Starting Health. Then Shield, up to the style's Starting Shield
 var config byte 				IterationAward;			//Award amount for cycling through WeaponList (only valid for GoalScore/Lives mode)
 var config byte 				VictoryCondition;		//0 = Reaching highest GunLevel ends the match; 1 = Reaching GoalScore ends the match; 2 = Last Man wins the match
 var config byte 				AmmoHandling;			//Rule how to handle the ammo issue: 0 = unlimited ammo, 1 = limited ammo, so if out of ammo --> downgrade GunLevel
 var config byte 				StdWeaponFeature;		//Defines how to handle standard weapon kills
 var config byte 				StdWeaponFactor;		//Defines the value of the effect a standard weapon kill will cause
 var config byte 				KillAmount;				//Defines how many kills are needed to level up
+var config byte					GameStyle;				//Ballistic game style: 0 = Pro, 1 = Classic, 2 = Realism, 3 = Tactical
+var globalconfig string			WeaponListVar;			//No setting: behind the Weapon List button of the game options
+var globalconfig string			GameStyleMenuVar;		//No setting: behind the Game Style Options button of the game options
 
 var bool 						bNoAdrenaline;       		   //Remove Adrenaline-Pickups
 var bool 						bNoHealth;          		   //Remove Health-Pickups
@@ -29,7 +29,7 @@ var array<GGRegistry> 			Registry;        	//Registry class, used to handle ammo
 var int 						HighestLevel;        //Highest GunLevel
 var array<PlayerStart> 			PlayerStarts;   	//Includes all playerstarts
 
-var globalconfig string			InventoryMut, HUDFixMut;
+var globalconfig string			InventoryMut;
 
 var GunGamePRI 					timerKillerPRI;		//moving variables to Timer to execute weapon switching on a delay
 var Controller 					timerKiller;
@@ -43,9 +43,6 @@ static function FillPlayInfo(PlayInfo PlayInfo)
 {
      Super.FillPlayInfo(PlayInfo);
 
-     PlayInfo.AddSetting("GunGame", "StartHealth", "Start Health", 0, 0, "Text", "100;50:999");
-     PlayInfo.AddSetting("GunGame", "StartShield", "Start Shield", 0, 2, "Text", "50;0:150");
-	 PlayInfo.AddSetting("GunGame", "MaxHealth", "Max Health", 0, 4, "Text", "100;50:999");
      PlayInfo.AddSetting("GunGame", "CureAward", "Cure Award", 0, 6, "Text", "25;0:100");
      PlayInfo.AddSetting("GunGame", "IterationAward", "Iteration Award", 0, 8, "Text", "1;0:100");
      PlayInfo.AddSetting("GunGame", "VictoryCondition", "Victory Condition", 0, 10, "Select", "0;Gunlevel;1;Goalscore;2;Lives");
@@ -53,25 +50,69 @@ static function FillPlayInfo(PlayInfo PlayInfo)
      PlayInfo.AddSetting("GunGame", "StdWeaponFeature", "Std. Weapon Feature", 0, 14, "Select", "0;DecreaseFactor;1;StealFactor;2;IncreaseFactor;3;Normal");
      PlayInfo.AddSetting("GunGame", "StdWeaponFactor", "Std. Weapon Factor", 0, 16, "Text", "2;1:10");
      PlayInfo.AddSetting("GunGame", "KillAmount", "Kill Amount", 0, 18, "Text", "1;1:10");
+     PlayInfo.AddSetting("GunGame", "GameStyle", "Game Style", 0, 19, "Select", class'GunGameConfig'.static.GameStyleOptions());
+     PlayInfo.AddSetting("GunGame", "GameStyleMenuVar", "Game Style Options", 0, 20, "Custom", ";;GunGameBW.GunGameStyleMenu");
+     PlayInfo.AddSetting("GunGame", "WeaponListVar", "Weapon List", 0, 21, "Custom", ";;GunGameBW.GunGameWeaponMenu");
 }
 
 static event string GetDescriptionText(string PropName)
 {
      switch(PropName)
      {
-          case "StartHealth":		return "Health amount all players start with.";
-          case "StartShield":		return "Shield amount all players start with.";
-		  case "MaxHealth":			return "Maximum health amount all players have.";
-          case "CureAward":			return "Get Health/Shield for kills. Heals max. up to 'Start Health' amount. Then it gives Shield max. up to 'Start Shield'.";
+          case "CureAward":			return "Get Health/Shield for kills. Heals up to the game style's Starting Health, then gives Shield up to its Starting Shield. 0 gives nothing.";
           case "IterationAward":	return "Depending on 'VictoryCondition' one gets this extra amount to his/her lives or score value when he/her ran through the WeaponList. It does not influence the GunLevel.";
           case "VictoryCondition":	return "Defines which option leads to victory.";
           case "AmmoHandling":		return "Unlimited - unlimited ammo. Downgrading - weapons have some ammo, but if out of ammo downgrade GunLevel";
           case "StdWeaponFeature":	return "This defines how to handle kills done with the 'standard-weapon'. 'DecreaseFactor' affects the victim, 'IncreaseFactor' affects the killer, 'StealFactor' takes from victim and adds to killer, 'Normal' makes std. weapon act as all others.";
           case "StdWeaponFactor":	return "The 'Victory Condition' value of killer/victim will be altered by this value.";
           case "KillAmount":		return "Defines how many kills are needed to get the next weapon.";
+          case "GameStyle":		return "The Ballistic game style the match is played in. Its rules are set in the style's Ballistic configuration menu.";
+          case "GameStyleMenuVar":	return "Open the Ballistic configuration menu of the style chosen in Game Style.";
+          case "WeaponListVar":	return "Choose the weapons and the order they are given in.";
 	}
 
      return Super.GetDescriptionText(PropName);
+}
+
+static function bool AllowMutator( string MutatorClassName )
+{
+	if ( MutatorClassName == "" )
+		return false;
+
+	if ( MutatorClassName ~= "BallisticProV55.Mut_BallisticClassic" )
+		return false;
+
+	if ( MutatorClassName ~= "BallisticProV55.Mut_BallisticPro" )
+		return false;
+
+     if ( MutatorClassName ~= "BallisticProV55.Mut_BallisticRealism" )
+		return false;
+
+	if ( MutatorClassName ~= "BallisticProV55.Mut_BallisticTactical" )
+		return false;
+
+     if ( MutatorClassName ~= "UTClassic.MutUTClassic" )
+		return false;
+
+     if ( MutatorClassName ~= "UTClassic.MutUseLightning" )
+		return false;
+     
+     if ( MutatorClassName ~= "UTClassic.MutUseSniper" )
+		return false;
+
+     if ( MutatorClassName ~= "XGame.MutInstaGib" )
+		return false;
+
+     if ( MutatorClassName ~= "XGame.MutRegen" )
+		return false;
+
+     if ( MutatorClassName ~= "XGame.MutZoomInstagib" )
+		return false;
+
+     if ( MutatorClassName ~= "XWeapons.MutArena" )
+		return false;
+
+	return super.AllowMutator(MutatorClassName);
 }
 
 static function PrecacheGameTextures(LevelInfo myLevel)
@@ -108,23 +149,10 @@ event InitGame(string options, out string error)
 {
      local string InOpt;
      local Mutator M;
-     local int i;
    //local Class<Weapon> W;
    //local array<string> WeaponClasses;
 
      Super.InitGame(Options, Error);
-
-     InOpt = ParseOption(Options, "StartHealth");
-     if(InOpt != "")
-          StartHealth = byte(InOpt);
-
-     InOpt = ParseOption(Options, "StartShield");
-     if(InOpt != "")
-          StartShield = byte(InOpt);
-		  
-	 InOpt = ParseOption(Options, "MaxHealth");
-     if(InOpt != "")
-          MaxHealth = byte(InOpt);
 
      InOpt = ParseOption(Options, "bAdrenalineOn");
      if(InOpt != "")
@@ -174,15 +202,15 @@ event InitGame(string options, out string error)
      if(InOpt != "")
           KillAmount = byte(InOpt);
 
+     InOpt = ParseOption(Options, "GameStyle");
+     if(InOpt != "")
+          GameStyle = byte(InOpt);
+
      WeaponList.Remove(0, WeaponList.Length);  //Remove old WeaponList (for singleplayer games)
      Registry.Remove(0, Registry.Length);      //Remove old Registry (for singleplayer games)
 
-	for ( i=0; i < class'GunGameConfig'.default.WeaponList.Length; i++ )
-	{
-		WeaponList.Insert(WeaponList.Length, 1);
-		WeaponList[i] = class'GunGameConfig'.default.WeaponList[i];
-		default.WeaponList[i] = WeaponList[i];
-	}
+	class'GunGameConfig'.static.GetWeaponList(WeaponList);
+	default.WeaponList = WeaponList;
 
      HighestLevel = WeaponList.Length;
 
@@ -221,11 +249,35 @@ event InitGame(string options, out string error)
           GunGameMut(BaseMutator).bNoDoubleDamage = bNoDoubleDamage;
      }
 	 
+	 // The Ballistic mutator reads the style when it spawns
+	 class'GunGameConfig'.static.ApplyGameStyle(GameStyle);
+
 	 if (InventoryMut != "")
     	AddMutator(InventoryMut);
-		
-	 if (HUDFixMut != "")
-    	AddMutator(HUDFixMut);
+
+	 class'GunGameConfig'.static.StartHealthRegen(self);
+
+	 PreloadWeaponList();
+}
+
+// The weapon preloader would take the pickup list of the inventory mutator: it gets this game's own list instead
+function PreloadWeaponList()
+{
+	local Mutator M;
+	local array<string> Names;
+	local int i;
+
+	for (M = BaseMutator; M != None; M = M.NextMutator)
+	{
+		if (Mut_BallisticPreLoad(M) != None)
+		{
+			for (i = 0; i < WeaponList.Length; i++)
+				if (WeaponList[i] != None)
+					Names[Names.Length] = string(WeaponList[i]);
+			Mut_BallisticPreLoad(M).SetGameWeapons(Names, "GunGame", true);
+			return;
+		}
+	}
 }
 
 function InitGameReplicationInfo()
@@ -442,7 +494,9 @@ event PlayerController Login
      if ( P != None )
      {
 		  P.PawnClass = class'BallisticProV55.BallisticPawn';
-          P.bAdrenalineEnabled = bAdrenalineOn;
+          // Only ever turns adrenaline off: the No Adrenaline mutator has already turned it off when the controller spawned
+          if ( !bAdrenalineOn )
+               P.bAdrenalineEnabled = false;
 
           if ( GunGamePRI(P.PlayerReplicationInfo) != None && GunGamePRI(P.PlayerReplicationInfo).RegistryID == -1 )
           {
@@ -470,7 +524,9 @@ function Bot SpawnBot(optional string botName)
      if ( B != None && B.bIsPlayer )
      {
 		  B.PawnClass = class'BallisticProV55.BallisticPawn';
-		  B.bAdrenalineEnabled = bAdrenalineOn;
+		  // Only ever turns adrenaline off: the No Adrenaline mutator has already turned it off when the controller spawned
+		  if ( !bAdrenalineOn )
+		       B.bAdrenalineEnabled = false;
 
 		  if ( GunGamePRI(B.PlayerReplicationInfo) != None && GunGamePRI(B.PlayerReplicationInfo).RegistryID == -1 )
 		  {
@@ -581,27 +637,18 @@ function AddDefaultInventory( Pawn PlayerPawn )
           if ( W != None )
           {
                Registry[GunGamePRI(PlayerPawn.PlayerReplicationInfo).RegistryID].NewWeaponClass = W.Class;  //Set new WeaponClass, so that Registry always has the correct value stored
-               Registry[GunGamePRI(PlayerPawn.PlayerReplicationInfo).RegistryID].ClientSetWeapon(W.Class);
+               Registry[GunGamePRI(PlayerPawn.PlayerReplicationInfo).RegistryID].SpawnSetWeapon(W.Class);
           }
      }
 
      SetPlayerDefaults(PlayerPawn);
-}
 
-//Assign user settings such as health and shield
-function SetPlayerDefaults(Pawn PlayerPawn)
-{
-     Super.SetPlayerDefaults(PlayerPawn);
-
-     if ( !PlayerPawn.Controller.bIsPlayer )
-          return;
-
-     PlayerPawn.Health = StartHealth;
-	 PlayerPawn.HealthMax = MaxHealth;
-	 PlayerPawn.SuperHealthMax = MaxHealth;
-	 
-     PlayerPawn.ShieldStrength = float(StartShield);
-     PlayerPawn.NetUpdateTime = Level.TimeSeconds - 1;
+     //Ballistic's mutator has just added the starting ammo a second time
+     if ( GunGamePRI(PlayerPawn.PlayerReplicationInfo) != None )
+     {
+          Registry[GunGamePRI(PlayerPawn.PlayerReplicationInfo).RegistryID].SetGrenades( FindCorrespondingWeapon(PlayerPawn, 0) );
+          Registry[GunGamePRI(PlayerPawn.PlayerReplicationInfo).RegistryID].SetGrenades(W);
+     }
 }
 
 function Weapon FindCorrespondingWeapon(Pawn P, byte GunLevel)
@@ -634,22 +681,7 @@ function int ReduceDamage( int Damage, pawn injured, pawn instigatedBy, vector H
 //Used to give extra health/shield to Killer, seperated form Killed() to make code more clearly
 function NotifyKilled(Controller Killer, Controller Other, Pawn OtherPawn)
 {
-     local int Overflow; //used to calculate the Overflow (Pawn.Health + CureAward = StartHealth + Overflow) that will be given as Shield
-
-     if ( CureAward > 0 && Killer != None )
-     {
-          if ( Killer.Pawn != None )
-          {
-               if ( Killer.Pawn.Health > 0 )  //KillerPawn is not meant to be dead
-               {
-                    Overflow = Max( CureAward-(StartHealth-Killer.Pawn.Health), 0 );
-                    Killer.Pawn.GiveHealth(CureAward, StartHealth);
-
-                    if ( Overflow > 0 )
-                         Killer.Pawn.AddShieldStrength( Min(StartShield, Killer.Pawn.ShieldStrength + Overflow) - Killer.Pawn.ShieldStrength );  //Give Shield up to StartShield
-               }
-          }
-     }
+     class'GunGameConfig'.static.GiveCureAward(Killer, CureAward);
 
      Super.NotifyKilled(Killer, Other, OtherPawn);
 }
@@ -663,6 +695,7 @@ function Killed( Controller Killer, Controller Killed, Pawn KilledPawn, class<Da
      local class<WeaponDamageType> WDT;
      local bool bNoUpgrade;
      local float Overflow;
+     local int OldLevel;
 
     // handle spree of dead pawn
      if ( KilledPawn != None && KilledPawn.GetSpree() > 4 )
@@ -734,14 +767,12 @@ function Killed( Controller Killer, Controller Killed, Pawn KilledPawn, class<Da
      //If bNoUpgrade is true right here, then a self kill happened, downgrade and skip the rest of the GunGame code
      if ( bNoUpgrade )
      {
-         // Check for bullshit
-         // if dead Pawn's PRI records more suicides than the current gun level, they're probably doing stupid shit.
-         // stop that
-         if (KilledPRI.Suicides < KilledPRI.GunLevel)
-            KilledPRI.AdjustLevel( -1 );
+          KilledPRI.AdjustLevel( -KilledPRI.SuicideLevels() );
      }
-     else
+     else if ( KillerPRI != None )
      {
+          OldLevel = KillerPRI.GunLevel;
+
           //Here I get the very last weapondamage actively done to Killed. So I know when Killed has been pushed out, which weapon caused that
           if ( class<WeaponDamageType>(damageType) != None )
                WDT = class<WeaponDamageType>(damageType);
@@ -757,7 +788,8 @@ function Killed( Controller Killer, Controller Killed, Pawn KilledPawn, class<Da
                     bNoUpgrade = true;                //Do not upgrade std weapon kills by default
                     KillerPRI.bStdWeaponKill = true;  //Activate MultiKill block later -> one feauture award per shot, avoid massive feauture gaining (when Redeemer is std. weapon), avoid normal scoring
 					
-					PlayerController(Killer).PlayRewardAnnouncement('Denied',1, true);
+					if (PlayerController(Killer) != None)
+					    PlayerController(Killer).PlayRewardAnnouncement('Denied',1, true);
 
                     //The std. weapon's special feature will be processed here
                     switch (StdWeaponFeature)
@@ -906,6 +938,9 @@ function Killed( Controller Killer, Controller Killed, Pawn KilledPawn, class<Da
 						SetEquipment(KillerPRI, Killer.Pawn);
 				}
           }
+
+          if ( KillerPRI.GunLevel > OldLevel )
+               KillerPRI.AddKillLevels( KillerPRI.GunLevel - OldLevel );
      }
      //End
 
@@ -914,6 +949,14 @@ function Killed( Controller Killer, Controller Killed, Pawn KilledPawn, class<Da
 
      DiscardInventory(KilledPawn);
      NotifyKilled(Killer,Killed,KilledPawn);
+}
+
+//A player got to the last weapon of the list: tell everyone (GunGamePRI.AdjustLevel)
+function AnnounceLastLevel(GunGamePRI PRI)
+{
+     if ( PRI == None || PRI.GunLevel >= WeaponList.Length )
+          return;
+     BroadcastLocalizedMessage( class'GGLastLevelMessage', 0, PRI, None, WeaponList[PRI.GunLevel] );
 }
 
 //Give Killer a new weapons and initialize deletion of old weapon
@@ -935,6 +978,7 @@ function SetEquipment(GunGamePRI KillerPRI, Pawn KillerPawn)
           if ( WeaponList[KillerPRI.OldGunLevel] != WeaponList[KillerPRI.GunLevel] )  //Next weapon is a weapon this player does not already have, so add new weapon
           {
                KillerPawn.CreateInventory( string(WeaponList[KillerPRI.GunLevel]) );
+               Registry[KillerPRI.RegistryID].SetGrenades( FindCorrespondingWeapon(KillerPawn, KillerPRI.GunLevel) );
           }
           else  //Player does already have this weapon, so neither add it again nor delete it
           {
@@ -954,7 +998,9 @@ function SetEquipment(GunGamePRI KillerPRI, Pawn KillerPawn)
 
      W = FindCorrespondingWeapon(KillerPawn, KillerPRI.OldGunLevel);
 
-     if ( W != None )  //Initialize removal of old weapon
+     //Initialize removal of old weapon. A hand grenade that was used up is gone already, but the registry still has to hear about the
+     //new weapon, or it hands out the old grenade again
+     if ( W != None || FindCorrespondingWeapon(KillerPawn, KillerPRI.GunLevel) != None )
           Registry[KillerPRI.RegistryID].DisposeOfWeapon(W, WeaponList[KillerPRI.GunLevel]);
 		  
      //Purge the sandbags
@@ -965,6 +1011,48 @@ function SetEquipment(GunGamePRI KillerPRI, Pawn KillerPawn)
      }
 }
 
+// Ballistic's own kill rewards (the game style's kill reward, the Regeneration mutator's kill
+// bonus) are game rules too, and they heal past GunGame's limits. Cure Award is GunGame's
+// only kill reward, so whatever health or shield the game rules give the killer is taken back.
+function RulesScoreKill(Controller Killer, Controller Other)
+{
+     local Pawn P;
+     local xPawn XP;
+     local int OldHealth;
+     local float OldShield, OldSmallShield;
+
+     if ( GameRulesModifiers == None )
+          return;
+
+     if ( Killer != None )
+     {
+          P = Killer.Pawn;
+          if ( Vehicle(P) != None )
+               P = Vehicle(P).Driver;
+     }
+
+     if ( P != None )
+     {
+          XP = xPawn(P);
+          OldHealth = P.Health;
+          OldShield = P.ShieldStrength;
+          if ( XP != None )
+               OldSmallShield = XP.SmallShieldStrength;
+     }
+
+     GameRulesModifiers.ScoreKill(Killer, Other);
+
+     if ( P != None && !P.bDeleteMe && P.Health > 0 )
+     {
+          if ( P.Health > OldHealth )
+               P.Health = OldHealth;
+          if ( P.ShieldStrength > OldShield )
+               P.ShieldStrength = OldShield;
+          if ( XP != None && XP.SmallShieldStrength > OldSmallShield )
+               XP.SmallShieldStrength = OldSmallShield;
+     }
+}
+
 //Accessed nones appeared here, so I had to role back the original code to fix that....
 function ScoreKill(Controller Killer, Controller Other)
 {
@@ -972,11 +1060,12 @@ function ScoreKill(Controller Killer, Controller Other)
      local GunGamePRI KillerPRI;
 
      OtherPRI = GunGamePRI(Other.PlayerReplicationInfo);
-     KillerPRI = GunGamePRI(Killer.PlayerReplicationInfo);
+     if ( Killer != None )
+          KillerPRI = GunGamePRI(Killer.PlayerReplicationInfo);
 
      if ( OtherPRI != None )
      {
-          if ( !KillerPRI.bStdWeaponKill )  //Std weapon kills does not influence the normal scoring system, they use its own by default -> check Killed() for details
+          if ( KillerPRI == None || !KillerPRI.bStdWeaponKill )  //Std weapon kills does not influence the normal scoring system, they use its own by default -> check Killed() for details
                OtherPRI.NumLives++;
 
           if ( (MaxLives > 0) && (OtherPRI.NumLives >=MaxLives) )
@@ -1013,7 +1102,7 @@ function ScoreKill(Controller Killer, Controller Other)
      }
 
      if ( GameRulesModifiers != None )
-          GameRulesModifiers.ScoreKill(Killer, Other);
+          RulesScoreKill(Killer, Other);
 
      if ( Killer != None )
           CheckScore(Killer.PlayerReplicationInfo);
@@ -1068,7 +1157,7 @@ function CheckScore(PlayerReplicationInfo Scorer)
 
          case 1:  if ( Scorer != None )
                   {
-                       if ( Scorer.Score >= GoalScore )  //GoalScore
+                       if ( GoalScore > 0 && Scorer.Score >= GoalScore )  //GoalScore (0 = no limit)
                             EndGame(Scorer,"FragLimit");
                        else if ( bOverTime )
                        {
@@ -1292,12 +1381,8 @@ function BroadcastDeathMessage(Controller Killer, Controller Other, class<Damage
 
 defaultproperties
 {
-	 LvlUpSound=Sound'GameSounds.Fanfares.UT2K3Fanfare08'
-	 InventoryMut="BallisticProV55.Mut_BallisticDM"
-	 HUDFixMut="HUDFix.MutHUDFix"
-     StartHealth=100
-     StartShield=100
-	 MaxHealth=199
+	LvlUpSound=Sound'GameSounds.Fanfares.UT2K3Fanfare08'
+	InventoryMut="BallisticProV55.Mut_BallisticDM"
      bAdrenalineOn=True
      CureAward=25
      IterationAward=1
@@ -1306,7 +1391,6 @@ defaultproperties
      bNoShield=False
      StdWeaponFactor=1
      KillAmount=1
-
      LoginMenuClass="GunGameBW.UT2K4GunGameLoginMenu"
      bWeaponStay=False
      bAllowWeaponThrowing=False

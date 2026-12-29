@@ -73,8 +73,8 @@ simulated event Tick (float DT)
 			class'BUtil'.static.InitMuzzleFlash (LSparks, class'DefibFistsTazerEffect', DrawScale, self, 'LElectrode');
 			RSparks = None;
 			class'BUtil'.static.InitMuzzleFlash (RSparks, class'DefibFistsTazerEffect', DrawScale, self, 'RElectrode');	
-			bDischarged = False;			
 		}
+		bDischarged = False;
 	}
 	
 	else if (MagAmmo < 10 && !bDischarged)
@@ -179,7 +179,6 @@ function ElectroPulseWave( float DamageAmount, float DamageRadius, class<DamageT
 			if(IsValidHealTarget(PulseTarget))
 			{
 				PrevHealth = PulseTarget.Health;			
-				DamageAmount = 0;
 				PulseTarget.GiveAttributedHealth(5, 100, Instigator);
 				PointsHealed += PulseTarget.Health - PrevHealth;						
 				continue;
@@ -228,7 +227,6 @@ function ElectroShockWave( float DamageAmount, float DamageRadius, class<DamageT
 			if(IsValidHealTarget(ShockTarget))
 			{
 				PrevHealth = ShockTarget.Health;
-				DamageAmount = 0;
 				ShockTarget.GiveAttributedHealth(15, 100, Instigator);
 				PointsHealed += ShockTarget.Health - PrevHealth;	
 				continue;
@@ -459,7 +457,7 @@ defaultproperties
      AIRating=0.200000
      CurrentRating=0.200000
      bMeleeWeapon=True
-     bCanThrow=False
+     bCanThrow=True
      Description="The FMD H14 Combat Defibrillator is the go-to weapon of combat medics everywhere. Discharging electrical pulses from a pair of gauntlets, it can be used in both offensive and defensive roles. However, charge is limited, and when it is depleted the weapon becomes nearly useless."
      Priority=1
      HudColor=(G=0)
@@ -478,4 +476,5 @@ defaultproperties
      bFullVolume=True
      SoundVolume=64
      SoundRadius=128.000000
+	AltFireHint="Uppercut"
 }

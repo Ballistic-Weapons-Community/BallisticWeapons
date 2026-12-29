@@ -20,19 +20,44 @@ var automated moFloatEdit	fl_VDamage;					//Damage Scale against Vehicles
 var automated moCheckbox	ch_WeaponJumpOffsetting;	//Disable Weapon Displacement when Running & Jumping
 var automated moCheckbox	ch_LongWeaponOffsetting;	//Disable Weapon Displacement when Near a Wall
 var automated moCheckbox	ch_NoReloading;				//Disable Reloading
-var automated moCheckbox	ch_NoRandomCamo;				//Disable Camo Randomizer
 var automated moNumericEdit int_MaxInventoryCapacity;	//Inventory Capacity
 
 var automated moEditBox   	eb_ItemGroup;				//The name of the Itemizer layout you want to use.
 var automated moCheckbox	ch_UseItemizer; 			//Enable Itemizer to spawn aditional pickups in maps.
+var automated GUIButton		bn_MoreSettings;			//Opens the sub menu with the advanced weapon rules
+var automated BWMenuSection	i_Handling, i_Damage, i_Inventory;	// titled boxes round the rows
 
 //==================================================================
 // Settings & Defaults
 //==================================================================
 
+function InitComponent(GUIController MyController, GUIComponent MyOwner)
+{
+	Super.InitComponent(MyController, MyOwner);
+
+	SectionRow(i_Handling, sl_Sway);
+	SectionRow(i_Handling, sl_Recoil);
+	SectionRow(i_Handling, sl_Reload);
+	SectionRow(i_Handling, ch_WeaponJumpOffsetting);
+	SectionRow(i_Handling, ch_LongWeaponOffsetting);
+	SectionRow(i_Handling, ch_NoReloading);
+	SectionRow(i_Damage, fl_Damage);
+	SectionRow(i_Damage, fl_VDamage);
+	SectionRow(i_Inventory, int_MaxInventoryCapacity);
+	SectionRow(i_Inventory, ch_UseItemizer);
+	SectionRow(i_Inventory, eb_ItemGroup);
+
+	// the rest of the weapon rules
+	bn_MoreSettings.WinLeft = 0.015;
+	bn_MoreSettings.WinTop = 0.56;
+	bn_MoreSettings.WinWidth = 0.475;
+	bn_MoreSettings.WinHeight = 0.06;
+}
+
 function LoadSettings()
 {
 	local class<BC_GameStyle_Config> game_style;
+	local class<BC_GameStyle_Fixed> fixed_style;
 
 	game_style = BaseMenu.GetConfigStyle();
 
@@ -47,11 +72,34 @@ function LoadSettings()
 		ch_LongWeaponOffsetting.Checked(game_style.default.bLongWeaponOffsetting);
 		int_MaxInventoryCapacity.SetValue(game_style.default.MaxInventoryCapacity);
 		ch_NoReloading.Checked(game_style.default.bNoReloading);
-		ch_NoRandomCamo.Checked(game_style.default.bNoRandomCamo);
+	}
+	else
+	{
+		fixed_style = class<BC_GameStyle_Fixed>(BaseMenu.GetGameStyle());
+
+		sl_Sway.SetValue(fixed_style.default.SwayScale);
+		sl_Recoil.SetValue(fixed_style.default.RecoilScale);
+		sl_Reload.SetValue(fixed_style.default.ReloadScale);
+		fl_Damage.SetValue(fixed_style.default.DamageScale);
+		fl_VDamage.SetValue(fixed_style.default.VehicleDamageScale);
+		ch_WeaponJumpOffsetting.Checked(fixed_style.default.bWeaponJumpOffsetting);
+		ch_LongWeaponOffsetting.Checked(fixed_style.default.bLongWeaponOffsetting);
+		int_MaxInventoryCapacity.SetValue(fixed_style.default.MaxInventoryCapacity);
+		ch_NoReloading.Checked(fixed_style.default.bNoReloading);
+
+		// a fixed style: nothing here is saved, the sub menu's rules neither. The itemizer is no rule of a style
+		DisableStyleRows();
+		ch_UseItemizer.EnableMe();
 	}
 
 	ch_UseItemizer.Checked(class'Mut_Ballistic'.default.bUseItemizer);
 	eb_ItemGroup.SetText(class'Mut_Ballistic'.default.ItemGroup);
+	UpdateRows();
+}
+
+function UpdateRows()
+{
+	SetRowEnabled(eb_ItemGroup, ch_UseItemizer.IsChecked());
 }
 
 function SaveSettings()
@@ -73,7 +121,6 @@ function SaveSettings()
 		game_style.default.bWeaponJumpOffsetting			= ch_WeaponJumpOffsetting.IsChecked();
 		game_style.default.bLongWeaponOffsetting			= ch_LongWeaponOffsetting.IsChecked();
 		game_style.default.bNoReloading					= ch_NoReloading.IsChecked();
-		game_style.default.bNoRandomCamo					= ch_NoRandomCamo.IsChecked();
 		game_style.default.MaxInventoryCapacity 			= int_MaxInventoryCapacity.GetValue();	
 		game_style.static.StaticSaveConfig();
 	}
@@ -85,23 +132,66 @@ function SaveSettings()
 	class'Mut_Ballistic'.static.StaticSaveConfig();
 }
 
+// The advanced rules are the game style's too. The sub menu saves them itself
+function bool InternalOnClick(GUIComponent Sender)
+{
+	if (Sender == bn_MoreSettings && BaseMenu.GetConfigStyle() != None)
+	{
+		Controller.OpenMenu("BallisticProV55.ConfigMenu_AdvancedWeaponRules", string(BaseMenu.GetConfigStyle()));
+		return true;
+	}
+	return false;
+}
+
 function DefaultSettings()
 {
-	sl_Sway.SetValue(1.0);
-	sl_Recoil.SetValue(1.0);
-	fl_Damage.SetValue(1.0);
-	fl_VDamage.SetValue(1.0);
-	ch_WeaponJumpOffsetting.Checked(false);
-	ch_LongWeaponOffsetting.Checked(false);
-	ch_NoReloading.Checked(false);
-	int_MaxInventoryCapacity.SetValue(0);
+	if (!bRowsFixed)
+	{
+		sl_Sway.SetValue(1.0);
+		sl_Recoil.SetValue(1.0);
+		sl_Reload.SetValue(1.0);
+		fl_Damage.SetValue(1.0);
+		fl_VDamage.SetValue(1.0);
+		ch_WeaponJumpOffsetting.Checked(true);
+		ch_LongWeaponOffsetting.Checked(true);
+		ch_NoReloading.Checked(false);
+		int_MaxInventoryCapacity.SetValue(0);
+	}
 
-	ch_UseItemizer.Checked(true);
+	ch_UseItemizer.Checked(false);
 	eb_ItemGroup.SetText("Ballistic");
+	UpdateRows();
 }
 
 defaultproperties
 {
+	Begin Object Class=BWMenuSection Name=HandlingSection
+		Caption="Handling"
+		WinTop=0.030000
+		WinLeft=0.015000
+		WinWidth=0.475000
+		WinHeight=0.493000
+	End Object
+	i_Handling=BWMenuSection'BallisticProV55.ConfigTab_WeaponRules.HandlingSection'
+
+	Begin Object Class=BWMenuSection Name=DamageSection
+		Caption="Damage"
+		WinTop=0.030000
+		WinLeft=0.510000
+		WinWidth=0.475000
+		WinHeight=0.241000
+	End Object
+	i_Damage=BWMenuSection'BallisticProV55.ConfigTab_WeaponRules.DamageSection'
+
+	Begin Object Class=BWMenuSection Name=InventorySection
+		Caption="Inventory"
+		WinTop=0.300000
+		WinLeft=0.510000
+		WinWidth=0.475000
+		WinHeight=0.304000
+	End Object
+	i_Inventory=BWMenuSection'BallisticProV55.ConfigTab_WeaponRules.InventorySection'
+
 	 Begin Object Class=moSlider Name=sl_SwaySlider
          MaxValue=2.000000
          Caption="Sway Scale"
@@ -205,19 +295,6 @@ defaultproperties
      End Object
      ch_NoReloading=moCheckBox'ch_NoReloadingCheck'
 	
-	 Begin Object Class=moCheckBox Name=ch_NoRandomCamoCheck
-         ComponentJustification=TXTA_Left
-         CaptionWidth=0.900000
-         Caption="Disable Random Camos and Layouts"
-         OnCreateComponent=ch_NoRandomCamoCheck.InternalOnCreateComponent
-         IniOption="@Internal"
-         Hint="Generated guns will come with the basic variant."
-         WinTop=0.50000
-         WinLeft=0.250000
-         WinHeight=0.040000
-     End Object
-     ch_NoRandomCamo=moCheckBox'ch_NoRandomCamoCheck'
-
 	 	Begin Object Class=moNumericEdit Name=int_MaxWepsInt
          MinValue=0
          MaxValue=999
@@ -227,7 +304,7 @@ defaultproperties
          OnCreateComponent=int_MaxWepsInt.InternalOnCreateComponent
          IniOption="@Internal"
          Hint="Sets the player's maximum inventory capacity. 0 is infinite."
-         WinTop=0.550000
+         WinTop=0.500000
          WinLeft=0.250000
          WinHeight=0.040000
      End Object
@@ -236,13 +313,14 @@ defaultproperties
 	 Begin Object Class=moCheckBox Name=UseItemizerCheck
          ComponentJustification=TXTA_Left
          CaptionWidth=0.900000
-         Caption="Use itemizer"
+         Caption="Use Itemizer"
          OnCreateComponent=UseItemizerCheck.InternalOnCreateComponent
          IniOption="@Internal"
          Hint="Use the Itemizer to spawn aditional pickups in maps."
-         WinTop=0.600000
+         WinTop=0.550000
          WinLeft=0.250000
          WinHeight=0.040000
+         OnChange=ConfigTab_WeaponRules.RowChanged
      End Object
      ch_UseItemizer=moCheckBox'UseItemizerCheck'
 
@@ -251,9 +329,22 @@ defaultproperties
          Caption="Itemizer Group"
          OnCreateComponent=eb_ItemGroupEdit.InternalOnCreateComponent
          Hint="The name of the Itemizer layout you want to use. Defaults to 'Ballistic'."
-         WinTop=0.650000
+         WinTop=0.600000
          WinLeft=0.250000
          WinHeight=0.060000
      End Object
      eb_ItemGroup=moEditBox'eb_ItemGroupEdit'
+
+
+     Begin Object Class=GUIButton Name=MoreSettingsButton
+         Caption="Advanced Weapon Rules"
+         Hint="Whether weapons slow their holder, aim speed, fire rate, magazine size, shotgun spread, head and limb damage, damage falloff, explosion radius and penetration."
+         WinTop=0.690000
+         WinHeight=0.060000
+         WinLeft=0.250000
+         WinWidth=0.500000
+         OnClick=ConfigTab_WeaponRules.InternalOnClick
+         OnKeyEvent=MoreSettingsButton.InternalOnKeyEvent
+     End Object
+     bn_MoreSettings=GUIButton'MoreSettingsButton'
 }

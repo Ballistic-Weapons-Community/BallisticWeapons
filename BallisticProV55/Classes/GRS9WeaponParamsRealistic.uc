@@ -8,7 +8,7 @@ defaultproperties
 	//=================================================================	
 	
 	Begin Object Class=InstantEffectParams Name=RealisticPrimaryEffectParams
-		TraceRange=(Min=800.000000Max=4000.000000)
+		TraceRange=(Min=800.000000,Max=4000.000000)
 		WaterTraceRange=800.0
 		DecayRange=(Min=0.0,Max=0.0)
 		Damage=33.0
@@ -43,7 +43,7 @@ defaultproperties
 	
 	//Burst
 	Begin Object Class=InstantEffectParams Name=RealisticPrimaryBurstEffectParams
-		TraceRange=(Min=800.000000Max=4000.000000)
+		TraceRange=(Min=800.000000,Max=4000.000000)
 		WaterTraceRange=800.0
 		DecayRange=(Min=0.0,Max=0.0)
 		Damage=33.0
@@ -119,6 +119,7 @@ defaultproperties
 		TargetState="Flash"
 		FireInterval=4.000000
 		AmmoPerFire=0
+		MaxHoldTime=0.500000
 		BurstFireRateFactor=1.00
 		FireAnim="Idle"
 		FireEndAnim=
@@ -155,7 +156,7 @@ defaultproperties
 		HookStopFactor=1.700000
 		HookPullForce=100.000000
 		SpreadMode=FSM_Rectangle
-		FireSound=(Sound=SoundGroup'BW_Core_WeaponSound.MRS38.RSS-ElectroSwing',Radius=64.000000,bAtten=True)
+		FireSound=(Sound=SoundGroup'BW_Core_WeaponSound.MRS38.RSS-ElectroSwing',Radius=64.000000,batten=false)
 		Recoil=0.0
 		Chaos=-1.0
 		BotRefireRate=0.800000
@@ -273,6 +274,8 @@ defaultproperties
 	Begin Object Class=WeaponParams Name=RealisticParams_Flash
 		//Layout core
 		LayoutName="Flash Bulb"
+		AltFireHint="Blinding flash (hold)"
+		SpecialHint="-"
 		LayoutTags="no_combat_laser,flash"
 		Weight=10
 		//ADS
@@ -305,6 +308,7 @@ defaultproperties
 		//Layout core
 		Weight=10
 		LayoutName="Automatic"
+		SpecialHint="-"
 		LayoutTags="no_combat_laser"
 		//Attachments
 		WeaponBoneScales(0)=(BoneName="Laser",Slot=4,Scale=0f)
@@ -339,6 +343,8 @@ defaultproperties
 		//Layout core
 		Weight=10
 		LayoutName="RDS + Laser"
+		AltFireHint="Laser sight on/off"
+		SpecialHint="-"
 		LayoutTags="no_combat_laser,target_laser"
 		//Attachments
 		WeaponBoneScales(0)=(BoneName="Laser",Slot=4,Scale=0.1f)
@@ -374,6 +380,8 @@ defaultproperties
 		//Layout core
 		Weight=10
 		LayoutName="Tazer"
+		AltFireHint="Tazer stab"
+		SpecialHint="-"
 		LayoutTags="no_combat_laser,target_laser,tacknife"
 		//Attachments
 		WeaponBoneScales(0)=(BoneName="LAM",Slot=4,Scale=0)

@@ -27,6 +27,7 @@ simulated function PostNetBeginPlay()
 	if (Level.NetMode == NM_DedicatedServer)
 		return;
 		
+	ArmLandedCopy();
 	InitEffects();
 	
 	if ( Level.bDropDetail || Level.DetailMode == DM_Low )
@@ -70,6 +71,14 @@ simulated event Timer()
 	
 	else if (!bCollideActors)
 		SetCollision(true,true,true);
+}
+
+// as the grenade's, with this bomblet's own fuse flag
+simulated function ArmLandedCopy()
+{
+	Super.ArmLandedCopy();
+	if (bArmed)
+		bDetonating = true;
 }
 
 simulated function InitProjectile ()
@@ -131,6 +140,12 @@ simulated event ProcessTouch( actor Other, vector HitLocation )
         Velocity *= 0.5; // Clusters don't bounce as far off of players
     	if (Pawn(Other).Physics == PHYS_Falling && Other != Instigator) // Bonus damage for hitting enemies in air
 		   	class'BallisticDamageType'.static.GenericHurt (Other, ImpactDamage*0.5, Instigator, HitLocation, Velocity, ImpactDamageType);
+	}
+
+	if (Other == None)
+	{
+		Explode(HitLocation, vect(0,0,1));
+		return;
 	}
 
 	if (PlayerImpactType == PIT_Detonate || DetonateOn == DT_Impact || (default.LifeSpan - LifeSpan > EXP_LIFE_TIME && !bHasImpacted))

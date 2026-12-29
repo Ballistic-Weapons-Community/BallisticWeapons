@@ -38,7 +38,7 @@ simulated function DoDamage(Actor Other, vector HitLocation)
 		return;
 	}
 	HealVehicle = Vehicle(Other);
-	if ( HealVehicle != None && HealVehicle.TeamLink(Instigator.GetTeamNum()) )
+	if ( HealVehicle != None && Instigator != None && HealVehicle.TeamLink(Instigator.GetTeamNum()) )
 	{
 		HealVehicle.HealDamage(AdjustedDamage, InstigatorController, myDamageType);
 		return;
@@ -76,7 +76,7 @@ simulated function DoDamage(Actor Other, vector HitLocation)
 
 	class'BallisticDamageType'.static.GenericHurt (Victim, Dmg, Instigator, HitLocation, MomentumTransfer * Normal(Velocity), DT);
 
-	if (bWasAlive && Pawn(Victim).Health <= 0)
+	if (bWasAlive && (Pawn(Victim) == None || Pawn(Victim).Health <= 0))
 		class'XOXOLewdness'.static.DistributeLewd(HitLocation, Instigator, Pawn(Victim), self);
 }
 
@@ -86,7 +86,7 @@ simulated singular function HitWall(vector HitNormal, actor Wall)
 	local int AdjustedDamage;
 
 	HealVehicle = Vehicle(Wall);
-	if ( HealVehicle != None && HealVehicle.TeamLink(Instigator.GetTeamNum()) )
+	if ( HealVehicle != None && Instigator != None && HealVehicle.TeamLink(Instigator.GetTeamNum()) )
 	{
 		AdjustedDamage = default.Damage * Instigator.DamageScaling * MyDamageType.default.VehicleDamageScaling;
 		if (Instigator.HasUDamage())
@@ -154,6 +154,7 @@ defaultproperties
 {
     WeaponClass=Class'BWBP_OP_Pro.XOXOStaff'
      ImpactManager=Class'BWBP_OP_Pro.IM_XOXO'
+     FixedImpactSurf=1
      PenetrateManager=Class'BWBP_OP_Pro.IM_XOXO'
      bRandomStartRotation=False
      AccelSpeed=100000.000000

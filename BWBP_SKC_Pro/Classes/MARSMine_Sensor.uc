@@ -6,7 +6,7 @@
 //
 // by SK and Aza
 // uses code by Nolan "Dark Carnivour" Richert.
-// Copyright© 2011 RuneStorm. All Rights Reserved.
+// Copyrightï¿½ 2011 RuneStorm. All Rights Reserved.
 //=============================================================================
 class MARSMine_Sensor extends BallisticProjectile;
 
@@ -54,7 +54,8 @@ simulated function PostBeginPlay()
 			if (Level.NetMode != NM_DedicatedServer)
 				TeamLight = Spawn(class'MARSSparkEmitter',self,,Location, Rotation);
 		}
-		TeamLight.SetBase(self);	
+		if (TeamLight != None)
+			TeamLight.SetBase(self);
 	}
 }
 
@@ -66,7 +67,8 @@ simulated event PostNetReceive()
 		if (TeamLightColor == 0)
 			TeamLight = Spawn(class'MARSSparkEmitterRed',self,,Location, Rotation);
 		else TeamLight = Spawn(class'MARSSparkEmitter',self,,Location, Rotation);
-		TeamLight.SetBase(self);
+		if (TeamLight != None)
+			TeamLight.SetBase(self);
 	}	
 	if (bPulse != bOldPulse)
 	{
@@ -119,7 +121,7 @@ event TakeDamage(int Damage, Pawn EventInstigator, vector HitLocation, vector Mo
 {
 	if (class<BallisticDamageType>(DamageType) != None && !class<BallisticDamageType>(DamageType).default.bDetonatesBombs)
 		return;
-	if (EventInstigator != Instigator && EventInstigator.Controller != None && EventInstigator.Controller.SameTeamAs(InstigatorController))
+	if (EventInstigator != None && EventInstigator != Instigator && EventInstigator.Controller != None && EventInstigator.Controller.SameTeamAs(InstigatorController))
 		return;
 	if (StartDelay > 0)
 		return;
@@ -169,12 +171,20 @@ function Ping(vector HitLocation)
 {
 	local Actor A;
 	
-	if (Role < ROLE_Authority || Instigator == None || Instigator.Controller == None)
+	if (Role < ROLE_Authority)
 		return;
+
+	// With its owner dead or gone it pings nobody, but still goes on to explode at the end
+	if (Instigator == None || Instigator.Controller == None)
+	{
+		PulseNum++;
+		SetTimer(2.0, false);
+		return;
+	}
 	
 	foreach CollidingActors( class 'Actor', A, SensorRadius, Location )
 	{
-		if (A.bCanBeDamaged && A.bProjTarget && A != self && (A != Instigator && A != Owner) && !(Level.Game.bTeamGame && Instigator.Controller.SameTeamAs(Pawn(A).Controller)))
+		if (A != None && A.bCanBeDamaged && A.bProjTarget && A != self && (A != Instigator && A != Owner) && !(Level.Game.bTeamGame && Pawn(A) != None && Instigator.Controller.SameTeamAs(Pawn(A).Controller)))
 		{
 			if (FastTrace(A.Location, Location))
 			{

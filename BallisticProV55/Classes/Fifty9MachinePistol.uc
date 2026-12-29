@@ -13,6 +13,7 @@ var	  bool		bStockLocked;
 var   name		StockOpenAnim;
 var   name		StockCloseAnim;
 var   bool		bStockOpen, bStockOpenRotated;
+var   bool		bPendingStockOpen;    // Set on slave when master has started stock-open; slave switches after being raised
 var   int 		StockChaosAimSpread;
 
 var   bool			bStriking;
@@ -23,24 +24,10 @@ var() Sound			LaserOnSound;
 var() Sound			LaserOffSound;
 var   Emitter		LaserDot;
 
-// This uhhh... thing is added to allow manual drawing of brass OVER the muzzle flash
-struct UziBrass
-{
-	var() actor Actor;
-	var() float KillTime;
-};
-var   array<UziBrass>	UziBrassList;
-
 replication
 {
 	reliable if (Role == ROLE_Authority)
 		bLaserOn;
-}
-
-simulated function PostBeginPlay()
-{
-	SetBoneRotation('tip', rot(0,0,8192));
-	super.PostbeginPlay();
 }
 
 simulated function OnWeaponParamsChanged()
@@ -55,7 +42,28 @@ simulated function OnWeaponParamsChanged()
 	if (InStr(WeaponParams.LayoutTags, "laser") != -1)
 	{
 		bHasLaser=true;
+		SightFxClass=None;
 	}
+	else if (WeaponParams.LayoutName ~= "Bladed")
+	{
+		SightFxClass=Class'BallisticProV55.Fifty9SightLEDs_B';
+	}
+	else
+	{
+		SightFxClass=Class'BallisticProV55.Fifty9SightLEDs';
+	}
+
+	if (bHasLaser)
+	{
+		if (Laser == None && Instigator != None && PlayerController(Instigator.Controller) != None)
+			Laser = Spawn(class'LaserActor');
+	}
+	else if (Laser != None)
+	{
+		Laser.Destroy();
+		Laser = None;
+	}
+
 	if (InStr(WeaponParams.LayoutTags, "lock") != -1)
 	{
 		bStockLocked=true;
@@ -67,6 +75,13 @@ simulated function OnWeaponParamsChanged()
 		bStockOpenRotated = true;
 		AdjustStockProperties();
 	}
+}
+
+simulated function BringUp(optional Weapon PrevWeapon)
+{
+	Super.BringUp(PrevWeapon);
+	if (bHasLaser && Instigator != None && Laser == None && PlayerController(Instigator.Controller) != None)
+		Laser = Spawn(class'LaserActor');
 }
 
 simulated event WeaponTick (Float DT)
@@ -82,21 +97,6 @@ simulated function float ChargeBar()
 	return MeleeFatigue;
 }
 
-simulated function RenderSightFX(Canvas Canvas)
-{
-	local coords C;
-
-	if (SightFX != None)
-	{
-		C = GetBoneCoords(SightFXBone);
-		SightFX.SetLocation(C.Origin);
-		if (RenderedHand < 0)
-			SightFX.SetRotation( OrthoRotation(C.XAxis, -C.YAxis, C.ZAxis) - rot(0,0,8192) );
-		else
-			SightFX.SetRotation( OrthoRotation(C.XAxis, C.YAxis, C.ZAxis)  + rot(0,0,8192) );
-		Canvas.DrawActor(SightFX, false, false, DisplayFOV);
-	}
-}
 
 simulated function bool HasAmmoLoaded(byte Mode)
 {
@@ -115,29 +115,10 @@ static function class<Pickup> RecommendAmmoPickup(int Mode)
 
 simulated event RenderOverlays( Canvas Canvas )
 {
-	local int i;
-
 	super.RenderOverlays (Canvas);
 
 	if (!IsInState('Lowered'))
 		DrawLaserSight(Canvas);
-	
-	if (UziBrassList.length < 1)
-		return;
-
-    bDrawingFirstPerson = true;
-    for (i=UziBrassList.length-1;i>=0;i--)
-    {
-    	if (UziBrassList[i].Actor == None)
-    		continue;
-	    Canvas.DrawActor(UziBrassList[i].Actor, false, false, Instigator.Controller.FovAngle);
-    	if (UziBrassList[i].KillTime <= level.TimeSeconds)
-    	{
-    		UziBrassList[i].Actor.bHidden=false;
-    		UziBrassList.Remove(i,1);
-    	}
-    }
-    bDrawingFirstPerson = false;
 }
 
 //======================================================================
@@ -221,12 +202,72 @@ function ServerWeaponSpecial(optional byte i)
 {
 	if (bServerReloading)
 		return;
+	if (ReloadState != RS_None)
+		return;
+	// ClientState is only kept on the player's own machine. A server has None for everyone but its host
+	if (Instigator.IsLocallyControlled() && Clientstate != WS_ReadyToFire)
+		return;
+	if (IsInState('DualAction') || IsInState('PendingDualAction'))
+		return;
 		
 	if (bHasLaser)	
 		ServerSwitchLaser(!bLaserOn);
 	
-	if (!bStockLocked)
-		SwitchStock(!bStockOpen);
+	//Close both together, open 1 at a time
+	if (!bStockLocked && (!IsSlave() || bStockOpen))
+	{
+		i = byte(!bStockOpen);
+		CommonWeaponSpecial(i);
+		ClientWeaponSpecial(i);
+	}
+}
+
+// The client that owns the gun switches its stock too. i: 1 open, 0 close
+simulated function ClientWeaponSpecial(optional byte i)
+{
+	if (Level.NetMode == NM_Client)
+		CommonWeaponSpecial(i);
+}
+
+simulated function CommonWeaponSpecial(optional byte i)
+{
+	if ((i == 1) == bStockOpen)
+		return;
+	if (i == 1 && OtherGun != None
+		&& !OtherGun.IsInState('DualAction') && !OtherGun.IsInState('PendingDualAction'))
+		GotoState('PendingStockSwitch');
+	else
+		SwitchStock(i == 1);
+}
+
+simulated state PendingStockSwitch extends PendingDualAction
+{
+	simulated function BeginState()  { OtherGun.LowerHandGun(); }
+	simulated function HandgunLowered(BallisticHandgun Other)
+	{
+		global.HandgunLowered(Other);
+		if (Other == OtherGun)
+			SwitchStock(!bStockOpen);
+	}
+	simulated event AnimEnd(int Channel)
+	{
+		if (bStockOpen && Fifty9MachinePistol(OtherGun) != None
+			&& !Fifty9MachinePistol(OtherGun).bStockLocked && !Fifty9MachinePistol(OtherGun).bStockOpen)
+			Fifty9MachinePistol(OtherGun).bPendingStockOpen = true;
+		OtherGun.RaiseHandGun();
+		global.AnimEnd(Channel);
+	}
+	function ServerStartReload(optional byte i) {}
+}
+
+simulated function HandgunRaised(BallisticHandgun Other)
+{
+	Super.HandgunRaised(Other);
+	if (Other == self && bPendingStockOpen && !bStockLocked)
+	{
+		bPendingStockOpen = false;
+		GotoState('PendingStockSwitch');
+	}
 }
 
 
@@ -255,16 +296,22 @@ simulated function SwitchStock(bool bNewValue)
 	AdjustStockProperties();
 }
 
+// The stock's aim and recoil go on top of the params each time they are recalculated (OnAimParamsChanged,
+// OnRecoilParamsChanged), so they are neither lost nor applied twice
 simulated function AdjustStockProperties()
 {
-	if (bStockOpen)
-		ApplyStockAim();
-	else
+	ApplyStockAim();
+	// the first set up comes before the params: SetRecoilParams and SetAimParams recalculate right after
+	if (RcComponent.Params != None)
+		RcComponent.Recalculate();
+	if (AimComponent.Params != None)
 		AimComponent.Recalculate();
 }
 
-simulated function ApplyStockAim()
+simulated function OnAimParamsChanged()
 {
+	Super.OnAimParamsChanged();
+
 	if (bStockOpen)
 	{
 		AimComponent.CrouchMultiplier 	*= 0.7f;
@@ -272,12 +319,29 @@ simulated function ApplyStockAim()
 		AimComponent.AimSpread.Max 		*= 1.2;
 		AimComponent.AimSpread.Min 		*= 1.2;
 		AimComponent.ChaosDeclineTime	*= 1.2;
+	}
+	if (bLaserOn)
+		ApplyLaserAim();
+}
+
+simulated function OnRecoilParamsChanged()
+{
+	Super.OnRecoilParamsChanged();
+
+	if (bStockOpen)
+	{
 		RcComponent.PitchFactor			*= 0.8;
 		RcComponent.YawFactor			*= 0.8;
 		RcComponent.XRandFactor			*= 0.8;
 		RcComponent.YRandFactor			*= 0.8;
 		RcComponent.CrouchMultiplier 	*= 0.8;
-		
+	}
+}
+
+simulated function ApplyStockAim()
+{
+	if (bStockOpen)
+	{
 		SightingTime = default.SightingTime * 1.5;
 		SightBobScale = 0.15f * class'BallisticGameStyles'.static.GetReplicatedStyle().default.SightBobScale;
 	}
@@ -304,6 +368,8 @@ simulated function SetStockRotation()
 
 simulated function PlayIdle()
 {
+	if (ReloadState == RS_GearSwitch)
+		return;
 	if (bStockOpen && !bStockOpenRotated)
 	{
 		SetStockRotation();
@@ -332,11 +398,10 @@ simulated function Notify_Fifty9Melee()
 
 //Laser ========
 
+// the laser's aim is applied in OnAimParamsChanged
 simulated function OnLaserSwitched()
 {
-	if (bLaserOn)
-		ApplyLaserAim();
-	else
+	if (AimComponent.Params != None)
 		AimComponent.Recalculate();
 }
 
@@ -361,8 +426,11 @@ simulated event PostNetReceive()
 	Super.PostNetReceive();
 }
 
+// Called from ServerWeaponSpecial, on the server
 function ServerSwitchLaser(bool bNewLaserOn)
 {
+	if (!bHasLaser || bLaserOn == bNewLaserOn)
+		return;
 	bLaserOn = bNewLaserOn;
 
 	if (ThirdPersonActor != None)
@@ -457,7 +525,7 @@ simulated function DrawLaserSight ( Canvas Canvas )
 		return;
 
 	AimDir = BallisticFire(FireMode[0]).GetFireAim(Start);
-	Loc = GetBoneCoords('tip2').Origin;
+	Loc = GetBoneCoords('tip').Origin;
 
 	End = Start + Normal(Vector(AimDir))*5000;
 	Other = FireMode[0].Trace (HitLocation, HitNormal, End, Start, true);
@@ -480,7 +548,7 @@ simulated function DrawLaserSight ( Canvas Canvas )
 		Laser.SetRotation(Rotator(HitLocation - Loc));
 	else
 	{
-		AimDir = GetBoneRotation('tip2');
+		AimDir = GetBoneRotation('tip');
 		Laser.SetRotation(AimDir);
 	}
 	Scale3D.X = VSize(HitLocation-Loc)/128;
@@ -619,4 +687,6 @@ defaultproperties
 	LightRadius=3.000000
 	Mesh=SkeletalMesh'BW_Core_WeaponAnim.Fifty9_FPm'
 	DrawScale=0.300000
+	AltFireHint="Blade slash"
+	SpecialHint="Extend/fold stock"
 }

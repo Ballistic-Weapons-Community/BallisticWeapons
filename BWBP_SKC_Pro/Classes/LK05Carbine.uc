@@ -59,8 +59,6 @@ simulated event PostNetReceive()
 	//Do not use default to save postnetreceived shit
 	if (bLaserOn != bOldLaserOn)
 	{
-		OnLaserSwitched();
-
 		bOldLaserOn = bLaserOn;
         ClientSwitchLaser();
 	}
@@ -83,6 +81,10 @@ simulated function OnAimParamsChanged()
 
 function ServerSwitchSilencer(bool bNewValue)
 {
+	// The owner's own machine has already switched; a remote owner's repeat would stack the silencer figures
+	if (!Instigator.IsLocallyControlled() && bNewValue == bSilenced)
+		return;
+
 	if (!Instigator.IsLocallyControlled())
 		LK05PrimaryFire(FireMode[0]).SwitchSilencerMode(bNewValue);
 
@@ -272,15 +274,19 @@ simulated function ApplyLaserAim()
 
 function ServerSwitchLaser(bool bNewLaserOn)
 {
+	// ApplyLaserAim multiplies: only apply it on a change, and once per machine
+	if (bNewLaserOn == bLaserOn)
+		return;
+
 	bLaserOn = bNewLaserOn;
 	
 	if (ThirdPersonActor!=None)
 		LK05Attachment(ThirdPersonActor).bLaserOn = bLaserOn;
 
-	OnLaserSwitched();
-
     if (Instigator.IsLocallyControlled())
 		ClientSwitchLaser();
+	else
+		OnLaserSwitched();
 }
 
 simulated function ClientSwitchLaser()
@@ -435,7 +441,7 @@ simulated function BringUp(optional Weapon PrevWeapon)
 	if (Instigator != None && AIController(Instigator.Controller) != None)
 	{
 		ServerSwitchLaser(FRand() > 0.5);
-		ServerFlashlight(FRand() > 0.5);
+		ServerFlashlight(FRand() > 0.7);
 	}
 
 	if (AIController(Instigator.Controller) != None)
@@ -447,7 +453,11 @@ simulated function BringUp(optional Weapon PrevWeapon)
 		SetBoneScale (0, 0.0, SilencerBone);
 
 	if ( ThirdPersonActor != None )
+	{
 		LK05Attachment(ThirdPersonActor).bLaserOn = bLaserOn;
+		LK05Attachment(ThirdPersonActor).bSilenced = bSilenced;
+		LK05Attachment(ThirdPersonActor).IAOverride(bSilenced);
+	}
 
 
 	Instigator.AmbientSound = UsedAmbientSound;
@@ -520,7 +530,7 @@ function float GetAIRating()
 
 	Dist = VSize(B.Enemy.Location - Instigator.Location);
 	
-	return class'BUtil'.static.DistanceAtten(Rating, 0.6, Dist, BallisticInstantFire(BFireMode[0]).DecayRange.Min, BallisticInstantFire(BFireMode[0]).DecayRange.Max); 
+	return class'BUtil'.static.DistanceAtten(Rating, 0.6, Dist, BallisticInstantFire(BFireMode[0]).DecayRange.Min, BallisticInstantFire(BFireMode[0]).DecayRange.Max - BallisticInstantFire(BFireMode[0]).DecayRange.Min); 
 }
 
 // tells bot whether to charge or back off while using this weapon
@@ -604,4 +614,6 @@ defaultproperties
 	LightRadius=4.000000
 	Mesh=SkeletalMesh'BWBP_SKC_Anim.LK05_FPm'
 	DrawScale=0.300000
+	AltFireHint="Suppressor on/off"
+	SpecialHint="Cycle laser/flashlight"
 }

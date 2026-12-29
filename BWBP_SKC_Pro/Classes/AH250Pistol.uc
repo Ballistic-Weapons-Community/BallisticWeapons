@@ -44,9 +44,9 @@ simulated function OnWeaponParamsChanged()
 //Laser Code
 simulated function OnLaserSwitched()
 {
-	if (bLaserOn)
-		ApplyLaserAim();
-	else
+	// Start from the params every time (OnAimParamsChanged applies the laser): this runs more than once per switch
+	// on some machines (PostNetReceive and ClientSwitchLaser), and ApplyLaserAim multiplies
+	if (AimComponent.Params != None)
 		AimComponent.Recalculate();
 }
 
@@ -270,7 +270,9 @@ simulated event AnimEnd (int Channel)
     local float Frame, Rate;
 
     GetAnimParams(0, Anim, Frame, Rate);
-
+	
+	if (Anim != 'PrepPistolWhip' && Anim != 'OpenPrepPistolWhip')
+		bStriking = false;
 	if (Anim == 'OpenFire' || Anim == 'Fire' || Anim == 'OpenFire' || Anim == 'OpenSightFire' || Anim == CockAnim || Anim == ReloadAnim || Anim == DualReloadAnim || Anim == DualReloadEmptyAnim)
 	{
 		if (MagAmmo - BFireMode[0].ConsumedLoad < 1)
@@ -421,4 +423,5 @@ defaultproperties
 	Skins(3)=Texture'BWBP_SKC_Tex.Eagle.Eagle-ScopeRed'
 	Skins(4)=Texture'BWBP_SKC_Tex.Eagle.Eagle-Front'
 	Skins(5)=Shader'BWBP_SKC_Tex.Eagle.Eagle-SightDotGreen'
+	SpecialHint="Laser sight on/off"
 }

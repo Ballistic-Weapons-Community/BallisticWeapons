@@ -231,7 +231,7 @@ function DoFireEffect()
 		MeleeDoTrace(StartTrace, PointAim, i==WallHitPoint, SwipePoints[i].Weight);
 	}
 
-    if (Level.NetMode == NM_DedicatedServer)
+    if (Level.NetMode == NM_DedicatedServer && BW != None)
         BW.RestoreCollisions();
 	
 	bHitThisTick = SwipeHits.Length > 0;
@@ -297,7 +297,7 @@ function ApplyDamage(Actor Victim, int Damage, Pawn Instigator, vector HitLocati
 				if (BW.MagAmmo < BW.default.MagAmmo)
 					BW.MagAmmo = Min(BW.default.MagAmmo, BW.MagAmmo+Damage/4);
 				else
-					BW.AddAmmo(BW.MagAmmo+Damage/4, 0);
+					BW.AddAmmo(Damage/4, 0);
 			}
 		}
 		
@@ -312,7 +312,7 @@ function ApplyDamage(Actor Victim, int Damage, Pawn Instigator, vector HitLocati
 
 	super.ApplyDamage (Victim, Damage, Instigator, HitLocation, MomentumDir, DamageType);
 	
-	if (bWasAlive)
+	if (bWasAlive && Pawn(Victim) != None)
 	{
 		if (Pawn(Victim).Health <= 0)
 			class'RSDarkSoul'.static.SpawnSoul(HitLocation, Instigator, Pawn(Victim), Weapon);
@@ -324,7 +324,8 @@ function ApplyDamage(Actor Victim, int Damage, Pawn Instigator, vector HitLocati
 		HookTime = level.TimeSeconds;
 	}
 
-	RSDarkStar(Weapon).bLatchedOn=true;
+	if (RSDarkStar(Weapon) != None)
+		RSDarkStar(Weapon).bLatchedOn=true;
 }
 
 defaultproperties

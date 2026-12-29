@@ -6,6 +6,7 @@ defaultproperties
 		Damage=6
 		DamageType=Class'BWBP_OP_Pro.DTProtonStreamer'
 		DamageTypeHead=Class'BWBP_OP_Pro.DTProtonStreamer'
+		DamageTypeArm=Class'BWBP_OP_Pro.DTProtonStreamer'
 		MuzzleFlashClass=Class'BWBP_OP_Pro.ProtonFlashEmitter'
 	End Object
 
@@ -23,6 +24,7 @@ defaultproperties
 		Damage=2
 		DamageType=Class'BWBP_OP_Pro.DTProtonStreamer'
 		DamageTypeHead=Class'BWBP_OP_Pro.DTProtonStreamer'
+		DamageTypeArm=Class'BWBP_OP_Pro.DTProtonStreamer'
 		MuzzleFlashClass=Class'BWBP_OP_Pro.ProtonFlashEmitterAlt'
 	End Object
 
@@ -58,7 +60,7 @@ defaultproperties
 		SightingTime=0.20000
 		DisplaceDurationMult=1
 		MagAmmo=100
-        RecoilParams(0)=RecoilParams'ArenaRecoilParams'
+        RecoilParams(0)=RecoilParams'ProtonRecoilParams'
         AimParams(0)=AimParams'ArenaAimParams'
 		FireParams(0)=FireParams'ArenaPrimaryFireParams'
 		AltFireParams(0)=FireParams'ArenaSecondaryFireParams'

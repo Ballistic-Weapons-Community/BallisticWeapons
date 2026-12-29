@@ -113,7 +113,9 @@ function ServerStartReload (optional byte i)
 		if (AmmoAmount(1) > 0 && !IsReloadingDart())
 		{
 			LoadDart();
-			ClientStartReload(1);
+			// Only when a dart load started: one already loaded leaves LoadDart with nothing to do
+			if (ReloadState != RS_None)
+				ClientStartReload(1);
 		}
 		return;
 	}
@@ -257,7 +259,7 @@ function float GetAIRating()
 
 	Dist = VSize(B.Enemy.Location - Instigator.Location);
 	
-	return class'BUtil'.static.DistanceAtten(Rating, 0.6, Dist, BallisticInstantFire(BFireMode[0]).DecayRange.Min, BallisticInstantFire(BFireMode[0]).DecayRange.Max); 
+	return class'BUtil'.static.DistanceAtten(Rating, 0.6, Dist, BallisticInstantFire(BFireMode[0]).DecayRange.Min, BallisticInstantFire(BFireMode[0]).DecayRange.Max - BallisticInstantFire(BFireMode[0]).DecayRange.Min); 
 }
 
 // tells bot whether to charge or back off while using this weapon
@@ -332,4 +334,5 @@ defaultproperties
 	LightRadius=4.000000
 	Mesh=SkeletalMesh'BW_Core_WeaponAnim.XMK5_FPm'
 	DrawScale=0.30000
+	AltFireHint="Stun dart"
 }

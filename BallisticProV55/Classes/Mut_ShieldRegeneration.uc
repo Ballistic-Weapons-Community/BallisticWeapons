@@ -2,7 +2,6 @@
 // Mut_ShieldRegeneration.
 //
 // Periodically restores shield to players.
-// Also adds a rules class that awards a health bonus for killing players.
 //=============================================================================
 class Mut_ShieldRegeneration extends Mutator
 	transient
@@ -37,7 +36,8 @@ event Timer()
 
         P = xPawn(C.Pawn);
 
-        if (P == None || BallisticPawn(P).LastDamagedTime > (Level.TimeSeconds - RegenDelay))
+        // a game type with a pawn class of its own (Mutant) has no time of the last hit: no delay there
+        if (P == None || (BallisticPawn(P) != None && BallisticPawn(P).LastDamagedTime > (Level.TimeSeconds - RegenDelay)))
             continue;
 
         MaxShield = FMin(ShieldCap, P.ShieldStrengthMax);
@@ -52,12 +52,7 @@ event PostBeginPlay()
 	Super.PostBeginPlay();
 
 	if (bUseShieldRegen)
-	{
 		SetTimer(RegenRate, true);
-
-		if(!bDeleteMe)
-			Level.Game.AddGameModifier(Spawn(class'Rules_Regen'));
-	}
 }
 
 defaultproperties

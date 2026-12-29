@@ -61,16 +61,6 @@ simulated function BringUp(optional Weapon PrevWeapon)
 {
 	Super.BringUp(PrevWeapon);
 
-	if ((Instigator.PlayerReplicationInfo != None) && (Instigator.PlayerReplicationInfo.Team != None) )
-	{
-		if ( bIsRed /*Instigator.PlayerReplicationInfo.Team.TeamIndex == 0 && Level.Game.bTeamGame */)
-		{
-			//Skins[1] = Shader'BWBP_SKC_Tex.DragonToothSword.DTS-Red';
-			if (ThirdPersonActor != None)
-				DragonsToothAttachment(ThirdPersonActor).bRedTeam=true;	
-		}
-	}
-
 	Instigator.AmbientSound = LoopAmbientSound;
 	Instigator.SoundVolume = 255;
 	Instigator.SoundPitch = 48;
@@ -101,7 +91,7 @@ simulated function Destroyed()
 	if (BladeGlow != None)	
 		BladeGlow.Destroy();
 
-	if (Instigator.AmbientSound != None)
+	if (Instigator != None && (Instigator.AmbientSound != None))
 	{
 		Instigator.AmbientSound = None;
 		Instigator.SoundVolume = Instigator.default.SoundVolume;
@@ -111,6 +101,25 @@ simulated function Destroyed()
 	}
 
 	super.Destroyed();
+}
+
+// The glow hangs on the first person blade and stays where that was last drawn: in behind view and with bots its light was left
+// standing there. Then the third person blade has the light.
+simulated event WeaponTick(float DT)
+{
+	local PlayerController PC;
+
+	Super.WeaponTick(DT);
+
+	if (BladeGlow != None)
+	{
+		// whoever is watching through this pawn's eyes, its own player or a spectator
+		PC = Level.GetLocalPlayerController();
+		if (Instigator != None && PC != None && PC.ViewTarget == Instigator && !PC.bBehindView)
+			BladeGlow.LightType = BladeGlow.default.LightType;
+		else
+			BladeGlow.LightType = LT_None;
+	}
 }
 
 
@@ -176,8 +185,8 @@ function float SuggestDefenseStyle()
 
 defaultproperties
 {
-	ToothUpSound=(Sound=Sound'BWBP_SKC_Sounds.DTS.DragonsTooth-Up',Volume=1.190000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-	ToothDownSound=(Sound=Sound'BWBP_SKC_Sounds.DTS.DragonsTooth-Down',Volume=1.213000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+	ToothUpSound=(Sound=Sound'BWBP_SKC_Sounds.DTS.DragonsTooth-Up',Volume=1.190000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,batten=false)
+	ToothDownSound=(Sound=Sound'BWBP_SKC_Sounds.DTS.DragonsTooth-Down',Volume=1.213000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,batten=false)
 	LoopAmbientSound=Sound'BWBP_SKC_Sounds.DTS.DragonsTooth-Loop'
 	TeamSkins(0)=(RedTex=Shader'BW_Core_WeaponTex.Hands.RedHand-Shiny',BlueTex=Shader'BW_Core_WeaponTex.Hands.BlueHand-Shiny')
 	BigIconMaterial=Texture'BWBP_SKC_Tex.DragonToothSword.BigIcon_DTS'
@@ -225,4 +234,5 @@ defaultproperties
 	Mesh=SkeletalMesh'BWBP_SKC_Anim.DTS_FPm'
 	DrawScale=1.250000
 	SoundRadius=32.000000
+	AltFireHint="Double swipe"
 }

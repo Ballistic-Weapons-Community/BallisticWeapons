@@ -88,8 +88,8 @@ simulated function ScreenStart()
 
 simulated event Destroyed()
 {
-	if (Instigator != None && AIController(Instigator.Controller) == None)
-		WeaponScreen.client=None;
+	if (WeaponScreen.Client == self)
+		WeaponScreen.Client = None;
 
 	if (Arc != None)
 		Arc.Destroy();
@@ -123,8 +123,10 @@ simulated function UpdateScreen()
 // Consume ammo from one of the possible sources depending on various factors
 simulated function bool ConsumeMagAmmo(int Mode, float Load, optional bool bAmountNeededIsMax)
 {
-	if (bNoMag || (BFireMode[Mode] != None && BFireMode[Mode].bUseWeaponMag == false))
+	if (BFireMode[Mode] != None && !BFireMode[Mode].bUseWeaponMag)
 		ConsumeAmmo(Mode, Load, bAmountNeededIsMax);
+	else if (bNoMag)
+		ConsumeAmmo(0, Load, bAmountNeededIsMax);
 	else
 	{
 		if (MagAmmo < Load)
@@ -164,6 +166,10 @@ simulated function bool PutDown()
 	{
 		if (bMagnetOpen)
 		{
+			// The server doesn't run PutDown for a network client's weapon, so the client has to tell it.
+			// Otherwise the magnet stays open there, with the weapon in its charged mode
+			if (Level.NetMode == NM_Client)
+				ServerWeaponSpecial(0);
 			bMagnetOpen=false;
 			AdjustMagnetProperties();
 		}
@@ -376,7 +382,7 @@ simulated function CommonStartReload (optional byte i)
 
 simulated function CommonSwitchWeaponMode (byte newMode)
 {
-	if (Role == ROLE_Authority)
+	if (Role == ROLE_Authority && ThirdPersonActor != None)
 	{
 		if (newMode == 2 && newMode == 3)	//gauss is off
 			M2020GaussAttachment(ThirdPersonActor).SetTracerMode(0);
@@ -466,7 +472,7 @@ function AdjustPlayerDamage( out int Damage, Pawn InstigatedBy, Vector HitLocati
 
     if ( CheckReflect(HitLocation, HitNormal, 0) )
     {
-		AddHeat(Damage*2.5, false);
+		AddHeat(Damage*2.5, true);
 
 		Damage /= 2;
 		Momentum /= 2;
@@ -631,4 +637,5 @@ defaultproperties
 	Skins(0)=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny'
 	Skins(1)=Shader'BWBP_SKC_Tex.M2020.M2020-ShineAlt'
 	Skins(2)=Shader'BWBP_SKC_Tex.M2020.M2020-Shine'
+	SpecialHint="Magnet shield on/off"
 }

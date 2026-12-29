@@ -40,6 +40,20 @@ replication
 simulated function PostNetBeginPlay()
 {
 	Super.PostNetBeginPlay();
+	// The mesh comes with the amp on it
+	SetAmped(bAmped);
+}
+
+function InitFor(Inventory I)
+{
+	Super.InitFor(I);
+
+	// A pistol that is drawn again still has its amp
+	if (SX45Pistol(I) != None && SX45Pistol(I).bAmped && SX45Pistol(I).AmpCharge > 0)
+	{
+		SetAmped(true);
+		SetAmpColour(SX45Pistol(I).CurrentWeaponMode == 1, SX45Pistol(I).CurrentWeaponMode == 2);
+	}
 }
 
 // ============ Amplifier ========================
@@ -66,7 +80,7 @@ simulated event PostNetReceive()
 	if (bAmp2 != bOldAmp2)	//RAD
 	{
 		bOldAmp2 = bAmp2;
-		if (bAmped && bAmp1)
+		if (bAmped && bAmp2)
 		{
 			Skins[5]=AmpMaterials[0];
 			Skins[6]=AmpMaterials[3];
@@ -233,6 +247,7 @@ simulated function SpawnTracer(byte Mode, Vector V)
 	if ( Instigator != None && Instigator.PhysicsVolume.bWaterVolume && level.DetailMode == DM_SuperHigh && WaterTracerClass != None &&
 		 WaterTracerMode != MU_None && (WaterTracerMode == MU_Both || (WaterTracerMode == MU_Secondary && Mode != 0) || (WaterTracerMode == MU_Primary && Mode == 0)))
 	{
+		Tracer = None;
 		if (!Instigator.PhysicsVolume.TraceThisActor(WLoc, WNorm, TipLoc, V))
 			Tracer = Spawn(WaterTracerClass, self, , TipLoc, Rotator(WLoc - TipLoc));
 		if (Tracer != None)
@@ -328,7 +343,8 @@ simulated function SwitchFlashLight ()
 	}
 	else
 	{
-		FlashLightEmitter.Destroy();
+		if (FlashLightEmitter != None)
+			FlashLightEmitter.Destroy();
 		KillProjector();
 	}
 }

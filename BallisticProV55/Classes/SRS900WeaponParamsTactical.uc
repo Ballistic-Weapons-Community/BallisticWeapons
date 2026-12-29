@@ -25,7 +25,7 @@ defaultproperties
 		PenetrateForce=180
 		bPenetrate=True
 		MuzzleFlashClass=Class'BallisticProV55.M50FlashEmitter'
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.SRS900.SRS-Fire',Radius=1536.000000,Slot=SLOT_Interact,bNoOverride=False,bAtten=True)
+		FireSound=(Sound=Sound'BW_Core_WeaponSound.SRS900.SRS-Fire',Radius=1536.000000,Slot=SLOT_Interact,bNoOverride=False,batten=false)
 		FlashScaleFactor=0.5
 		Recoil=600.000000
 		Chaos=0.070000
@@ -54,7 +54,7 @@ defaultproperties
 		bPenetrate=True
 		Inaccuracy=(X=16,Y=16)
 		MuzzleFlashClass=Class'BallisticProV55.M50FlashEmitter'
-        FireSound=(Sound=Sound'BW_Core_WeaponSound.SRS900.SRS-Fire',Radius=1536.000000,Slot=SLOT_Interact,bNoOverride=False,bAtten=True)
+        FireSound=(Sound=Sound'BW_Core_WeaponSound.SRS900.SRS-Fire',Radius=1536.000000,Slot=SLOT_Interact,bNoOverride=False,batten=false)
 		FlashScaleFactor=0.5
 		Recoil=600.000000
 		Chaos=0.065000
@@ -84,7 +84,7 @@ defaultproperties
 		bPenetrate=True
 		Inaccuracy=(X=16,Y=16)
 		MuzzleFlashClass=Class'BallisticProV55.M50FlashEmitter'
-        FireSound=(Sound=Sound'BWBP_SKC_Sounds.SRSM2.SRSM2-Fire3',Volume=1.500000,Pitch=0.900000,Radius=1536.000000,Slot=SLOT_Interact,bNoOverride=False,bAtten=True)
+        FireSound=(Sound=Sound'BWBP_SKC_Sounds.SRSM2.SRSM2-Fire3',Volume=1.500000,Pitch=0.900000,Radius=1536.000000,Slot=SLOT_Interact,bNoOverride=False,batten=false)
 		FlashScaleFactor=0.5
 		Recoil=550.000000
 		Chaos=0.065000
@@ -163,6 +163,7 @@ defaultproperties
     Begin Object Class=WeaponParams Name=TacticalParams_Scope
 		//Layout core
 		LayoutName="Adv Scope"
+		SpecialHint="-"
 		LayoutTags="no_suppress"
 		Weight=30
 		AllowedCamos(0)=0
@@ -196,6 +197,7 @@ defaultproperties
 	Begin Object Class=WeaponParams Name=TacticalParams_RDS
 		//Layout core
 		LayoutName="Holosight"
+		SpecialHint="-"
 		LayoutTags="no_suppress"
 		Weight=10
 		AllowedCamos(0)=0
@@ -210,7 +212,7 @@ defaultproperties
 		WeaponBoneScales(0)=(BoneName="RDS",Slot=5,Scale=1f)
 		WeaponBoneScales(1)=(BoneName="Scope",Slot=6,Scale=0f)
 		//ADS
-		SightOffset=(X=2.000000,Z=2.03)
+		SightOffset=(X=1.500000,Z=2.03)
         SightingTime=0.40
 		SightMoveSpeedFactor=0.45
 		//Function
@@ -240,7 +242,7 @@ defaultproperties
 		//ADS
 		SightingTime=0.35 //faster in irons
 		SightMoveSpeedFactor=0.45
-		SightOffset=(X=3.000000,Z=1.30000)
+		SightOffset=(X=0.250000,Z=1.30000)
 		//Function
 		MagAmmo=20
         InventorySize=6
@@ -258,7 +260,7 @@ defaultproperties
 		//Attachments
 		LayoutMesh=SkeletalMesh'BW_Core_WeaponAnim.SR18_FPm'
 		AttachmentMesh=SkeletalMesh'BW_Core_WeaponAnim.SR18_TPm'
-		SightOffset=(X=1.000000,Z=0.85000)
+		SightOffset=(X=-1.000000,Z=0.85000)
 		//ADS
 		SightingTime=0.3
 		SightMoveSpeedFactor=0.45

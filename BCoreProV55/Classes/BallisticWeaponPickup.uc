@@ -120,6 +120,9 @@ function float BotDesireability(Pawn Bot)
 	local class<Pickup> AmmoPickupClass;
 	local float desire;
 
+	if (!HasRoomFor(Bot))
+		return 0;
+
 	// bots adjust their desire for their favorite weapons
 	desire = MaxDesireability + Bot.Controller.AdjustDesireFor(self);
 
@@ -208,6 +211,48 @@ auto state Pickup
 	}
 }
 
+// False when the capacity rule in BallisticWeapon.HandlePickupQuery would turn this pawn away.
+function bool HasRoomFor(Pawn P)
+{
+	local class<BallisticWeapon> BW;
+	local Inventory Inv;
+	local int TotalSize, Count, Copies;
+
+	BW = class<BallisticWeapon>(InventoryType);
+	if (BW == None || BW.default.bWT_Super || class'BallisticReplicationInfo'.default.MaxInventoryCapacity <= 0)
+		return true;
+
+	for (Inv = P.Inventory; Inv != None && Count < 1000; Inv = Inv.Inventory)
+	{
+		Count++;
+		if (Inv.Class == InventoryType)
+			Copies++;
+	}
+
+	// Go through the guns in the same order as the pickup query. It says yes at the gun the pawn already has, but only if
+	// the guns before it leave enough room.
+	Count = 0;
+	TotalSize = BW.static.GetInventorySize();
+	for (Inv = P.Inventory; Inv != None && Count < 1000; Inv = Inv.Inventory)
+	{
+		Count++;
+		if (Inv.Class == InventoryType)
+		{
+			// a single handgun lets a second one through if the rest has room
+			if (Copies < 2 && BallisticHandgun(Inv) != None && !BallisticHandgun(Inv).bDualBlocked)
+				continue;
+			return true;
+		}
+		if (BallisticWeapon(Inv) != None && !BallisticWeapon(Inv).bWT_Super)
+		{
+			TotalSize += BallisticWeapon(Inv).ParamsClasses[BallisticWeapon(Inv).GameStyleIndex].default.Layouts[0].InventorySize;
+			if (TotalSize >= class'BallisticReplicationInfo'.default.MaxInventoryCapacity)
+				return false;
+		}
+	}
+	return true;
+}
+
 //Returns true if the particular weapon slot is full at the moment.
 function bool SlotCapacityReached(Pawn P, int InvGroup, int Max)
 {
@@ -233,6 +278,14 @@ function bool SlotCapacityReached(Pawn P, int InvGroup, int Max)
 }
 
 //Provides ammo to an existing copy of this weapon.
+// What a new gun comes with
+simulated final function int GetInitialRounds(Weapon W, int m)
+{
+	if (class<BallisticAmmo>(W.GetAmmoClass(m)) != None)
+		return class<BallisticAmmo>(W.GetAmmoClass(m)).static.GetScaledInitialAmount();
+	return W.GetAmmoClass(m).default.InitialAmount;
+}
+
 function GiveWeaponAmmo (Weapon W, Pawn Other)
 {
 	local BallisticWeapon BW;
@@ -249,9 +302,9 @@ function GiveWeaponAmmo (Weapon W, Pawn Other)
 	if (class<BallisticWeapon>(InventoryType) != None && class<BallisticWeapon>(InventoryType).default.bNoMag == false)
 		W.AddAmmo(class<BallisticWeapon>(InventoryType).static.GetPickupMagAmmo() * 2, 0);	//BE: Doubled amount of ammo recieved from weapon pickups.
 	else
-		W.AddAmmo(W.GetAmmoClass(0).default.InitialAmount, 0);
+		W.AddAmmo(GetInitialRounds(W, 0), 0);
 	if (W.GetAmmoClass(1) != None && W.GetAmmoClass(1) != W.GetAmmoClass(0))
-		W.AddAmmo(W.GetAmmoClass(1).default.InitialAmount, 1);
+		W.AddAmmo(GetInitialRounds(W, 1), 1);
 }
 
 //Adds initial ammo if this wasn't a dropped pickup.
@@ -293,12 +346,14 @@ function inventory SpawnCopy( pawn Other )
 
 simulated function GetAmmoAmount (int m, Weapon W)
 {
+	if (W.GetAmmoClass(m) == None)
+		return;
 	if (bThrown)
 	{
 		if (BallisticWeapon(W)!=None && BallisticWeapon(W).bNoMag==false)
 			AmmoAmount[m] = Min(W.AmmoAmount(m), BallisticWeapon(W).static.GetPickupMagAmmo());
 		else
-			AmmoAmount[m] = Min(W.AmmoAmount(m), W.GetAmmoClass(m).default.InitialAmount);
+			AmmoAmount[m] = Min(W.AmmoAmount(m), GetInitialRounds(W, m));
 	}
 	else
 		AmmoAmount[m] = W.AmmoAmount(m);
@@ -391,8 +446,11 @@ simulated function PostNetReceive()
 simulated function UpdateMesh(byte PassedIndex)
 {
 	local WeaponParams WP;
-	
-	WP = class<BallisticWeapon>(InventoryType).default.ParamsClasses[class'BallisticReplicationInfo'.default.GameStyle].default.Layouts[PassedIndex];
+
+	if (class<BallisticWeapon>(InventoryType) == None || class<BallisticWeapon>(InventoryType).static.GetParams() == None)
+		return;
+	if (PassedIndex < class<BallisticWeapon>(InventoryType).static.GetParams().default.Layouts.Length)
+		WP = class<BallisticWeapon>(InventoryType).static.GetParams().default.Layouts[PassedIndex];
 	if (WP != None)
 	{
 		//Change mesh if layout dictates it
@@ -413,8 +471,11 @@ simulated function UpdateSkins(byte PassedIndex)
 	local WeaponCamo WC;
 	local Material M;
 	local int i;
-	
-	WC = class<BallisticWeapon>(InventoryType).default.ParamsClasses[class'BallisticReplicationInfo'.default.GameStyle].default.Camos[PassedIndex];
+
+	if (class<BallisticWeapon>(InventoryType) == None || class<BallisticWeapon>(InventoryType).static.GetParams() == None)
+		return;
+	if (PassedIndex < class<BallisticWeapon>(InventoryType).static.GetParams().default.Camos.Length)
+		WC = class<BallisticWeapon>(InventoryType).static.GetParams().default.Camos[PassedIndex];
 	if (WC != None)
 	{
 		for (i = 0; i < WC.WeaponMaterialSwaps.Length; ++i)

@@ -199,8 +199,10 @@ simulated function UpdateScreen()
 simulated function bool ConsumeMagAmmo(int Mode, float Load, optional bool bAmountNeededIsMax)
 {
 
-	if (bNoMag || (BFireMode[Mode] != None && BFireMode[Mode].bUseWeaponMag == false))
+	if (BFireMode[Mode] != None && !BFireMode[Mode].bUseWeaponMag)
 		ConsumeAmmo(Mode, Load, bAmountNeededIsMax);
+	else if (bNoMag)
+		ConsumeAmmo(0, Load, bAmountNeededIsMax);
 	else
 	{
 		if (MagAmmo < Load)
@@ -347,6 +349,9 @@ simulated event Tick (float DT)
 			//AmbientSound = BarrelSpinSound;
 			//SoundPitch = 32 + 96 * BarrelSpeed;
 		}
+
+		if (LS14Attachment(ThirdPersonActor) != None)
+			LS14Attachment(ThirdPersonActor).BarrelSpeed = BarrelSpeed;
 	}
 	
 	if (SelfHeatLevel > 0 && Level.TimeSeconds > SelfHeatDeclineTime)
@@ -451,64 +456,14 @@ simulated function DrawWeaponInfo(Canvas C)
 simulated function NewDrawWeaponInfo(Canvas C, float YPos)
 {
 	local int i,Count;
-	local float ScaleFactor2;
-
-	local float		ScaleFactor, XL, YL, YL2, SprintFactor;
-	local string	Temp;
+	local float ScaleFactor, ScaleFactor2;
 
 	Super.NewDrawWeaponInfo (C, YPos);
-	
-	DrawCrosshairs(C);
-	
+
 	if (bSkipDrawWeaponInfo)
 		return;
-
+	
 	ScaleFactor = C.ClipX / 1600;
-	// Draw the spare ammo amount
-	C.Font = GetFontSizeIndex(C, -2 + int(2 * class'HUD'.default.HudScale));
-	C.DrawColor = class'hud'.default.WhiteColor;
-	if (!bNoMag)
-	{
-		Temp = GetHUDAmmoText(0);
-		C.TextSize(Temp, XL, YL);
-		C.CurX = C.ClipX - 20 * ScaleFactor * class'HUD'.default.HudScale - XL;
-		C.CurY = C.ClipY - 120 * ScaleFactor * class'HUD'.default.HudScale - YL;
-		C.DrawText(Temp, false);
-	}
-	if (Ammo[1] != None && Ammo[1] != Ammo[0])
-	{
-		Temp = GetHUDAmmoText(1);
-		C.TextSize(Temp, XL, YL);
-		C.CurX = C.ClipX - 160 * ScaleFactor * class'HUD'.default.HudScale - XL;
-		C.CurY = C.ClipY - 120 * ScaleFactor * class'HUD'.default.HudScale - YL;
-		C.DrawText(Temp, false);
-	}
-
-	if (CurrentWeaponMode < WeaponModes.length && !WeaponModes[CurrentWeaponMode].bUnavailable && WeaponModes[CurrentWeaponMode].ModeName != "")
-	{
-		C.Font = GetFontSizeIndex(C, -3 + int(2 * class'HUD'.default.HudScale));
-		C.TextSize(WeaponModes[CurrentWeaponMode].ModeName, XL, YL2);
-		C.CurX = C.ClipX - 15 * ScaleFactor * class'HUD'.default.HudScale - XL;
-		C.CurY = C.ClipY - 130 * ScaleFactor * class'HUD'.default.HudScale - YL2 - YL;
-		C.DrawText(WeaponModes[CurrentWeaponMode].ModeName, false);
-	}
-
-	// This is pretty damn disgusting, but the weapon seems to be the only way we can draw extra info on the HUD
-	// Would be nice if someone could have a HUD function called along the inventory chain
-	if (SprintControl != None && SprintControl.Stamina < SprintControl.MaxStamina)
-	{
-		SprintFactor = SprintControl.Stamina / SprintControl.MaxStamina;
-		C.CurX = C.OrgX  + 5    * ScaleFactor * class'HUD'.default.HudScale;
-		C.CurY = C.ClipY - 330  * ScaleFactor * class'HUD'.default.HudScale;
-		if (SprintFactor < 0.2)
-			C.SetDrawColor(255, 0, 0);
-		else if (SprintFactor < 0.5)
-			C.SetDrawColor(64, 128, 255);
-		else
-			C.SetDrawColor(0, 0, 255);
-		C.DrawTile(Texture'Engine.MenuWhite', 200 * ScaleFactor * class'HUD'.default.HudScale * SprintFactor, 30 * ScaleFactor * class'HUD'.default.HudScale, 0, 0, 1, 1);
-	}
-
 	ScaleFactor2 = 99 * C.ClipX/3200;
 	C.Style = ERenderStyle.STY_Alpha;
 	C.DrawColor = class'HUD'.Default.WhiteColor;
@@ -850,7 +805,8 @@ function ServerStartReload (optional byte i)
 	}
 	
 	if (BallisticAttachment(ThirdPersonActor) != None && BallisticAttachment(ThirdPersonActor).ReloadAnim != '')
-		Instigator.SetAnimAction('ReloadGun');
+		if (Instigator.IsA('BallisticPawn'))
+			Instigator.SetAnimAction('ReloadGun');
 }
 
 simulated function ClientStartReload(optional byte i)
@@ -884,8 +840,8 @@ simulated function bool PutDown()
 }
 simulated function Destroyed()
 {
-	if (Instigator != None && AIController(Instigator.Controller) == None)
-		WeaponScreen.client=None;
+	if (WeaponScreen.Client == self)
+		WeaponScreen.Client = None;
 		
 	if (BarrelFlare != None)	BarrelFlare.Destroy();
 	if (BarrelFlareSmall != None)	BarrelFlareSmall.Destroy();
@@ -1065,7 +1021,8 @@ function float SuggestDefenseStyle()	{	return 0.8;	}
 function ServerSwitchWeaponMode(byte NewMode)
 {
 	super.ServerSwitchWeaponMode(NewMode);
-	LS14Attachment(ThirdPersonActor).bDouble = bool(CurrentWeaponMode);
+	if (ThirdPersonActor != None)
+		LS14Attachment(ThirdPersonActor).bDouble = bool(CurrentWeaponMode);
 }
 
 simulated function PlayShovelLoop()
@@ -1203,4 +1160,5 @@ defaultproperties
 	Skins(2)=Texture'BWBP_SKC_Tex.LS14.LS14-RDS'
 	Skins(3)=Shader'BWBP_OP_Tex.CX61.CX61SightShad'
 	Skins(4)=Combiner'BW_Core_WeaponTex.M50.NoiseComb'
+	AltFireHint="Mini rockets"
 }

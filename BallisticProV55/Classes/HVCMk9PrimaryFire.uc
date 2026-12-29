@@ -92,10 +92,12 @@ simulated state DirectFire
 		
 		DoTrace(StartTrace, Aim);
 
-		if (Level.NetMode == NM_DedicatedServer)
+		if (Level.NetMode == NM_DedicatedServer && BW != None)
 			BW.RestoreCollisions();
 		
-		if (HvCMk9Attachment(Weapon.ThirdPersonActor).StreamEffect == None)
+		// A bot stops firing the moment its enemy dies, which can be right inside the trace above. StopFiring has ended
+		// the stream by then, and one started here would be left running: nothing ends it until the bot next fires and stops
+		if (bIsFiring && HvCMk9Attachment(Weapon.ThirdPersonActor).StreamEffect == None)
 			HvCMk9Attachment(Weapon.ThirdPersonActor).StartStream();
 
 		ApplyRecoil();
@@ -117,7 +119,6 @@ simulated state DirectFire
 	{
 		local actor Victims;
 		local vector X;
-		local float f;
 
 		if (!bDoOverCharge)
 		{
@@ -129,7 +130,7 @@ simulated state DirectFire
 		SendFireEffect(level, Start+X*64, -X, 0);
 		
 		foreach Instigator.VisibleCollidingActors( class 'Actor', Victims, 192, Start + X * 64 )
-			if(!Victims.IsA('FluidSurfaceInfo') && !Victims.bWorldGeometry && Victims.bCanBeDamaged)
+			if(!Victims.IsA('FluidSurfaceInfo') && !Victims.bWorldGeometry && Victims.bCanBeDamaged && (Pawn(Victims) == None || Pawn(Victims).Health > 0))
 			{
 				if (Victims == Instigator)
 				{
@@ -137,7 +138,7 @@ simulated state DirectFire
 					SetTimer(0.15, false);
 				}
 				else
-					class'BallisticDamageType'.static.GenericHurt (Victims, 50, Instigator, Victims.Location - X * Victims.CollisionRadius, f * KickForce * X, class'DT_HVCOverheat');
+					class'BallisticDamageType'.static.GenericHurt (Victims, 50, Instigator, Victims.Location - X * Victims.CollisionRadius, KickForce * X, class'DT_HVCOverheat');
 			}
 	}
 
@@ -219,7 +220,8 @@ simulated state DirectFire
 
 	function PlayFiring()
 	{
-			if (!bSoundActive)
+			// not once the shot itself made a bot stop firing (see DoFireEffect): StopFiring has just silenced it
+			if (!bSoundActive && bIsFiring)
 			{
 				if (FireSoundLoop != None)
 				Instigator.AmbientSound = FireSoundLoop;
@@ -234,7 +236,7 @@ simulated state DirectFire
 			FireCount++;
 			
 			if(Level.NetMode == NM_Client)
-			HvCMk9LightningGun(BW).AddHeat(0.3);
+			HvCMk9LightningGun(BW).AddHeat(0.15);
 			
 			if (Level.NetMode != NM_Client && !bDoOverCharge && HVCMk9LightningGun(Weapon).HeatLevel > 10)
 			{
@@ -249,7 +251,7 @@ simulated state DirectFire
 
 	function ServerPlayFiring()
 	{
-			if (!bSoundActive)
+			if (!bSoundActive && bIsFiring)
 			{
 				if (FireSoundLoop != None)
 				Instigator.AmbientSound = FireSoundLoop;
@@ -593,7 +595,7 @@ simulated state BranchingFire
 		{
 			for (i=0;i<OldTargets.length;i++)
 			{
-				if (OldTargets[i].Vic != None && OldTargets[i].Zaps > TotalWallZaps / 4 &&
+				if (OldTargets[i].Vic != None && OldTargets[i].Vic.Health > 0 && OldTargets[i].Zaps > TotalWallZaps / 4 &&
 					!OldTargets[i].Vic.HeadVolume.bWaterVolume &&
 					Normal(OldTargets[i].Vic.Location - Instigator.Location) Dot AimDir > 0.75)
 				{
@@ -612,7 +614,8 @@ simulated state BranchingFire
 			// Find all possible victims
 			foreach Instigator.VisibleCollidingActors( class 'Actor', Victims, 950, Instigator.Location )
 			{
-				if ( Victims != Instigator && Victims.Role == ROLE_Authority && !Victims.IsA('FluidSurfaceInfo') && !Victims.bWorldGeometry && Victims.bProjTarget && !Victims.bStatic && Projectile(Victims)==None && /*Victims.bCanBeDamaged &&*/
+				if ( Victims != Instigator && Victims.Role == ROLE_Authority && !Victims.IsA('FluidSurfaceInfo') && !Victims.bWorldGeometry && Victims.bProjTarget && !Victims.bStatic && Projectile(Victims)==None &&
+					(Pawn(Victims) == None || Pawn(Victims).Health > 0) &&
 					(!Victims.PhysicsVolume.bWaterVolume || (Pawn(Victims)!=None && !Pawn(Victims).HeadVolume.bWaterVolume)) )
 				{
 					Dir = Normal(Victims.Location - Instigator.Location);
@@ -673,6 +676,13 @@ simulated state BranchingFire
 		// Zap up our victims
 		for (i=0;i<Targets.length;i++)
 		{
+			if (Targets[i] == None)
+			{
+				Targets.Remove(i,1);
+				TargIndexes.Remove(i,1);
+				i--;
+				continue;
+			}
 			Dmg = Damage+Rand(4);
 			if (TargIndexes[i] > -1)
 			{
@@ -704,7 +714,7 @@ simulated state BranchingFire
 
 				class'BallisticDamageType'.static.GenericHurt (Targets[i], Dmg, Instigator, Targets[i].Location + Dir*-24, 40000 * FMax(0.1, 1-(VSize(ForceDir)/2000)) * Normal(ForceDir), DT);
 
-				if (Targets[i].RemoteRole == ROLE_None)
+				if (Targets[i] == None || Targets[i].RemoteRole == ROLE_None || (Pawn(Targets[i]) != None && Pawn(Targets[i]).Health <= 0))
 				{
 					Targets.Remove(i,1);
 					TargIndexes.Remove(i,1);
@@ -825,7 +835,9 @@ simulated state BranchingFire
 
 defaultproperties
 {
+	bPredictRecoil=False
      FireSoundLoop=Sound'BW_Core_WeaponSound.LightningGun.LG-FireLoop'
+     Damage=10.000000 // Classic/Realistic branching fire has no InstantEffectParams, so it relies on this
      DamageType=Class'BallisticProV55.DT_HVCLightning'
      DamageTypeHead=Class'BallisticProV55.DT_HVCLightning'
      DamageTypeArm=Class'BallisticProV55.DT_HVCLightning'

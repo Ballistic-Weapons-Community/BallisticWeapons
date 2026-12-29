@@ -57,7 +57,8 @@ function ServerSwitchWeaponMode (byte NewMode)
 	}
 	
 	// mode switch for this weapon causes a reload
-	R9Attachment(ThirdPersonActor).CurrentTracerMode = CurrentWeaponMode;
+	if (ThirdPersonActor != None)
+		R9Attachment(ThirdPersonActor).CurrentTracerMode = CurrentWeaponMode;
 		
 	for (m=0; m < NUM_FIRE_MODES; m++)
 		if (FireMode[m] != None && FireMode[m].bIsFiring)
@@ -66,7 +67,8 @@ function ServerSwitchWeaponMode (byte NewMode)
 	bServerReloading = true;
 
 	if (BallisticAttachment(ThirdPersonActor) != None && BallisticAttachment(ThirdPersonActor).ReloadAnim != '')
-		Instigator.SetAnimAction('ReloadGun');
+		if (Instigator.IsA('BallisticPawn'))
+			Instigator.SetAnimAction('ReloadGun');
 
 	CommonStartReload(0);	//Server animation
 	ClientStartReload(0);	//Client animation
@@ -148,15 +150,17 @@ function byte BestMode()
 	{
 		if (CurrentWeaponMode != 2)
 		{
-			CurrentWeaponMode = 2;
-			R9PrimaryFire(FireMode[0]).SwitchWeaponMode(CurrentWeaponMode);
+			CommonSwitchWeaponMode(2);
+			if (ThirdPersonActor != None)
+				R9Attachment(ThirdPersonActor).CurrentTracerMode = CurrentWeaponMode;
 		}
 	}
-	
+
 	else if (CurrentWeaponMode != 0)
 	{
-		CurrentWeaponMode = 0;
-		R9PrimaryFire(FireMode[0]).SwitchWeaponMode(CurrentWeaponMode);
+		CommonSwitchWeaponMode(0);
+		if (ThirdPersonActor != None)
+			R9Attachment(ThirdPersonActor).CurrentTracerMode = CurrentWeaponMode;
 	}
 	
 	LastModeChangeTime = level.TimeSeconds;

@@ -131,7 +131,7 @@ defaultproperties
 		DisplaceDurationMult=1.25
 		MagAmmo=40
         RecoilParams(0)=RecoilParams'TacticalRecoilParams'
-		AimParams(0)=AimParams'TacticalAimParams'
+		AimParams(0)=AimParams'TacticalStandardAimParams'
     End Object 
 
 	Begin Object Class=WeaponParams Name=TacticalParams_Bipod
@@ -147,9 +147,9 @@ defaultproperties
 		AimParams(0)=AimParams'TacticalStandardAimParams'
 		AimParams(1)=AimParams'TacticalControlledAimParams'
 		FireParams(0)=FireParams'TacticalPriControlledFireParams'
-		FireParams(2)=FireParams'TacticalPriStandardFireParams'
+		FireParams(1)=FireParams'TacticalPriStandardFireParams'
 		AltFireParams(0)=FireParams'TacticalSecondaryFireParams'
-		AltFireParams(2)=FireParams'TacticalSecondaryFireParams'
+		AltFireParams(1)=FireParams'TacticalSecondaryFireParams'
     End Object 
 	
     Layouts(0)=WeaponParams'TacticalParams'

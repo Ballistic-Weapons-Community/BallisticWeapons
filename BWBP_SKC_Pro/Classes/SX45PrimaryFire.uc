@@ -129,13 +129,16 @@ function PlayFiring()
 function DoFireEffect()
 {
 	Super.DoFireEffect();
-	if (Level.NetMode == NM_DedicatedServer)
+	// Only drain while amped, like the client does - AddHeat resets the fire mode once the amp charge hits 0
+	if (Level.NetMode != NM_Client && !Instigator.IsLocallyControlled() && bAmped && SX45Pistol(BW) != None)
 		SX45Pistol(BW).AddHeat(AmpDrainPerShot);
 }
 
 function ApplyDamage(Actor Target, int Damage, Pawn Instigator, vector HitLocation, vector MomentumDir, class<DamageType> DamageType)
 {	
     super.ApplyDamage (Target, Damage, Instigator, HitLocation, MomentumDir, DamageType);
+	if (Weapon == None)
+		return;
 	
     if (Pawn(Target) != None && Pawn(Target).Health > 0 && Vehicle(Target) == None && SX45Pistol(Weapon).CurrentWeaponMode == 1)
     {
@@ -196,7 +199,6 @@ defaultproperties
 	MuzzleFlashClassAmp1=Class'BWBP_SKC_Pro.SX45CryoFlash'
 	MuzzleFlashClassAmp2=Class'BWBP_SKC_Pro.SX45RadMuzzleFlash'
 	BrassClass=Class'BallisticProV55.Brass_Pistol'
-	BrassOffset=(X=-14.000000,Z=-5.000000)
 	FireRecoil=192.000000
 	FireChaos=0.250000
 	XInaccuracy=96.000000

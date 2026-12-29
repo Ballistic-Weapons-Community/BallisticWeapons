@@ -6,7 +6,7 @@
 // by Nolan "Dark Carnivour" Richert.
 // Copyright(c) 2006 RuneStorm. All Rights Reserved.
 //=============================================================================
-class BallisticGib extends Effects config(BallisticProV55);
+class BallisticGib extends Effects config(BallisticPreferences);
 
 // General Variables ----------------------------------------------------------
 var() int						Spin;				// Random spin applied after impact
@@ -69,6 +69,16 @@ simulated final function RandSpin (float SpinRate)
 simulated function Landed (Vector HitNormal)
 {
     HitWall (HitNormal, None);
+}
+
+simulated event PhysicsVolumeChange(PhysicsVolume NewVolume)
+{
+    Super.PhysicsVolumeChange(NewVolume);
+    if (NewVolume != None && VSize(NewVolume.ZoneVelocity) > 0) //Allow gibs to be affected by volumes
+    {
+        SetPhysics(PHYS_Falling);
+        Velocity = NewVolume.ZoneVelocity;
+    }
 }
 
 // Play sounds, check speed and so on

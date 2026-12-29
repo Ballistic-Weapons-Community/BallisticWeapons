@@ -33,7 +33,8 @@ function PlayFiring()
 function DoFireEffect()
 {
 	Super.DoFireEffect();
-	if (Level.Netmode == NM_DedicatedServer && bCanOverheat)
+	// The explosive rounds can kill the shooter, which destroys the weapon
+	if (Level.Netmode == NM_DedicatedServer && !Instigator.IsLocallyControlled() && bCanOverheat && BW != None)
 		CYLOUAW(BW).AddHeat(HeatPerShot);
 }
 
@@ -71,7 +72,7 @@ simulated function bool ImpactEffect(vector HitLocation, vector HitNormal, Mater
 	// Tell the attachment to spawn effects and so on
 	SendFireEffect(Other, HitLocation, HitNormal, Surf, WaterHitLoc);
 	
-	if (!bAISilent)
+	if (!bAISilent && Instigator != None)
 		Instigator.MakeNoise(1.0);
 		
 	return true;
@@ -79,17 +80,9 @@ simulated function bool ImpactEffect(vector HitLocation, vector HitNormal, Mater
 
 simulated event ModeDoFire()
 {
+	// Each machine picks its own interval: the server's sets the real rate of fire
 	if (bVariableFirerate)
-	{
-		if (level.Netmode == NM_Standalone)
-		{
-			FireRate = Params.FireInterval + (FRand() * 0.15);
-		}
-		else
-		{
-			CYLOUAW(BW).SetFireRate(Params.FireInterval + (FRand() * 0.15));
-		}
-	}
+		FireRate = ScaledFireInterval() + (FRand() * 0.15);
 	Super.ModeDoFire();
 }
 
@@ -103,7 +96,7 @@ defaultproperties
 	PenetrateForce=180
 	bPenetrate=True
 	RunningSpeedThresh=1000.000000
-	ClipFinishSound=(Sound=Sound'BW_Core_WeaponSound.Misc.ClipEnd-1',Volume=0.800000,Radius=48.000000,bAtten=True)
+	ClipFinishSound=(Sound=Sound'BW_Core_WeaponSound.Misc.ClipEnd-1',Volume=0.800000,Radius=48.000000,batten=false)
 	DryFireSound=(Sound=Sound'BW_Core_WeaponSound.Misc.DryRifle',Volume=0.700000)
 	bCockAfterEmpty=True
 	MuzzleFlashClass=Class'BallisticProV55.XK2FlashEmitter'

@@ -34,7 +34,7 @@
 // Copyright(c) 2005 RuneStorm. All Rights Reserved.
 //=============================================================================
 class BloodManager extends Effects
-	config(BallisticProV55);
+	config(BallisticPreferences);
 
 var   class<BallisticBloodSet>	BloodSet;		// The blood set to use for this victim (e.g. Alien, Human, Bot, etc)
 var() float						SplatRange;		// Victim must be within this range from a wall for a splat decal to appear
@@ -50,7 +50,7 @@ var() globalconfig bool		bUseStumps;					// Toggles stumps for severed limbs
 var() globalconfig bool		bUseChunks;					// Toggles gibs and chunky bits
 var() globalconfig bool		bUseBloodEffects;			// Toggels blood effect emitters
 var() globalconfig bool		bUseScreenFX;				// Toggles blood splatter that stick to the camera... sick!
-
+var() globalconfig bool		bGibbableCorpses;			// Toggles whether corpses can be gibbed by further damage :D
 var() globalconfig int		GibMultiplier;				// For extra gibs
 
 replication
@@ -98,7 +98,8 @@ simulated function SpawnEffects ()
 	local Actor T;
 	local vector HitLoc, HitNorm, End;
 
-	if (Level.NetMode == NM_DedicatedServer || !CanSpawnStuff())
+	// a client can get here without a blood set (seen with Invasion monsters)
+	if (Level.NetMode == NM_DedicatedServer || BloodSet == None || !CanSpawnStuff())
 		return;
 
 	// Spawn a decal within splat range and in the direction of this BloodManager
@@ -120,6 +121,8 @@ static function StartSpawnBlood (vector HitLocation, vector Momentum, Pawn Victi
 
 	if (Victim==None)
 		return;
+	if (VSize(HitLocation - Victim.Location) > Victim.CollisionRadius * 10)
+		HitLocation = Victim.Location;
 	BM = Victim.Spawn(default.class, , , HitLocation, Rotator(Momentum));
 	// Send what BloodSet to use
 	BM.Initialize(GetBloodSet(Victim));
@@ -162,6 +165,8 @@ static function DoBloodHit(Pawn Victim, name Bone, vector HitLoc, vector HitRay,
 
 	if (Victim.Level.NetMode == NM_DedicatedServer || class'GameInfo'.static.NoBlood())
 		return;
+	if (VSize(HitLoc - Victim.Location) > Victim.CollisionRadius * 10)
+		HitLoc = Victim.Location;
 	BS = GetBloodSet(Victim);
 	if (BS == None)
 		return;
@@ -218,6 +223,7 @@ defaultproperties
      bUseChunks=True
      bUseBloodEffects=True
      bUseScreenFX=True
+     bGibbableCorpses=True
      GibMultiplier=1
      DrawType=DT_None
      RemoteRole=ROLE_SimulatedProxy

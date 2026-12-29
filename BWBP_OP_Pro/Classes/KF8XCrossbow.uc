@@ -16,11 +16,8 @@ var() BUtil.FullSound	ThermalOnSound;	// Sound when activating thermal mode
 var() BUtil.FullSound	ThermalOffSound;// Sound when deactivating thermal mode
 var() BUtil.FullSound	NVOnSound;	// Sound when activating NV/Meat mode
 var() BUtil.FullSound	NVOffSound; // Sound when deactivating NV/Meat mode
-var   Array<Pawn>		PawnList;		// A list of all the potential pawns to view in thermal mode
 var() material			WallVisionSkin;	// Texture to assign to players when theyare viewed with Thermal mode
 var   bool				bThermal;		// Is thermal mode active?
-var   bool				bUpdatePawns;	// Should viewable pawn list be updated
-var   Pawn				UpdatedPawns[128];// List of pawns to view in thermal scope
 var() material			Flaretex;		// Texture to use to obscure vision when viewing enemies directly through the thermal scope
 var() float				ThermalRange;	// Maximum range at which it is possible to see enemies through walls
 var   bool				bMeatVision;
@@ -49,8 +46,6 @@ replication
 {
 	reliable if (Role == ROLE_Authority)
 		Target, bMeatVision;
-	reliable if (Role < ROLE_Authority)
-		ServerAdjustThermal;
 }
 
 //change mag rotation if after firing, as well as code to continue reloading
@@ -101,7 +96,8 @@ simulated function RotateClip()
 	MagBoneRotation.Roll = -4 * (8-MagAmmo) * (65536/360);
 	SetBoneRotation(MagBone, MagBoneRotation, 0, 1.0);
 	//hide the arrow that has been shot
-	SetBoneScale(MagAmmo-1, 0.0, ArrowBones[MagAmmo-1].BoneName);
+	if (MagAmmo > 0)
+		SetBoneScale(MagAmmo-1, 0.0, ArrowBones[MagAmmo-1].BoneName);
 	bNeedRotate=false;
 }
 simulated function RemoveGunArrow()
@@ -167,10 +163,14 @@ simulated event WeaponTick(float DT)
 		if (T==None)
 			HitLoc = End;
 
-		if (VSize(HitLoc-Start) > 400)
-			NVLight.SetLocation(Start + (HitLoc-Start)*0.5);
-		else
-			NVLight.SetLocation(HitLoc + HitNorm*30);
+		// The light only exists for the player using the scope, not on the server
+		if (NVLight != None)
+		{
+			if (VSize(HitLoc-Start) > 400)
+				NVLight.SetLocation(Start + (HitLoc-Start)*0.5);
+			else
+				NVLight.SetLocation(HitLoc + HitNorm*30);
+		}
 	}
 	else
 		SetNVLight(false);
@@ -220,42 +220,6 @@ simulated event DrawScopeOverlays (Canvas C)
 		DrawMeatVisionMode(C);
 
 	Super.DrawScopeOverlays(C);
-}
-
-simulated event Timer()
-{
-	if (bUpdatePawns)
-		UpdatePawnList();
-	else
-		super.Timer();
-}
-
-simulated function UpdatePawnList()
-{
-	local Pawn P;
-	local int i;
-	local float Dist;
-
-	PawnList.Length=0;
-	ForEach DynamicActors( class 'Pawn', P)
-	{
-		if (P.PlayerReplicationInfo != None && P.PlayerReplicationInfo.Team != None && P.PlayerReplicationInfo.Team.TeamIndex == Instigator.PlayerReplicationInfo.Team.TeamIndex)
-			continue;
-		PawnList[PawnList.length] = P;
-		Dist = VSize(P.Location - Instigator.Location);
-		if (Dist <= ThermalRange &&
-			( Normal(P.Location-(Instigator.Location+Instigator.EyePosition())) Dot Vector(Instigator.GetViewRotation()) > 1-((Instigator.Controller.FovAngle*0.9)/180) ) &&
-			((Instigator.LineOfSightTo(P)) || Normal(P.Location - Instigator.Location) Dot Vector(Instigator.GetViewRotation()) > 0.985 + 0.015 * (Dist/ThermalRange)))
-		{
-			if (!Instigator.IsLocallyControlled())
-			{
-				P.NetUpdateTime = Level.TimeSeconds - 1;
-				P.bAlwaysRelevant = true;
-			}
-			UpdatedPawns[i]=P;
-			i++;
-		}
-	}
 }
 
 simulated function OnScopeViewChanged()
@@ -316,45 +280,6 @@ simulated event DrawThermalMode (Canvas C)
 	C.DrawTile(FinalBlend'BWBP_SKC_Tex.MARS.F2000IRNVFinal', C.SizeY, C.SizeY, 0, 0, 1024, 1024);
 }
 
-simulated function AdjustThermalView(bool bNewValue)
-{
-	if (AIController(Instigator.Controller) != None)
-		return;
-	if (!bNewValue)
-		bUpdatePawns = false;
-	else
-
-	{
-		bUpdatePawns = true;
-		UpdatePawnList();
-		SetTimer(1.0, true);
-	}
-	ServerAdjustThermal(bNewValue);
-}
-
-function ServerAdjustThermal(bool bNewValue)
-{
-
-	local int i;
-//	bThermal = bNewValue;
-	if (bNewValue)
-	{
-		bUpdatePawns = true;
-		UpdatePawnList();
-		SetTimer(1.0, true);
-	}
-	else
-	{
-		bUpdatePawns = false;
-//		SetTimer(0.0, false);
-		for (i=0;i<ArrayCount(UpdatedPawns);i++)
-		{
-			if (UpdatedPawns[i] != None)
-				UpdatedPawns[i].bAlwaysRelevant = UpdatedPawns[i].default.bAlwaysRelevant;
-		}
-	}
-}
-
 //simulated function DoWeaponSpecial(optional byte i)
 exec simulated function WeaponSpecial(optional byte i)
 {
@@ -365,7 +290,6 @@ exec simulated function WeaponSpecial(optional byte i)
 				class'BUtil'.static.PlayFullSound(self, ThermalOnSound);
 		else
 				class'BUtil'.static.PlayFullSound(self, ThermalOffSound);
-		AdjustThermalView(bThermal);
 		if (!bScopeView)
 			PlayerController(InstigatorController).ClientMessage("Activated nightvision scope.");
 		return;
@@ -377,7 +301,6 @@ exec simulated function WeaponSpecial(optional byte i)
 				class'BUtil'.static.PlayFullSound(self, ThermalOnSound);
 		else
 				class'BUtil'.static.PlayFullSound(self, ThermalOffSound);
-		AdjustThermalView(bThermal);
 		if (!bScopeView)
 			PlayerController(InstigatorController).ClientMessage("Activated infrared targeting scope.");
 		bMeatVision = !bMeatVision;
@@ -406,16 +329,18 @@ exec simulated function WeaponSpecial(optional byte i)
 
 simulated event Destroyed()
 {
-	AdjustThermalView(false);
 
 	if (NVLight != None)
 		NVLight.Destroy();
 		
-	Instigator.AmbientSound = UsedAmbientSound;
-	Instigator.SoundVolume = default.SoundVolume;
-	Instigator.SoundPitch = default.SoundPitch;
-	Instigator.SoundRadius = default.SoundRadius;
-	Instigator.bFullVolume = false;
+	if (Instigator != None)
+	{
+		Instigator.AmbientSound = UsedAmbientSound;
+		Instigator.SoundVolume = default.SoundVolume;
+		Instigator.SoundPitch = default.SoundPitch;
+		Instigator.SoundRadius = default.SoundRadius;
+		Instigator.bFullVolume = false;
+	}
 
 	super.Destroyed();
 }
@@ -424,7 +349,6 @@ simulated function bool PutDown()
 {
 	if (Super.PutDown())
 	{
-		AdjustThermalView(false);
 		return true;
 	}
 
@@ -530,7 +454,7 @@ defaultproperties
 	SpecialInfo(0)=(Info="120.0;15.0;0.8;50.0;0.0;0.5;-999.0")
 	BringUpSound=(Sound=Sound'BW_Core_WeaponSound.M806.M806Pullout',Volume=0.220000)
 	PutDownSound=(Sound=Sound'BW_Core_WeaponSound.M806.M806Putaway',Volume=0.220000)
-	CockAnim='CockRotateMag'
+	CockAnim="CockRotateMag"
 	ClipHitSound=(Sound=Sound'BW_Core_WeaponSound.AM67.AM67-ClipHit')
 	ClipOutSound=(Sound=Sound'BW_Core_WeaponSound.AM67.AM67-ClipOut')
 	ClipInSound=(Sound=Sound'BW_Core_WeaponSound.AM67.AM67-ClipIn')
@@ -580,4 +504,5 @@ defaultproperties
 	DrawScale=0.300000
 	Skins(0)=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny'
 	Skins(1)=Shader'BWBP_OP_Tex.XBow.XBow_SH1'
+	SpecialHint="Cycle scope vision"
 }

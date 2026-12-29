@@ -158,7 +158,7 @@ simulated event Tick (float DT)
 		{
 			for(i=0;i<HVCMk9PrimaryFire(FireMode[0]).OldTargets.length;i++)
 			{
-				if (HVCMk9PrimaryFire(FireMode[0]).OldTargets[i].Vic == None)
+				if (HVCMk9PrimaryFire(FireMode[0]).OldTargets[i].Vic == None || HVCMk9PrimaryFire(FireMode[0]).OldTargets[i].Vic.Health <= 0)
 				{
 					HVCMk9PrimaryFire(FireMode[0]).OldTargets.Remove(i, 1);
 					i--;
@@ -175,7 +175,7 @@ simulated event Tick (float DT)
 				}
 				else
 				{
-					HVCMk9PrimaryFire(FireMode[0]).OldLures[i].Zaps -= -DT;
+					HVCMk9PrimaryFire(FireMode[0]).OldLures[i].Zaps -= DT;
 					if (HVCMk9PrimaryFire(FireMode[0]).OldLures[i].Zaps <= 0)
 					{
 						HVCMk9PrimaryFire(FireMode[0]).OldLures.Remove(i, 1);
@@ -217,6 +217,8 @@ function GiveTo(Pawn Other, optional Pickup Pickup)
         Super(Inventory).GiveTo(Other);
         bPossiblySwitch = true;
         W = self;
+		// as in BallisticWeapon.GiveTo: the player on this machine needs it here
+		bDeferInitialSwitch = bServerDeferInitialSwitch;
 		if (Pickup != None && BallisticWeaponPickup(Pickup) != None)
 		{
 			GenerateLayout(BallisticWeaponPickup(Pickup).LayoutIndex);
@@ -258,6 +260,10 @@ function GiveTo(Pawn Other, optional Pickup Pickup)
 
 	if ( Instigator.Weapon != W )
 		W.ClientWeaponSet(bPossiblySwitch);
+
+	// MagAmmo is only replicated when it changes, so the owner needs it now, as in BallisticWeapon.GiveTo
+	if (Role == ROLE_Authority)
+		ClientSetMagAmmo(MagAmmo);
 		
 	//Disable aim for weapons picked up by AI-controlled pawns
 	bAimDisabled = default.bAimDisabled || !Instigator.IsHumanControlled();
@@ -316,7 +322,7 @@ simulated event WeaponTick(float DT)
 	else if (bWaterBurn)
 	{
 		bWaterBurn = false;
-		if (TimerRate == 0.2)
+		if (TimerRate == 0.4)
 			SetTimer(0.0, false);
 
 	}
@@ -498,8 +504,11 @@ simulated function ResetArcs()
 {
 	if (level.DetailMode>DM_Low)
 	{
-		Emitter(Spiral).kill();
-		Spiral = None;
+		if (Spiral != None)
+		{
+			Emitter(Spiral).kill();
+			Spiral = None;
+		}
 		if (Arc1==None && bArcOOA)
 			return;
 		InitArcs();
@@ -630,7 +639,7 @@ simulated function Destroyed()
 		ClawSpark2.Destroy();
 	if (Spiral != None)
 		Spiral.Destroy();
-	if (Instigator.AmbientSound == UsedAmbientSound || Instigator.AmbientSound == VentingSound)
+	if (Instigator != None && (Instigator.AmbientSound == UsedAmbientSound || Instigator.AmbientSound == VentingSound))
 	{
 		Instigator.AmbientSound = None;
 		Instigator.SoundVolume = Instigator.default.SoundVolume;
@@ -675,6 +684,9 @@ function bool CanAttack(Actor Other)
     if ( (Instigator == None) || (Instigator.Controller == None) )
         return false;
 
+    if (Pawn(Other) != None && Pawn(Other).Health <= 0)
+        return false;
+
     // check that target is within range
     Dist = VSize(Instigator.Location - Other.Location);
     if (Dist > FireMode[1].MaxRange())
@@ -704,10 +716,12 @@ function bool CanAttack(Actor Other)
 			{
 				if (Pawn(Victims) != None)
 				{
+					if (Pawn(Victims).Health <= 0)
+				        continue;
 					Dist = VSize(Victims.location - Instigator.location);
 					if (Dist > 1900)
 						continue;
-					if (level.Game.bTeamGame && Instigator.Controller.SameTeamAs(Pawn(HitActor).Controller))
+					if (level.Game.bTeamGame && Instigator.Controller.SameTeamAs(Pawn(Victims).Controller))
 					{
 						if (B.Skill >= Rand(4) && TeamGame(level.Game) != None && TeamGame(level.Game).FriendlyFireScale > 0.1)
 							return false;
@@ -747,6 +761,9 @@ function byte BestMode()
 
 	B = Bot(Instigator.Controller);
 	if ( (B == None) || (B.Enemy == None) )
+		return Rand(2);
+
+	if (B.Enemy.Health <= 0)
 		return Rand(2);
 
 	Dist = VSize(B.Enemy.Location - Instigator.Location);
@@ -881,4 +898,5 @@ defaultproperties
 	bFullVolume=True
 	SoundVolume=64
 	SoundRadius=128.000000
+	AltFireHint="Charged bolt (hold)"
 }

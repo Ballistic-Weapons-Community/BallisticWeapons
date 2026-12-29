@@ -97,7 +97,7 @@ defaultproperties
 		SpreadMode=FSM_Rectangle
 		MuzzleFlashClass=Class'BallisticProV55.XK2SilencedFlash'
 		FlashScaleFactor=1.400000
-		FireSound=(Sound=Sound'BW_Core_WeaponSound.M50.M50FireSil',Volume=1.200000,Pitch=1.1,Radius=192.000000,bAtten=True) //
+		FireSound=(Sound=Sound'BW_Core_WeaponSound.M50.M50FireSil',Volume=1.200000,Pitch=1.1,Radius=192.000000,batten=false) //
 		Recoil=775.000000 //
 		Chaos=0.07000 //
 		Inaccuracy=(X=12,Y=12)
@@ -130,6 +130,7 @@ defaultproperties
 		TargetState="Flash"
 		FireInterval=7.000000
 		AmmoPerFire=0
+		MaxHoldTime=0.500000
 		BurstFireRateFactor=1.00
 		FireAnim=
 		FireEndAnim=
@@ -295,6 +296,7 @@ defaultproperties
 	Begin Object Class=WeaponParams Name=RealisticParams_CombatLaser
 		//Layout core
 		LayoutName="Combat Laser"
+		AltFireHint="Combat laser (hold)"
 		LayoutTags="combat_laser"
 		Weight=10
 		// ADS handling
@@ -321,6 +323,8 @@ defaultproperties
 	Begin Object Class=WeaponParams Name=RealisticParams_Scope
 		//Layout
 		LayoutName="3X Scope"
+		AltFireHint="Laser sight on/off"
+		SpecialHint="-"
 		LayoutTags="target_laser, lock_stock"
 		Weight=10
 		//Attachments
@@ -354,6 +358,7 @@ defaultproperties
 	Begin Object Class=WeaponParams Name=RealisticParams_Supp
 		//Layout
 		LayoutName="Suppressor"
+		AltFireHint="Laser sight on/off"
 		LayoutTags="target_laser"
 		Weight=5
 		//Attachments
@@ -370,7 +375,7 @@ defaultproperties
 		WeaponModes(0)=(ModeName="Auto",ModeID="WM_FullAuto",Value=1.000000)
 		WeaponModes(1)=(ModeName="Burst",ModeID="WM_BigBurst",Value=3.000000,RecoilParamsIndex=1)
 		InitialWeaponMode=1
-		WeaponName="AC-12 5.56mm Assault Carbine (3X)"
+		WeaponName="AC-12 5.56mm Assault Carbine (Suppressed)"
 		RecoilParams(0)=RecoilParams'RealisticBurstRecoilParams'
 		RecoilParams(1)=RecoilParams'RealisticBurstRecoilParams'
 		AimParams(0)=AimParams'RealisticAimParams'

@@ -123,6 +123,8 @@ defaultproperties
 	Begin Object Class=WeaponParams Name=ClassicParams-Irons
 		//Layout core
 		LayoutName="X75 Irons"
+		SpecialHint="-"
+		LayoutTags="irons"
 		Weight=5
 		//Visual
 		AllowedCamos(0)=2

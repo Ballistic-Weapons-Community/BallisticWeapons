@@ -27,6 +27,26 @@ replication
 		ClientGrenadePickedUp;
 }
 
+simulated function OnWeaponParamsChanged()
+{
+	local int i;
+
+	Super.OnWeaponParamsChanged();
+
+	// A layout that fills the mode list with the rifle's fire modes still has its mines go by the mode number:
+	// 1 is detonated by hand, the others by proximity. Show that with each fire mode's name
+	if (WeaponParams.WeaponModes.Length != 0)
+	{
+		for (i = 0; i < WeaponModes.Length; i++)
+		{
+			if (i == 1)
+				WeaponModes[i].ModeName = WeaponModes[i].ModeName $ "," @ default.WeaponModes[1].ModeName;
+			else
+				WeaponModes[i].ModeName = WeaponModes[i].ModeName $ "," @ default.WeaponModes[0].ModeName;
+		}
+	}
+}
+
 // Notifys for greande loading sounds
 simulated function Notify_OAARGrenadeOpen()	{	PlaySound(GrenOpenSound, SLOT_Misc, 0.5, ,64);	}
 simulated function Notify_OAARGrenadeIn()		{	PlaySound(GrenLoadSound, SLOT_Misc, 0.5, ,64);	}
@@ -175,7 +195,8 @@ function ServerWeaponSpecial(optional byte i)
 			if (Level.TimeSeconds < Mines[j].TriggerStartTime - 1 || Mines[j].TriggerStartTime == 0)
 				break;
 			Mines[j].Explode(Mines[j].Location, Vector(Mines[j].Rotation));
-			Mines.Remove(j, 1);
+			if (j < Mines.Length && Mines[j] != None)
+				Mines.Remove(j, 1);
 			break;
 		}
 	}
@@ -346,7 +367,7 @@ function float GetAIRating()
 
 	Dist = VSize(B.Enemy.Location - Instigator.Location);
 	
-	return class'BUtil'.static.DistanceAtten(Rating, 0.75, Dist, BallisticInstantFire(BFireMode[0]).DecayRange.Min, BallisticInstantFire(BFireMode[0]).DecayRange.Max); 
+	return class'BUtil'.static.DistanceAtten(Rating, 0.75, Dist, BallisticInstantFire(BFireMode[0]).DecayRange.Min, BallisticInstantFire(BFireMode[0]).DecayRange.Max - BallisticInstantFire(BFireMode[0]).DecayRange.Min); 
 }
 
 // tells bot whether to charge or back off while using this weapon
@@ -434,4 +455,6 @@ defaultproperties
 	LightRadius=4.000000
 	Mesh=SkeletalMesh'BW_Core_WeaponAnim.M46A1_FPm'
 	DrawScale=0.300000
+	AltFireHint="Sticky proximity mine"
+	SpecialHint="Detonate mines"
 }

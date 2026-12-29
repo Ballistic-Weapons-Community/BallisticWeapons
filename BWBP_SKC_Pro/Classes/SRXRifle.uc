@@ -10,6 +10,7 @@ var(SRX) sound		SilencerOffSound;		//
 var() array<Material> AmpMaterials; //We're using this for the amp
 
 var(SRX)   bool		bAmped;				// Amp installed, gun has new effects
+var(SRX)   bool		bHasAmp;			// This layout can mount the amp
 var(SRX) name		AmplifierBone;			// Bone to use for hiding amp
 var(SRX) name		AmplifierOnAnim;			//
 var(SRX) name		AmplifierOffAnim;		//
@@ -33,8 +34,6 @@ var(SRX)	BUtil.FullSound		ThermalOffSound;// Sound when deactivating thermal mod
 var(SRX)	Array<Pawn>			PawnList;		// A list of all the potential pawns to view in thermal mode
 var(SRX)	material			WallVisionSkin;	// Texture to assign to players when theyare viewed with Thermal mode
 var(SRX)	bool				bThermal;		// Is thermal mode active?
-var(SRX)	bool				bUpdatePawns;	// Should viewable pawn list be updated
-var(SRX)	Pawn				UpdatedPawns[128];// List of pawns to view in thermal scope
 var(SRX)	material			Flaretex;		// Texture to use to obscure vision when viewing enemies directly through the thermal scope
 var(SRX)	float				ThermalRange;	// Maximum range at which it is possible to see enemies through walls
 var(SRX)	ColorModifier		ColorMod;
@@ -45,6 +44,7 @@ var(SRX)	float				NextPawnListUpdateTime;
 //Scripted Ammo Screen Texture
 var() ScriptedTexture 	WeaponScreen; //Scripted texture to write on
 var() Material			WeaponScreenShader; //Scripted Texture with self illum applied
+var FinalBlend			WeaponScreenFinal; //WeaponScreenShader, writing depth
 var() Material			ScreenBase;
 var() Material			ScreenAmmoBlue; //Norm
 var() Material			ScreenAmmoRed; //Low Ammo
@@ -66,6 +66,8 @@ simulated function OnWeaponParamsChanged()
 		
 	assert(WeaponParams != None);
 	bHasIR=false;
+	// The scope layouts are not made for the amp: they have no recoil params for the two amplified modes
+	bHasAmp = WeaponParams.RecoilParams.Length > 2;
 	
 	bHasOptic=false;
 
@@ -106,6 +108,24 @@ simulated function ScreenStart()
 		WeaponScreen.Client = self;
 	//if (CamoIndex >= 3)
 		Skins[11] = WeaponScreenShader; //Set up scripted texture.
+	// The screen is drawn before most of the rifle and, being translucent, left no depth behind:
+	// any part of the rifle drawn after it went over it, also when that part was behind the screen (reloading)
+	if (Instigator.IsLocallyControlled())
+	{
+		if (WeaponScreenFinal == None)
+			WeaponScreenFinal = FinalBlend(Level.ObjectPool.AllocateObject(class'FinalBlend'));
+		if (WeaponScreenFinal != None)
+		{
+			WeaponScreenFinal.Material = WeaponScreenShader;
+			WeaponScreenFinal.FrameBufferBlending = FB_AlphaBlend;
+			WeaponScreenFinal.ZWrite = true;
+			WeaponScreenFinal.ZTest = true;
+			WeaponScreenFinal.AlphaTest = true;
+			WeaponScreenFinal.AlphaRef = 64;
+			WeaponScreenFinal.TwoSided = false;
+			Skins[11] = WeaponScreenFinal;
+		}
+	}
 	UpdateScreen();//Give it some numbers n shit
 	if (Instigator.IsLocallyControlled())
 		WeaponScreen.Revision++;
@@ -148,8 +168,10 @@ simulated function UpdateScreen()
 // Consume ammo from one of the possible sources depending on various factors
 simulated function bool ConsumeMagAmmo(int Mode, float Load, optional bool bAmountNeededIsMax)
 {
-	if (bNoMag || (BFireMode[Mode] != None && BFireMode[Mode].bUseWeaponMag == false))
+	if (BFireMode[Mode] != None && !BFireMode[Mode].bUseWeaponMag)
 		ConsumeAmmo(Mode, Load, bAmountNeededIsMax);
+	else if (bNoMag)
+		ConsumeAmmo(0, Load, bAmountNeededIsMax);
 	else
 	{
 		if (MagAmmo < Load)
@@ -174,8 +196,6 @@ exec simulated function WeaponSpecial(optional byte i)
 	if (ReloadState != RS_None || (SightingState != SS_None && !bHasIR))
 		return;
 		
-	TemporaryScopeDown(0.5);
-	
 	if (bHasIR && bScopeView)
 	{
 		bThermal = !bThermal;
@@ -193,6 +213,8 @@ exec simulated function WeaponSpecial(optional byte i)
 		AdjustThermalView(bThermal);
 		return;
 	}
+	
+	TemporaryScopeDown(0.5);
 	
 	if (bAmped)	//take off amp
 	{
@@ -222,6 +244,8 @@ exec simulated function ToggleAmplifier(optional byte i)
 {
 	if (ReloadState != RS_None || SightingState != SS_None)
 		return;
+	if (!bHasAmp && !bAmped && !bSilenced)
+		return;
 
 	TemporaryScopeDown(0.5);
 
@@ -245,6 +269,9 @@ exec simulated function ToggleAmplifier(optional byte i)
 
 function ServerSwitchAmplifier(bool bNewValue)
 {
+	if (bNewValue && !bHasAmp)
+		return;
+
 	bAmped = bNewValue;
 
 	SwitchAmplifier(bAmped);
@@ -257,7 +284,6 @@ function ServerSwitchAmplifier(bool bNewValue)
 		WeaponModes[0].bUnavailable=true;
 		WeaponModes[1].bUnavailable=false;
 		WeaponModes[2].bUnavailable=false;
-		CurrentWeaponMode=1;
 		ServerSwitchWeaponMode(1);
 		AmpCharge=10;
 	}
@@ -266,7 +292,6 @@ function ServerSwitchAmplifier(bool bNewValue)
 		WeaponModes[0].bUnavailable=false;
 		WeaponModes[1].bUnavailable=true;
 		WeaponModes[2].bUnavailable=true;
-		CurrentWeaponMode=0;
 		ServerSwitchWeaponMode(0);
 		AmpCharge=0;
 	}
@@ -343,13 +368,15 @@ simulated function CommonSwitchWeaponMode (byte newMode)
 	SRXPrimaryFire(FireMode[0]).SwitchWeaponMode(newMode);
 	if (newMode == 1 && AmpCharge > 0)	//red
 	{
-		SRXAttachment(ThirdPersonActor).SetAmpColour(true, false);
+		if (ThirdPersonActor != None)
+			SRXAttachment(ThirdPersonActor).SetAmpColour(true, false);
 		Skins[14]=AmpMaterials[0];
 		Skins[15]=AmpMaterials[2];
 	}
 	else if (newMode == 2 && AmpCharge > 0)	//green
 	{
-		SRXAttachment(ThirdPersonActor).SetAmpColour(false, true);
+		if (ThirdPersonActor != None)
+			SRXAttachment(ThirdPersonActor).SetAmpColour(false, true);
 		Skins[14]=AmpMaterials[1];
 		Skins[15]=AmpMaterials[3];
 	}
@@ -475,6 +502,12 @@ simulated function BringUp(optional Weapon PrevWeapon)
 		SetBoneScale (0, 1.0, SilencerBone);
 	else
 		SetBoneScale (0, 0.0, SilencerBone);
+
+	if (ThirdPersonActor != None)
+	{
+		SRXAttachment(ThirdPersonActor).bSilenced = bSilenced;
+		SRXAttachment(ThirdPersonActor).bAmped = bAmped;
+	}
 	
 	if (ColorMod != None)
 		return;
@@ -504,10 +537,21 @@ simulated function bool PutDown()
 
 simulated event Destroyed()
 {
+	if (WeaponScreen.Client == self)
+		WeaponScreen.Client = None;
+
 	if (ColorMod != None)
 	{
 		Level.ObjectPool.FreeObject(ColorMod);
 		ColorMod = None;
+	}
+	if (WeaponScreenFinal != None)
+	{
+		WeaponScreenFinal.Material = None;
+		WeaponScreenFinal.AlphaTest = false;
+		WeaponScreenFinal.AlphaRef = 0;
+		Level.ObjectPool.FreeObject(WeaponScreenFinal);
+		WeaponScreenFinal = None;
 	}
 	AdjustThermalView(false);
 
@@ -566,8 +610,12 @@ simulated event WeaponTick(float DT)
 
 	super.WeaponTick(DT);
 
-	if (Level.TimeSeconds >= NextPawnListUpdateTime)
+	// the thermal sight's list, on its holder's machine and only while the sight is in use: it was made again every tick
+	if (bThermal && bScopeView && Instigator.IsLocallyControlled() && Level.TimeSeconds >= NextPawnListUpdateTime)
+	{
+		NextPawnListUpdateTime = Level.TimeSeconds + 0.5;
 		UpdatePawnList();
+	}
 
 	if (bThermal && bScopeView)
 	{
@@ -579,10 +627,14 @@ simulated event WeaponTick(float DT)
 		if (T==None)
 			HitLoc = End;
 
-		if (VSize(HitLoc-Start) > 400)
-			NVLight.SetLocation(Start + (HitLoc-Start)*0.5);
-		else
-			NVLight.SetLocation(HitLoc + HitNorm*30);
+		// The light only exists for the player using the scope, not on the server
+		if (NVLight != None)
+		{
+			if (VSize(HitLoc-Start) > 400)
+				NVLight.SetLocation(Start + (HitLoc-Start)*0.5);
+			else
+				NVLight.SetLocation(HitLoc + HitNorm*30);
+		}
 	}
 	else
 		SetNVLight(false);
@@ -596,32 +648,16 @@ simulated event DrawScopeOverlays(Canvas C)
 	Super.DrawScopeOverlays(C);
 }
 
+// The enemies the sight may show (which of them it does is worked out as it draws). It shows only players in view, which
+// the server sends anyway: nobody is made relevant to every player for it any more
 simulated function UpdatePawnList()
 {
 	local Pawn P;
-	local int i;
-	local float Dist;
 
-	PawnList.Length=0;
-	ForEach DynamicActors( class 'Pawn', P)
-	{
-		if (P.PlayerReplicationInfo != None && P.PlayerReplicationInfo.Team != None && P.PlayerReplicationInfo.Team.TeamIndex == Instigator.PlayerReplicationInfo.Team.TeamIndex)
-			continue;
-		PawnList[PawnList.length] = P;
-		Dist = VSize(P.Location - Instigator.Location);
-		if (Dist <= ThermalRange &&
-			( Normal(P.Location-(Instigator.Location+Instigator.EyePosition())) Dot Vector(Instigator.GetViewRotation()) > 1-((Instigator.Controller.FovAngle*0.9)/180) ) &&
-			((Instigator.LineOfSightTo(P)) || Normal(P.Location - Instigator.Location) Dot Vector(Instigator.GetViewRotation()) > 0.985 + 0.015 * (Dist/ThermalRange)))
-		{
-			if (!Instigator.IsLocallyControlled())
-			{
-				P.NetUpdateTime = Level.TimeSeconds - 1;
-				P.bAlwaysRelevant = true;
-			}
-			UpdatedPawns[i]=P;
-			i++;
-		}
-	}
+	PawnList.Length = 0;
+	ForEach DynamicActors(class'Pawn', P)
+		if (class'ThermalSightUtil'.static.IsEnemy(Instigator, P))
+			PawnList[PawnList.Length] = P;
 }
 
 
@@ -629,14 +665,10 @@ simulated function UpdatePawnList()
 simulated event DrawThermalMode (Canvas C)
 {
 	local Pawn P;
-	local int i, j;
-	local float Dist, DotP;//, OtherRatio;
-	local Array<Material>	OldSkins;
-	local int OldSkinCount;
+	local int j;
+	local float Dist, DotP, Range;//, OtherRatio;
 	local bool bLOS, bFocused;
 	local vector Start;
-	local Array<Material>	AttOldSkins0;
-	local Array<Material>	AttOldSkins1;
 	
 	C.Style = ERenderStyle.STY_Modulated;
 	
@@ -660,9 +692,10 @@ simulated event DrawThermalMode (Canvas C)
 			P = PawnList[j];
 			bFocused=false;
 			bLos=false;
-			ThermalRange = default.ThermalRange + 2000 * FMin(1, VSize(P.Velocity) / 450);
+			// moving players show further off; the gun's own ThermalRange is left as it is
+			Range = class'ThermalSightUtil'.static.RangeFor(P, ThermalRange);
 			Dist = VSize(P.Location - Instigator.Location);
-			if (Dist > ThermalRange)
+			if (Dist > Range)
 				continue;
 			DotP = Normal(P.Location - Start) Dot Vector(Instigator.GetViewRotation());
 			if ( DotP < Cos((Instigator.Controller.FovAngle/1.7) * 0.017453) )
@@ -689,66 +722,10 @@ simulated event DrawThermalMode (Canvas C)
 				if (Dist < 500)
 					ColorMod.Color.R = DotP * 255.0;
 				else
-					ColorMod.Color.R = DotP * ( 255 - FClamp((Dist-500)/((ThermalRange-500)*0.8), 0, 1) * 255 );
-				ColorMod.Color.G = DotP * ( 128.0 - (Dist/ThermalRange)*96.0 );
+					ColorMod.Color.R = DotP * ( 255 - FClamp((Dist-500)/((Range-500)*0.8), 0, 1) * 255 );
+				ColorMod.Color.G = DotP * ( 128.0 - (Dist/Range)*96.0 );
 
-				// Remember old skins, set new skins, turn on unlit...
-				OldSkinCount = P.Skins.length;
-				for (i=0;i<Max(2, OldSkinCount);i++)
-				{	if (OldSkinCount > i) OldSkins[i] = P.Skins[i]; else OldSkins[i]=None;	P.Skins[i] = ColorMod;	}
-				P.bUnlit=true;
-				for (i=0;i<P.Attached.length;i++)
-					if (P.Attached[i] != None)
-					{
-						if (Pawn(P.Attached[i]) != None || ONSWeapon(P.Attached[i]) != None/* || InventoryAttachment(P.Attached[i])!= None*/)
-						{
-							if (P.Attached[i].Skins.length > 0)
-							{	AttOldSkins0[i] = P.Attached[i].Skins[0];	P.Attached[i].Skins[0] = ColorMod;	}
-							else
-							{	AttOldSkins0[i] = None;	P.Attached[i].Skins[0] = ColorMod;	}
-							if (P.Attached[i].Skins.length > 1)
-							{	AttOldSkins1[i] = P.Attached[i].Skins[1];	P.Attached[i].Skins[1] = ColorMod;	}
-							if (P.Attached[i].Skins.length > 1)
-							{	AttOldSkins1[i] = None;	P.Attached[i].Skins[1] = ColorMod;	}
-						}
-						else
-							P.Attached[i].SetDrawType(DT_None);
-					}
-
-				C.DrawActor(P, false, true);
-
-				// Set old skins back, Unlit off
-				P.Skins.length = OldSkinCount;
-				for (i=0;i<P.Skins.length;i++)
-					P.Skins[i] = OldSkins[i];
-				P.bUnlit=false;
-
-				for (i=0;i<P.Attached.length;i++)
-					if (P.Attached[i] != None)
-					{
-						if (Pawn(P.Attached[i]) != None || ONSWeapon(P.Attached[i]) != None/* || InventoryAttachment(P.Attached[i])!= None*/)
-						{
-							if (AttOldSkins1[i] == None)
-							{
-								if (AttOldSkins0[i] == None)
-									P.Attached[i].Skins.length = 0;
-								else
-								{
-									P.Attached[i].Skins.length = 1;
-									P.Attached[i].Skins[0] = AttOldSkins0[i];
-								}
-							}
-							else
-							{
-								P.Attached[i].Skins[0] = AttOldSkins0[i];
-								P.Attached[i].Skins[1] = AttOldSkins1[i];
-							}
-						}
-						else
-							P.Attached[i].SetDrawType(P.Attached[i].default.DrawType);
-					}
-				AttOldSkins0.length = 0;
-				AttOldSkins1.length = 0;
+				class'ThermalSightUtil'.static.DrawPawn(C, P, ColorMod);
 			}
 			else
 				continue;
@@ -758,39 +735,18 @@ simulated event DrawThermalMode (Canvas C)
 
 simulated function AdjustThermalView(bool bNewValue)
 {
-	if (AIController(Instigator.Controller) != None)
+	if (Instigator != None && AIController(Instigator.Controller) != None)
 		return;
-	if (!bNewValue)
-	{
-		bUpdatePawns = false;
-	}
-	else
-	{
-		bUpdatePawns = true;
-		UpdatePawnList();
-		NextPawnListUpdateTime = Level.TimeSeconds + 1;
-	}
+	// the list is made on the next tick (WeaponTick)
+	if (bNewValue)
+		NextPawnListUpdateTime = 0;
 }
 
+// The server keeps nothing for a sight that shows only players in view; on a host the list is made on the next tick
 function ServerAdjustThermal(bool bNewValue)
 {
-	local int i;
-	
 	if (bNewValue)
-	{
-		bUpdatePawns = true;
-		UpdatePawnList();
-		NextPawnListUpdateTime = Level.TimeSeconds + 1;
-	}
-	else
-	{
-		bUpdatePawns = false;
-		for (i=0;i<ArrayCount(UpdatedPawns);i++)
-		{
-			if (UpdatedPawns[i] != None)
-				UpdatedPawns[i].bAlwaysRelevant = UpdatedPawns[i].default.bAlwaysRelevant;
-		}
-	}
+		NextPawnListUpdateTime = 0;
 }
 
 simulated function float ChargeBar()
@@ -816,9 +772,11 @@ simulated function AddHeat(float Amount)
 		WeaponModes[0].bUnavailable=false;
 		WeaponModes[1].bUnavailable=true;
 		WeaponModes[2].bUnavailable=true;
-		CurrentWeaponMode=0;
+		// A full switch, not just CurrentWeaponMode=0, or the mode's recoil params are never swapped back
+		if (Role < ROLE_Authority)
+			CommonSwitchWeaponMode(0);
 		ServerSwitchWeaponMode(0);
-		if (Role == ROLE_Authority)
+		if (Role == ROLE_Authority && ThirdPersonActor != None)
 			SRXAttachment(ThirdPersonActor).SetAmped(false);
 	}
 }
@@ -996,4 +954,6 @@ defaultproperties
 	Skins(13)=Texture'BWBP_SKC_Tex.SRX.SRX-Supp'
 	Skins(14)=Shader'BW_Core_WeaponTex.AMP.Amp-FinalRed'
 	Skins(15)=Shader'BW_Core_WeaponTex.AMP.Amp-GlowRedShader'
+	AltFireHint="Amplifier on/off"
+	SpecialHint="Suppressor on/off"
 }

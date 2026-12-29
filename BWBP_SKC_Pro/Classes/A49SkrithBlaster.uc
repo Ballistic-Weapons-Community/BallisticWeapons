@@ -9,7 +9,7 @@
 //=============================================================================
 class A49SkrithBlaster extends BallisticWeapon;
 
-var	bool		bVariableHeatProps; //Gun heat changes accuracy and RoF
+var	bool		bVariableHeatProps; //Gun heat changes accuracy
 var bool		bCharging; 			//lets draw some cool charging effects
 
 var float		HeatLevel;
@@ -48,6 +48,12 @@ simulated function OnWeaponParamsChanged()
 	{
 		bCharging=true;
 	}
+
+	// The light of its fire has the colour of the layout
+	if (LayoutIndex == 1)
+		LightHue = 0;
+	else
+		LightHue = default.LightHue;
 }
 
 simulated function float ChargeBar()
@@ -377,7 +383,7 @@ simulated function float RateSelf()
 {
 	if (HeatLevel > 11)
 		CurrentRating = Super.RateSelf() * 0.2;
-	else if (PlayerController(Instigator.Controller) != None && Ammo[0].AmmoAmount < 1 && MagAmmo < 1)
+	else if (PlayerController(Instigator.Controller) != None && Ammo[0] != None && Ammo[0].AmmoAmount < 1 && MagAmmo < 1)
 		CurrentRating = Super.RateSelf() * 0.2;
 	else
 		return Super.RateSelf();
@@ -475,4 +481,5 @@ defaultproperties
 	SoundPitch=56
 	SoundRadius=32.000000
 	bShowChargingBar=True
+	AltFireHint="Shockwave blast"
 }

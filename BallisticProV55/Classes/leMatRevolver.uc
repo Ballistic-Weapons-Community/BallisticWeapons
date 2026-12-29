@@ -16,6 +16,7 @@ var() rotator			CylinderRotation;	// Rotation aplied to drum
 var	  bool				bRevCocked;			// Is it cocked? (for effect only)
 
 var() bool				bSecLoaded;			// Is shotgun loaded
+var   bool				bSGLoadedLast;		// Dual wield: this gun loaded its shotgun last, the other gun's is next
 var() name				SGLoadAnim;			// Anim to play for reloading shotgun
 
 var   byte				ShellIndex;
@@ -58,13 +59,20 @@ simulated function OnWeaponParamsChanged()
 
 simulated state PendingSGReload extends PendingDualAction
 {
-	simulated function BeginState()	{	OtherGun.LowerHandGun();	}
+	simulated function BeginState()
+	{
+		bSGLoadedLast = true;
+		if (leMatRevolver(OtherGun) != None)
+			leMatRevolver(OtherGun).bSGLoadedLast = false;
+		OtherGun.LowerHandGun();
+	}
 	simulated function HandgunLowered (BallisticHandgun Other)	{ global.HandgunLowered(Other); if (Other == Othergun) LoadShotgun();	}
 	simulated event AnimEnd(int Channel)
 	{
 		Othergun.RaiseHandGun();
 		global.AnimEnd(Channel);
 	}
+	function ServerStartReload (optional byte i){}
 }
 
 simulated event PostNetBeginPlay()
@@ -185,6 +193,16 @@ function ServerStartReload (optional byte i)
 	if (Loadings[0] == 0 && Loadings[1] == 0)
 		return;
 
+	// Dual wield: with both shotguns empty both guns are asked to load theirs, and the slave is always asked first.
+	// Only its shotgun was ever loaded, and fired. The gun that loaded last leaves it to the other gun
+	if (bSGLoadedLast && Loadings[1] == 1 && (i != 0 || Loadings[0] == 0) && leMatRevolver(OtherGun) != None
+		&& !leMatRevolver(OtherGun).bSGLoadedLast && !leMatRevolver(OtherGun).bSecLoaded)
+	{
+		OtherGun.ServerStartReload(1);
+		if (OtherGun.IsInState('PendingSGReload'))
+			return;
+	}
+
 	if (i == 0)
 	{
 		if (Loadings[0] == 1)
@@ -258,7 +276,7 @@ simulated function EmptyFire (byte Mode)
 		Super.EmptyFire(Mode);
 	else if ((bNeedReload || !HasAmmoLoaded(Mode)) && ClientState == WS_ReadyToFire && FireCount < 1 && Othergun.FireCount < 1 && Instigator.IsLocallyControlled() &&
 		(Othergun.bNeedReload || !Othergun.HasAmmoLoaded(Mode)))
-		ServerStartReload(Mode);
+		RequestEmptyReload(Mode);
 }
 
 // See if firing modes will let us fire another round or not
@@ -302,8 +320,11 @@ simulated function ShotgunFired()
 
 simulated function RevolverFired()
 {
-	SetBoneScale(ShellIndex, 0.0, Shells[ShellIndex].BulletName);
-	ShellIndex++;
+	if(ShellIndex < NumShells)
+	{
+		SetBoneScale(ShellIndex, 0.0, Shells[ShellIndex].BulletName);
+		ShellIndex++;
+	}
 
 	CylinderRotation.Roll+=7282;
 	SetBoneRotation('Revolver', CylinderRotation,0,1.0);
@@ -662,4 +683,6 @@ defaultproperties
 	Mesh=SkeletalMesh'BW_Core_WeaponAnim.Wilson_FPm'
 	DrawScale=0.300000
 	SightAnimScale=0.65
+	AltFireHint="Shotgun shell"
+	SpecialHint="Laser sight on/off"
 }

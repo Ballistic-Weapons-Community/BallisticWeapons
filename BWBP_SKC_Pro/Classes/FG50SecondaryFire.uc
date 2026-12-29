@@ -34,7 +34,7 @@ simulated state RapidFire
 	function DoFireEffect()
 	{
 		Super.DoFireEffect();
-		if (Level.NetMode == NM_DedicatedServer)
+		if (Level.NetMode == NM_DedicatedServer && !Instigator.IsLocallyControlled())
 			FG50Machinegun(BW).AddHeat(HeatPerShot);
 	}
 
@@ -102,9 +102,10 @@ simulated state RapidFire
 				
 					LastOther = Other;
 
-					if (Pawn(Other) != None)
+					// a server's rewound collision is the player it stands for
+					if (class'UnlaggedPawnCollision'.static.PawnOf(Other) != None)
 					{
-						bHitWall = ImpactEffect (HitLocation, HitNormal, HitMaterial, Other, WaterHitLoc);
+						bHitWall = ImpactEffect (HitLocation, HitNormal, HitMaterial, class'UnlaggedPawnCollision'.static.PawnOf(Other), WaterHitLoc);
 						break;
 					}
 					else if (Mover(Other) == None)
@@ -157,7 +158,7 @@ simulated state RapidFire
 
 		// Tell the attachment to spawn effects and so on
 		SendFireEffect(Other, HitLocation, HitNormal, Surf, WaterHitLoc);
-		if (!bAISilent)
+		if (!bAISilent && Instigator != None)
 			Instigator.MakeNoise(1.0);
 		return true;
 	}
@@ -166,7 +167,7 @@ simulated state RapidFire
 	{
 		super.ApplyDamage (Victim, Damage, Instigator, HitLocation, MomentumDir, DamageType);
 		
-		if (Victim.bProjTarget)
+		if (Victim != None && Victim.bProjTarget)
 		{
 			if (BallisticShield(Victim) != None)
 				BW.TargetedHurtRadius(Damage, 192, class'DT_FG50Explosion', 500, HitLocation, Pawn(Victim));
@@ -291,14 +292,31 @@ simulated state Mount
 	{
 		if (BallisticTurret(Instigator) != None)
 		{
+			if(!BW.HasAnim('Undeploy'))
+			{
+				BW.Notify_Undeploy();
+				return;
+			}
 			super(BallisticFire).PlayFiring();
+		}
+		else if (BW != None && BW.HasAnim('Deploy'))
+		{
+			BW.SafePlayAnim('Deploy', 1.0, 0.0, ,"FIRE");
 		}
 	}
 
 	function ServerPlayFiring()
 	{
 		if (BallisticTurret(Instigator) != None)
-			BW.SafePlayAnim(FireAnim, FireAnimRate, TweenTime, ,"FIRE");
+		{
+			// Turret meshes without an undeploy anim never get the AnimEnd that undeploys them, so do it here
+			if (!BW.HasAnim('Undeploy'))
+				BW.Notify_Undeploy();
+			else
+				BW.SafePlayAnim(FireAnim, FireAnimRate, TweenTime, ,"FIRE");
+		}
+		else if (BW != None && BW.HasAnim('Deploy'))
+			BW.SafePlayAnim('Deploy', 1.0, 0.0, ,"FIRE");
 	}
 
 
@@ -357,18 +375,19 @@ simulated state Mount
 		if (Weapon.Role == ROLE_Authority)
 		{
 			DoFireEffect();
-			if ( (BallisticTurret(Instigator) == None) || (Instigator.Controller == None) )
+			if (Instigator == None || Instigator.Controller == None)
 				return;
 			if ( AIController(Instigator.Controller) != None )
 				AIController(Instigator.Controller).WeaponFireAgain(BotRefireRate, true);
 			Instigator.DeactivateSpawnProtection();
 		}
 		
-		BW.LastFireTime = Level.TimeSeconds;
+		if (BW != None)
+			BW.LastFireTime = Level.TimeSeconds;
 
 
 		// client
-		if (Instigator.IsLocallyControlled())
+		if (Instigator != None && Instigator.IsLocallyControlled())
 		{
 			ShakeView();
 			PlayFiring();
@@ -399,7 +418,7 @@ simulated state Mount
 		Load = AmmoPerFire;
 		HoldTime = 0;
 
-		if (Instigator.PendingWeapon != Weapon && Instigator.PendingWeapon != None)
+		if (Instigator != None && Instigator.PendingWeapon != Weapon && Instigator.PendingWeapon != None)
 		{
 			bIsFiring = false;
 			Weapon.PutDown();
@@ -417,12 +436,25 @@ simulated state Mount
 	function DoFireEffect()
 	{
 		if (BallisticTurret(Instigator) == None)
-			FG50Machinegun(Weapon).Notify_Deploy();
+		{
+			if (!Weapon.HasAnim('Deploy'))
+				BW.Notify_Deploy();
+		}
 	}
 
 	simulated function bool AllowFire()
 	{
-		if (BallisticTurret(Instigator) == None && Instigator.HeadVolume.bWaterVolume)
+		local name Anim;
+		local float Frame, Rate;
+
+		Weapon.GetAnimParams(0, Anim, Frame, Rate);
+		if (Anim == 'Deploy' || Anim == 'Undeploy')
+			return false;
+		if (BallisticTurret(Instigator) != None)
+			return Level.TimeSeconds - BallisticTurret(Instigator).DriverEnterTime >= 0.3;
+		if (Instigator.HeadVolume.bWaterVolume)
+			return false;
+		if (BW != None && BW.LastTurretDeployTime > 0 && Level.TimeSeconds - BW.LastTurretDeployTime < 0.3)
 			return false;
 		return super(BallisticFire).AllowFire();
 	}
@@ -430,6 +462,7 @@ simulated state Mount
 
 defaultproperties
 {
+	bPredictRecoil=False
      HeatPerShot=1.500000
      SpecialFireSound=Sound'BWBP_SKC_Sounds.X82.X82-Fire2'
      TraceRange=(Min=15000.000000,Max=15000.000000)
@@ -452,8 +485,7 @@ defaultproperties
      FlashScaleFactor=1.500000
 	 AimedFireAnim="SGCFireAimed"
      BrassClass=Class'BWBP_SKC_Pro.Brass_BMGInc'
-     BrassBone="tip"
-     BrassOffset=(X=-80.000000,Y=1.000000)
+     BrassBone="ejector"
      FireRecoil=512.000000
      FirePushbackForce=125.000000
      BallisticFireSound=(Sound=Sound'BWBP_SKC_Sounds.AS50.FG50-Fire',Volume=7.100000,Slot=SLOT_Interact,bNoOverride=False)

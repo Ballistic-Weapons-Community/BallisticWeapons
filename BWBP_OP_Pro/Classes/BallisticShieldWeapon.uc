@@ -73,13 +73,10 @@ function AdjustPlayerDamage( out int Damage, Pawn InstigatedBy, Vector HitLocati
 	
 	if (InstigatedBy != None && InstigatedBy.Controller != None && InstigatedBy.Controller.SameTeamAs(InstigatorController))
 		return;
-	
-	if (bBerserk)
-		Damage *= 0.75;
 
 	BDT = class<BallisticDamageType>(DamageType);
 	
-	if (BDT != None && CheckReflect(InstigatedBy.Location, HitNormal, 0.2))
+	if (BDT != None && InstigatedBy != None && CheckReflect(InstigatedBy.Location, HitNormal, 0.2))
 	{
 		if (bBlocked)
 		{
@@ -192,6 +189,10 @@ function bool CheckReflect( Vector HitLocation, out Vector RefNormal, int AmmoDr
     local Vector HitDir;
     local Vector FaceDir;
 
+    // in a vehicle a pawn has no controller of its own, and no shield up
+    if (Instigator.Controller == None)
+        return false;
+
     FaceDir = Vector(Instigator.Controller.Rotation);
     HitDir = Normal(Instigator.Location - HitLocation + Vect(0,0,8));
 
@@ -267,4 +268,5 @@ defaultproperties
      ItemName="RSH-1034 Riot Shield"
      Mesh=SkeletalMesh'BWBP_OP_Anim.BallisticShield_FPm'
      DrawScale=1.250000
+	AltFireHint="Shield bash (hold)"
 }

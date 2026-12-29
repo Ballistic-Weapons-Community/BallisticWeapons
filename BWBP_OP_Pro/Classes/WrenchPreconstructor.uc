@@ -48,7 +48,7 @@ function Initialize(class<Actor> InClass, byte deployable_index, float Construct
 
 event TakeDamage(int Damage, Pawn EventInstigator, vector HitLocation, vector Momentum, class<DamageType> DamageType)
 {
-	if (EventInstigator != None && EventInstigator.Controller != None && EventInstigator != Instigator && EventInstigator.Controller.SameTeamAs(Instigator.Controller))
+	if (EventInstigator != None && EventInstigator.Controller != None && Instigator != None && EventInstigator != Instigator && EventInstigator.Controller.SameTeamAs(Instigator.Controller))
 		return;
 		
 	if (Health < 1)
@@ -115,16 +115,32 @@ state SpawnIn
 	{
 		local Vehicle newVehicle;
 		
-		newVehicle = Spawn(myVehicle, Wrench, , GroundPoint + vect(0,0,1), Rotation);
+		// Not owned by the wrench: the wrench belongs to the player, whose own view leaves out pawns he owns (bOwnerNoSee)
+		newVehicle = Spawn(myVehicle, , , GroundPoint + vect(0,0,1), Rotation);
 		newVehicle.Health = Health;
         newVehicle.bTeamLocked = False;
+		if (WrenchMinigunTurret(newVehicle) != None)
+		{
+			WrenchMinigunTurret(newVehicle).Master = Wrench;
+			WrenchMinigunTurret(newVehicle).MasterDeployableIndex = DeployableIndex;
+		}
 	}
 	
 	function SpawnDeployable()
 	{
+		local Actor A;
 		local WrenchDeployable W;
 
-		W = WrenchDeployable(Spawn(myDeployable, Instigator, , GroundPoint, Rotation));
+		A = Spawn(myDeployable, Instigator, , GroundPoint, Rotation);
+		W = WrenchDeployable(A);
+		if (W == None)
+		{
+			// Deployables reject placement near another one, which happens before they get a Master - free the slot here.
+			// Sandbags and the barrier are no WrenchDeployable and have no Master: they are only lost if they did not spawn
+			if (A == None && Wrench != None)
+				Wrench.LostDeployable(DeployableIndex);
+			return;
+		}
         W.Health = Health;
         W.Master = Wrench;
 		W.Initialize(DeployableIndex);

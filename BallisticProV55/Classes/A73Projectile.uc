@@ -25,9 +25,12 @@ simulated function Tick(float DT)
 	local vector DS;
 
 	if (bScaleDone)
+	{
 		Disable('Tick');
+		return;
+	}
 
-	DS.X = VSize(Location-StartLocation)/(384*DrawScale);
+	DS.X = FMax(VSize(Location-StartLocation)/(384*DrawScale), 0.001);
 	DS.Y = 0.5;
 	DS.Z = 0.5;
 	if (DS.X >= 1)
@@ -35,7 +38,8 @@ simulated function Tick(float DT)
 		DS = vect(1,0.5,0.5);
 		bScaleDone=true;
 	}
-	SetDrawScale3D(DS);
+	if (DS != DrawScale3D)
+		SetDrawScale3D(DS);
 }
 
 // A73 heals vehicles and PowerCores
@@ -55,13 +59,13 @@ simulated function DoDamage(Actor Other, vector HitLocation)
 	HealObjective = DestroyableObjective(Other);
 	if ( HealObjective == None )
 		HealObjective = DestroyableObjective(Other.Owner);
-	if ( HealObjective != None && HealObjective.TeamLink(Instigator.GetTeamNum()) )
+	if ( HealObjective != None && Instigator != None && HealObjective.TeamLink(Instigator.GetTeamNum()) )
 	{
 		HealObjective.HealDamage(AdjustedDamage, InstigatorController, myDamageType);
 		return;
 	}
 	HealVehicle = Vehicle(Other);
-	if ( HealVehicle != None && HealVehicle.TeamLink(Instigator.GetTeamNum()) )
+	if ( HealVehicle != None && Instigator != None && HealVehicle.TeamLink(Instigator.GetTeamNum()) )
 	{
 		HealVehicle.HealDamage(AdjustedDamage, InstigatorController, myDamageType);
 		return;
@@ -99,7 +103,7 @@ simulated function HitWall(vector HitNormal, actor Wall)
 	local int AdjustedDamage;
 	
 	HealVehicle = Vehicle(Wall);
-	if ( HealVehicle != None && HealVehicle.TeamLink(Instigator.GetTeamNum()) )
+	if ( HealVehicle != None && Instigator != None && HealVehicle.TeamLink(Instigator.GetTeamNum()) )
 	{
 		AdjustedDamage = default.Damage * Instigator.DamageScaling * MyDamageType.default.VehicleDamageScaling;
 		if (Instigator.HasUDamage())
@@ -169,6 +173,7 @@ defaultproperties
     Style=STY_Additive
     SoundVolume=255
     SoundRadius=75.000000
+    DrawScale3D=(X=0.001000,Y=0.500000,Z=0.500000)
     CollisionRadius=1.000000
     CollisionHeight=1.000000
     bFixedRotationDir=True

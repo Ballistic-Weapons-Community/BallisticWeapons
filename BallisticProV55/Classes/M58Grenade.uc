@@ -6,7 +6,7 @@
 // by Nolan "Dark Carnivour" Richert.
 // Copyright(c) 2006 RuneStorm. All Rights Reserved.
 //=============================================================================
-class M58Grenade extends BallisticHandGrenade config(BallisticProV55);
+class M58Grenade extends BallisticHandGrenade config(BallisticPreferences);
 
 simulated function DoExplosion()
 {
@@ -24,8 +24,8 @@ simulated function ExplodeInHand()
 defaultproperties
 {
 	 bCookable=False // detonates when still
-     ClipReleaseSound=(Sound=Sound'BW_Core_WeaponSound.NRP57.NRP57-ClipOut',Volume=0.500000,Radius=24.000000,Pitch=1.000000,bAtten=True)
-     PinPullSound=(Sound=Sound'BW_Core_WeaponSound.NRP57.NRP57-PinOut',Volume=0.100000,Radius=24.000000,Pitch=1.000000,bAtten=True)
+     ClipReleaseSound=(Sound=Sound'BW_Core_WeaponSound.NRP57.NRP57-ClipOut',Volume=0.500000,Radius=24.000000,Pitch=1.000000,batten=false)
+     PinPullSound=(Sound=Sound'BW_Core_WeaponSound.NRP57.NRP57-PinOut',Volume=0.100000,Radius=24.000000,Pitch=1.000000,batten=false)
      TeamSkins(0)=(RedTex=Shader'BW_Core_WeaponTex.Hands.RedHand-Shiny',BlueTex=Shader'BW_Core_WeaponTex.Hands.BlueHand-Shiny')
      BigIconMaterial=Texture'BW_Core_WeaponTex.M58.BigIcon_M58'
      BigIconCoords=(Y1=12,Y2=240)
@@ -44,7 +44,7 @@ defaultproperties
      AIRating=0.400000
      ParamsClasses(0)=Class'M58WeaponParamsComp'
      ParamsClasses(1)=Class'M58WeaponParamsComp'
-     ParamsClasses(2)=Class'M58WeaponParamsComp'
+     ParamsClasses(2)=Class'M58WeaponParamsRealistic'
      ParamsClasses(3)=Class'M58WeaponParamsTactical'
      CurrentRating=0.400000
      Description="M58 Smoke Grenade||Manuacturer: UTC Defense Tech|Primary: Throw Grenade|Secondary: Roll Grenade|Special: Release Clip||Smoke grenades have been around since the 20th century, used for signaling troops or disguising movements through heavy smoke, they're extremely versatile. They're still in use today and the M58 Smoke Grenade is the latest model introduced by the UTC Defense Tech. Designed to spew out vivid gray smoke, the M58 allows the user to perform a wide range of activities from tactical retreats to confuse and disorient the enemy, and when used in tangent with thermal vision and good fire power, it can create ambushes as well. However, the smoke isn't damaging as well as having a short amount of time before the heavy cloud disperses, removing the element of surprise."
@@ -64,4 +64,5 @@ defaultproperties
      DrawScale=0.3
 	 Skins(0)=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny'
 	 Skins(1)=Texture'BW_Core_WeaponTex.M58.M58GrenadeSkin'
+	AltFireHint="Roll grenade"
 }

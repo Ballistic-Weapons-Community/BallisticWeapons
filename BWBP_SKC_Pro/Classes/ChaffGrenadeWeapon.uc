@@ -108,6 +108,8 @@ simulated function Timer()
 simulated function CheckNoGrenades()
 {
 	local BCGhostWeapon GW;
+	local Weapon Best;
+	local float Rating;
 	if (Ammo[0]!= None && ( Ammo[0].AmmoAmount < 1 || (Ammo[0].AmmoAmount == 1 && (BFireMode[0].ConsumedLoad > 0  || BFireMode[1].ConsumedLoad > 0)) ))
 	{
 		AIRating = -999;
@@ -122,8 +124,21 @@ simulated function CheckNoGrenades()
         			GW.MyWeaponClass = class;
 				GW.GiveTo(Instigator);
 			}
+			class'NullGun'.static.GiveToUnarmedBot(Instigator, self);
 		}
-		if (Instigator!=None && Instigator.Controller!=None)
+		// A bot that is asked for its best weapon stops firing first and decides what to do next with nothing in
+		// its hands: it is handed that weapon directly
+		if (Instigator!=None && AIController(Instigator.Controller) != None)
+		{
+			if (Instigator.Inventory != None)
+				Best = Instigator.Inventory.RecommendWeapon(Rating);
+			if (Best != None && Best != self)
+			{
+				Instigator.PendingWeapon = Best;
+				Instigator.ChangedWeapon();
+			}
+		}
+		else if (Instigator!=None && Instigator.Controller!=None)
 			Instigator.Controller.ClientSwitchToBestWeapon();
 		Destroy();
 	}
@@ -200,10 +215,11 @@ simulated function Notify_GrenadeLeaveHand()
 		ClipReleaseTime=-1.0;
 }
 
+// i is the new state the server chose: 1 primed, 0 not
 simulated function ClientStartReload(optional byte i)
 {
 //	class'BUtil'.static.PlayFullSound(self, ClipReleaseSound);
-	if (!bPrimed)
+	if (i == 1)
 	{
 		bPrimed=true;
 		if(!IsFiring())
@@ -226,16 +242,15 @@ function ServerStartReload (optional byte i)
 		return;
 	if (FireMode[0].NextFireTime > Level.TimeSeconds || FireMode[1].NextFireTime > Level.TimeSeconds)
 		return;
+	// The server keeps its own bPrimed (the melee hit reads it here); a remote owner's client is told the result
+	if (bPrimed)
+		i = 0;
+	else
+		i = 1;
+	bPrimed = (i == 1);
 	ClientStartReload(i);
 }
 // Weapon special releases clip
-//simulated function DoWeaponSpecial(optional byte i)
-exec simulated function WeaponSpecial(optional byte i)
-{
-	if (ClientState == WS_ReadyToFire)
-		ServerStartReload();
-}
-
 // Charging bar shows throw strength
 simulated function float ChargeBar()
 {
@@ -313,8 +328,8 @@ defaultproperties
      bPrimed=False
      HeldDamageType=Class'BWBP_SKC_Pro.DTChaffGrenade_H'
      GrenadeSmokeClass=Class'BWBP_SKC_Pro.ChaffTrail'
-     ClipReleaseSound=(Sound=Sound'BW_Core_WeaponSound.BX5.BX5-SecOn',Volume=0.500000,Radius=24.000000,Pitch=1.700000,bAtten=True)
-     PinPullSound=(Sound=Sound'BW_Core_WeaponSound.NRP57.NRP57-PinOut',Volume=0.100000,Radius=24.000000,Pitch=1.000000,bAtten=True)
+     ClipReleaseSound=(Sound=Sound'BW_Core_WeaponSound.BX5.BX5-SecOn',Volume=0.500000,Radius=24.000000,Pitch=1.700000,batten=false)
+     PinPullSound=(Sound=Sound'BW_Core_WeaponSound.NRP57.NRP57-PinOut',Volume=0.100000,Radius=24.000000,Pitch=1.000000,batten=false)
 	 GrenadeBone="MOAC"
      GrenadeBone2="MOACTop"
      TeamSkins(0)=(RedTex=Shader'BW_Core_WeaponTex.Hands.RedHand-Shiny',BlueTex=Shader'BW_Core_WeaponTex.Hands.BlueHand-Shiny')
@@ -358,4 +373,5 @@ defaultproperties
      ItemName="MOA-C Chaff Grenade"
      Mesh=SkeletalMesh'BWBP_SKC_Anim.MOAC_FPm'
      DrawScale=0.300000
+	AltFireHint="Melee smack (hold)"
 }

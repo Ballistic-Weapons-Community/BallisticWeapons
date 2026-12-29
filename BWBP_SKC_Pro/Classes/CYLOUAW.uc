@@ -51,10 +51,8 @@ replication
 {
 	reliable if (Role == ROLE_Authority)
 	    SGShells, FireControl;
-	reliable if (ROLE < ROLE_Authority)
-		ServerSetFireRate;
 	reliable if (ROLE==ROLE_Authority)
-		ClientOverCharge, ClientSetHeat, ClientSetFireRate;
+		ClientOverCharge, ClientSetHeat;
 }
 
 simulated function OnWeaponParamsChanged()
@@ -96,6 +94,21 @@ simulated function OnWeaponParamsChanged()
 	{
 		bSlugger=true;
 	}
+
+	// The old model's mesh has its melee attack under other names. The melee fire mode comes from the object pool, so set it either way
+	if (MeleeFireMode != None)
+	{
+		if (HasAnim(MeleeFireClass.default.FireAnim))
+		{
+			MeleeFireMode.PreFireAnim = MeleeFireClass.default.PreFireAnim;
+			MeleeFireMode.FireAnim = MeleeFireClass.default.FireAnim;
+		}
+		else
+		{
+			MeleeFireMode.PreFireAnim = 'PrepMelee';
+			MeleeFireMode.FireAnim = 'Melee';
+		}
+	}
 }
 
 simulated event PostNetBeginPlay()
@@ -136,13 +149,12 @@ simulated function DrawWeaponInfo(Canvas C)
 simulated function NewDrawWeaponInfo(Canvas C, float YPos)
 {
 	local int i,Count;
-	local float ScaleFactor2;
+	local float ScaleFactor, ScaleFactor2;
 
-	local float		ScaleFactor, XL, YL, YL2, SprintFactor;
-	local string	Temp;
-	local int	TempNum;
+	Super.NewDrawWeaponInfo(C, YPos);
 
-	DrawCrosshairs(C);
+	if (bSkipDrawWeaponInfo)
+		return;
 
 	ScaleFactor = C.ClipX / 1600;
 	ScaleFactor2 = 45 * ScaleFactor;
@@ -155,54 +167,6 @@ simulated function NewDrawWeaponInfo(Canvas C, float YPos)
     {
 		C.SetPos(C.ClipX - (0.5*i+1) * ScaleFactor2, C.ClipY - 100 * ScaleFactor * class'HUD'.default.HudScale);
 		C.DrawTile( Texture'BWBP_SKC_Tex.CYLO.CYLO-SGIcon',ScaleFactor2, ScaleFactor2, 0, 0, 128, 128);
-	}
-	
-	if (bSkipDrawWeaponInfo)
-		return;
-
-	// Draw the spare ammo amount
-	C.Font = GetFontSizeIndex(C, -2 + int(2 * class'HUD'.default.HudScale));
-	C.DrawColor = class'hud'.default.WhiteColor;
-	if (!bNoMag)
-	{
-		Temp = GetHUDAmmoText(0);
-		C.TextSize(Temp, XL, YL);
-		C.CurX = C.ClipX - 20 * ScaleFactor * class'HUD'.default.HudScale - XL;
-		C.CurY = C.ClipY - 120 * ScaleFactor * class'HUD'.default.HudScale - YL;
-		C.DrawText(Temp, false);
-	}
-	if (Ammo[1] != None && Ammo[1] != Ammo[0])
-	{
-		TempNum = Ammo[1].AmmoAmount;
-		C.TextSize(Temp, XL, YL);
-		C.CurX = C.ClipX - 160 * ScaleFactor * class'HUD'.default.HudScale - XL;
-		C.CurY = C.ClipY - 120 * ScaleFactor * class'HUD'.default.HudScale - YL;
-		C.DrawText(TempNum, false);
-	}
-
-	if (CurrentWeaponMode < WeaponModes.length && !WeaponModes[CurrentWeaponMode].bUnavailable && WeaponModes[CurrentWeaponMode].ModeName != "")
-	{
-		C.Font = GetFontSizeIndex(C, -3 + int(2 * class'HUD'.default.HudScale));
-		C.TextSize(WeaponModes[CurrentWeaponMode].ModeName, XL, YL2);
-		C.CurX = C.ClipX - 15 * ScaleFactor * class'HUD'.default.HudScale - XL;
-		C.CurY = C.ClipY - 130 * ScaleFactor * class'HUD'.default.HudScale - YL2 - YL;
-		C.DrawText(WeaponModes[CurrentWeaponMode].ModeName, false);
-	}
-
-	// This is pretty damn disgusting, but the weapon seems to be the only way we can draw extra info on the HUD
-	// Would be nice if someone could have a HUD function called along the inventory chain
-	if (SprintControl != None && SprintControl.Stamina < SprintControl.MaxStamina)
-	{
-		SprintFactor = SprintControl.Stamina / SprintControl.MaxStamina;
-		C.CurX = C.OrgX  + 5    * ScaleFactor * class'HUD'.default.HudScale;
-		C.CurY = C.ClipY - 330  * ScaleFactor * class'HUD'.default.HudScale;
-		if (SprintFactor < 0.2)
-			C.SetDrawColor(255, 0, 0);
-		else if (SprintFactor < 0.5)
-			C.SetDrawColor(64, 128, 255);
-		else
-			C.SetDrawColor(0, 0, 255);
-		C.DrawTile(Texture'Engine.MenuWhite', 200 * ScaleFactor * class'HUD'.default.HudScale * SprintFactor, 30 * ScaleFactor * class'HUD'.default.HudScale, 0, 0, 1, 1);
 	}
 }
 
@@ -259,18 +223,14 @@ simulated function PlayCocking(optional byte Type)
 {
 	local float AdjustedCockAnimRate;
 
-    // Adjust cock animation rate only during reloading
-    if (ReloadState != RS_None && ReloadState != RS_Cocking)
-        AdjustedCockAnimRate = CockAnimRate * class'BallisticReplicationInfo'.default.ReloadScale;
-    else
-        AdjustedCockAnimRate = CockAnimRate; // Use default rate for firing
+	AdjustedCockAnimRate = GetCockAnimRate();
 
 	if (Type == 2 && HasAnim(CockAnimPostReload))
-		SafePlayAnim(CockAnimPostReload, AdjustedCockAnimRate, 0.2, , "RELOAD");
+		SafePlayAnim(CockAnimPostReload, AdjustedCockAnimRate, GetCockTweenTime(), , "RELOAD");
 	else if (Type == 5)
-		SafePlayAnim(CockSGAnim, AdjustedCockAnimRate, 0.2, , "RELOAD");
+		SafePlayAnim(CockSGAnim, AdjustedCockAnimRate, GetCockTweenTime(), , "RELOAD");
 	else
-		SafePlayAnim(CockAnim, AdjustedCockAnimRate, 0.2, , "RELOAD");
+		SafePlayAnim(CockAnim, AdjustedCockAnimRate, GetCockTweenTime(), , "RELOAD");
 
 	if (SightingState != SS_None)
 		TemporaryScopeDown(default.SightingTime);
@@ -395,7 +355,8 @@ function ServerStartReload (optional byte i)
 	else m = 1;
 	
 	if (BallisticAttachment(ThirdPersonActor) != None && BallisticAttachment(ThirdPersonActor).ReloadAnim != '')
-		Instigator.SetAnimAction('ReloadGun');
+		if (Instigator.IsA('BallisticPawn'))
+			Instigator.SetAnimAction('ReloadGun');
 		
 	if (Loadings[i] == 1)
 	{
@@ -535,19 +496,19 @@ simulated function AddHeat(float Amount)
 			PlaySound(HighHeatSound,,1.0,,32);
 			if (level.Netmode != NM_DedicatedServer )
 				BallisticInstantFire(FireMode[0]).JamChance=0.25;
-			BallisticInstantFire(FireMode[0]).FireRate=BallisticInstantFire(FireMode[0]).Params.FireInterval*4;
+			BallisticInstantFire(FireMode[0]).FireRate=BallisticInstantFire(FireMode[0]).ScaledFireInterval()*4;
 			BallisticInstantFire(FireMode[0]).Damage = BallisticInstantFire(FireMode[0]).default.Damage+13;
 			BallisticInstantFire(FireMode[0]).MuzzleFlashClass=Class'BWBP_SKC_Pro.CYLOFirestormHeatEmitter';
 			BallisticInstantFire(FireMode[0]).DamageType=Class'BWBP_SKC_Pro.DTCYLOFirestormHot';
 			BallisticInstantFire(FireMode[0]).DamageTypeHead=Class'BWBP_SKC_Pro.DTCYLOFirestormHotHead';
 			BallisticInstantFire(FireMode[0]).DamageTypeArm=Class'BWBP_SKC_Pro.DTCYLOFirestormHot';
 		}
-		if (HeatLevel >= 6.0)
+		else if (HeatLevel >= 6.0)
 		{
 			PlaySound(MedHeatSound,,0.7,,32);
 			if (level.Netmode != NM_DedicatedServer )
 				BallisticInstantFire(FireMode[0]).JamChance=0.1;
-			BallisticInstantFire(FireMode[0]).FireRate=BallisticInstantFire(FireMode[0]).Params.FireInterval*2;
+			BallisticInstantFire(FireMode[0]).FireRate=BallisticInstantFire(FireMode[0]).ScaledFireInterval()*2;
 			BallisticInstantFire(FireMode[0]).Damage = BallisticInstantFire(FireMode[0]).default.Damage+8;
 			BallisticInstantFire(FireMode[0]).MuzzleFlashClass=Class'BWBP_SKC_Pro.CYLOFirestormHeatEmitter';
 			BallisticInstantFire(FireMode[0]).DamageType=Class'BWBP_SKC_Pro.DTCYLOFirestormHot';
@@ -560,7 +521,7 @@ simulated function AddHeat(float Amount)
 				BallisticInstantFire(FireMode[0]).JamChance=0.002;
 			BallisticInstantFire(FireMode[0]).Damage = BallisticInstantFire(FireMode[0]).default.Damage;
 			BallisticInstantFire(FireMode[0]).MuzzleFlashClass = BallisticInstantFire(FireMode[0]).default.MuzzleFlashClass;
-			BallisticInstantFire(FireMode[0]).FireRate = BallisticInstantFire(FireMode[0]).Params.FireInterval;
+			BallisticInstantFire(FireMode[0]).FireRate = BallisticInstantFire(FireMode[0]).ScaledFireInterval();
 			BallisticInstantFire(FireMode[0]).DamageType = BallisticInstantFire(FireMode[0]).default.DamageType;
 			BallisticInstantFire(FireMode[0]).DamageTypeHead = BallisticInstantFire(FireMode[0]).default.DamageTypeHead;
 			BallisticInstantFire(FireMode[0]).DamageTypeArm = BallisticInstantFire(FireMode[0]).default.DamageTypeArm;
@@ -585,38 +546,6 @@ simulated event Destroyed()
 	if (GlowFX != None)
 		GlowFX.Destroy();
 	super.Destroyed();
-}
-//Net Stuff =========
-
-simulated function SetFireRate(float NewFireRate)
-{
-	ServerSetFireRate(NewFireRate);
-	BallisticInstantFire(FireMode[0]).FireRate = NewFireRate;
-}
-
-// Cycle through the various weapon modes
-function ServerSetFireRate (byte NewFireRate)
-{
-	BallisticInstantFire(FireMode[0]).FireRate = NewFireRate;
-
-	ClientSetFireRate(NewFireRate);
-	NetUpdateTime = Level.TimeSeconds - 1;
-}
-
-simulated function CommonSwitchFireRate(byte NewFireRate)
-{
-	if (Instigator == None)
-		return;
-
-	BallisticInstantFire(FireMode[0]).FireRate = NewFireRate;
-}
-
-simulated function ClientSetFireRate (byte NewFireRate)
-{
-	if (Level.NetMode != NM_Client)
-		return;
-
-	CommonSwitchFireRate(NewFireRate);
 }
 
 // AI Interface =====
@@ -680,7 +609,7 @@ function byte BestMode()
 
 function bool CanAttack(Actor Other)
 {
-	if (bAltNeedCock)
+	if (bAltNeedCock && Instigator != None && AIController(Instigator.Controller) != None)
 	{
 		if (IsReloadingShotgun())
 		{
@@ -715,7 +644,7 @@ function float GetAIRating()
 
 	Dist = VSize(B.Enemy.Location - Instigator.Location);
 	
-	return class'BUtil'.static.DistanceAtten(Rating, 0.6, Dist, BallisticInstantFire(BFireMode[0]).DecayRange.Min, BallisticInstantFire(BFireMode[0]).DecayRange.Max); 
+	return class'BUtil'.static.DistanceAtten(Rating, 0.6, Dist, BallisticInstantFire(BFireMode[0]).DecayRange.Min, BallisticInstantFire(BFireMode[0]).DecayRange.Max - BallisticInstantFire(BFireMode[0]).DecayRange.Min); 
 }
 
 // tells bot whether to charge or back off while using this weapon
@@ -810,4 +739,5 @@ defaultproperties
 	LightRadius=4.000000
 	Mesh=SkeletalMesh'BWBP_SKC_Anim.CYLOUAW_FPm'
 	DrawScale=0.300000
+	AltFireHint="Shotgun blast"
 }

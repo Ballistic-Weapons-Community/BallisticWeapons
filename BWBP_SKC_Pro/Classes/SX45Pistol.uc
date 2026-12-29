@@ -104,6 +104,9 @@ exec simulated function ToggleAmplifier(optional byte i)
 
 function ServerSwitchAmplifier(bool bNewValue)
 {
+	if (bNewValue && !bHasAmp)
+		return;
+
 	bAmped = bNewValue;
 	
 	SwitchAmplifier(bAmped);
@@ -201,13 +204,15 @@ simulated function CommonSwitchWeaponMode (byte newMode)
 	SX45PrimaryFire(FireMode[0]).SwitchWeaponMode(newMode);
 	if (newMode == 1 && AmpCharge > 0)
 	{
-		SX45Attachment(ThirdPersonActor).SetAmpColour(true, false);
+		if (ThirdPersonActor != None)
+			SX45Attachment(ThirdPersonActor).SetAmpColour(true, false);
 		Skins[6]=AmpMaterials[1];
 		Skins[7]=AmpMaterials[2];
 	}
 	else if (newMode == 2 && AmpCharge > 0)
 	{
-		SX45Attachment(ThirdPersonActor).SetAmpColour(false, true);
+		if (ThirdPersonActor != None)
+			SX45Attachment(ThirdPersonActor).SetAmpColour(false, true);
 		Skins[6]=AmpMaterials[0];
 		Skins[7]=AmpMaterials[3];
 	}
@@ -255,7 +260,7 @@ simulated function BringUp(optional Weapon PrevWeapon)
 					CommonSwitchWeaponMode(2);
 			}
 		}
-		bLightsOn == (FRand() > 0.5);
+		ServerFlashLight(FRand() > 0.5);
 	}
 
 	if (bAmped)
@@ -295,7 +300,7 @@ simulated function AddHeat(float Amount)
 		WeaponModes[2].bUnavailable=true;
 		CurrentWeaponMode=0;
 		ServerSwitchWeaponMode(0);
-		if (Role == ROLE_Authority)
+		if (Role == ROLE_Authority && ThirdPersonActor != None)
 			SX45Attachment(ThirdPersonActor).SetAmped(false);
 	}
 }
@@ -596,4 +601,6 @@ defaultproperties
     Skins(5)=Texture'BWBP_SKC_Tex.SX45.SX45-Laser'
     Skins(6)=Shader'BW_Core_WeaponTex.Amp.Amp-FinalCyan'
 	Skins(7)=Shader'BW_Core_WeaponTex.Amp.Amp-GlowCyanShader'
+	AltFireHint="Amplifier on/off"
+	SpecialHint="Flashlight on/off"
 }

@@ -60,7 +60,7 @@ defaultproperties
 		bPenetrate=True
 		MuzzleFlashClass=Class'BallisticProV55.XK2SilencedFlash'
 		FlashScaleFactor=0.650000
-		FireSound=(Sound=SoundGroup'BW_Core_WeaponSound.MD24.MD24_FireSil',Volume=0.800000,Radius=48.000000,bAtten=True)
+		FireSound=(Sound=SoundGroup'BW_Core_WeaponSound.MD24.MD24_FireSil',Volume=0.800000,Radius=48.000000,batten=false)
 		Recoil=230.000000 //
 		Chaos=0.350000 //
 		BotRefireRate=0.900000
@@ -162,15 +162,15 @@ defaultproperties
 		Damage=80.0
 		HeadMult=2.5
 		LimbMult=0.6
-		DamageType=Class'BallisticProV55.DTMD24Melee'
-		DamageTypeHead=Class'BallisticProV55.DTMD24Melee'
-		DamageTypeArm=Class'BallisticProV55.DTMD24Melee'
+		DamageType=Class'BallisticProV55.DTMD24Stab'
+		DamageTypeHead=Class'BallisticProV55.DTMD24Stab'
+		DamageTypeArm=Class'BallisticProV55.DTMD24Stab'
 		ChargeDamageBonusFactor=1
 		PenetrationEnergy=0.000000
 		HookStopFactor=1.700000
 		HookPullForce=100.000000
 		SpreadMode=FSM_Rectangle
-		FireSound=(Sound=SoundGroup'BW_Core_WeaponSound.X4.X4_Melee',Radius=32.000000,bAtten=True)
+		FireSound=(Sound=SoundGroup'BW_Core_WeaponSound.X4.X4_Melee',Radius=32.000000,batten=false)
 		Recoil=0.0
 		Chaos=-1.0
 		BotRefireRate=0.800000
@@ -248,7 +248,7 @@ defaultproperties
 		Weight=10
 		//Attachments
 		WeaponBoneScales(0)=(BoneName="IronSights",Slot=50,Scale=0f)
-		//GunAugments(0)=(GunAugmentClass=class'BallisticProV55.Augment_RMR',BoneName="Slide",AugmentOffset=(x=5,y=0,z=4),Scale=0.05,AugmentRot=(Pitch=0,Roll=0,Yaw=-32768))
+		GunAugments(0)=(GunAugmentClass=class'BallisticProV55.Augment_RMR',BoneName="Slide",AugmentOffset=(x=5,y=0,z=4),Scale=0.05,AugmentRot=(Pitch=0,Roll=0,Yaw=-32768))
 		//ADS
 		SightOffset=(X=-7.00000,Y=-0.01,Z=1.82)
         SightMoveSpeedFactor=0.6
@@ -288,6 +288,7 @@ defaultproperties
 	Begin Object Class=WeaponParams Name=TacticalParams_TacKnife
 		//Layout core
 		LayoutName="9mm Tac Knife"
+		AltFireHint="Stab"
 		LayoutTags="tacknife"
 		Weight=10
 		//Attachments

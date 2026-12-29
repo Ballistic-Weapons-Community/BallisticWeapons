@@ -75,9 +75,8 @@ simulated state SeekerFlechette
 	// Get aim then spawn projectile
 	function DoFireEffect()
 	{
-		local Vector StartTrace, X, Y, Z, Start, End, HitLocation, HitNormal;
+		local Vector StartTrace, X, Y, Z, Start;
 		local Rotator Aim;
-		local actor Other;
 
 	    Weapon.GetViewAxes(X,Y,Z);
     	// the to-hit trace always starts right in front of the eye
@@ -90,11 +89,7 @@ simulated state SeekerFlechette
 		Aim = GetFireAim(StartTrace);
 		Aim = Rotator(GetFireSpread() >> Aim);
 
-		End = Start + (Vector(Aim)*MaxRange());
-		Other = Trace (HitLocation, HitNormal, End, Start, true);
-
-		if (Other != None)
-			Aim = Rotator(HitLocation-StartTrace);
+		AimProjectile(Start, StartTrace, Aim);
 	    SpawnProjectile(StartTrace, Aim);
 
 		SendFireEffect(none, vect(0,0,0), StartTrace, 0);
@@ -319,7 +314,7 @@ function PlayFiring()
     FireCount++;
 
 	if (FC01SmartGun(Weapon) != None && FC01SmartGun(Weapon).bSilenced && SilencedFireSound.Sound != None)
-		Weapon.PlayOwnedSound(SilencedFireSound.Sound,SilencedFireSound.Slot,SilencedFireSound.Volume,,SilencedFireSound.Radius,,true);
+		Weapon.PlayOwnedSound(SilencedFireSound.Sound,SilencedFireSound.Slot,SilencedFireSound.Volume,,SilencedFireSound.Radius,,SilencedFireSound.bAtten);
 	else if (BallisticFireSound.Sound != None)
 		Weapon.PlayOwnedSound(BallisticFireSound.Sound,BallisticFireSound.Slot,BallisticFireSound.Volume,,BallisticFireSound.Radius);
 
@@ -342,7 +337,7 @@ defaultproperties
 	FlashScaleFactor=0.500000
 	SFlashScaleFactor=1.000000
 	PhotonFlashScaleFactor=0.400000
-	SilencedFireSound=(Sound=SoundGroup'BWBP_OP_Sounds.FC01.FC01-FireSupp',Pitch=1.0,Volume=2.000000,Radius=64.000000,bAtten=True)
+	SilencedFireSound=(Sound=SoundGroup'BWBP_OP_Sounds.FC01.FC01-FireSupp',Pitch=1.0,Volume=2.000000,Radius=64.000000,batten=false)
 	DecayRange=(Min=1536,Max=3072)
 	TraceRange=(Min=8000.000000,Max=12000.000000)
 	WallPenetrationForce=24.000000
@@ -357,7 +352,7 @@ defaultproperties
 	PenetrateForce=180
 	bPenetrate=True
 	RunningSpeedThresh=1000.000000
-	//ClipFinishSound=(Sound=Sound'BW_Core_WeaponSound.Misc.DryRifle',Volume=0.800000,Radius=48.000000,bAtten=True)
+	//ClipFinishSound=(Sound=Sound'BW_Core_WeaponSound.Misc.DryRifle',Volume=0.800000,Radius=48.000000,batten=false)
 	DryFireSound=(Sound=Sound'BW_Core_WeaponSound.Misc.DryRifle',Volume=0.700000)
 	bCockAfterEmpty=True
 	FireRecoil=220.000000

@@ -44,7 +44,7 @@ simulated event Tick (float DT)
 
 	if (NextAmmoTickTime < level.TimeSeconds)
 	{
-		if (Ammo[0].AmmoAmount < Ammo[0].MaxAmmo)
+		if (Ammo[0] != None && Ammo[0].AmmoAmount < Ammo[0].MaxAmmo)
 			Ammo[0].AddAmmo(3);
 		NextAmmoTickTime = level.TimeSeconds + 0.5;
 	}
@@ -257,7 +257,7 @@ defaultproperties
      GunLength=0.000000
 	 bAimDisabled=True
 	 ParamsClasses(0)=Class'MAG78WeaponParamsComp'
-	 ParamsClasses(1)=Class'MAG78WeaponParamsComp'
+	 ParamsClasses(1)=Class'MAG78WeaponParamsClassic'
 	 ParamsClasses(2)=Class'MAG78WeaponParamsRealistic'
 	 ParamsClasses(3)=Class'MAG78WeaponParamsTactical'
      FireModeClass(0)=Class'MAG78PrimaryFire'
@@ -289,4 +289,5 @@ defaultproperties
 	 Skins(0)=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny'
      Skins(1)=Shader'BWBP_OP_Tex.Longsword.ChainsawLongswordShiny'
 	 Skins(2)=Texture'BW_Core_WeaponTex.DarkStar.DarkStarChain'
+	AltFireHint="Saw blade (hold)"
 }

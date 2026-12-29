@@ -41,13 +41,14 @@ simulated event PostNetBeginPlay()
 
 simulated event PostNetReceive()
 {
-	if (Health == 0)
+	// Every bunch after it broke has Health 0 too
+	if (Health == 0 && !bBusted)
 	{
 		bBusted=true;
 		default.HitCount = HitCount;
 		OnCameraDie();
 		if (DeadEffect != None)
-			DeadEffect.Trigger(self, Weapon.Instigator);
+			DeadEffect.Trigger(self, None);
 		else
 			DeadEffect = Spawn(class'M50CamDieEmitter',self,,Location);
 		AmbientSound=NoiseSound;

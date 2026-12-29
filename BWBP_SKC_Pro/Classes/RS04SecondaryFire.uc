@@ -196,7 +196,7 @@ simulated state FlashbangLight
 
 		for (C=Level.ControllerList;C!=None;C=C.NextController)
 		{
-			if (C.Pawn == None || C.Pawn.Health <= 0 || C.GetTeamNum() == Instigator.GetTeamNum())
+			if (C.Pawn == None || C.Pawn.Health <= 0 || (Instigator.GetTeamNum() != 255 && C.GetTeamNum() == Instigator.GetTeamNum()))
 				continue;
 			EnemyEye = C.Pawn.EyePosition() + C.Pawn.Location;
 			Dist = VSize(EnemyEye - StartTrace);
@@ -213,6 +213,7 @@ simulated state FlashbangLight
 				DF *= EnemyDF;
 				if (PlayerController(C) != None)
 				{
+					VM = None;
 					for (i=0;i<C.Attached.length;i++)
 						if (GRS9ViewMesser(C.Attached[i]) != None)
 						{
@@ -362,9 +363,8 @@ simulated state Projectile
 	// Get aim then spawn projectile
 	function DoFireEffect()
 	{
-		local Vector StartTrace, X, Y, Z, Start, End, HitLocation, HitNormal;
+		local Vector StartTrace, X, Y, Z, Start;
 		local Rotator Aim;
-		local actor Other;
 
 	    Weapon.GetViewAxes(X,Y,Z);
     	// the to-hit trace always starts right in front of the eye
@@ -377,11 +377,7 @@ simulated state Projectile
 		Aim = GetFireAim(StartTrace);
 		Aim = Rotator(GetFireSpread() >> Aim);
 
-		End = Start + (Vector(Aim)*MaxRange());
-		Other = Trace (HitLocation, HitNormal, End, Start, true);
-
-		if (Other != None)
-			Aim = Rotator(HitLocation-StartTrace);
+		AimProjectile(Start, StartTrace, Aim);
 	    SpawnProjectile(StartTrace, Aim);
 
 		SendFireEffect(none, vect(0,0,0), StartTrace, 0);
@@ -392,7 +388,8 @@ simulated state Projectile
 	function SpawnProjectile (Vector Start, Rotator Dir)
 	{
 		Proj = Spawn (ProjectileClass,,, Start, Dir);
-		Proj.Instigator = Instigator;
+		if (Proj != None)
+			Proj.Instigator = Instigator;
 	}
 }
 
@@ -520,7 +517,7 @@ defaultproperties
 	bReleaseFireOnDie=False
 	bIgnoreReload=True
 	ScopeDownOn=SDO_PreFire
-	BallisticFireSound=(Sound=SoundGroup'BW_Core_WeaponSound.Knife.KnifeSlash',Radius=378.000000,bAtten=True)
+	BallisticFireSound=(Sound=SoundGroup'BW_Core_WeaponSound.Knife.KnifeSlash',Radius=378.000000,batten=false)
 	bAISilent=True
 	bFireOnRelease=False
 	bModeExclusive=True

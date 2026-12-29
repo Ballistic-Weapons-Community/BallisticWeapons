@@ -106,8 +106,8 @@ simulated function string GetGroupItem(byte GroupNum, int ItemNum, byte inTeam)
 			case	2:	return BlueLoadoutGroup2[ItemNum];
 			case	3:	return BlueLoadoutGroup3[ItemNum];
 			case	4:	return BlueLoadoutGroup4[ItemNum];
-			case	3:	return BlueLoadoutGroup5[ItemNum];
-			case	4:	return BlueLoadoutGroup6[ItemNum];
+			case	5:	return BlueLoadoutGroup5[ItemNum];
+			case	6:	return BlueLoadoutGroup6[ItemNum];
 		}
 	}
 	else
@@ -119,8 +119,8 @@ simulated function string GetGroupItem(byte GroupNum, int ItemNum, byte inTeam)
 			case	2:	return RedLoadoutGroup2[ItemNum];
 			case	3:	return RedLoadoutGroup3[ItemNum];
 			case	4:	return RedLoadoutGroup4[ItemNum];
-			case	3:	return RedLoadoutGroup5[ItemNum];
-			case	4:	return RedLoadoutGroup6[ItemNum];
+			case	5:	return RedLoadoutGroup5[ItemNum];
+			case	6:	return RedLoadoutGroup6[ItemNum];
 		}
 	}
 }
@@ -201,7 +201,12 @@ function ModifyPlayer(Pawn Other)
 	if (Other.Controller != None && Bot(Other.Controller) != None)
 	{
 		for (i=0;i<5;i++)
-			Stuff[i] = GetGroup(i,Other.GetTeamNum())[Rand(GetGroup(i,Other.GetTeamNum()).length)];
+		{
+			if (GetGroup(i,Other.GetTeamNum()).length > 0)
+				Stuff[i] = GetGroup(i,Other.GetTeamNum())[Rand(GetGroup(i,Other.GetTeamNum()).length)];
+			else
+				Stuff[i] = "";
+		}
 		ChangeLoadout(Other, Stuff);
 		for (i=2;i<5;i+=0)
 		{
@@ -216,7 +221,12 @@ function ModifyPlayer(Pawn Other)
 				continue;
 			}
 			if (Right(Stuff[i], 5) ~= "Dummy")
-				Stuff[i] = GetGroup(i, Other.GetTeamNum())[0];
+			{
+				if (GetGroup(i, Other.GetTeamNum()).length > 0)
+					Stuff[i] = GetGroup(i, Other.GetTeamNum())[0];
+				else
+					Stuff[i] = "";
+			}
 			W = class<weapon>(DynamicLoadObject(Stuff[i],class'Class'));
 			if (W == None)
 			{
@@ -241,7 +251,7 @@ function ModifyPlayer(Pawn Other)
 	else if (Other.Controller != None && PlayerController(Other.Controller) != None)
 		for (i=0;i<COIPond.length;i++)
 			if (COIPond[i].PC == Other.Controller)
-			{	COIPond[i].ClientStartLoadout();	return;	}
+			{	COIPond[i].StartLoadout();	return;	}
 }
 	
 // Use the console command "Mutate Loadout" to open the loadout menu
@@ -303,8 +313,10 @@ function ChangeLoadout (Pawn P, out string Stuff[5], optional string OldStuff[5]
 }
 
 // Makes sure client loadout is allowed, then cleans stuff out the inventory and adds the new weapons
-function OutfitPlayer(Pawn Other, string Stuff[5], optional string OldStuff[5], optional int Layouts[5], optional int Camos[5])
+function OutfitPlayer(Pawn Other, out string Stuff[5], optional string OldStuff[5], optional int Layouts[5], optional int Camos[5])
 {
+	local string Granted[5];
+	local int g;
 	local byte i, j, k, m;
 	local bool bMatch;
 	local class<weapon> W;
@@ -315,6 +327,12 @@ function OutfitPlayer(Pawn Other, string Stuff[5], optional string OldStuff[5], 
 	// Make sure everything is legit
 	for (i=0;i<5;i++)
 	{
+		if (GetGroup(i, Other.GetTeamNum()).length == 0)
+		{
+			Stuff[i] = "";
+			continue;
+		}
+
 		// Random weapon handling
 		// Tries ten times to pick a weapon which isn't a dummy
 		// (i.e. itself) and doesn't match any previous weapon
@@ -356,6 +374,9 @@ function OutfitPlayer(Pawn Other, string Stuff[5], optional string OldStuff[5], 
 		if (j >= GetGroup(i, Other.GetTeamNum()).length)
 			Stuff[i] = GetGroup(i, Other.GetTeamNum())[Rand(GetGroup(i, Other.GetTeamNum()).length)];
 	}
+	// What the player gets. The caller wants it back: ChangeLoadout blanks the entries of weapons that stay.
+	for (g=0;g<5;g++)
+		Granted[g] = Stuff[g];
 	// Clean out other weapons...
 	ChangeLoadout(Other, Stuff, OldStuff);
 	// Now spawn it all
@@ -383,6 +404,8 @@ function OutfitPlayer(Pawn Other, string Stuff[5], optional string OldStuff[5], 
 		else
 			i--;
 	}
+	for (g=0;g<5;g++)
+		Stuff[g] = Granted[g];
 }
 
 static function Weapon SpawnWeapon(class<weapon> newClass, Pawn P)
@@ -503,8 +526,6 @@ function bool CheckReplacement(Actor Other, out byte bSuperRelevant)
 	// No ammo pickups
 	else if (Ammo(Other) != None && IP_AmmoPack(Other) == None)
 	{
-		if(Pickup(Other).myMarker != None)
-			Pickup(Other).myMarker.bBlocked = True;
 		return false;
 	}
 	// Lockers replaced with ammo packs
@@ -512,8 +533,6 @@ function bool CheckReplacement(Actor Other, out byte bSuperRelevant)
 	{
 		if (!SpawnNewItem(-1, Other, class'IP_AmmoPack'))
 		{
-			if(WeaponLocker(Other).myMarker != None)
-				WeaponLocker(Other).myMarker.bBlocked = True;
 			Other.GotoState('Disabled');
 			return false;
 		}
@@ -528,8 +547,6 @@ function bool CheckReplacement(Actor Other, out byte bSuperRelevant)
 	else if (xPickupBase(Other) != None)
 	{
 		Other.bHidden=true;
-		if (xPickupBase(Other).myMarker != None)
-			xPickupBase(Other).myMarker.bBlocked = True;
 		if (xPickupBase(Other).myEmitter != None)
 			xPickupBase(Other).myEmitter.Destroy();
 	}

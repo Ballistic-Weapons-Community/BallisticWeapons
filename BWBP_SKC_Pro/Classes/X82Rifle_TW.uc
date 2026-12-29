@@ -71,6 +71,25 @@ simulated function Notify_Undeploy ()
 
 simulated function Notify_Deploy ();
 
+// Turret mesh has no Idle sequence — guard to prevent infinite AnimEnd loop (#208)
+simulated function PlayIdle()
+{
+	if (HasAnim(IdleAnim))
+		super.PlayIdle();
+}
+
+simulated function OnMeshChanged()
+{
+	AnimBlendParams(1,0);
+	AnimBlendParams(2,0);
+
+	if (HasAnim(IdleAnim))
+	{
+		SafePlayAnim(IdleAnim, 1.0, 0, 2);
+		FreezeAnimAt(0, 2);
+	}
+}
+
 simulated function PreDrawFPWeapon()
 {
 	SetRotation(Instigator.Rotation);
@@ -111,7 +130,7 @@ simulated event Timer()
         PlayIdle();
         ClientState = WS_ReadyToFire;
 		if (CrosshairMode != CHM_Unreal && PlayerController(Instigator.Controller) != None && PlayerController(Instigator.Controller).MyHud != None)
-			PlayerController(Instigator.Controller).MyHud.bCrosshairShow = false;
+			HideStockCrosshair(true);
 
 		if (bNeedCock)
 		{
@@ -220,4 +239,6 @@ defaultproperties
 	Mesh=SkeletalMesh'BWBP_SKC_Anim.X83Turret_FPm'
 	DrawScale=0.650000
 	CollisionHeight=24.000000
+	AltFireHint="Undeploy"
+	SpecialHint="Infrared scope on/off"
 }

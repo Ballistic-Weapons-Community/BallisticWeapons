@@ -9,14 +9,15 @@ function ScoreKill(Controller Killer, Controller Killed)
 	local PlayerController PC;
 	local KillstreakLRI KLRI;
 	
-    if (Killer == None)
-        return;
-
-	PC = PlayerController(Killer);
-	
-	KLRI = class'Mut_Killstreak'.static.GetKLRI(Killer.PlayerReplicationInfo);
+	// No early return for a death without a killer (a fall, drowning): the killed player's streaks still
+	// have to be reset below, and the rules after this one still have to hear about it
+	if (Killer != None)
+	{
+		PC = PlayerController(Killer);
+		KLRI = class'Mut_Killstreak'.static.GetKLRI(Killer.PlayerReplicationInfo);
+	}
 		
-	if (PC != None && Killer != Killed && PC.Pawn != None)
+	if (KLRI != None && PC != None && Killer != Killed && PC.Pawn != None)
 	{
 		for(i=0; i < 2; i++)
 		{
@@ -32,7 +33,7 @@ function ScoreKill(Controller Killer, Controller Killed)
 	if (PlayerController(Killed) != None && BallisticPawn(Killed.Pawn) != None)
 	{
 		KLRI = class'Mut_Killstreak'.static.GetKLRI(Killed.PlayerReplicationInfo);
-		if (KLRI.ActiveStreak > 0)
+		if (KLRI != None && KLRI.ActiveStreak > 0)
 			Mut.ResetActiveStreaks(PlayerController(Killed));
 	}
 	

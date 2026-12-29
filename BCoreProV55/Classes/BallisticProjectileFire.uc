@@ -41,15 +41,27 @@ var array<ProjFireModeInfo> FireModes;
 simulated function ApplyFireEffectParams(FireEffectParams params)
 {
     local ProjectileEffectParams effect_params;
+	local class<BallisticProjectile> BProjClass;
 
     super.ApplyFireEffectParams(params);
 
     effect_params = ProjectileEffectParams(params);
 
     ProjectileClass =  effect_params.ProjectileClass;
-    SpawnOffset = effect_params.SpawnOffset;    
+    SpawnOffset = effect_params.SpawnOffset;
 	default.ProjectileClass =  effect_params.ProjectileClass;
     default.SpawnOffset = effect_params.SpawnOffset;
+
+	// MaxRange and the bots' lead read the speeds from the projectile's class, where ApplyParams only puts them when
+	// a projectile of it spawns. One with no speed of its own had no range until then, so bots never fired a weapon
+	// whose fire modes were all such (the A73) until somebody else had fired one
+	BProjClass = class<BallisticProjectile>(ProjectileClass);
+	if (BProjClass != None && BProjClass.default.bApplyParams)
+	{
+		BProjClass.default.Speed = effect_params.Speed;
+		BProjClass.default.AccelSpeed = effect_params.AccelSpeed;
+		BProjClass.default.MaxSpeed = effect_params.MaxSpeed;
+	}
 }
 
 // Became complicated when acceleration came into the picture
@@ -88,9 +100,8 @@ function float MaxRange()
 // Azarael edit: Wall code
 function DoFireEffect()
 {
-    local Vector Start, X, Y, Z, End, HitLocation, HitNormal, StartTrace;
+    local Vector Start, X, Y, Z, StartTrace;
     local Rotator Aim;
-	local actor Other;
 
     Weapon.GetViewAxes(X,Y,Z);
     // the to-hit trace always starts right in front of the eye
@@ -103,19 +114,11 @@ function DoFireEffect()
 	Aim = GetFireAim(StartTrace);
 	Aim = Rotator(GetFireSpread() >> Aim);
 	
-	//wall check
-	End = Start + (Vector(Aim) * SpawnOffset.X);
-	Other = Weapon.Trace(HitLocation, HitNormal, End, Start, false);
-	if (Other != None)
-		StartTrace = HitLocation;
-	//end wall check
-
-	End = Start + (Vector(Aim)*MaxRange());
-	Other = Trace (HitLocation, HitNormal, End, Start, true);
-
-	if (Other != None)
-		Aim = Rotator(HitLocation-StartTrace);
+	AimProjectile(Start, StartTrace, Aim);
 	SpawnProjectile(StartTrace, Aim);
+	// a projectile that goes off at once can kill its own shooter: the weapon and this fire mode are gone then
+	if (Weapon == None)
+		return;
 
 	SendFireEffect(none, vect(0,0,0), StartTrace, 0);
 	Super.DoFireEffect();
@@ -230,6 +233,12 @@ simulated function SwitchWeaponMode (byte NewMode)
 
 		Load=AmmoPerFire;
 	}
+}
+
+// Guns follow the server's Fire Rate scale
+simulated function bool FireRateScales()
+{
+	return true;
 }
 
 defaultproperties

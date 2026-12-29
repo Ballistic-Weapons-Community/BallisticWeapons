@@ -15,14 +15,65 @@ var automated GUIHeader		MyHeader;
 var automated GUITabControl	c_Tabs;
 
 var() localized string		HeaderCaption;
+var bool					bAddingTabs;	// the first tab added activates itself: not a tab the player chose
+var() bool					bThemed;		// takes the menu theme of BC_MenuMemory.MenuTheme
+var GUIPage					HiddenParent;	// the config menu this one was opened from, hidden while this is open
+
+// The dark menu theme, for a menu that takes it
+function bool DarkTheme()
+{
+	return bThemed && class'BWMenuTheme'.static.IsDark();
+}
+
+// Header, footer, tabs and background; each tab does its own controls when shown (some are made then)
+function ApplyTheme()
+{
+	if (!DarkTheme())
+		return;
+	class'BWMenuTheme'.static.DarkBackground(MyBack);
+	class'BWMenuTheme'.static.Apply(Controller, self);
+}
+
+// Opened from another config menu (Preferences from Configuration's Game tab): its background lets
+// that menu show through, so it is hidden until this one closes
+event Opened(GUIComponent Sender)
+{
+	Super.Opened(Sender);
+	if (ConfigMenuBase(ParentPage) != None && ParentPage.bVisible)
+	{
+		HiddenParent = ParentPage;
+		HiddenParent.bVisible = false;	// the page only: its controls keep their own visibility
+	}
+}
+
+event Closed(GUIComponent Sender, bool bCancelled)
+{
+	if (HiddenParent != None)
+	{
+		HiddenParent.bVisible = true;
+		HiddenParent = None;
+	}
+	Super.Closed(Sender, bCancelled);
+}
 
 function InitComponent(GUIController MyController, GUIComponent MyOwner)
 {
+	local string LastTab;
+
     Super.InitComponent(MyController, MyOwner);
 
 	MyHeader.DockedTabs = c_Tabs;
 
+	LastTab = class'BC_MenuMemory'.static.GetLastTab(string(Class.Name));
+	bAddingTabs = true;
 	AddTabs();
+	bAddingTabs = false;
+
+	// back on the tab last used
+	if (LastTab != "")
+		c_Tabs.ActivateTabByName(LastTab, true);
+
+	ApplyTheme();
 }
 
 function AddTabs();
@@ -33,6 +84,8 @@ function InternalOnChange(GUIComponent Sender)
         return;
 
     MyHeader.SetCaption(HeaderCaption@"|"@GUITabButton(Sender).Caption);
+	if (!bAddingTabs)
+		class'BC_MenuMemory'.static.SetLastTab(string(Class.Name), GUITabButton(Sender).Caption);
 }
 
 function bool InternalOnKeyEvent(out byte Key, out byte State, float delta)
@@ -100,14 +153,17 @@ function PurgeSettings()
 	class'Rules_Ballistic'.static.StaticClearConfig();
 }
 
+// Menus that are not opened for one style (ConfigMenu_Rules and ConfigMenu_Inventory themselves) set up the style in use
 function class<BC_GameStyle> GetGameStyle()
 {
+	if (ConfiguredStyle == None)
+		return class'BallisticGameStyles'.static.GetLocalStyle();
 	return ConfiguredStyle;
 }
 
 function class<BC_GameStyle_Config> GetConfigStyle()
 {
-	return class<BC_GameStyle_Config>(ConfiguredStyle);
+	return class<BC_GameStyle_Config>(GetGameStyle());
 }
 
 function LoadSettings()
@@ -184,7 +240,7 @@ defaultproperties
          WinWidth=0.100000
          TabOrder=1
          OnClick=ConfigMenuBase.InternalOnClick
-         OnKeyEvent=CancelButton.InternalOnKeyEvent
+         OnKeyEvent=BResetButton.InternalOnKeyEvent
      End Object
      bReset=GUIButton'BallisticProV55.ConfigMenuBase.BResetButton'
 
@@ -196,7 +252,7 @@ defaultproperties
          WinWidth=0.100000
          TabOrder=1
          OnClick=ConfigMenuBase.InternalOnClick
-         OnKeyEvent=CancelButton.InternalOnKeyEvent
+         OnKeyEvent=BDefaultButton.InternalOnKeyEvent
      End Object
      bDefault=GUIButton'BallisticProV55.ConfigMenuBase.BDefaultButton'
 
@@ -228,6 +284,7 @@ defaultproperties
      //WIP
 	 HeaderCaption="Ballistic Settings"
 
+     bThemed=True
      bRenderWorld=True
      bAllowedAsLast=True
      OnKeyEvent=ConfigMenuBase.InternalOnKeyEvent

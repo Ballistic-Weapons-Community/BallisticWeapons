@@ -242,6 +242,9 @@ function DoFireEffect()
 		AimInterval = TurnVelocity * Interval;
 	}
 
+    if (Level.NetMode == NM_DedicatedServer)
+        BW.RewindCollisions();
+
 	for (i=0;i<TraceCount && ConsumedLoad < BW.MagAmmo ;i++)
 	{
 		ConsumedLoad += Load;
@@ -256,6 +259,10 @@ function DoFireEffect()
 		ExtraTime += Interval;
 		ExtraAim += AimInterval;
 	}
+
+    if (Level.NetMode == NM_DedicatedServer && BW != None)
+        BW.RestoreCollisions();
+
 	SetTimer(FMin(0.1, FireRate/2), false);
 
 //	SendFireEffect(none, Vector(Aim)*TraceRange.Max, StartTrace, 0);
@@ -337,7 +344,7 @@ defaultproperties
      PenetrateForce=512
      bPenetrate=True
      RunningSpeedThresh=1000.000000
-     ClipFinishSound=(Sound=Sound'BW_Core_WeaponSound.Misc.ClipEnd-1',Volume=0.800000,Radius=48.000000,bAtten=True)
+     ClipFinishSound=(Sound=Sound'BW_Core_WeaponSound.Misc.ClipEnd-1',Volume=0.800000,Radius=48.000000,batten=false)
      DryFireSound=(Sound=Sound'BW_Core_WeaponSound.Misc.DryRifle',Volume=0.700000)
      bCockAfterEmpty=True
      MuzzleFlashClass=Class'BWBP_APC_Pro.ZX98SFlashEmitter'

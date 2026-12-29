@@ -10,11 +10,23 @@
 //=============================================================================
 class SRKSmgPrimaryFire extends BallisticProInstantFire;
 
+var bool		bLaunchedThisPull;	// this pull of the trigger launched the grenade on the barrel: no bullets until it is let go
+
+simulated event ModeTick(float DT)
+{
+	Super.ModeTick(DT);
+	if (!bIsFiring)
+		bLaunchedThisPull = false;
+}
+
 simulated event ModeDoFire()
 {
+	// The trigger fires what is on the barrel: a rifle grenade goes first, and that pull fires nothing else
+	if (bLaunchedThisPull)
+		return;
 	if (SRKSubMachinegun(Weapon).bLoaded)
 	{
-		SRKSubMachinegun(Weapon).IndirectLaunch();
+		bLaunchedThisPull = SRKSubMachinegun(Weapon).IndirectLaunch();
 		return;
 	}
 	if (!AllowFire())
@@ -38,7 +50,6 @@ defaultproperties
      PenetrateForce=150
      bPenetrate=True
      BrassClass=Class'BallisticProV55.Brass_Rifle'
-     BrassOffset=(X=-20.000000,Y=1.000000)
      DryFireSound=(Sound=Sound'BW_Core_WeaponSound.D49.D49-DryFire',Volume=0.700000)
      MuzzleFlashClass=Class'BWBP_APC_Pro.SRKSmgFlashEmitter'
      FlashScaleFactor=0.500000

@@ -31,6 +31,7 @@ defaultproperties
 		FireInterval=1
 		bCockAfterFire=True
 		FireEndAnim=
+		AimedFireAnim="SightFire"
 		FireAnimRate=1.150000	
 		FireEffectParams(0)=InstantEffectParams'TacticalPrimaryEffectParams'
 	End Object
@@ -124,7 +125,7 @@ defaultproperties
 		WarnTargetPct=0.5
 		MuzzleFlashClass=Class'BallisticProV55.XK2SilencedFlash' //
 		FlashScaleFactor=0.800000 //
-		FireSound=(Sound=SoundGroup'BW_Core_WeaponSound.Marlin.Mar-SFire',Volume=1.100000,Radius=192.000000,bAtten=True) //
+		FireSound=(Sound=SoundGroup'BW_Core_WeaponSound.Marlin.Mar-SFire',Volume=1.100000,Radius=192.000000,batten=false) //
 	End Object
 
 	Begin Object Class=FireParams Name=TacticalPrimaryFireParams_Supp
@@ -156,8 +157,8 @@ defaultproperties
 
 	Begin Object Class=RecoilParams Name=TacticalRecoilParams_Scope
 		ViewBindFactor=0.3
-		ADSViewBindFactor=1 //
-		EscapeMultiplier=1.0 //
+		ADSViewBindFactor=1.0
+		EscapeMultiplier=1.0
 		XCurve=(Points=(,(InVal=1.000000,OutVal=0.12)))
 		YCurve=(Points=(,(InVal=0.200000,OutVal=0.150000),(InVal=0.400000,OutVal=0.5),(InVal=0.700000,OutVal=0.750000),(InVal=1.000000,OutVal=1.000000)))
 		MaxRecoil=8192
@@ -174,7 +175,7 @@ defaultproperties
 	//=================================================================
 
 	Begin Object Class=AimParams Name=TacticalAimParams
-		ADSViewBindFactor=0
+		ADSViewBindFactor=1
 		ADSMultiplier=0.35
 		AimAdjustTime=0.6
 		AimSpread=(Min=256,Max=1024)
@@ -185,7 +186,7 @@ defaultproperties
 	End Object
 
 	Begin Object Class=AimParams Name=TacticalAimParams_Scope
-		ADSViewBindFactor=1 //
+		ADSViewBindFactor=0
 		ADSMultiplier=0.35
 		AimAdjustTime=0.6
 		AimSpread=(Min=256,Max=1024)
@@ -202,6 +203,7 @@ defaultproperties
 	Begin Object Class=WeaponParams Name=TacticalParams
 		//Layout core
 		LayoutName="Iron Sights"
+		SpecialHint="-"
 		Weight=30
 		AllowedCamos(0)=0
 		AllowedCamos(1)=1
@@ -229,6 +231,7 @@ defaultproperties
 	Begin Object Class=WeaponParams Name=TacticalParams_Gauss
 		//Layout core
 		LayoutName="Gauss Mod"
+		SpecialHint="-"
 		LayoutTags="gauss"
 		Weight=5
 		AllowedCamos(0)=0

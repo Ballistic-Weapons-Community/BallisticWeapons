@@ -156,7 +156,10 @@ simulated function ProcessTouch (Actor Other, vector HitLocation)
 	{	// Projectile can go right through enemies
 		HitActor = Other;
 		X = Normal(Velocity);
-		SetLocation(HitLocation + (X * (Other.CollisionHeight*2*X.Z + Other.CollisionRadius*2*(1-X.Z)) * 1.2));
+		// Made inside its target it is touched before it has a velocity: moving it then puts it into the collision
+		// octree twice ("Already In Octree"). See BallisticProjectile.Penetrate
+		if (X != vect(0,0,0))
+			SetLocation(HitLocation + (X * (Other.CollisionHeight*2*X.Z + Other.CollisionRadius*2*(1-X.Z)) * 1.2));
 	    if ( EffectIsRelevant(Location,false) && PenetrateManager != None)
 			PenetrateManager.static.StartSpawn(HitLocation, Other.Location-HitLocation, Other.SurfaceType, Owner, 4/*HF_NoDecals*/);
 	}
@@ -182,7 +185,7 @@ defaultproperties
 	AccelSpeed=18000.000000
 	TrailClass=Class'BWBP_APC_Pro.PKMRocketTrail'
 	TrailOffset=(X=-14.000000)
-	MyRadiusDamageType=Class'BWBP_APC_Pro.DTE5Plasma'
+	MyRadiusDamageType=Class'BWBP_APC_Pro.DTPKMRPG'
 	SplashManager=Class'BallisticProV55.IM_ProjWater'
 	MotionBlurRadius=1024.000000
 	ShakeRotMag=(X=512.000000,Y=400.000000)
@@ -193,7 +196,7 @@ defaultproperties
 	Damage=30.000000
 	DamageRadius=500.000000
 	MomentumTransfer=100000.000000
-	MyDamageType=Class'BWBP_APC_Pro.DTE5Plasma'
+	MyDamageType=Class'BWBP_APC_Pro.DTPKMRPG'
 	LightType=LT_Steady
 	LightEffect=LE_QuadraticNonIncidence
 	LightHue=25

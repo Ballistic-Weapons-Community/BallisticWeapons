@@ -71,30 +71,11 @@ function FlashMuzzleFlash()
 		EjectBrass();
 }
 
-function StartBerserk()
+// A gun not in the hands has no attachment
+simulated function SetAttachmentTracer(byte Mode)
 {
-	switch(BW.CurrentWeaponMode)
-	{
-		case 0: FireRate = default.FireRate * 0.75; break;
-		case 1: FireRate = 1.0 * 0.75; break;
-		default: FireRate = 0.2 * 0.75;
-	}
-    FireAnimRate = default.FireAnimRate/0.75;
-    FireRecoil = default.FireRecoil * 0.75;
-    FireChaos = default.FireChaos * 0.75;
-}
-
-function StopBerserk()
-{
-	switch(BW.CurrentWeaponMode)
-	{
-		case 0: FireRate = default.FireRate; break;
-		case 1: FireRate = 1.0; break;
-		default: FireRate = 0.2;
-	}
-    FireAnimRate = default.FireAnimRate;
-    FireRecoil = default.FireRecoil;
-    FireChaos = default.FireChaos;
+	if (Weapon.ThirdPersonActor != None)
+		M2020GaussAttachment(Weapon.ThirdPersonActor).CurrentTracerMode = Mode;
 }
 
 simulated function SwitchWeaponMode (byte NewMode)
@@ -105,9 +86,9 @@ simulated function SwitchWeaponMode (byte NewMode)
 		bFlashAlt=false;
 		KickForce = default.KickForce;
 		if (M2020GaussDMR(Weapon).bSuppressed)
-			M2020GaussAttachment(Weapon.ThirdPersonActor).CurrentTracerMode=1;
+			SetAttachmentTracer(1);
 		else
-			M2020GaussAttachment(Weapon.ThirdPersonActor).CurrentTracerMode=2;
+			SetAttachmentTracer(2);
 	}
 	
 	else if (NewMode == 1)	//gauss power
@@ -115,14 +96,14 @@ simulated function SwitchWeaponMode (byte NewMode)
 		FirePushbackForce=120.000000;
 		KickForce=1000;
 		bFlashAlt=false;
-		M2020GaussAttachment(Weapon.ThirdPersonActor).CurrentTracerMode=3;
+		SetAttachmentTracer(3);
 	}
 	else if (NewMode == 2 || NewMode == 3)	//gauss offline or gauss deflection
 	{
 		FirePushbackForce=0.000000;
 		bFlashAlt=true;
 		KickForce = default.KickForce;
-		M2020GaussAttachment(Weapon.ThirdPersonActor).CurrentTracerMode=0;
+		SetAttachmentTracer(0);
 
 	}
 }
@@ -144,7 +125,6 @@ defaultproperties
 	FlashScaleFactor=1.200000
 	BrassClass=Class'BallisticProV55.Brass_Rifle'
 	BrassBone="ejector"
-	BrassOffset=(X=-30.000000,Y=1.000000)
 	FireRecoil=320.000000
 	FireChaos=0.600000
 	BallisticFireSound=(Sound=Sound'BWBP_SKC_Sounds.M2020.M2020-GaussFire',Volume=6.700000)

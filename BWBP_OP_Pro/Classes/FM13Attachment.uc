@@ -172,6 +172,7 @@ simulated function SpawnTracer(byte Mode, Vector V)
 	if ( Mode == 0 && Instigator != None && Instigator.PhysicsVolume.bWaterVolume && level.DetailMode == DM_SuperHigh && WaterTracerClass != None &&
 		 WaterTracerMode != MU_None && (WaterTracerMode == MU_Both || (WaterTracerMode == MU_Secondary && Mode != 0) || (WaterTracerMode == MU_Primary && Mode == 0)))
 	{
+		Tracer = None;
 		if (!Instigator.PhysicsVolume.TraceThisActor(WLoc, WNorm, TipLoc, V))
 			Tracer = Spawn(WaterTracerClass, self, , TipLoc, Rotator(WLoc - TipLoc));
 		if (Tracer != None)
@@ -200,6 +201,7 @@ defaultproperties
 	SingleAimedFireAnim="RifleAimed_FireCock"
 	ReloadAnimRate=1.000000
 	CockAnimRate=0.625000
+	RelativeLocation=(X=5.000000,Z=6.000000)
 	Mesh=SkeletalMesh'BWBP_OP_Anim.FM13_TPm'
 	DrawScale=0.180000
 }

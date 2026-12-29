@@ -91,7 +91,7 @@ defaultproperties
 		WallPDamageFactor=0.600000
 		MuzzleFlashClass=Class'BallisticProV55.XK2SilencedFlash' //
 		FlashScaleFactor=0.800000
-		FireSound=(Sound=SoundGroup'BWBP_SKC_Sounds.AK47.AK490-SilFire',Volume=1.500000,Radius=768.000000,bAtten=True) //
+		FireSound=(Sound=SoundGroup'BWBP_SKC_Sounds.AK47.AK490-SilFire',Volume=1.500000,Radius=768.000000,batten=false) //
 		Recoil=226.000000 //
 		Chaos=0.05
 		Inaccuracy=(X=4,Y=4)
@@ -197,7 +197,6 @@ defaultproperties
 		InitialWeaponMode=2
 		ViewOffset=(X=6.000000,Y=5.000000,Z=-4.000000)
 		RecoilParams(0)=RecoilParams'ClassicRecoilParams'
-		RecoilParams(1)=RecoilParams'ClassicRecoilParamsBurst'
 		AimParams(0)=AimParams'ClassicAimParams'
 		FireParams(0)=FireParams'ClassicPrimaryFireParams'
 		AltFireParams(0)=FireParams'ClassicSecondaryFireParams'
@@ -226,7 +225,6 @@ defaultproperties
 		InitialWeaponMode=2
 		ViewOffset=(X=6.000000,Y=5.000000,Z=-4.000000)
 		RecoilParams(0)=RecoilParams'ClassicRecoilParams'
-		RecoilParams(1)=RecoilParams'ClassicRecoilParamsBurst'
 		AimParams(0)=AimParams'ClassicAimParams'
 		FireParams(0)=FireParams'ClassicPrimaryFireParams_Suppressed'
 		AltFireParams(0)=FireParams'ClassicSecondaryFireParams_Scope'
@@ -257,7 +255,6 @@ defaultproperties
 		InitialWeaponMode=2
 		ViewOffset=(X=6.000000,Y=5.000000,Z=-4.000000)
 		RecoilParams(0)=RecoilParams'ClassicRecoilParams'
-		RecoilParams(1)=RecoilParams'ClassicRecoilParamsBurst'
 		AimParams(0)=AimParams'ClassicAimParams'
 		FireParams(0)=FireParams'ClassicPrimaryFireParams_HeavyBarrel'
 		AltFireParams(0)=FireParams'ClassicSecondaryFireParams_Scope'

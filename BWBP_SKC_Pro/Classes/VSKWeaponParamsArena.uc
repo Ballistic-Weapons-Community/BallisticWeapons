@@ -76,7 +76,7 @@ defaultproperties
 	Begin Object Class=AimParams Name=ArenaAimParams
 		ViewBindFactor=0.2
 		AimSpread=(Min=24,Max=1024)
-		SprintOffset=(Pitch=-4000,Yaw=-6000)
+		SprintOffset=(Pitch=-2000,Yaw=-5000)
 		ChaosDeclineTime=0.450000
 		ChaosSpeedThreshold=15000.000000
 	End Object
@@ -101,7 +101,6 @@ defaultproperties
 		AimParams(0)=AimParams'ArenaAimParams'
 		FireParams(0)=FireParams'ArenaPrimaryFireHeavyParams'
 		FireParams(1)=FireParams'ArenaPrimaryFireStandardParams'
-		AltFireParams(0)=FireParams'ArenaSecondaryFireParams'
 	End Object
 	Layouts(0)=WeaponParams'ArenaParams'
 	

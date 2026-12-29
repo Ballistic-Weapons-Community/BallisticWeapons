@@ -41,8 +41,10 @@ function Reset()
 
 //Prevents multiple hits when fire patches overlap
 function TryDamage (Pawn Victim, float Interval, class<DamageType> DamageType)
-{	
+{
 	local int Index;
+	local Vector XYVel;
+	local Pawn Thrower;
 
     if (Victim == None)
         return;
@@ -52,9 +54,19 @@ function TryDamage (Pawn Victim, float Interval, class<DamageType> DamageType)
 	if (HitPawnData[Index].HitTime + Interval < Level.TimeSeconds || HitPawnData[Index].HitTime == 0 )
 	{
 		HitPawnData[Index].HitTime = Level.TimeSeconds;
+		// The fire burns on after the thrower's body is gone (a server removes the dead a second after death).
+		// The fire patch has then given the victim the thrower's controller, which gets the kill
 		if (Instigator != None)
-    	{
-		class'BallisticDamageType'.static.GenericHurt (Victim, Damage, Instigator, Victim.Location, vect(0,0,0), DamageType);
+			Thrower = Instigator;
+		class'BallisticDamageType'.static.GenericHurt (Victim, Damage, Thrower, Victim.Location, vect(0,0,0), DamageType);
+		// The burn may have killed the victim and removed it there and then: off line a gibbed pawn goes at once
+		// (UnrealPawn.ChunkUp), and so does one nobody has seen for 3 seconds with physics detail below high (xPawn.PlayDyingAnimation)
+		if (Victim != None && Instigator != None && Victim.Controller != None && Victim.Controller.SameTeamAs(Instigator.Controller))
+		{
+			//bog down allies attempting to crawl through this fp7's fire
+			XYVel = -Victim.Velocity;
+			XYVel.Z = 0;
+			Victim.AddVelocity(XYVel + RepulsionForceMag * Normal(Victim.Location - Location) + vect(0,0,20));
 		}
 	}
 }
@@ -85,18 +97,19 @@ function NotifyPutOut(vector DouseLoc, float DouseRad)
 {
 	local int i;
 	
-	for (i=0; i < Fires.Length; i++)
+	// Backwards: on a dedicated server Destroy takes the fire out of the list there and then (LostChild)
+	for (i=Fires.Length-1; i >= 0; i--)
 	{
 		if (Fires[i] == None)
 			continue; //required for updating GroundFireLocs
 			
 		if (VSize(Fires[i].Location - DouseLoc) <= DouseRad)
 		{
+			//Notify client that it must destroy fires
+			GroundFireSpots[Fires[i].SpotIndex] = vect(0,0,0);
 			if (Level.NetMode == NM_DedicatedServer)
 				Fires[i].Destroy();
 			else Fires[i].Kill();
-			//Notify client that it must destroy fires
-			GroundFireSpots[i] = vect(0,0,0);
 		}
 	}
 }
@@ -125,7 +138,8 @@ simulated function Initialize()
 	// Immolate nearby players
 	foreach VisibleCollidingActors( class 'Actor', A, DamageRadius, Location )
 	{
-		if (xPawn(A) != None && Level.Game.ReduceDamage(Damage, xPawn(A), Instigator, Location, Dummy, class'DTFP7Immolation') <= 0)
+		// This also runs on clients, which have no Level.Game. They leave players alone, as before
+		if (xPawn(A) != None && (Level.Game == None || Level.Game.ReduceDamage(Damage, xPawn(A), Instigator, Location, Dummy, class'DTFP7Immolation') <= 0))
 			continue;
 		if (xPawn(A)!=None)
 			IgniteActor(A);
@@ -160,6 +174,7 @@ simulated function Initialize()
 				GF.InstigatorController = Instigator.Controller;
 
 			GF.FireControl = self;
+			GF.SpotIndex = i;
 
 			// Tell client where to spawn them
 			GroundFireSpots[i] = HitLoc;
@@ -186,7 +201,10 @@ simulated function PostNetReceive()
 			{
 				F = Spawn(class'FP7GroundFire',self,,GroundFireSpots[i], rot(0,0,0));
 				if (F != None)
+				{
 					F.Velocity = GroundFireSpots[i] - Location;
+					F.SpotIndex = i;
+				}
 			}
 		}
 		bClientFiresSpawned=True;
@@ -196,7 +214,7 @@ simulated function PostNetReceive()
 	{
 		for(i=0; i < Fires.Length; i++)
 		{
-			if (Fires[i] != None && GroundFireSpots[i] == vect(0,0,0))
+			if (Fires[i] != None && GroundFireSpots[Fires[i].SpotIndex] == vect(0,0,0))
 				Fires[i].Kill();
 		}
 	}
@@ -228,6 +246,8 @@ simulated function IgniteActor(Actor A)
 	local FP7ActorBurner PF;
 
 	PF = Spawn(class'FP7ActorBurner',self, ,A.Location);
+	if (PF == None)
+		return;
 	PF.Instigator = Instigator;
 
     if ( Role == ROLE_Authority && Instigator != None && Instigator.Controller != None )
@@ -243,7 +263,7 @@ defaultproperties
      ImpactManager=Class'BallisticProV55.IM_FireExplode'
      Damage=30.000000
      BaseDamage=40.000000
-     RepulsionForceMag=250.000000
+     RepulsionForceMag=0.000000
      LightType=LT_Flicker
      LightEffect=LE_QuadraticNonIncidence
      LightHue=25

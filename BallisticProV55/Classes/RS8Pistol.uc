@@ -32,7 +32,7 @@ replication
 	reliable if (Role == ROLE_Authority)
 		bLaserOn;
 	reliable if (Role < ROLE_Authority)
-		ServerSwitchSilencer;
+		ServerSwitchSilencer, ServerSwitchLaser;
 }
 
 
@@ -48,8 +48,15 @@ simulated function OnWeaponParamsChanged()
 	{
 		bHasKnife=true;
 		MeleeFireMode.Damage = 70;
+		RS8MeleeFire(MeleeFireMode).SwitchBladeMode(true);
 	}
-	
+	else
+	{
+		// MeleeFireMode is created at runtime, so default.MeleeFireMode is always None - use the class default
+		MeleeFireMode.Damage = MeleeFireClass.default.Damage;
+		RS8MeleeFire(MeleeFireMode).SwitchBladeMode(false);
+	}
+
 	if (InStr(WeaponParams.LayoutTags, "comp") != -1)
 	{
 		bCompensated=true;
@@ -281,6 +288,8 @@ simulated function OnScopeViewChanged()
 function ServerSwitchSilencer(bool bNewValue)
 {
 	bSilenced = bNewValue;
+	if (RS8Attachment(ThirdPersonActor) != None)
+		RS8Attachment(ThirdPersonActor).SetSilenced(bSilenced);
 	BFireMode[0].bAISilent = bSilenced;
 	SwitchSilencer(bSilenced);
 	if (bSilenced)
@@ -388,7 +397,11 @@ simulated function BringUp(optional Weapon PrevWeapon)
 	}
 
 	if (!bCompensated && AIController(Instigator.Controller) != None)
+	{
 		bSilenced = (FRand() > 0.5);
+		if (RS8Attachment(ThirdPersonActor) != None)
+			RS8Attachment(ThirdPersonActor).SetSilenced(bSilenced);
+	}
 
 	if (bSilenced || bCompensated)
 		SetBoneScale (0, 1.0, SilencerBone);
@@ -574,4 +587,6 @@ defaultproperties
 	Skins(0)=Shader'BW_Core_WeaponTex.Hands.Hands-Shiny'
 	Skins(1)=Shader'BW_Core_WeaponTex.RS8.RS8-Shiney'
 	SightAnimScale=0.3
+	AltFireHint="Laser sight on/off"
+	SpecialHint="Suppressor on/off"
 }

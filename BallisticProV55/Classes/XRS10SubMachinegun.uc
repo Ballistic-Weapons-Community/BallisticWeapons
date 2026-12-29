@@ -42,10 +42,18 @@ simulated function PlayIdle()
 
 	simulated function OnLaserSwitched()
 {
+	// Start from the params every time (OnAimParamsChanged applies the laser): this runs more than once per switch
+	// on some machines (PostNetReceive and ClientSwitchLaser), and ApplyLaserAim multiplies
+	if (AimComponent.Params != None)
+		AimComponent.Recalculate();
+}
+
+simulated function OnAimParamsChanged()
+{
+	Super.OnAimParamsChanged();
+
 	if (bLaserOn)
 		ApplyLaserAim();
-	else
-		AimComponent.Recalculate();
 }
 
 simulated function ApplyLaserAim()
@@ -229,6 +237,8 @@ simulated event RenderOverlays( Canvas Canvas )
 function ServerSwitchSilencer(bool bNewValue)
 {
 	bSilenced = bNewValue;
+	if (XRS10Attachment(ThirdPersonActor) != None)
+		XRS10Attachment(ThirdPersonActor).SetSilenced(bSilenced);
 	SwitchSilencer(bSilenced);
 	bServerReloading=True;
 	ReloadState = RS_GearSwitch;
@@ -236,6 +246,17 @@ function ServerSwitchSilencer(bool bNewValue)
 	XRS10PrimaryFire(BFireMode[0]).SetSilenced(bNewValue);
 }
 
+
+simulated state PendingSwitchSilencer extends PendingDualAction
+{
+	simulated function BeginState()  { OtherGun.LowerHandGun(); }
+	simulated function HandgunLowered(BallisticHandgun Other)  { global.HandgunLowered(Other); if (Other == OtherGun) WeaponSpecial(); }
+	simulated event AnimEnd(int Channel)
+	{
+		OtherGun.RaiseHandGun();
+		global.AnimEnd(Channel);
+	}
+}
 
 exec simulated function WeaponSpecial(optional byte i)
 {
@@ -245,6 +266,18 @@ exec simulated function WeaponSpecial(optional byte i)
 		return;
 	if (Clientstate != WS_ReadyToFire)
 		return;
+	if (OtherGun != None)
+	{
+		if (OtherGun.ClientState != WS_ReadyToFire)
+			return;
+		if (IsInState('DualAction'))
+			return;
+		if (!OtherGun.IsInState('Lowered'))
+		{
+			GotoState('PendingSwitchSilencer');
+			return;
+		}
+	}
 	TemporaryScopeDown(0.5);
 	bSilenced = !bSilenced;
 	ServerSwitchSilencer(bSilenced);
@@ -302,7 +335,11 @@ simulated function BringUp(optional Weapon PrevWeapon)
 
 
 	if (AIController(Instigator.Controller) != None)
+	{
 		bSilenced = (FRand() > 0.5);
+		if (XRS10Attachment(ThirdPersonActor) != None)
+			XRS10Attachment(ThirdPersonActor).SetSilenced(bSilenced);
+	}
 
 	if (bSilenced)
 		SetBoneScale (0, 1.0, SilencerBone);
@@ -359,7 +396,7 @@ function float GetAIRating()
 
 	Dist = VSize(B.Enemy.Location - Instigator.Location);
 	
-	return class'BUtil'.static.DistanceAtten(Rating, 0.6, Dist, BallisticInstantFire(BFireMode[0]).DecayRange.Min, BallisticInstantFire(BFireMode[0]).DecayRange.Max); 
+	return class'BUtil'.static.DistanceAtten(Rating, 0.6, Dist, BallisticInstantFire(BFireMode[0]).DecayRange.Min, BallisticInstantFire(BFireMode[0]).DecayRange.Max - BallisticInstantFire(BFireMode[0]).DecayRange.Min); 
 }
 
 // tells bot whether to charge or back off while using this weapon
@@ -445,4 +482,6 @@ defaultproperties
 	Skins(1)=Shader'BW_Core_WeaponTex.XRS10.XRS10Shiney'
 	Skins(2)=Shader'BW_Core_WeaponTex.XRS10.XRS10LaserShiney'
 	Skins(3)=Shader'BW_Core_WeaponTex.XRS10.XRS10SilencerShiney'
+	AltFireHint="Laser sight on/off"
+	SpecialHint="Suppressor on/off"
 }

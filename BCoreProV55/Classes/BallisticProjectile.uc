@@ -37,8 +37,13 @@ var	    Actor					Trail;					// The trail Actor
 var     Actor					HitActor;				// Actor that got hit directly
 var     bool					bCanHitOwner;			// Bounced or turned around or something so it can hit owner
 var     bool					bExploded;				// Already Blown up. Used by troublesome rocekts that keep going off on clients
+var     bool					bTouchDealtWith;		// ProcessTouch has hurt what was touched. See Touch
 var     Vector                  TearOffHitNormal;
 var		bool					bApplyParams;			// Apply params to this projectile (allows separation for projectiles such as flak classes)
+var     float					SpawnTime;				// When the server made it. See RelayUnseenImpact
+var     bool					bImpactRelayed;			// The clients have been sent its impact by itself
+var     vector					NetStart;				// Where the server made it. A client that is sent it in that same frame starts its copy there (StartAtNetStart)
+var     float					NetStartLag;			// How many seconds behind the server's this machine's copy is for having started there
 //=============================================================================
 // END STATE VARIABLES
 //=============================================================================
@@ -67,6 +72,7 @@ var() byte                      LayoutIndex;            // For parameter indexin
 var() byte                      CurrentWeaponMode;      // For parameter indexing - fire mode index of firing weapon
 var() bool						bOverrideMode;			// Params are coming from a source other than CurrentWeaponMode
 var() bool					    bCheckHitSurface;		// Check impact surfacetype on explode for surface dependant ImpactManagers
+var() int					    FixedImpactSurf;		// The surface type this class's own Explode always hands the ImpactManager (to pick one of its effects), -1 if it has none. See RelayUnseenImpact
 var() bool					    bPenetrate;				// Will go through enemies
 
 // this property (StartDelay) and its associated handling should be abolished.
@@ -78,9 +84,12 @@ var() bool					    bPenetrate;				// Will go through enemies
 // the correct way to handle this is to give the fire mode a prefire time and animation
 // and leave the projectile alone
 var() float					    StartDelay;				// Used to delay projectile's entry into the world
+var() bool					    bClientStartDelay;		// Clients that do not own it keep the StartDelay too (by default they show it at once). For
+														// what is set down in front of the player (mines), whose own client is no owner of it either
 
 
 var() bool					    bTearOnExplode;			// If not NetTemporary, tear this projectile off when it explodes
+var() bool					    bTearOffFromStart;		// Not NetTemporary, but all a client hears of it after the first send is the tear off: its copy may start where the server made it (StartAtNetStart)
 var() float					    NetTrappedDelay;		// How long to remain in nettrapped state before being destroyed
 //-----------------------------------------------------------------------------
 // Damage
@@ -157,6 +166,8 @@ replication
         LayoutIndex, CurrentWeaponMode;
     reliable if (bNetInitial && Role == ROLE_Authority && bNetInitialRotation)
         NetInitialRotation;
+    reliable if (bNetInitial && Role == ROLE_Authority && SpawnTime == Level.TimeSeconds)
+        NetStart;
 	reliable if (bTearOff && Role == ROLE_Authority)
 		TearOffHitNormal;
 }
@@ -187,6 +198,9 @@ simulated function PostBeginPlay()
 
     if (Level.NetMode == NM_Client)
         return;
+
+    SpawnTime = Level.TimeSeconds;
+    NetStart = Location;
 
     // bind replicated parameters for indexing on client
     if (Instigator != None && BallisticWeapon(Instigator.Weapon) != None)
@@ -227,11 +241,12 @@ simulated function PostNetBeginPlay()
 
         InitParams();
         SetInitialSpeed();
+        StartAtNetStart();
     }
 
 	if (StartDelay > 0)
 	{
-		if (Role == ROLE_Authority || bNetOwner || bAlwaysRelevant)
+		if (Role == ROLE_Authority || bNetOwner || bAlwaysRelevant || bClientStartDelay)
 		{
             if (Level.NetMode == NM_Client)
             {
@@ -275,6 +290,130 @@ simulated function PostNetBeginPlay()
 }
 
 //===================================================================
+// StartAtNetStart
+//
+// A server moves a new projectile through its first tick before any
+// client is sent it, so a client first saw it one server tick's flight
+// down range: 150 units and more from the eye for an A73 bolt on a
+// server at 60 ticks, 640 at 20, where offline it leaves the muzzle.
+// A client that is sent a projectile in the frame it was made in is
+// told where that was (NetStart) and starts its copy from there.
+//
+// The copy then runs one server tick behind the real one, which is how
+// late the first sight of it always was. Where it hits and what it
+// does there are this machine's own doing, as before.
+//
+// For a projectile the server leaves to the clients once it is sent
+// (bNetTemporary), and for one that says all it hears of afterwards is
+// being torn off when it blows up (bTearOffFromStart): that copy makes
+// up the tick it is behind before it goes off (TornOff). Anything the
+// server goes on correcting or steering has to be where the server's
+// is.
+//
+// One that bounced off something in that first tick (a grenade fired
+// at the floor or a wall close by) is sent with what the bounce left
+// it: going another way, slower, and with the server's copy armed by
+// the hit. Put back at the start with that, a copy flies off level
+// from the gun and never meets the floor, so it is not armed by it and
+// goes off far away. That copy goes the server's way from the start
+// instead (ReplayFromNetStart), and meets the floor itself.
+//===================================================================
+simulated function StartAtNetStart()
+{
+	local PlayerController PC;
+	local vector Start, Dir, Mean, HitLoc, HitNorm;
+	local float Dist, Ahead;
+
+	if (NetStart == vect(0,0,0) || StartDelay > 0 || (Physics != PHYS_Projectile && Physics != PHYS_Falling))
+		return;
+	if (!bNetTemporary && (!bTearOffFromStart || !bTearOnExplode || bUpdateSimulatedPosition))
+		return;
+	Dist = VSize(Location - NetStart);
+	// not a tick's flight: something has moved it
+	if (Dist < 4 || Dist > FMax(VSize(Velocity), Speed) * 0.25)
+		return;
+	Dir = (Location - NetStart) / Dist;
+	// Straight there, the way it is going now? A falling one went with half the tick's gravity less, on average. Both
+	// places come rounded to whole units
+	Mean = Velocity;
+	if (Physics == PHYS_Falling && Velocity != vect(0,0,0))
+		Mean -= 0.5 * PhysicsVolume.Gravity * Dist / VSize(Velocity);
+	if (VSize(Dir - Normal(Mean)) > 2 / Dist + 0.03)
+	{
+		if (bNetTemporary)
+			ReplayFromNetStart();
+		return;
+	}
+	// not worth it
+	if (Dist < 16)
+		return;
+	Start = NetStart;
+	// For the one who fired it, not from behind his eye: he has moved on since the shot
+	PC = Level.GetLocalPlayerController();
+	if (PC != None && Instigator != None && Instigator.Controller == PC)
+	{
+		Ahead = (Start - (Instigator.Location + Instigator.EyePosition())) dot Dir;
+		if (Ahead < 16)
+			Start += Dir * FMin(16 - Ahead, Dist);
+	}
+	// the way from there has to be as open on this machine as it was on the server
+	if (Start == Location || Trace(HitLoc, HitNorm, Location, Start, false) != None)
+		return;
+	Dist = VSize(Location - Start);
+	if (SetLocation(Start))
+		NetStartLag = Dist / FMax(VSize(Velocity), 1.0);
+}
+
+// A copy of a projectile that changed course in the server's first tick, set off from where the server made it the way
+// the server set it off (the rotation it was made with, the class's own speed), so that it meets what the server's met and
+// does there what that did. Only if what it was sent with fits a bounce: the first thing in its way is within a tick's
+// flight, the server's copy ended on the open side of it and goes on along it the way it came. Otherwise it is left as
+// it was sent
+simulated function ReplayFromNetStart()
+{
+	local PlayerController PC;
+	local vector SentLocation, SentVelocity, SentAcceleration, HitLoc, HitNorm, Dir, Along, SentAlong, Start;
+	local rotator SentRotation;
+	local float Reach, Ahead;
+
+	SentLocation = Location;
+	SentVelocity = Velocity;
+	SentAcceleration = Acceleration;
+	SentRotation = Rotation;
+
+	// its rotation is still the one it was made with (PostNetBeginPlay)
+	SetInitialSpeed(true);
+	Reach = VSize(Velocity) * 0.25;
+	Dir = Normal(Velocity);
+	if (Reach > 0 && Trace(HitLoc, HitNorm, NetStart + Dir * Reach, NetStart, false, GetCollisionExtent()) != None
+		&& ((SentLocation - HitLoc) dot HitNorm) > -2 && VSize(HitLoc - NetStart) + VSize(SentLocation - HitLoc) < Reach + 16)
+	{
+		Along = Velocity - (Velocity dot HitNorm) * HitNorm;
+		SentAlong = SentVelocity - (SentVelocity dot HitNorm) * HitNorm;
+		if (VSize(Along) < 1 || VSize(SentAlong) < 1 || (Normal(Along) dot Normal(SentAlong)) > 0.8)
+		{
+			Start = NetStart;
+			// For the one who fired it, not from behind his eye, and well short of what it bounced off
+			PC = Level.GetLocalPlayerController();
+			if (PC != None && Instigator != None && Instigator.Controller == PC)
+			{
+				Ahead = (Start - (Instigator.Location + Instigator.EyePosition())) dot Dir;
+				if (Ahead < 16)
+					Start += Dir * FMin(16 - Ahead, VSize(HitLoc - NetStart) * 0.5);
+			}
+			if (SetLocation(Start))
+			{
+				NetStartLag = 0;
+				return;
+			}
+		}
+	}
+	Velocity = SentVelocity;
+	Acceleration = SentAcceleration;
+	SetRotation(SentRotation);
+}
+
+//===================================================================
 // InitParams
 //
 // Reads the game style for the parameters for this projectile and 
@@ -282,7 +421,23 @@ simulated function PostNetBeginPlay()
 //===================================================================
 simulated function InitParams()
 {    
-    WeaponClass.default.ParamsClasses[class'BallisticReplicationInfo'.default.GameStyle].static.SetProjectileParams(self);
+	// Use the same params the weapon falls back to when it has none for this game style.
+	// Skipping this entirely leaves grenades unarmed, as ApplyParams starts their arming timer.
+    if (!bApplyParams || WeaponClass == None || WeaponClass.static.GetParams() == None)
+    {
+        ScaleClassFigures();
+        return;
+    }
+    WeaponClass.static.GetParams().static.SetProjectileParams(self);
+}
+
+// A projectile that takes nothing from a weapon's params keeps what its class says. The server's weapon rules
+// act on that (those of a class are never overwritten: only ApplyParams writes defaults, from the params)
+simulated final function ScaleClassFigures()
+{
+	DamageRadius = default.DamageRadius * class'BallisticReplicationInfo'.default.BlastRadiusScale;
+	HeadMult = class'BallisticReplicationInfo'.static.ScaleHeadMult(default.HeadMult);
+	LimbMult = class'BallisticReplicationInfo'.static.GetLimbMult(default.LimbMult);
 }
 
 //===================================================================
@@ -292,8 +447,11 @@ simulated function InitParams()
 //===================================================================
 simulated function ApplyParams(ProjectileEffectParams params)
 {
-	if (!bApplyParams)
+	if (!bApplyParams || params == None)
+	{
+		ScaleClassFigures();
 		return;
+	}
 	
     Speed = params.Speed;
 	default.Speed = params.Speed;
@@ -304,17 +462,15 @@ simulated function ApplyParams(ProjectileEffectParams params)
     MaxSpeed = params.MaxSpeed;    
 	default.MaxSpeed = params.MaxSpeed;
 
-    if (Level.NetMode == NM_Client)
-        return;
-
+	// Clients need the damage as well: their projectiles hit their own copies of dead bodies
     Damage = params.Damage;
 	default.Damage = params.Damage;
 	
     DamageSpecial = params.DamageSpecial;
     default.DamageSpecial = params.DamageSpecial;
 	
-    DamageRadius = params.DamageRadius;
-	default.DamageRadius = params.DamageRadius;
+    DamageRadius = params.DamageRadius * class'BallisticReplicationInfo'.default.BlastRadiusScale;
+	default.DamageRadius = DamageRadius;
 	
     MomentumTransfer = params.MomentumTransfer;
 	default.MomentumTransfer = params.MomentumTransfer;
@@ -322,8 +478,8 @@ simulated function ApplyParams(ProjectileEffectParams params)
 	bLimitMomentumZ = params.bLimitMomentumZ;
 	default.bLimitMomentumZ = params.bLimitMomentumZ;
 	
-    HeadMult = params.HeadMult;
-	LimbMult = params.LimbMult; 
+    HeadMult = class'BallisticReplicationInfo'.static.ScaleHeadMult(params.HeadMult);
+	LimbMult = class'BallisticReplicationInfo'.static.GetLimbMult(params.LimbMult);
 
     MaxDamageGainFactor = params.MaxDamageGainFactor;    
     DamageGainStartTime = params.DamageGainStartTime;    
@@ -418,6 +574,18 @@ simulated function InitEffects ()
 //===================================================================
 simulated event TornOff()
 {
+	local vector End, HitLoc, HitNorm;
+
+	// A copy that started where the server made it is a tick behind the one that has just blown up: it goes the
+	// rest of the way first, as far as there is anything in its way
+	if (NetStartLag > 0 && Velocity != vect(0,0,0))
+	{
+		End = Location + Velocity * NetStartLag;
+		if (Trace(HitLoc, HitNorm, End, Location, false) != None)
+			End = HitLoc + HitNorm;
+		SetLocation(End);
+	}
+	NetStartLag = 0;
 	Explode(Location, TearOffHitNormal);
 }
 
@@ -528,7 +696,94 @@ simulated function Destroyed()
 		else
 			Trail.Destroy();
 	}
+	if (Level.NetMode == NM_DedicatedServer || Level.NetMode == NM_ListenServer)
+		RelayUnseenImpact();
 	Super.Destroyed();
+}
+
+// A server moves a new projectile in the same frame it is fired in, and sends it to the clients only at the end of that
+// frame. One that has hit something by then (a wall or a player right in front of the gun) is gone before any client
+// was told of it, and they saw and heard no hit at all. One that stays with the server and is torn off when it blows
+// up fares no better: a torn off actor is never sent to a client that does not have it yet. The clients are sent the
+// impact by itself in both cases.
+// This is done from Destroyed and HideProjectile and not from Explode, because many projectiles have an Explode and a
+// HitWall of their own
+function RelayUnseenImpact()
+{
+	local Actor A, Stopper;
+	local vector HitLoc, HitNorm, Dir, Start, End, TraceLoc, TraceNorm, RestLoc, RestNorm;
+	local Material HitMat;
+	local int Surf;
+
+	if (bImpactRelayed || ImpactManager == None || SpawnTime != Level.TimeSeconds || (!bNetTemporary && !bTearOff)
+		|| (Level.NetMode != NM_DedicatedServer && Level.NetMode != NM_ListenServer))
+		return;
+
+	HitLoc = Location;
+	if (LastTouched != None)
+		HitNorm = vect(0,0,1);		// against an actor: the same as ProcessTouch tells Explode
+	else
+	{
+		if (bTearOff)
+		{
+			// Explode has stopped it and left the normal of what it hit
+			HitNorm = TearOffHitNormal;
+			if (HitNorm == vect(0,0,0))
+				HitNorm = vect(0,0,1);
+			Dir = -HitNorm;
+		}
+		else
+		{
+			Dir = Normal(Velocity);
+			if (Dir == vect(0,0,0))
+				Dir = vector(Rotation);
+		}
+		Start = Location - Dir * 12;
+		End = Location + Dir * (FMax(CollisionRadius, CollisionHeight) + 12);
+		A = Trace(TraceLoc, TraceNorm, End, Start, false,, HitMat);
+		if (A == None && !bTearOff && (CollisionRadius > 0 || CollisionHeight > 0))
+		{
+			// It has some size and came in at a flat angle: what it hit lies beside its path. The sweep that stopped
+			// it finds that again, and a line straight at it finds the place and the material
+			A = Trace(TraceLoc, TraceNorm, End, Start, false, GetCollisionExtent());
+			if (A != None)
+			{
+				Stopper = A;
+				RestNorm = TraceNorm;
+				RestLoc = TraceLoc - TraceNorm * ((Abs(TraceNorm.X) + Abs(TraceNorm.Y)) * CollisionRadius + Abs(TraceNorm.Z) * CollisionHeight);
+				Start = TraceLoc;
+				End = TraceLoc - TraceNorm * (FMax(CollisionRadius, CollisionHeight) + 8);
+				A = Trace(TraceLoc, TraceNorm, End, Start, false,, HitMat);
+				// What stopped it need not stop a line: a blocking volume, or the hull of a mesh that stands off the
+				// mesh's surface. The impact is then where the projectile itself came to rest, as it is offline
+				if (A == None)
+				{
+					A = Stopper;
+					TraceLoc = RestLoc;
+					TraceNorm = RestNorm;
+				}
+			}
+		}
+		if (A != None)
+		{
+			HitLoc = TraceLoc;
+			HitNorm = TraceNorm;
+			if (bCheckHitSurface)
+			{
+				if (HitMat == None)
+					Surf = int(A.SurfaceType);
+				else
+					Surf = int(HitMat.SurfaceType);
+			}
+		}
+		// nothing there: it did not end on a wall
+		else if (!bTearOff)
+			return;
+	}
+	if (FixedImpactSurf >= 0)
+		Surf = FixedImpactSurf;
+	bImpactRelayed = true;
+	class'BallisticImpactRelay'.static.Send(self, ImpactManager, HitLoc, HitNorm, Surf);
 }
 
 simulated function ShakeView(vector HitLocation)
@@ -596,6 +851,10 @@ simulated function Explode(vector HitLocation, vector HitNormal)
     
     if (bExploded)
 		return;
+
+	// Set before the blast, not after it. The blast can lead back here: a projectile that can be shot down is
+	// damaged by its own blast (the G5's mortar and seeker rockets through their damage hull) and exploded twice
+	bExploded = True;
 		
 	if (ShakeRadius > 0 || MotionBlurRadius > 0)
 		ShakeView(HitLocation);
@@ -611,7 +870,6 @@ simulated function Explode(vector HitLocation, vector HitNormal)
 	}
 	
 	BlowUp(HitLocation);
-	bExploded = True;
 	
 	if (!bNetTemporary && bTearOnExplode && (Level.NetMode == NM_DedicatedServer || Level.NetMode == NM_ListenServer))
 	{
@@ -619,6 +877,9 @@ simulated function Explode(vector HitLocation, vector HitNormal)
 		SetCollision(false,false,false);
 		TearOffHitNormal = HitNormal;
 		bTearOff = true;
+		// bTearOff is one of the actor's own properties. A projectile that skips those after it has spawned (the Dark
+		// Star's and Nova Staff's, the torpedoes) never told its clients, and they never saw it go off
+		bSkipActorPropertyReplication = false;
 		GoToState('NetTrapped');
 	}
 	
@@ -629,6 +890,9 @@ simulated function Explode(vector HitLocation, vector HitNormal)
 
 function HideProjectile()
 {
+	// Torn off in the frame it was fired in: no client has it, and none will be sent it now
+	RelayUnseenImpact();
+
     // Log("HideProjectile");
 
 	SetPhysics(PHYS_None);
@@ -657,15 +921,60 @@ state NetTrapped
 }
 
 // Do radius damage;
-function BlowUp(vector HitLocation)
+simulated function BlowUp(vector HitLocation)
+{
+	if (DamageRadius > 0)
+		HurtRadiusOrCorpses(HitLocation);
+
+	if (Role == ROLE_Authority)
+		MakeNoise(1.0);
+}
+
+// BlowUp's radius damage. A client's projectile goes for that client's dead bodies from here, and not only from
+// inside TargetedHurtRadius: the subclasses that have their own version of that do not run it on a client
+simulated function HurtRadiusOrCorpses(vector HitLocation)
 {
 	if (Role < ROLE_Authority)
-		return;
-
-	if (DamageRadius > 0)
+		HurtCorpses(Damage, DamageRadius, MyRadiusDamageType, HitLocation, HitActor);
+	else
 		TargetedHurtRadius(Damage, DamageRadius, MyRadiusDamageType, MomentumTransfer, HitLocation, HitActor);
-        
-	MakeNoise(1.0);
+}
+
+//===============================================================
+// Touch
+//
+// The stock function, but for its last step. A client's projectile
+// that touches that client's copy of a dead body hurts it there
+// with Damage and MyDamageType. ProcessTouch has done that already,
+// with the damage the projectile really does on contact, so the
+// body was hit twice.
+//===============================================================
+simulated singular function Touch(Actor Other)
+{
+	local vector HitLocation, HitNormal;
+
+	if (Other == None) // Other just got destroyed in its touch?
+		return;
+	if (Other.bProjTarget || Other.bBlockActors)
+	{
+		LastTouched = Other;
+		bTouchDealtWith = false;
+		if (Velocity == vect(0,0,0) || Other.IsA('Mover'))
+		{
+			ProcessTouch(Other, Location);
+			LastTouched = None;
+			return;
+		}
+
+		if (Other.TraceThisActor(HitLocation, HitNormal, Location, Location - 2*Velocity, GetCollisionExtent()))
+			HitLocation = Location;
+
+		ProcessTouch(Other, HitLocation);
+		LastTouched = None;
+		// A subclass with a ProcessTouch of its own still gets the stock treatment
+		if (!bTouchDealtWith && Role < ROLE_Authority && Other.Role == ROLE_Authority && Pawn(Other) != None)
+			ClientSideTouch(Other, HitLocation);
+	}
 }
 
 //===============================================================
@@ -687,7 +996,10 @@ simulated function ProcessTouch(Actor Other, Vector HitLocation)
     {
         // Do damage for direct hits
         if (Other.Role == ROLE_Authority)		
+        {
             ApplyImpactEffect(Other, HitLocation);
+            bTouchDealtWith = true;
+        }
 
         HitActor = Other;
 
@@ -718,9 +1030,19 @@ simulated function bool CanTouch(Actor Other)
 simulated function Penetrate(Actor Other, Vector HitLocation)
 {
     local Vector X;
+    local bool bOldCollideActors;
 
     X = Normal(Velocity);
-    SetLocation(HitLocation + (X * (Other.CollisionHeight*2*X.Z + Other.CollisionRadius*2*(1-X.Z)) * 1.2));
+    // A projectile spawned inside its target is touched while it is still being spawned. It has no velocity yet, so
+    // there is nowhere to move it to, and switching its collision off and on at that point puts it in the collision
+    // octree a second time ("Octree Warning (AddActor): ... Already In Octree")
+    if (X != vect(0,0,0))
+    {
+        bOldCollideActors = bCollideActors;
+        SetCollision(false, false, false);
+        SetLocation(HitLocation + (X * (Other.CollisionHeight*2*X.Z + Other.CollisionRadius*2*(1-X.Z)) * 1.2));
+        SetCollision(bOldCollideActors, default.bBlockActors, default.bBlockPlayers);
+    }
     if ( EffectIsRelevant(Location,false) && PenetrateManager != None)
          PenetrateManager.static.StartSpawn(HitLocation, Other.Location-HitLocation, Other.SurfaceType, Owner, 4/*HF_NoDecals*/);
 }
@@ -795,6 +1117,14 @@ simulated function ApplyImpactEffect(Actor Other, vector HitLocation)
     DoDamage(Other, HitLocation);
 }
 
+// On clients the stock Touch pushes a torn off corpse around with MyDamageType. Projectiles that do their damage
+// through another damage type (the M46, MARS and G51 grenades, the LAW's) have none, and the pawn's hit code needs one
+simulated function ClientSideTouch(Actor Other, Vector HitLocation)
+{
+	if (MyDamageType != None)
+		super.ClientSideTouch(Other, HitLocation);
+}
+
 simulated function DoDamage(Actor Other, vector HitLocation)
 {
 	local class<DamageType> DT;
@@ -803,6 +1133,14 @@ simulated function DoDamage(Actor Other, vector HitLocation)
 
 	if ( Instigator == None || Instigator.Controller == None )
 		Other.SetDelayedDamageInstigatorController( InstigatorController );
+
+	// On a client this is that client's copy of a dead body. The functions below that pick the victim and the
+	// damage only run on the server, and where exactly a body is hit makes no difference to it
+	if (Role < ROLE_Authority)
+	{
+		class'BallisticDamageType'.static.GenericHurt (Other, Damage, Instigator, HitLocation, GetMomentumVector(Normal(Velocity)), MyDamageType);
+		return;
+	}
 
 	if (xPawn(Other) != None)
 	{
@@ -941,15 +1279,23 @@ final function Actor GetDamageForCollision(UnlaggedPawnCollision Other, vector H
 
 // Special HurtRadius function. This will hurt everyone except the chosen victim.
 // Useful if you want to spare a directly hit enemy from the radius damage
-function TargetedHurtRadius( float DamageAmount, float DamageRadius, class<DamageType> DamageType, float Momentum, vector HitLocation, Optional actor Victim )
+simulated function TargetedHurtRadius( float DamageAmount, float DamageRadius, class<DamageType> DamageType, float Momentum, vector HitLocation, Optional actor Victim )
 {
 	local actor Victims;
-	local float damageScale, dist;
+	local float damageScale, dist, VictimRadius;
 	local vector dir;
     local bool can_see;
 
 	if( bHurtEntry )
 		return;
+
+	// A client's projectile. All it can hurt is that client's copies of dead bodies, which the server's blast
+	// knows nothing of
+	if (Role < ROLE_Authority)
+	{
+		HurtCorpses(DamageAmount, DamageRadius, DamageType, HitLocation, Victim);
+		return;
+	}
 
 	bHurtEntry = true;
 	foreach CollidingActors( class 'Actor', Victims, DamageRadius, HitLocation )
@@ -958,6 +1304,7 @@ function TargetedHurtRadius( float DamageAmount, float DamageRadius, class<Damag
 		if( Victims.bCanBeDamaged && (Victims != self) && (Victims.Role == ROLE_Authority) && (!Victims.IsA('FluidSurfaceInfo')) && Victims != Victim && Victims != HurtWall)
 		{
             can_see = FastTrace(Victims.Location, Location);
+            VictimRadius = DamageRadius;
 
 			if (!can_see)
             {
@@ -967,7 +1314,7 @@ function TargetedHurtRadius( float DamageAmount, float DamageRadius, class<Damag
 
             // UNDerwater EXplosion damage
             else if (PhysicsVolume.bWaterVolume && Victims.PhysicsVolume == PhysicsVolume)
-                DamageRadius *= 3;
+                VictimRadius = DamageRadius * 3;
 
             damageScale = 1f;
 
@@ -983,13 +1330,13 @@ function TargetedHurtRadius( float DamageAmount, float DamageRadius, class<Damag
             if (can_see)
             {
                 if (RadiusFallOffType != RFO_None)
-                    damageScale = 1 - FMax(0,(dist - Victims.CollisionRadius) / DamageRadius);
+                    damageScale = 1 - FMax(0,(dist - Victims.CollisionRadius) / VictimRadius);
                 if (RadiusFallOffType == RFO_Quadratic)
                     damageScale = Square(damageScale);
             }
             else 
             {
-                damageScale = GetPenetrationDamageScale(dir, dist);
+                damageScale = GetPenetrationDamageScale(dir, dist, Victims);
 
                 if (damageScale < 0.01f)
                     continue;
@@ -1015,11 +1362,58 @@ function TargetedHurtRadius( float DamageAmount, float DamageRadius, class<Damag
 	bHurtEntry = false;
 }
 
+// The blast of a client's projectile, for that client's copies of dead bodies
+simulated function HurtCorpses(float DamageAmount, float DamageRadius, class<DamageType> DamageType, vector HitLocation, optional Actor Victim)
+{
+	local Pawn P;
+	local float damageScale, dist;
+	local vector dir;
+
+	if (DamageRadius <= 0)
+		return;
+
+	bHurtEntry = true;
+	foreach CollidingActors(class'Pawn', P, DamageRadius, HitLocation)
+	{
+		if (P.Role != ROLE_Authority || !P.bTearOff || P.Health > 0 || P == Victim || !FastTrace(P.Location, Location))
+			continue;
+
+		dir = P.Location;
+		if (P.Location.Z > HitLocation.Z)
+			dir.Z = FMax(HitLocation.Z, dir.Z - P.CollisionHeight);
+		else
+			dir.Z = FMin(HitLocation.Z, dir.Z + P.CollisionHeight);
+		dir -= HitLocation;
+		dist = FMax(1, VSize(dir));
+		dir /= dist;
+
+		damageScale = 1f;
+		if (RadiusFallOffType != RFO_None)
+			damageScale = 1 - FMax(0, (dist - P.CollisionRadius) / DamageRadius);
+		if (RadiusFallOffType == RFO_Quadratic)
+			damageScale = Square(damageScale);
+
+		class'BallisticDamageType'.static.GenericHurt
+		(
+			P,
+			damageScale * DamageAmount,
+			Instigator,
+			P.Location - 0.5 * (P.CollisionHeight + P.CollisionRadius) * dir,
+			GetMomentumVector(damageScale * dir),
+			DamageType
+		);
+	}
+	bHurtEntry = false;
+}
+
 // Trace to find out how far towards the target we can get
 // n.b. this code does not work correctly for grenades on the ground
-function float GetPenetrationDamageScale(Vector dir, float dist)
+// Target is who this is worked out for. Without it the first actor on the way is taken to be him
+function float GetPenetrationDamageScale(Vector dir, float dist, optional Actor Target)
 {
-	local int						WallCount, WallPenForce, WallPenDelta;
+	local int						WallCount;
+	local float						WallPenForce, WallPenDelta, WallDepth;
+	local float						Skip;
 	local Vector					End, X, HitLocation, HitNormal, Start, LastHitLoc, ExitNormal;
 	local Material					HitMaterial, ExitMaterial;
 	local float						pwr;
@@ -1079,12 +1473,12 @@ function float GetPenetrationDamageScale(Vector dir, float dist)
                         HitLocation, HitNormal, 
                         WallPenForce * SurfaceScale(class'WallPenetrationUtil'.static.GetSurfaceType(Other, HitMaterial)), 
                         X, Start, 
-                        ExitNormal, ExitMaterial
+                        ExitNormal, ExitMaterial, WallDepth
                     )
                 )
 			{
 
-                WallPenDelta = VSize(Start - HitLocation) / SurfaceScale(class'WallPenetrationUtil'.static.GetSurfaceType(Other, HitMaterial));
+                WallPenDelta = WallDepth / SurfaceScale(class'WallPenetrationUtil'.static.GetSurfaceType(Other, HitMaterial));
 				WallPenForce -= WallPenDelta;
 
                 //Log("GetPenetrationDamageScale: Wall Pen: pwr: "$pwr$", WallPenDelta: "$WallPenDelta);
@@ -1113,6 +1507,19 @@ function float GetPenetrationDamageScale(Vector dir, float dist)
 			bTraceWater=true;
 			continue;
 		}
+
+		// Somebody or something else that stands between the blast and the target. That is no cover, and getting as
+		// far as that is not getting to the target: the walls behind it still count. Go on from its far side
+		if (Target != None && Other != Target)
+		{
+			Skip = FMax(32, Other.CollisionRadius * 2);
+			Start = HitLocation + X * Skip;
+			dist -= Skip;
+			pwr -= Skip;
+			End = Start + X * dist;
+			bTraceWater=true;
+			continue;
+		}
 		break;
 	}
 
@@ -1129,6 +1536,7 @@ defaultproperties
     RadiusFallOffType=RFO_Quadratic
     bRandomStartRotation=True
     bTearOnExplode=True
+    FixedImpactSurf=-1
     NetTrappedDelay=0.150000
 
 	// backup values in case of failure to assign

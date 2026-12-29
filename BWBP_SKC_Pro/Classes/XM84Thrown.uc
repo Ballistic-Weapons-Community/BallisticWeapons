@@ -58,33 +58,12 @@ simulated event KImpact(actor other, vector pos, vector impactVel, vector impact
 		PATrail.Destroy();
 }
 
-simulated function Explode(vector HitLocation, vector HitNormal)
-{
-	if (ShakeRadius > 0)
-		ShakeView(HitLocation);
-	BlowUp(HitLocation);
-    	if (ImpactManager != None)
-	{
-		if (Instigator == None)
-			ImpactManager.static.StartSpawn(HitLocation, HitNormal, 0, Level.GetLocalPlayerController()/*.Pawn*/);
-		else
-			ImpactManager.static.StartSpawn(HitLocation, HitNormal, 0, Instigator);
-	}
-	if (Level.NetMode == NM_DedicatedServer || Level.NetMode == NM_ListenServer)
-	{
-		bTearOff = true;
-		GotoState('NetTrapped');
-	}
-	else
-		Destroy();
-}
-
 // Useful if you want to spare a directly hit enemy from the radius damage
 function TargetedHurtRadius( float DamageAmount, float DamageRadius, class<DamageType> DamageType, float Momentum, vector HitLocation, Optional actor Victim )
 {
 	local Pawn Victims;
 	local float damageScale, dist;
-	local vector dir, dummy;
+	local vector dir, dummy, VictimsLoc;
 	local XM84ActorCorrupt PF;
 
 	if( bHurtEntry )
@@ -97,6 +76,7 @@ function TargetedHurtRadius( float DamageAmount, float DamageRadius, class<Damag
 	{
 		if (Victims != Victim && Victims.bCanBeDamaged)
 		{
+			VictimsLoc = Victims.Location;
 			if ( Instigator == None || Instigator.Controller == None )
 				Victims.SetDelayedDamageInstigatorController( InstigatorController );
 			class'BallisticDamageType'.static.GenericHurt
@@ -104,20 +84,23 @@ function TargetedHurtRadius( float DamageAmount, float DamageRadius, class<Damag
 				Victims,
 				Damage/10,
 				Instigator,
-				Victims.Location - 0.5 * (Victims.CollisionHeight + Victims.CollisionRadius) * dir,
+				VictimsLoc - 0.5 * (Victims.CollisionHeight + Victims.CollisionRadius) * dir,
 				(damageScale * Momentum * dir),
 				DamageType
 			);
 			
-			PF = Spawn(class'XM84ActorCorrupt',self, ,Victims.Location);
-			PF.Instigator = Instigator;
+			PF = Spawn(class'XM84ActorCorrupt',self, ,VictimsLoc);
+			if (PF != None)
+			{
+				PF.Instigator = Instigator;
 
-			if ( Role == ROLE_Authority && Instigator != None && Instigator.Controller != None )
-				PF.InstigatorController = Instigator.Controller;
-			PF.Initialize(Victims);
+				if ( Role == ROLE_Authority && Instigator != None && Instigator.Controller != None )
+					PF.InstigatorController = Instigator.Controller;
+				PF.Initialize(Victims);
+			}
 			
 			if (Victims != None && Level.Game.ReduceDamage(DamageAmount, Victims, Instigator, Victims.Location, Dummy, DamageType) > 0)
-				ApplySlowdown(Victims, 4);
+				ApplySlowdown(Victims, 4.0);
 		}
 	}
 	
@@ -132,6 +115,7 @@ function TargetedHurtRadius( float DamageAmount, float DamageRadius, class<Damag
 			dist = FMax(1,VSize(dir));
 			dir = dir/dist;
 			damageScale = 1 - FMax(0,(dist - Victims.CollisionRadius)/DamageRadius);
+			VictimsLoc = Victims.Location;
 			if ( Instigator == None || Instigator.Controller == None )
 				Victims.SetDelayedDamageInstigatorController( InstigatorController );
 			class'BallisticDamageType'.static.GenericHurt
@@ -139,20 +123,24 @@ function TargetedHurtRadius( float DamageAmount, float DamageRadius, class<Damag
 				Victims,
 				damageScale * DamageAmount,
 				Instigator,
-				Victims.Location - 0.5 * (Victims.CollisionHeight + Victims.CollisionRadius) * dir,
+				VictimsLoc - 0.5 * (Victims.CollisionHeight + Victims.CollisionRadius) * dir,
 				(damageScale * Momentum * dir),
 				DamageType
 			);
 
-			PF = Spawn(class'XM84ActorCorrupt',self, ,Victims.Location);
-			PF.Instigator = Instigator;
+			PF = Spawn(class'XM84ActorCorrupt',self, ,VictimsLoc);
+			if (PF != None)
+			{
+				PF.Instigator = Instigator;
 
-			if ( Role == ROLE_Authority && Instigator != None && Instigator.Controller != None )
-				PF.InstigatorController = Instigator.Controller;
-			PF.Initialize(Victims);
+				if ( Role == ROLE_Authority && Instigator != None && Instigator.Controller != None )
+					PF.InstigatorController = Instigator.Controller;
+				PF.Initialize(Victims);
+			}
 			
-			if (Victims != None && Level.Game.ReduceDamage(DamageAmount, Victims, Instigator, Victims.Location, Dummy, DamageType) > 0)
-				ApplySlowdown(Victims, Damage/4);
+			if (Victims != None && Level.Game.ReduceDamage(DamageAmount, Victims, Instigator, Victims.Location, Dummy, DamageType) > 0
+				&& VSize(Victims.Location - Location) > CloseRadius)
+				ApplySlowdown(Victims, 8.0);
 		}
 	}
 	bHurtEntry = false;

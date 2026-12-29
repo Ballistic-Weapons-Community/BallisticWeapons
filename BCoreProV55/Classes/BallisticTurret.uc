@@ -62,6 +62,7 @@ var() const int MinTurretEyeDepth;
 var() int		AmmoAmount[2];
 var() int		MagAmmoAmount;
 var() byte		WeaponMode;
+var   int		WeaponData;				// BallisticWeapon.GetTurretData of the weapon
 var   bool		bWeaponDeployed;		// Used by weapons so they don't need to play deploy when already deployed turret is grabbed on the fly
 // ----------
 
@@ -97,6 +98,10 @@ var() name		PivotBone;				// Bone for pivot piece that yaws
 var   rotator	WeaponPivot;			// Extra rotation of gun, usually sent from the weapon
 var   rotator	GoalRotation;			// Rotation player wants. Gun and camera try to get there, but the limits set if, how and when they do
 var   rotator	GunRotation;			// The gun aim relative to the base rotation
+var   rotator	SentGunRotation;		// GunRotation last sent to the server by the owning client
+var   float		LastGunRotationTime;	// When the owning client last sent (client) / received (server) a gun rotation
+var   float		GunYawAllowance;		// Server: how far the client's gun may still yaw in the next update
+var   float		GunPitchAllowance;		// Server: how far the client's gun may still pitch in the next update
 var   rotator	CameraRotation;			// Rotation of camera
 var   rotator	CameraDirection;		// The direction in which the camera is located
 // Driver related props
@@ -113,7 +118,9 @@ var() bool		bIgnoreTurretLimit;		// This is a special turret (probably placed in
 // Internal
 var   Triggers	MyUseTrigger;			// The trigger spawned to make it easier for players to 'use' this turret
 var   Pawn		OldDriver;				// Guy who was driving this turret
+var   float		DriverEnterTime;		// Time when driver entered, used to prevent accidental undeploy
 var   bool		bDriverOutOfRange;		// The driver has moved too far to ratate the gun properly
+var   bool		bPendingDeploy;			// Set by InitDeployedTurretFor - skips spatial checks in TryToDrive since deploy already validated placement
 var   byte		GunRotationYaw,			// GunRotation form sent to non-owning clients
 				GunRotationPitch;
 // -------
@@ -135,7 +142,8 @@ replication
 {
 	reliable if (Role == ROLE_Authority && !bNetOwner && bNetDirty)
 		GunRotationYaw, GunRotationPitch;
-	reliable if (Role < ROLE_Authority)
+	// Sent again every 0.25 s while unchanged, so a lost one is made up for
+	unreliable if (Role < ROLE_Authority)
 		ServerTurretRotation;
 }
 
@@ -224,6 +232,12 @@ simulated event Destroyed()
 {
 	if (Role == ROLE_Authority)
 		RemoveFromList();
+	// (spawned in PreBeginPlay; it stayed in the level, one for every turret that went)
+	if (MyUseTrigger != None)
+	{
+		MyUseTrigger.Destroy();
+		MyUseTrigger = None;
+	}
 	super.Destroyed();
 }
 
@@ -245,11 +259,14 @@ function InitDeployedTurretFor(Weapon Weap)
 	local int i;
 	local WeaponCamo WC;
 	local Material M;
+
+	bPendingDeploy = true;
 	
 	if (BallisticWeapon(Weap) != None)
 	{
 		MagAmmoAmount = BallisticWeapon(Weap).MagAmmo;
 		WeaponMode = 	BallisticWeapon(Weap).CurrentWeaponMode;
+		WeaponData =	BallisticWeapon(Weap).GetTurretData();
 		CamoIndex = BallisticWeapon(Weap).CamoIndex;
 		LayoutIndex = BallisticWeapon(Weap).LayoutIndex;
 		if (BallisticWeapon(Instigator.Weapon) != None && BallisticWeapon(Instigator.Weapon).WeaponCamo != None)
@@ -287,6 +304,7 @@ function InitTurretWeapon(Weapon Weap)
 		//BallisticWeapon(Weap).GenerateLayout(LayoutIndex);
 		//BallisticWeapon(Weap).GenerateCamo(CamoIndex);
 		BallisticWeapon(Weap).InitTurretWeapon(self);
+		BallisticWeapon(Weap).SetTurretData(WeaponData);
 	}
 //	Weap.AddAmmo(AmmoAmount[0]-Weap.AmmoAmount(0), 0);
 //	Weap.AddAmmo(AmmoAmount[1]-Weap.AmmoAmount(1), 1);
@@ -294,6 +312,8 @@ function InitTurretWeapon(Weapon Weap)
 // A weapon is given to a player when this turret is undeployed. Chance to send some info to that weapon.
 function InitUndeployedWeapon(Weapon Weap)
 {
+	local bool bCockingPullout;
+
 	if (BallisticWeapon(Weap) != None)
 	{
 		//turrets now have different firemodes when (un)mounted, so we'll be setting params to the default from now on
@@ -306,16 +326,34 @@ function InitUndeployedWeapon(Weapon Weap)
 		//BallisticWeapon(Weap).ParamsClasses[BallisticWeapon(Weap).GameStyleIndex].static.OverrideFireParams(BallisticWeapon(Weap),0);
 		//BallisticWeapon(Weap).GenerateLayout(LayoutIndex);
 		//BallisticWeapon(Weap).GenerateCamo(CamoIndex);
+		// Offline the weapon is being brought up by now, with its cocking pullout if it needed cocking. Weapons clear bNeedCock in
+		// InitWeaponFromTurret, and the pullout then went on without its cocking sound. Let it finish as the cocking it is
+		bCockingPullout = Weap.ClientState == WS_BringUp && BallisticWeapon(Weap).bNeedCock && BallisticWeapon(Weap).BringUpTime == BallisticWeapon(Weap).CockingBringUpTime;
 		BallisticWeapon(Weap).InitWeaponFromTurret(self);
+		if (bCockingPullout)
+			BallisticWeapon(Weap).bNeedCock = true;
+		BallisticWeapon(Weap).SetTurretData(WeaponData);
+
+		BallisticWeapon(Weap).SetAmmoTo(AmmoAmount[0], 0); // Stops the infinite ammo exploit when you undeploy 
 	}
-//	Weap.AddAmmo(AmmoAmount[0]-Weap.AmmoAmount(0), 0);
-//	Weap.AddAmmo(AmmoAmount[1]-Weap.AmmoAmount(1), 1);
 }
 // Turret is being abandoned and weapon destroyed. Chance to save important info about the weapon.
+// Only what the weapon changes: ammo, mode and its own data. The camo and layout stay the deployed gun's. The turret's
+// weapon is given them, but picks a camo of its own when its list is shorter (BallisticWeapon.GenerateCamo), and saving
+// through InitDeployedTurretFor copied that back: the gun came back from its turret in another camo. That also set
+// bPendingDeploy, so the next player to use the turret skipped TryToDrive's checks, and re-skinned the turret
 function SaveTurretWeaponInfo()
 {
-	if (Weapon != None)
-		InitDeployedTurretFor(Weapon);
+	if (Weapon == None)
+		return;
+	if (BallisticWeapon(Weapon) != None)
+	{
+		MagAmmoAmount = BallisticWeapon(Weapon).MagAmmo;
+		WeaponMode = BallisticWeapon(Weapon).CurrentWeaponMode;
+		WeaponData = BallisticWeapon(Weapon).GetTurretData();
+	}
+	AmmoAmount[0] = Weapon.AmmoAmount(0);
+	AmmoAmount[1] = Weapon.AmmoAmount(1);
 }
 
 function UpdateWeaponRotation()
@@ -474,16 +512,19 @@ function UpdateRocketAcceleration(float DT, float YawChange, float PitchChange)
 		CameraDirection = TempRot;
 	}
 
-	if (AIController(Controller) == None)
+	if (Controller != None && AIController(Controller) == None)
 		Controller.SetRotation(CameraRotation + Rotation);
-	// GunRotation must be sent from here for listenservers
-	if (level.NetMode == NM_ListenServer)
+	// GunRotation must be sent from here for listenservers, and for bots on any server
+	if (Role == ROLE_Authority && Level.NetMode != NM_Standalone)
 		SendGunRotationToClients();
 	// Server needs to know the new gunrotation
-	else if (Role < ROLE_Authority && IsLocallyControlled())
+	// Only when it changed, and now and then anyway in case the server held part of a change back
+	else if (Role < ROLE_Authority && IsLocallyControlled() && (GunRotation != SentGunRotation || Level.TimeSeconds > LastGunRotationTime + 0.25))
 	{
 		//log("UpdateRocketAcceleration, GunRotation:"@GunRotation);
 		//log("Base rotation:"@Rotation);
+		SentGunRotation = GunRotation;
+		LastGunRotationTime = Level.TimeSeconds;
 		ServerTurretRotation(GunRotation.Pitch, GunRotation.Yaw);
 	}
 }
@@ -499,7 +540,22 @@ function SendGunRotationToClients()
 // Receive gun rotation from owning client server
 function ServerTurretRotation(int GunPitch, int GunYaw)
 {
+	local float DT;
+
 	//log("Server Turret Rotation");
+	// Keep the client's rotation inside the gun's limits and turn speeds (a short burst is allowed for lag)
+	DT = Level.TimeSeconds - LastGunRotationTime;
+	LastGunRotationTime = Level.TimeSeconds;
+	GunYawAllowance = FMin(GunYawAllowance + DT * GunYawSpeed, GunYawSpeed * 0.5);
+	GunPitchAllowance = FMin(GunPitchAllowance + DT * GunPitchSpeed, GunPitchSpeed * 0.5);
+
+	GunPitch = Clamp(GunPitch, GunPitchBounds.Min, GunPitchBounds.Max);
+	GunYaw = Clamp(GunYaw, GunYawBounds.Min, GunYawBounds.Max);
+	GunPitch = GunRotation.Pitch + Clamp(GunPitch - GunRotation.Pitch, -int(GunPitchAllowance), int(GunPitchAllowance));
+	GunYaw = GunRotation.Yaw + Clamp(GunYaw - GunRotation.Yaw, -int(GunYawAllowance), int(GunYawAllowance));
+	GunPitchAllowance -= Abs(GunPitch - GunRotation.Pitch);
+	GunYawAllowance -= Abs(GunYaw - GunRotation.Yaw);
+
 	GunRotation.Pitch = GunPitch;
 	GunRotation.Yaw = GunYaw;
 	//log("NewGunRot:"@GunRotation);
@@ -577,7 +633,10 @@ simulated event Tick(float DT)
 		DriverPos = DriverPosition();
 		DriverXYDistance = VSize((Driver.Location - DriverPos) * vect(1,1,0));
 		DriverZDistance = Driver.Location.Z - Location.Z;
-		if (Role == ROLE_Authority && (DriverXYDistance > 120 || DriverZDistance > 60 || DriverZDistance < -60))
+		// Grace period after entry: bRemoteControlled driver isn't repositioned by StartDriving,
+		// so the first few ticks the driver is still walking from their deploy position to the turret.
+		// Without this, deploying on slopes/stairs triggers immediate forced ejection.
+		if (Role == ROLE_Authority && Level.TimeSeconds - DriverEnterTime > 1.0 && (DriverXYDistance > 120 || DriverZDistance > 60 || DriverZDistance < -60))
 		{
 			KDriverLeave(true);
 			return;
@@ -669,6 +728,34 @@ function bool NeedToTurn(vector targ)
 	return !(Normal(targ-(Location+EyePosition())) Dot vector(Rotation+GunRotation) > 0.98);
 }
 
+// Scroll adjusts the scope zoom while sighted, like it does on foot (BallisticWeapon.NextWeapon/PrevWeapon).
+// Vehicle's version moves the chase camera instead, which threw sighted players into a close third person view.
+simulated function NextWeapon()
+{
+	local BallisticWeapon BW;
+
+	BW = BallisticWeapon(Weapon);
+	if (BW != None && BW.bScopeView && BW.ZoomType > ZT_Fixed)
+	{
+		BW.ChangeZoom(-1.0 / BW.ZoomStages);
+		return;
+	}
+	super.NextWeapon();
+}
+
+simulated function PrevWeapon()
+{
+	local BallisticWeapon BW;
+
+	BW = BallisticWeapon(Weapon);
+	if (BW != None && BW.bScopeView && BW.ZoomType > ZT_Fixed)
+	{
+		BW.ChangeZoom(1.0 / BW.ZoomStages);
+		return;
+	}
+	super.PrevWeapon();
+}
+
 function UndeployTurret ()
 {
 	local Weapon W;
@@ -688,7 +775,8 @@ function UndeployTurret ()
 	 	W = Weapon(OldDriver.FindInventoryType(WC));
 		if (W != None)
 		{
-			W.AddAmmo(MagAmmoAmount, 0);
+			InitUndeployedWeapon(W);
+			BringUpUndeployed(OldDriver, WC);
 			Destroy();
 			return;
 		}
@@ -706,6 +794,7 @@ function UndeployTurret ()
 				W.GiveTo(OldDriver);
 
 				InitUndeployedWeapon(W);
+				BringUpUndeployed(OldDriver, WC);
 				Destroy();
 			}
 		}
@@ -720,12 +809,21 @@ function UndeployTurret ()
 			BTI.CamoIndex = CamoIndex;
 			BTI.TurretAmmoAmount = AmmoAmount[0];
 			BTI.WeaponMode = WeaponMode;
+			BTI.WeaponData = WeaponData;
 			if (level.NetMode == NM_DedicatedServer || level.NetMode == NM_ListenServer)
 				GotoState('NetTrapped');
 			else
 				Destroy();
 		}
 	}
+}
+
+// The gun just undeployed goes into the hands. GiveTo only brings up a weapon that rates higher than the one held: offline,
+// with another weapon carried, that one came up instead (online BallisticTurretIntermediary brings the gun up)
+function BringUpUndeployed(Pawn P, class<Weapon> WC)
+{
+	if (P != None && P.Controller != None && P.Health > 0)
+		P.Controller.ClientSetWeapon(WC);
 }
 
 state NetTrapped
@@ -775,9 +873,11 @@ function UnPossessed()
 	}
 	
 	SaveTurretWeaponInfo();
-	
-	Level.Game.DiscardInventory( Self );
-	
+
+	// (this also runs on the gunner's own machine, which has no game)
+	if (Level.Game != None)
+		Level.Game.DiscardInventory( Self );
+
 	LastUsedTime = Level.TimeSeconds;
 
 	NetUpdateTime = Level.TimeSeconds - 1;
@@ -844,6 +944,8 @@ simulated event DrivingStatusChanged()
 
 simulated function ClientKDriverEnter(PlayerController PC)
 {
+	DriverEnterTime = Level.TimeSeconds;
+
 	PC.bFreeCamera = true;
 
 	if (Driver != None)
@@ -883,7 +985,7 @@ simulated function ClientKDriverLeave(PlayerController PC)
 	{
 		if(BallisticWeapon(Weapon).bScopeView)
 		{
-			PC.EndZoom();
+			BallisticWeapon(Weapon).StopScopeView(true);
 		}
 	}
 
@@ -893,6 +995,8 @@ simulated function ClientKDriverLeave(PlayerController PC)
 function KDriverEnter(Pawn P)
 {
 	local Controller C;
+
+	DriverEnterTime = Level.TimeSeconds;
 
 	bDriving = True;
 	StuckCount = 0;
@@ -994,6 +1098,11 @@ event bool KDriverLeave( bool bForceLeave )
 		C.RouteGoal = None;
 	if (C.MoveTarget == self)
 		C.MoveTarget = None;
+
+	// Clean up scope state while controller is still valid
+	if (BallisticWeapon(Weapon) != None && BallisticWeapon(Weapon).bScopeView)
+		BallisticWeapon(Weapon).StopScopeView(true);
+
 	C.bVehicleTransition = true;
 	Controller.UnPossess();
 
@@ -1023,14 +1132,6 @@ event bool KDriverLeave( bool bForceLeave )
 	
 	Driver.bNoWeaponFiring = false;
 	
-	if (BallisticWeapon(Weapon) != None)
-	{				
-		if(BallisticWeapon(Weapon).bScopeView)
-		{
-			PC.EndZoom();
-		}
-	}
-	
 	Level.Game.DriverLeftVehicle(self, Driver);
 
 	// Car now has no driver
@@ -1059,32 +1160,65 @@ simulated function SetAbandoned()
 
 function bool TryToDrive(Pawn P)
 {
-	if (bNonHumanControl || (PlayerController(P.Controller) == None) || (Driver != None) || (P.DrivenVehicle != None) || !P.Controller.bIsPlayer
+	local PlayerController PC;
+
+	PC = PlayerController(P.Controller);
+
+	if (bNonHumanControl || (PC == None) || (Driver != None) || (P.DrivenVehicle != None) || !P.Controller.bIsPlayer
 	     || P.IsA('Vehicle') || Health <= 0)
-		return false;
-
-	// check on ground
-	if (P.Physics != PHYS_Walking)
-		return false;
-		
-	// check not too high
-	if (MyUseTrigger.Location.Z - CollisionHeight > P.Location.Z + P.EyePosition().Z - MinTurretEyeDepth)
-		return false;
-	
-	// check not too low
-	if (MyUseTrigger.Location.Z < P.Location.Z - P.CollisionHeight)
-		return false;
-
-	if (VSize((P.Location - MyUseTrigger.Location) * vect(1,1,0)) > 40)
 	{
-		if (VSize((P.Location - MyUseTrigger.Location) * vect(1,1,0)) > 120)
-			return false;
-		if (vector(Rotation) Dot Normal(Location - P.Location) < 0.2)
-			return false;
-	}
-	
-	if (vector(P.GetViewRotation()) Dot Normal(Location - P.Location) < 0.5)
+		if (PC != None && Driver != None)
+			PC.ClientMessage("Turret is already occupied!");
 		return false;
+	}
+
+	// Skip spatial checks when entering from deploy - placement was already validated by the weapon's trace logic.
+	// MyUseTrigger.Location.Z has a pitch-dependent offset that causes false rejections on slopes.
+	if (!bPendingDeploy)
+	{
+		// check on ground
+		if (P.Physics != PHYS_Walking)
+		{
+			PC.ClientMessage("Must be on the ground to use turret!");
+			return false;
+		}
+		
+		// check not too high
+		if (MyUseTrigger.Location.Z - CollisionHeight > P.Location.Z + P.EyePosition().Z - MinTurretEyeDepth)
+		{
+			PC.ClientMessage("Turret is too high to reach!");
+			return false;
+		}
+	
+		// check not too low
+		if (MyUseTrigger.Location.Z < P.Location.Z - P.CollisionHeight)
+		{
+			PC.ClientMessage("Turret is too low to reach!");
+			return false;
+		}
+
+		if (VSize((P.Location - MyUseTrigger.Location) * vect(1,1,0)) > 40)
+		{
+			if (VSize((P.Location - MyUseTrigger.Location) * vect(1,1,0)) > 120)
+			{
+				PC.ClientMessage("Too far from turret!");
+				return false;
+			}
+			if (vector(Rotation) Dot Normal(Location - P.Location) < 0.2)
+			{
+				PC.ClientMessage("Must approach turret from the front!");
+				return false;
+			}
+		}
+	
+		if (vector(P.GetViewRotation()) Dot Normal(Location - P.Location) < 0.5)
+		{
+			PC.ClientMessage("Must be facing the turret!");
+			return false;
+		}
+	}
+
+	bPendingDeploy = false;
 
 	if( !Level.Game.CanEnterVehicle(self, P) )
 		return false;
@@ -1095,8 +1229,8 @@ function bool TryToDrive(Pawn P)
 		if ( bEnterringUnlocks && bTeamLocked )
 			bTeamLocked = false;
 
-		PlayerController(P.Controller).DesiredFOV = PlayerController(P.Controller).DefaultFOV;
-		PlayerController(P.Controller).bZooming = False;
+		PC.DesiredFOV = PC.DefaultFOV;
+		PC.bZooming = False;
 		KDriverEnter( P );
 		return true;
 	}
@@ -1111,6 +1245,31 @@ function DriverDied()
 {
 	SaveTurretWeaponInfo();
 	super.DriverDied();
+	// as KDriverLeave does: a gun's loop (the XMV-850's barrel spin) is the turret's sound, and the gun was taken
+	// away with its gunner while it played, so it went on playing at the abandoned turret
+	AmbientSound = None;
+}
+
+// The turret cannot be hurt (TakeDamage passes nothing on), but code that kills the pawn a player controls kills it all
+// the same: a team change (Pawn.PlayerChangedTeam), a game type or mutator ending a round. Vehicle.Died only takes the
+// driver out for Karma vehicles, so a turret went on to Pawn.Died with its gunner still at it: the player was left in
+// PlayerTurreting in a dead turret, fire did not respawn him, and his body stood at the gun with his name over it.
+// The gunner dies instead, as he would have on foot, and the turret stays behind abandoned
+function Died(Controller Killer, class<DamageType> DamageType, vector HitLocation)
+{
+	local Pawn D;
+
+	if (bDeleteMe || Level.bLevelChange)
+		return;
+	D = Driver;
+	if (D == None || Controller == None)
+	{
+		Super.Died(Killer, DamageType, HitLocation);
+		return;
+	}
+	KDriverLeave(true);
+	if (D != None && !D.bDeleteMe && D.Health > 0)
+		D.Died(Killer, DamageType, HitLocation);
 }
 
 simulated function bool StopWeaponFiring()
