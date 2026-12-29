@@ -234,5 +234,6 @@ defaultproperties
 	CollisionHeight=44.000000
 	bCollideWorld=False
 	bProjTarget=True
+	TeamLightColor=2
 	bNetNotify=True
 }
