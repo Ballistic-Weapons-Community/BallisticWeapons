@@ -10,6 +10,8 @@
     With -Compare, the same packages are first compiled from that git ref (for a pull request: the
     branch it goes into) and only warnings the checkout adds are reported as new.
 
+    After that the mode lines of one-file guns (BallisticGunStats) are checked for typos.
+
     Exit code: 0 when the checkout compiles, 1 when it has errors, 2 when the check itself could not run.
 
 .EXAMPLE
@@ -236,6 +238,56 @@ function Invoke-Compile([string]$SourceRoot, [string[]]$Packages, [string]$Label
     return [pscustomobject]@{ Ok = $ok; Messages = $messages; Log = $log }
 }
 
+# The compiler doesn't look inside the mode lines of one-file guns (BallisticGunStats, e.g. Realism(0)="Damage=45").
+# CheckStatsCommandlet puts every such gun through all game modes and names the lines with a typo.
+function Get-BadStats([string[]]$Packages) {
+    $parent = @{}; $file = @{}; $order = @()
+    foreach ($p in $Packages) {
+        foreach ($m in (Get-ChildItem -LiteralPath (Join-Path (Join-Path $WorkDir $p) 'Classes') -Filter '*.uc' |
+                Select-String -Pattern '^\s*class\s+(\w+)\s+extends\s+(\w+)')) {
+            $c = $m.Matches[0].Groups[1].Value
+            if ($parent.ContainsKey($c)) { continue }
+            $parent[$c] = $m.Matches[0].Groups[2].Value
+            $file[$c] = "$p/Classes/$(Split-Path -Leaf $m.Path)"
+            $order += "$p.$c"
+        }
+    }
+    $guns = @($order | Where-Object {
+        $c = $parent[($_ -split '\.')[1]]
+        while ($c -and $c -ne 'BallisticGunStats') { $c = $parent[$c] }
+        $c
+    })
+
+    $sys = Join-Path $WorkDir 'System'
+    $log = Join-Path $WorkDir 'stats.log'
+    $bad = @()
+    # A few at a time, a command line can't be endless
+    for ($i = 0; $i -lt $guns.Count; $i += 30) {
+        $some = @($guns[$i..([Math]::Min($i + 29, $guns.Count - 1))])
+        $proc = Start-Process -FilePath (Join-Path $sys 'UCC.exe') -ArgumentList (@('BCoreProV55.CheckStatsCommandlet') + $some + 'ini=BWCompileCheck.ini') `
+            -WorkingDirectory $sys -RedirectStandardOutput $log -RedirectStandardError "$log.err" -NoNewWindow -PassThru
+        if (-not $proc.WaitForExit($TimeoutSeconds * 1000)) {
+            $proc.Kill()
+            Stop-Setup "Checking the gun stats took longer than $TimeoutSeconds seconds and was stopped. Log: $log"
+        }
+        $lines = @((Get-Content -LiteralPath $log -Raw) -split "[`r`n]+" | ForEach-Object { $_.Trim() })
+        foreach ($l in $lines) {
+            if ($l -notmatch '^BAD STAT: (?<obj>[\w.]+),?\s*(?<msg>.*)$') { continue }
+            $class = ($Matches.obj -split '\.')[1]; $msg = $Matches.msg; $lineNo = 0
+            if ($file[$class] -and $msg -match '^\w+: (?<item>\S+)') {
+                $hit = Select-String -LiteralPath (Join-Path $WorkDir $file[$class]) -SimpleMatch -Pattern $Matches.item | Select-Object -First 1
+                if ($hit) { $lineNo = $hit.LineNumber }
+            }
+            $bad += [pscustomobject]@{ Kind = 'Error'; File = "$($file[$class])"; Line = $lineNo; Message = "$(($l -replace '^BAD STAT: '))" }
+        }
+        if (-not ($lines -match "^CHECKED STATS: $($some.Count) guns") -and $bad.Count -eq 0) {
+            $bad += [pscustomobject]@{ Kind = 'Error'; File = ''; Line = 0; Message = "The gun stats check didn't finish. Log: $log" }
+        }
+    }
+    Write-Host "Checked the mode lines of $($guns.Count) gun(s): $($bad.Count) bad."
+    return $bad
+}
+
 # Warnings of $Head that $Base doesn't have. Line numbers move, so a warning is its file plus its text, counted.
 function Get-NewWarnings($Head, $Base) {
     $seen = @{}
@@ -311,6 +363,10 @@ if ($Compare) {
 }
 
 $head = Invoke-Compile $Source $packages 'head'
+if ($head.Ok) {
+    $badStats = @(Get-BadStats $packages)
+    if ($badStats.Count -gt 0) { $head.Ok = $false; $head.Messages = @($head.Messages) + $badStats }
+}
 $errors = @($head.Messages | Where-Object Kind -eq 'Error')
 $allWarnings = @($head.Messages | Where-Object Kind -eq 'Warning')
 if ($base -and $base.Ok) { $warnings = @(Get-NewWarnings $head $base); $warnWord = 'new warning(s)' }
@@ -320,7 +376,7 @@ else { $warnings = $allWarnings; $warnWord = 'warning(s)' }
 Write-Host ''
 foreach ($m in $errors) { Write-Host "ERROR   $(Format-Location $m): $($m.Message)" -ForegroundColor Red }
 foreach ($m in $warnings) { Write-Host "WARNING $(Format-Location $m): $($m.Message)" -ForegroundColor Yellow }
-$verdict = if ($head.Ok) { 'COMPILES' } else { 'DOES NOT COMPILE' }
+$verdict = if ($head.Ok) { 'COMPILES' } elseif ($badStats.Count -gt 0) { 'COMPILES, BUT HAS BAD GUN STATS' } else { 'DOES NOT COMPILE' }
 Write-Host ("{0}: {1} error(s), {2} {3}{4}. Log: {5}" -f $verdict, $errors.Count, $warnings.Count, $warnWord,
     $(if ($Compare -and $base.Ok) { " compared with $Compare" } else { '' }), $head.Log)
 

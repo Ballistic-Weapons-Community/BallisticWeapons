@@ -1017,10 +1017,7 @@ defaultproperties
 	SightPivot=(Pitch=200)
 	SightAnimScale=0.75
 	EffectOffset=(X=100,Z=7)
-	ParamsClasses(0)=Class'M50WeaponParamsComp'
-	ParamsClasses(1)=Class'M50WeaponParamsClassic'
-	ParamsClasses(2)=Class'M50WeaponParamsRealistic'
-    ParamsClasses(3)=Class'M50WeaponParamsTactical'
+	ParamsClasses(0)=Class'M50Stats'
 	FireModeClass(0)=Class'BallisticProV55.M50PrimaryFire'
 	FireModeClass(1)=Class'BallisticProV55.M50SecondaryFire'
 	PutDownAnimRate=1.500000

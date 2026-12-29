@@ -83,6 +83,11 @@ function FireModeStats GetStats()
 	return FS;
 }
 
+static function string GetModeRules(class<BC_GameStyle> Style)
+{
+	return Style.default.ShotRules;
+}
+
 defaultproperties
 {
     TraceRange=(Min=5000.000000,Max=5000.000000)

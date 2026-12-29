@@ -29,8 +29,13 @@ class BallisticWeaponParams extends Object
 var() editinline 	array<WeaponParams>		Layouts; //Gun variants, attachment setups, alternate designs
 var() 				array<WeaponCamo>		Camos; //Gun skins
 
+// For guns that have every game mode in one class (BallisticGunStats)
+static simulated function UseMode(int Mode);
+
 static simulated final function Initialize(BallisticWeapon BW)
 {
+    UseMode(BW.GameStyleIndex);
+
     SetWeaponParams(BW);
     SetFireParams(BW);
     SetRecoilParams(BW);

@@ -8,6 +8,10 @@ It compiles BCoreProV55, BallisticProV55, BWBP_SKC_Pro, BWBP_OP_Pro, BWBP_JCF_Pr
 BWBPAirstrikesPro, BWBP_APC_Pro, BWBP_VPC_Pro, BWInteractions3 (in `Server mutators`) and GunGameBW, in that order. `Legacy code`,
 `Ballistic Weapons Singleplayer mode` and BWBP_JWC_Pro aren't part of the release build and are left out.
 
+When that worked it also checks the mode lines of guns that have all their stats in one file (`BallisticGunStats`,
+like `M50Stats`). The compiler doesn't look inside lines like `Realism(0)="Damage=45"`, so a typo there would only show
+up in a match. The check names the file, line and stat.
+
 ## On your own PC
 
 You need UT2004 with Ballistic Weapons installed: the code refers to the BW texture, sound and mesh packages,

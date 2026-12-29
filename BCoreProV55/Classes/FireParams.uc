@@ -7,7 +7,7 @@
 //
 // by Azarael 2020
 //=============================================================================
-class FireParams extends Object
+class FireParams extends StatBlock
     DependsOn(BUtil)
     DependsOn(FireEffectParams);
 
@@ -47,6 +47,7 @@ var() Name 						AimedFireAnim;		    // Fire anim to play when ADS
 // Subobjects
 //-----------------------------------------------------------------------------
 var() editinline array<FireEffectParams>   FireEffectParams;       // subobjects which define the gameplay effects of the firemode as well as various display factors
+var transient array<FireEffectParams>	AllFireEffectParams;	// FireEffectParams only has the ones of the current mode
 
 static simulated final function Initialize(BallisticWeapon BW, int ModeIndex, int AmmoIndex);
 
@@ -95,6 +96,26 @@ final function FireEffectParams.FireModeStats GetStats()
 	FS.FCPS = (FS.FCPShot / FireInterval) * DEFAULT_TIME_DILATION;
 	
 	return FS;
+}
+
+function UseMode(int Mode, bool bModeRules)
+{
+	local int i;
+
+	if (LiveMode == Mode + 1)
+		return;
+	if (LiveMode == 0)
+		AllFireEffectParams = FireEffectParams;
+
+	Super.UseMode(Mode, bModeRules);
+
+	FireEffectParams.Length = 0;
+	for (i = 0; i < AllFireEffectParams.Length; i++)
+	{
+		AllFireEffectParams[i].UseMode(Mode, bModeRules);
+		if (!AllFireEffectParams[i].bDisabled)
+			FireEffectParams[FireEffectParams.Length] = AllFireEffectParams[i];
+	}
 }
 
 defaultproperties
