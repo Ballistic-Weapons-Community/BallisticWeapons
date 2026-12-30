@@ -7,7 +7,7 @@
 // by Azarael 2020
 // adapting code written by DarkCarnivour
 //=============================================================================
-class AimParams extends Object
+class AimParams extends StatBlock
     editinlinenew
     DependsOn(BUtil);
 

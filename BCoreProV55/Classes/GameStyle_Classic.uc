@@ -64,4 +64,8 @@ defaultproperties
 	ConflictEquipmentSlots=0
 	bFireEndsSprint=False
 	bSightsEndSprint=False
+
+	// Starting point for guns that only have Pro numbers
+	ShotRules="LimbMult=0.5"
+	LayoutRules="SightMoveSpeedFactor=0.5 ReloadAnimRate=1"
 }

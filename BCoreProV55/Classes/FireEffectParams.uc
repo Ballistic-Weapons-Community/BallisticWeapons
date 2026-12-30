@@ -13,7 +13,7 @@
 //
 // by Azarael 2020
 //=============================================================================
-class FireEffectParams extends Object 
+class FireEffectParams extends StatBlock 
 	DependsOn(BUtil);
 
 enum FireSpreadMode

@@ -7,7 +7,7 @@
 //
 // by Azarael and SK
 //=============================================================================
-class WeaponCamo extends Object
+class WeaponCamo extends StatBlock
     editinlinenew;
 	
 // Struct used for skin replacements
@@ -26,3 +26,26 @@ var() String				CamoName;				// The camo name in menus
 var() array<MaterialSwap>   WeaponMaterialSwaps;	// The set of skins used in this camo
 
 var() int					Index;					// Used to find our index number in a cut down array of allowed camos
+
+var transient bool						bListsKept;
+var transient array<MaterialSwap>		ProWeaponMaterialSwaps;
+
+function bool KeepList(string Stat)
+{
+	if (!(Stat ~= "WeaponMaterialSwaps"))
+		return false;
+
+	if (!bListsKept)
+	{
+		bListsKept = true;
+		ProWeaponMaterialSwaps = WeaponMaterialSwaps;
+	}
+	return true;
+}
+
+function RestoreLists()
+{
+	if (bListsKept)
+		WeaponMaterialSwaps = ProWeaponMaterialSwaps;
+	bListsKept = false;
+}

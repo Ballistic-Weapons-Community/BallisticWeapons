@@ -27,6 +27,12 @@ function FireModeStats GetStats()
 	return FS;
 }
 
+// The shot rules are made for bullets
+static function string GetModeRules(class<BC_GameStyle> Style)
+{
+	return "";
+}
+
 defaultproperties
 {
     TraceRange=(Min=145.000000,Max=145.000000)

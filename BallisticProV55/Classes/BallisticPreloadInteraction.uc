@@ -113,7 +113,7 @@ simulated function PrecacheWeapon(Canvas C, class<Weapon> WeaponClass)
 
 	L = ViewportOwner.Actor.Level;
 	BWClass = class<BallisticWeapon>(WeaponClass);
-	if (BWClass != None && BWClass.default.ParamsClasses.Length > class'BallisticReplicationInfo'.default.GameStyle)
+	if (BWClass != None)
 		ParamsClass = BWClass.static.GetParams();
 
 	if (MyRI.Info.bTextures)

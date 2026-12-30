@@ -70,4 +70,8 @@ defaultproperties
 	KillRewardShieldMax=50
 	bFireEndsSprint=False
 	bSightsEndSprint=False
+
+	// Starting point for guns that only have Pro numbers
+	ShotRules="Damage*=1.2 LimbMult=0.75"
+	LayoutRules="SightMoveSpeedFactor=0.6 ReloadAnimRate=1"
 }

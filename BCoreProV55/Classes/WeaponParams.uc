@@ -6,7 +6,7 @@
 //
 // by Azarael 2020
 //=============================================================================
-class WeaponParams extends Object
+class WeaponParams extends StatBlock
     DependsOn(FireEffectParams);
 
 // Struct used for skin replacements
@@ -144,12 +144,124 @@ var() editinline array<AimParams>		AimParams;
 var() editinline array<FireParams>    	FireParams;
 var() editinline array<FireParams>     	AltFireParams;
 
+// The lists above only have the blocks of the current game mode, these have all of them
+var transient array<RecoilParams>		AllRecoilParams;
+var transient array<AimParams>			AllAimParams;
+var transient array<FireParams>			AllFireParams;
+var transient array<FireParams>			AllAltFireParams;
+
+// The Pro ones, see StatBlock.KeepList
+var transient bool						bListsKept;
+var transient array<MaterialSwap>		ProWeaponMaterialSwaps;
+var transient array<BoneScale>			ProWeaponBoneScales;
+var transient array<MaterialSwap>		ProAttachmentMaterialSwaps;
+var transient array<GunAugment>			ProGunAugments;
+var transient array<int>				ProAllowedCamos;
+var transient array<WeaponModeType>		ProWeaponModes;
+
 //-----------------------------------------------------------------------------
 // AI
 //-----------------------------------------------------------------------------
 var   bool			bNoaltfire;			//Dissalow a bot to use alt-fire (use this when the alt-fire makes the gun ADS but the gun has multiple layout alt-fires that we want to keep)
 
 //-----------------------------------------------------------------------------
+
+function UseMode(int Mode, bool bModeRules)
+{
+	local int i;
+
+	if (LiveMode == Mode + 1)
+		return;
+
+	if (LiveMode == 0)
+	{
+		AllRecoilParams = RecoilParams;
+		AllAimParams = AimParams;
+		AllFireParams = FireParams;
+		AllAltFireParams = AltFireParams;
+	}
+
+	Super.UseMode(Mode, bModeRules);
+
+	RecoilParams.Length = 0;
+	for (i = 0; i < AllRecoilParams.Length; i++)
+	{
+		AllRecoilParams[i].UseMode(Mode, bModeRules);
+		if (!AllRecoilParams[i].bDisabled)
+			RecoilParams[RecoilParams.Length] = AllRecoilParams[i];
+	}
+
+	AimParams.Length = 0;
+	for (i = 0; i < AllAimParams.Length; i++)
+	{
+		AllAimParams[i].UseMode(Mode, bModeRules);
+		if (!AllAimParams[i].bDisabled)
+			AimParams[AimParams.Length] = AllAimParams[i];
+	}
+
+	FireParams.Length = 0;
+	for (i = 0; i < AllFireParams.Length; i++)
+	{
+		AllFireParams[i].UseMode(Mode, bModeRules);
+		if (!AllFireParams[i].bDisabled)
+			FireParams[FireParams.Length] = AllFireParams[i];
+	}
+
+	AltFireParams.Length = 0;
+	for (i = 0; i < AllAltFireParams.Length; i++)
+	{
+		AllAltFireParams[i].UseMode(Mode, bModeRules);
+		if (!AllAltFireParams[i].bDisabled)
+			AltFireParams[AltFireParams.Length] = AllAltFireParams[i];
+	}
+}
+
+static function string GetModeRules(class<BC_GameStyle> Style)
+{
+	return Style.default.LayoutRules;
+}
+
+function bool KeepList(string Stat)
+{
+	switch (Caps(Stat))
+	{
+		case "WEAPONMATERIALSWAPS":
+		case "WEAPONBONESCALES":
+		case "ATTACHMENTMATERIALSWAPS":
+		case "GUNAUGMENTS":
+		case "ALLOWEDCAMOS":
+		case "WEAPONMODES":
+			break;
+		default:
+			return false;
+	}
+
+	if (!bListsKept)
+	{
+		bListsKept = true;
+		ProWeaponMaterialSwaps = WeaponMaterialSwaps;
+		ProWeaponBoneScales = WeaponBoneScales;
+		ProAttachmentMaterialSwaps = AttachmentMaterialSwaps;
+		ProGunAugments = GunAugments;
+		ProAllowedCamos = AllowedCamos;
+		ProWeaponModes = WeaponModes;
+	}
+	return true;
+}
+
+function RestoreLists()
+{
+	if (!bListsKept)
+		return;
+
+	bListsKept = false;
+	WeaponMaterialSwaps = ProWeaponMaterialSwaps;
+	WeaponBoneScales = ProWeaponBoneScales;
+	AttachmentMaterialSwaps = ProAttachmentMaterialSwaps;
+	GunAugments = ProGunAugments;
+	AllowedCamos = ProAllowedCamos;
+	WeaponModes = ProWeaponModes;
+}
 
 final function FireEffectParams.FireModeStats GetFireStats() 
 {

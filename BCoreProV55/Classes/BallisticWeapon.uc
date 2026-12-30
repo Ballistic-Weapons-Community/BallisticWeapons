@@ -603,10 +603,21 @@ simulated function PostBeginPlay()
 {
     local int m;
 
+    // One stats class for every game mode: put it in all the slots
+    if (ParamsClasses.Length > 0 && class<BallisticGunStats>(ParamsClasses[0]) != None)
+    {
+        for (m = 1; m < 4; m++)
+            ParamsClasses[m] = ParamsClasses[0];
+        default.ParamsClasses = ParamsClasses;
+    }
+
     if (Role == ROLE_Authority)
     {
         if (int(class'BallisticReplicationInfo'.default.GameStyle) < ParamsClasses.Length && ParamsClasses[int(class'BallisticReplicationInfo'.default.GameStyle)] != None)
             GameStyleIndex = int(class'BallisticReplicationInfo'.default.GameStyle);
+
+        if (GameStyleIndex < ParamsClasses.Length && ParamsClasses[GameStyleIndex] != None)
+            ParamsClasses[GameStyleIndex].static.UseMode(GameStyleIndex);
 
         RecoilSeed = Rand(65536);
     }
@@ -738,7 +749,13 @@ simulated function PostNetBeginPlay()
 	
     // Forced to delay initialization because of the need to wait for GameStyleIndex and LayoutIndex to be replicated
 	if (Level.NetMode == NM_Client)
+	{
+		// The gun can get here before the BallisticReplicationInfo. GetParams() would still put in the numbers of the old mode
+		if (class<BallisticGunStats>(ParamsClasses[GameStyleIndex]) != None)
+			class'BallisticReplicationInfo'.default.GameStyle = EGameStyle(GameStyleIndex);
+
 		ParamsClasses[GameStyleIndex].static.Initialize(self);
+	}
 
 	if (class'BallisticReplicationInfo'.default.bNoReloading)
 		bNoMag = true;
@@ -1171,12 +1188,18 @@ static final operator(34) XYRange /= (out XYRange A, float B)
 static simulated final function class<BallisticWeaponParams> GetParams()
 {
 	local int i;
+	local class<BallisticWeaponParams> Params;
 
 	i = int(class'BallisticReplicationInfo'.default.GameStyle);
 
-	if (i < default.ParamsClasses.Length && default.ParamsClasses[i] != None)
-		return default.ParamsClasses[i];
-	return default.ParamsClasses[0];
+	if (default.ParamsClasses.Length > 0)
+		Params = default.ParamsClasses[0];
+	if (class<BallisticGunStats>(Params) == None && i < default.ParamsClasses.Length && default.ParamsClasses[i] != None)
+		Params = default.ParamsClasses[i];
+
+	if (Params != None)
+		Params.static.UseMode(i);
+	return Params;
 }
 //===========================================================================
 // BlendFire
@@ -7292,32 +7315,12 @@ simulated final function ClientWeaponReloaded()
 
 static simulated final function int GetPickupMagAmmo()
 {
-    local int i;
-
-    i = int(class'BallisticReplicationInfo'.default.GameStyle);
-
-    if (i >= default.ParamsClasses.Length || default.ParamsClasses[i] == None)
-    {
-        Log(default.ItemName $ "::GetPickupMagAmmo: No params found for game style " $ class'BallisticReplicationInfo'.default.GameStyle $": Falling back");
-        i = 0;
-    }
-
-    return default.ParamsClasses[i].default.Layouts[0].MagAmmo;
+    return GetParams().default.Layouts[0].MagAmmo;
 }
 
 static simulated final function int GetInventorySize()
 {
-    local int i;
-
-    i = int(class'BallisticReplicationInfo'.default.GameStyle);
-
-    if (i >= default.ParamsClasses.Length || default.ParamsClasses[i] == None)
-    {
-        Log(default.ItemName $ "::GetInventorySize: No params found for game style " $ class'BallisticReplicationInfo'.default.GameStyle $": Falling back");
-        i = 0;
-    }
-
-    return default.ParamsClasses[i].default.Layouts[0].InventorySize;
+    return GetParams().default.Layouts[0].InventorySize;
 }
 
 static function String GetManual()

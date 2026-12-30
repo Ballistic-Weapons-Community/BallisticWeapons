@@ -7,7 +7,7 @@
 // by Azarael 2020
 // adapting code written by DarkCarnivour
 //=============================================================================
-class RecoilParams extends Object
+class RecoilParams extends StatBlock
     editinlinenew;
 
 // Gameplay

@@ -48,6 +48,16 @@ var() float				SightBobScale;				// Scales view bob when in iron sights
 var() int				ConflictWeaponSlots;		// Number of slots available for main weapons in Conflict.
 var() int				ConflictEquipmentSlots;		// Number of slots available for equipment in Conflict.
 
+//=============================================================================
+// MODE RULES
+//
+// Turn the Pro numbers of a new gun into a starting point for this mode. Only
+// for guns with a BallisticGunStats class that has bModeRules on. Written like
+// the mode lines in StatBlock, and *= multiplies the Pro number.
+//=============================================================================
+var string				ShotRules;					// Bullets, also every pellet of a shotgun
+var string				LayoutRules;				// WeaponParams
+
 static final function InitializeReplicationInfo(BallisticReplicationInfo rep)
 {
 	rep.GameStyle 				= default.Index;
